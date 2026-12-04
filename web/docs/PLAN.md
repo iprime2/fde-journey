@@ -152,7 +152,7 @@ Changes since v0.1: the tracker gained a Reading tab (papers and books, ids `pp{
 ## 11a. Decisions (2026-11-26)
 The owner decided:
 1. Hosting as set up: Vercel project `fde-journey` (functions in Singapore, `sin1`; preview deployments off so open pull requests can't reach the real database) and a Neon project in the owner's own Neon account, Singapore region, instead of a Marketplace database. Migrations are applied with `npm run db:migrate`, or with the same statements and the same `drizzle.__drizzle_migrations` records.
-2. The app will later be open to other people tracking their own AI-engineer or FDE journey. Multi-user is M4 and comes before any new section; this replaces decision 2 of 2026-11-25 (job applications move to M6).
+2. The app will later be open to other people tracking their own AI-engineer or FDE journey. Multi-user is M4 and comes before any new section; this replaces decision 2 of 2026-11-25 (job applications move to M6; renumbered M8 on 2026-12-04, after admin-added resources and community).
 3. A design refresh (D1) runs now: logo, a modern sign-in page, the GitHub avatar in an account menu, and responsive layouts for every common screen size.
 4. An insights dashboard with weekly progress is M5.
 
