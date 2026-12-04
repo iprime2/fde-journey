@@ -122,16 +122,21 @@ describe("only roadmap tasks can be locked", () => {
     for (const r of resources) expect(r.resources, r.id).toBeUndefined();
   });
 
-  it("a task without core resources (l1-1, Phase 5) never asks", () => {
+  it("a task without core resources (l1-1) never asks", () => {
     const tasks = rowsOf(roadmapView(c, empty, TODAY));
-    const l11 = tasks.find((r) => r.id === "l1-1")!;
-    expect(coreTotalOf(l11)).toBe(0);
-    const phase5 = tasks.filter((r) => r.id.startsWith("l5-"));
-    expect(phase5.length).toBeGreaterThan(0);
-    for (const row of [l11, ...phase5]) {
-      expect(askBeforeDone(true, false, { done: 0, total: coreTotalOf(row) }), row.id).toBe(false);
-      expect(coreHint(false, { done: 0, total: coreTotalOf(row) }), row.id).toBeNull();
+    const noCore = tasks.filter((r) => coreTotalOf(r) === 0);
+    // Since every phase got core picks, l1-1 (all done, no core picks) is the one roadmap task left
+    // without core resources. The rule still holds for any task with none.
+    expect(noCore.map((r) => r.id)).toContain("l1-1");
+    for (const row of noCore) {
+      expect(askBeforeDone(true, false, { done: 0, total: 0 }), row.id).toBe(false);
+      expect(coreHint(false, { done: 0, total: 0 }), row.id).toBeNull();
     }
+  });
+
+  it("every roadmap task except l1-1 has core resources", () => {
+    const tasks = rowsOf(roadmapView(c, empty, TODAY));
+    expect(tasks.filter((r) => coreTotalOf(r) === 0).map((r) => r.id)).toEqual(["l1-1"]);
   });
 
   it("a task with core resources asks on a fresh tracker", () => {

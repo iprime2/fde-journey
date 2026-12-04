@@ -1689,6 +1689,571 @@ export const trackerContent = {
     }
    ]
   },
+  "l5-1": {
+   "start": "Run Prometheus and Loki locally against a small demo app, try a few queries by hand in each UI, and only then wrap the query endpoints (/api/v1/query for Prometheus, /loki/api/v1/query_range for Loki) as agent tools, so you know what a good answer looks like before the model asks for one.",
+   "items": [
+    {
+     "core": true,
+     "title": "Querying basics",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/",
+     "by": "Prometheus (docs)",
+     "type": "docs",
+     "length": "~20 min",
+     "level": "beginner",
+     "why": "The reference for PromQL, Prometheus's query language: instant versus range vectors, label selectors, offsets, operators and functions, plus a section on avoiding slow queries. It also points to the HTTP API, which is how your agent will run these queries."
+    },
+    {
+     "core": true,
+     "title": "Query Loki (LogQL)",
+     "url": "https://grafana.com/docs/loki/latest/query/",
+     "by": "Grafana Labs (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "beginner",
+     "why": "A short overview of LogQL, Loki's log query language: pick log streams by label, then filter lines, parse JSON or logfmt, and turn logs into metrics (for example, error lines per minute). That is the log-search half of your agent's evidence gathering."
+    }
+   ]
+  },
+  "l5-2": {
+   "start": "Read the troubleshooting chapter first and turn its loop (triage, examine, diagnose, test, treat) into your agent's graph, then make the agent's root-cause write-up follow the example postmortem's headings.",
+   "items": [
+    {
+     "core": true,
+     "title": "Effective Troubleshooting",
+     "url": "https://sre.google/sre-book/effective-troubleshooting/",
+     "by": "Google SRE book (2016)",
+     "type": "article",
+     "length": "~35 min",
+     "level": "intermediate",
+     "why": "Describes troubleshooting as repeated hypothesis testing: look at telemetry and logs, list likely causes, then test them in order of likelihood and risk. It also lists common traps, such as chasing irrelevant symptoms or spurious correlations, that your agent's prompts and evals should guard against."
+    },
+    {
+     "core": true,
+     "title": "Example Postmortem",
+     "url": "https://sre.google/sre-book/example-postmortem/",
+     "by": "Google SRE book (2016)",
+     "type": "article",
+     "length": "~8 min",
+     "level": "beginner",
+     "why": "A complete sample postmortem (a write-up of what went wrong and why) with Summary, Impact, Root Causes, Trigger, Resolution, Detection, Action Items, Lessons Learned and a Timeline. Use these headings as the structured output schema for your agent's incident report."
+    }
+   ]
+  },
+  "l5-3": {
+   "start": "Put the approval step in first, as a LangGraph interrupt that pauses before any action that changes a system, and record every proposal and human decision as an audit entry from day one.",
+   "items": [
+    {
+     "core": true,
+     "title": "Interrupts",
+     "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+     "by": "LangChain (docs)",
+     "type": "docs",
+     "length": "~25 min",
+     "level": "intermediate",
+     "why": "Shows how interrupt() pauses a graph, saves its state with a checkpointer, and resumes with Command, including an approve-or-reject pattern and a review-and-edit pattern. It also warns that a node re-runs on resume, so any side effect before the interrupt must be idempotent (safe to repeat), and covers approvals handled outside the graph."
+    },
+    {
+     "core": true,
+     "title": "Intercept and control agent behavior with hooks",
+     "url": "https://code.claude.com/docs/en/agent-sdk/hooks",
+     "by": "Anthropic (docs)",
+     "type": "docs",
+     "length": "~25 min",
+     "level": "intermediate",
+     "why": "If you build on the Claude Agent SDK, hooks are callbacks that run on events such as PreToolUse (before a tool runs, can block or change it) and PostToolUse (after it returns). The page lists logging tool calls to an audit trail and requiring human approval among their uses, with examples."
+    }
+   ]
+  },
+  "l5-4": {
+   "start": "Write down the SLO your demo service should meet before you build the verify step, so 'recovered' means a measurable signal is back within target for a set window rather than the agent's opinion.",
+   "items": [
+    {
+     "core": true,
+     "title": "Service Level Objectives",
+     "url": "https://sre.google/sre-book/service-level-objectives/",
+     "by": "Google SRE book (2016)",
+     "type": "article",
+     "length": "~25 min",
+     "level": "beginner",
+     "why": "Defines an SLI (service level indicator, a measured number such as error rate or latency), an SLO (the target for that number) and an SLA (a contract with consequences), and how to choose and aggregate them. Its control loop, measure the SLI and compare it with the SLO, is exactly what a recovery check does."
+    },
+    {
+     "core": true,
+     "title": "Alerting rules",
+     "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/",
+     "by": "Prometheus (docs)",
+     "type": "docs",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Explains alert rules with a 'for' duration (pending before firing) and 'keep_firing_for' (stays firing after the condition clears, to avoid false resolutions), and the ALERTS time series you can query to see whether an alert is still active. Useful both to trigger your agent and to confirm an alert has really cleared."
+    }
+   ]
+  },
+  "l5-5": {
+   "start": "Before coding, write a two-page design doc and use the launch checklist's headings to find the gaps; then reuse the same headings for the handover doc, and build the 5-minute demo script around one incident going from alert to approved fix to Slack summary.",
+   "items": [
+    {
+     "core": true,
+     "title": "Launch Coordination Checklist",
+     "url": "https://sre.google/sre-book/launch-checklist/",
+     "by": "Google SRE book (2016)",
+     "type": "article",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Google's original pre-launch checklist, abridged: architecture, capacity, failure behaviour, monitoring, security, change control, external dependencies and rollout planning. A quick way to check your design and handover docs answer the questions an operations team will ask."
+    },
+    {
+     "core": true,
+     "title": "The Evolving SRE Engagement Model",
+     "url": "https://sre.google/sre-book/evolving-sre-engagement-model/",
+     "by": "Google SRE book (2016)",
+     "type": "article",
+     "length": "~30 min",
+     "level": "intermediate",
+     "why": "Describes the Production Readiness Review (PRR), the process Google SRE uses before taking over a service from a development team: engagement, analysis, improvements, training and onboarding. It is a close model for an FDE handing a system over to a customer's on-call team."
+    }
+   ]
+  },
+  "l5-6": {
+   "start": "Start with a Slack incoming webhook (one HTTP POST, no OAuth), send the summary only after the approval step, then add GitHub issue creation as the ticket option behind the same approval.",
+   "items": [
+    {
+     "core": true,
+     "title": "Sending messages using incoming webhooks",
+     "url": "https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/",
+     "by": "Slack (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "beginner",
+     "why": "Walks through creating a Slack app, turning on incoming webhooks and posting JSON to the webhook URL, then adding richer formatting with blocks and replying in a thread. It also notes that webhook messages can't be deleted, and points to chat.postMessage when you need more control."
+    },
+    {
+     "core": true,
+     "title": "REST API endpoints for issues: Create an issue",
+     "url": "https://docs.github.com/en/rest/issues/issues#create-an-issue",
+     "by": "GitHub (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "beginner",
+     "why": "The endpoint for filing a ticket as a GitHub issue: required title, optional body, labels and assignees (silently dropped unless the token's user has push access), the fine-grained token permission it needs (Issues: write), and a warning that creating content too quickly can hit secondary rate limits."
+    }
+   ]
+  },
+  "l6-1": {
+   "start": "Run the Bedrock Quickstart end to end first, so you have one working call before you read about the Converse API.",
+   "items": [
+    {
+     "core": true,
+     "title": "Quickstart (Amazon Bedrock User Guide)",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~20 min hands-on",
+     "level": "beginner",
+     "why": "Gets you from an AWS account to a first inference call with a short-term Bedrock API key. It shows the same request through the Anthropic Messages API, the OpenAI-compatible Responses and Chat Completions APIs, and the Converse and Invoke APIs, and says to use IAM roles or temporary credentials in production."
+    },
+    {
+     "core": true,
+     "title": "Inference using Converse API",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~25 min",
+     "level": "intermediate",
+     "why": "Converse is Bedrock's one request format that works across models, so you can swap models without rewriting code. The page covers messages, system prompts, inference settings, tool use, attaching a guardrail, and streaming with ConverseStream, plus the IAM permissions each call needs."
+    }
+   ]
+  },
+  "l6-2": {
+   "start": "Read the Knowledge Bases page first, comparing each feature with what you hand-built in NexusRAG. Then read AgentCore, because the older Bedrock Agents service is closed to new sign-ups. Bedrock Guardrails are covered under l7-2.",
+   "items": [
+    {
+     "core": true,
+     "title": "Retrieve data and generate AI responses with Amazon Bedrock Knowledge Bases",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Explains Bedrock's managed RAG (retrieval-augmented generation) and its two types. In a Managed Knowledge Base, AWS runs ingestion, embedding, re-ranking and storage. In a customer-managed one, you run your own vector store. It also lists citations, data-source connectors and document-level permission filtering."
+    },
+    {
+     "core": true,
+     "title": "Overview - Amazon Bedrock AgentCore",
+     "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "AWS's platform for deploying and operating agents built with any framework (LangGraph, the OpenAI Agents SDK, Strands and others). It describes the modular services: Runtime, Memory, Gateway (turns APIs and Lambda functions into MCP tools), Identity, Code Interpreter, Browser and Observability."
+    }
+   ]
+  },
+  "l6-3": {
+   "start": "Read the IAM best practices first, because every later service (S3, ECR, ECS, Lambda) depends on roles and least-privilege policies. Then build the Lambda tutorial. ECR and ECS are practised hands-on in l6-5.",
+   "items": [
+    {
+     "core": true,
+     "title": "Security best practices in IAM",
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~15 min",
+     "level": "beginner",
+     "why": "AWS's own checklist for IAM (Identity and Access Management). It covers using temporary credentials and roles for workloads, MFA, protecting the root user, least-privilege permissions, using IAM Access Analyzer to generate and validate policies, and removing unused access."
+    },
+    {
+     "core": true,
+     "title": "Create your first Lambda function",
+     "url": "https://docs.aws.amazon.com/lambda/latest/dg/getting-started.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~20 min hands-on",
+     "level": "beginner",
+     "why": "A console tutorial in which you write a small Python function, pass it a JSON event, invoke it and read its logs in CloudWatch Logs. It teaches the Lambda event object and where a function's logs go."
+    }
+   ]
+  },
+  "l6-4": {
+   "start": "Start with Bedrock's CloudWatch metrics so you know which numbers to put on a dashboard (latency, tokens, throttles). Then use the cost-optimization principles to decide what to alarm on.",
+   "items": [
+    {
+     "core": true,
+     "title": "Monitor bedrock-runtime inference using CloudWatch metrics",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-runtime-metrics.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Lists the metrics Bedrock publishes to CloudWatch: invocations, latency, time to first token, client and server errors, throttles, input and output tokens, and prompt-cache reads and writes. It also explains why throttling is based on input tokens plus max_tokens."
+    },
+    {
+     "core": true,
+     "title": "Cost optimization - Generative AI Lens (AWS Well-Architected)",
+     "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/cost-optimization.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~5 min, plus the linked focus areas",
+     "level": "intermediate",
+     "why": "AWS's best-practice principles for keeping generative AI costs down: pick the smallest model that meets the need, control prompt and response length and vector size, and set stopping conditions so agent workflows can't run away. It links to focus areas on pricing models, prompts, vector stores and agents."
+    }
+   ]
+  },
+  "l6-5": {
+   "start": "Push your NexusRAG API image to ECR first, then deploy it with ECS Express Mode. Express Mode is AWS's recommended path now that App Runner is closed to new customers.",
+   "items": [
+    {
+     "core": true,
+     "title": "Moving an image through its lifecycle in Amazon ECR",
+     "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/getting-started-cli.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~20 min hands-on",
+     "level": "beginner",
+     "why": "Step-by-step guide to building a Docker image, creating a private ECR (Elastic Container Registry) repository, authenticating Docker to it, and pushing and pulling the image with the AWS CLI. It ends by showing how to delete the image and repository."
+    },
+    {
+     "core": true,
+     "title": "Amazon ECS Express Mode",
+     "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-overview.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~5 min, then the linked walkthrough",
+     "level": "intermediate",
+     "why": "From a container image and two IAM roles, Express Mode sets up a Fargate service with an HTTPS URL, load balancer, auto scaling, monitoring and networking. The page says there is no extra charge beyond the underlying resources and links to console and CLI walkthroughs. It suits a stateless API such as the FastAPI service; plan the Celery worker and databases separately."
+    }
+   ]
+  },
+  "l6-6": {
+   "start": "Read the Shared Responsibility Model first to frame which parts the customer owns. Then use the Data retention page to state exactly what Bedrock keeps, and turn both into the data-flow, IAM, logging and PII sections of your note.",
+   "items": [
+    {
+     "core": true,
+     "title": "Shared Responsibility Model",
+     "url": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+     "by": "AWS",
+     "type": "article",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Explains the split between AWS's \"security of the cloud\" (hardware, network, facilities) and the customer's \"security in the cloud\" (data, IAM, configuration). It also explains how the customer's share changes with the type of service."
+    },
+    {
+     "core": true,
+     "title": "Data retention (Amazon Bedrock User Guide)",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~15 min",
+     "level": "intermediate",
+     "why": "Describes the per-Region, per-account or per-project retention modes for prompts and outputs: none (zero data retention), default, and aws_review. It says Bedrock does not share your content with model providers in any current mode, and that some models only work if you allow retention."
+    }
+   ]
+  },
+  "l7-1": {
+   "start": "Read the Ragas metrics overview to choose end-to-end versus component metrics for NexusRAG, then add the agent metrics before you evaluate the Research Agent.",
+   "items": [
+    {
+     "core": true,
+     "title": "Overview of Metrics (Ragas)",
+     "url": "https://docs.ragas.io/en/stable/concepts/metrics/overview/",
+     "by": "Ragas (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Explains why metrics matter and the difference between end-to-end metrics (judging the final answer) and component-level metrics (retriever, generator). It also covers LLM-based versus non-LLM metrics and how to choose metrics for your application."
+    },
+    {
+     "core": true,
+     "title": "Agentic or Tool use (Ragas metrics)",
+     "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/agents/",
+     "by": "Ragas (docs)",
+     "type": "docs",
+     "length": "~15 min",
+     "level": "intermediate",
+     "why": "Defines agent metrics with formulas and Python examples: topic adherence (staying on allowed topics), tool call accuracy, tool call F1, and agent goal accuracy (whether the agent achieved what the user asked)."
+    }
+   ]
+  },
+  "l7-2": {
+   "start": "Read OWASP LLM08 first, because tenant data leaking through a shared vector store is the risk a multi-tenant RAG customer will ask about. Then map each mitigation to a Bedrock Guardrails filter.",
+   "items": [
+    {
+     "core": true,
+     "title": "LLM08:2025 Vector and Embedding Weaknesses",
+     "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+     "by": "OWASP GenAI Security Project",
+     "type": "article",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "OWASP's entry on RAG-specific risks: cross-tenant leakage in a shared vector database, embedding inversion, and data poisoning (for example hidden instructions in a résumé). It recommends permission-aware vector stores, strict per-tenant partitioning, validating sources and keeping immutable retrieval logs."
+    },
+    {
+     "core": true,
+     "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Overview of Bedrock Guardrails filters: content filters (including a Prompt Attack category), denied topics, word filters, sensitive-information filters that block or mask PII, contextual grounding checks for RAG answers, and Automated Reasoning checks. It also covers the Classic and Standard tiers."
+    }
+   ]
+  },
+  "l7-3": {
+   "start": "Write and run a small k6 smoke test against your deployed API first. Then read the cascading-failures chapter before you push to stress levels, so you know what timeouts, retries and load shedding should look like.",
+   "items": [
+    {
+     "core": true,
+     "title": "Write your first test (Grafana k6)",
+     "url": "https://grafana.com/docs/k6/latest/get-started/write-your-first-test/",
+     "by": "Grafana Labs (docs)",
+     "type": "docs",
+     "length": "~15 min hands-on",
+     "level": "beginner",
+     "why": "Walks through a first k6 load-test script: making requests, adding checks and configuring virtual users and duration. k6 scripts are written in JavaScript or TypeScript, so expect a little JS; the page points to k6 Studio for generating tests without code."
+    },
+    {
+     "core": true,
+     "title": "Addressing Cascading Failures (Site Reliability Engineering, ch. 22)",
+     "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+     "by": "Mike Ulrich, Google SRE book (2016)",
+     "type": "article",
+     "length": "~45 min",
+     "level": "intermediate",
+     "why": "Explains how one overloaded component can take down the rest, and the defences against it: load shedding, retries with backoff and jitter, retry budgets, deadlines and limiting queues. These apply directly when an LLM provider starts throttling you."
+    }
+   ]
+  },
+  "l7-4": {
+   "start": "Read Anthropic's research-system write-up before you design anything, then use the tools article while you build the search and fetch tools.",
+   "items": [
+    {
+     "core": true,
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/research/multi-agent-research-system",
+     "by": "Anthropic (2025)",
+     "type": "article",
+     "length": "~20 min",
+     "level": "intermediate",
+     "why": "How Anthropic built Claude's Research feature: a lead agent plans and starts parallel subagents with their own context windows. It covers when multi-agent designs pay off and what they cost (Anthropic measured about 15 times the tokens of a chat), prompting the orchestrator, evaluating agents, and production problems: stateful agents whose errors compound, debugging and deployment."
+    },
+    {
+     "core": true,
+     "title": "Writing effective tools for AI agents",
+     "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+     "by": "Anthropic (2025)",
+     "type": "article",
+     "length": "~15 min",
+     "level": "intermediate",
+     "why": "Practical guidance on designing agent tools and MCP servers: prototype tools and evaluate them with an agent, choose which tools to build, namespace them, return meaningful and token-efficient results, and write clear tool descriptions."
+    }
+   ]
+  },
+  "l7-5": {
+   "start": "Read the official exam guide first and map each of its five domains to what you have built. Then follow the four-step prep plan on the certification page, starting with the free Official Practice Question Set.",
+   "items": [
+    {
+     "core": true,
+     "title": "AWS Certified Generative AI Developer - Professional (AIP-C01) exam guide",
+     "url": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+     "by": "AWS (docs)",
+     "type": "docs",
+     "length": "~15 min",
+     "level": "intermediate",
+     "why": "The official exam guide for AIP-C01. It lists the five content domains and their weights (FM integration and data 31%, implementation 26%, safety and governance 20%, efficiency and optimization 12%, testing and troubleshooting 11%), question types, scoring (65 scored and 10 unscored questions, pass mark 750 of 1,000), and in-scope services."
+    },
+    {
+     "core": true,
+     "title": "AWS Certified Generative AI Developer - Professional (certification page)",
+     "url": "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/",
+     "by": "AWS",
+     "type": "docs",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "The official exam page: 180 minutes, 75 questions, 300 USD, taken at a Pearson VUE centre or online. It sets out a four-step prep plan on AWS Skill Builder: the Official Practice Question Set, the Official Pretest, Builder Labs and the Official Practice Exam."
+    }
+   ]
+  },
+  "l7-6": {
+   "start": "Draft the design doc before writing code, using a dynamic diagram for the agent's runtime flow. When the agent works, use Google's launch checklist as the skeleton for the handover doc.",
+   "items": [
+    {
+     "core": true,
+     "title": "Dynamic diagram (C4 model)",
+     "url": "https://c4model.com/diagrams/dynamic",
+     "by": "Simon Brown, C4 model",
+     "type": "docs",
+     "length": "~3 min",
+     "level": "beginner",
+     "why": "Shows how to draw the runtime collaboration for one use case, in a numbered-collaboration or sequence style. That suits a lead-agent, subagent and tool flow, which a static container diagram can't show."
+    }
+   ]
+  },
+  "l8-1": {
+   "start": "Rewrite each project's README against GitHub's checklist (what, why, how to start, where to get help), then pin the three portfolio repos so they are the first thing a recruiter sees.",
+   "items": [
+    {
+     "core": true,
+     "title": "About the repository README file",
+     "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+     "by": "GitHub (docs)",
+     "type": "docs",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Covers what a README should say (what the project does, why it is useful, how to start, where to get help, who maintains it), where GitHub looks for it, the automatic table of contents, and using relative links so they still work in clones."
+    },
+    {
+     "core": true,
+     "title": "Pinning items to your profile",
+     "url": "https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile",
+     "by": "GitHub (docs)",
+     "type": "docs",
+     "length": "~2 min",
+     "level": "beginner",
+     "why": "How to pin up to six repositories and gists to your GitHub profile, and reorder them, so visitors see your best work first."
+    }
+   ]
+  },
+  "l8-2": {
+   "start": "Put a Mermaid architecture diagram in each README first, because it renders on GitHub and stays in sync with the code. Then record the screenshot, GIF or short video of each project working.",
+   "items": [
+    {
+     "core": true,
+     "title": "Creating diagrams (GitHub Docs)",
+     "url": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams",
+     "by": "GitHub (docs)",
+     "type": "docs",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Shows how to write Mermaid diagrams (flow charts, sequence diagrams and more) in a fenced code block that GitHub renders in READMEs, issues and pull requests, and how to check which Mermaid version GitHub supports."
+    },
+    {
+     "core": true,
+     "title": "What to blog about",
+     "url": "https://simonwillison.net/2022/Nov/6/what-to-blog-about/",
+     "by": "Simon Willison (2022)",
+     "type": "article",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Argues that writing about each project should be part of \"done\". It recommends a screenshot, an animated GIF or a video, because projects decay and visual proof of the project working outlasts the code."
+    }
+   ]
+  },
+  "l8-3": {
+   "start": "Before publishing any number, set up each benchmark run as a Ragas experiment that records the model, settings and dataset. Then report each score with its standard error, not as a single number.",
+   "items": [
+    {
+     "core": true,
+     "title": "A statistical approach to model evaluations",
+     "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals",
+     "by": "Anthropic (2024)",
+     "type": "article",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Recommends reporting the standard error of the mean and a 95% confidence interval with every eval score. It also covers clustering standard errors for related questions, reducing variance by resampling answers, comparing two systems with paired differences, and power analysis, so readers can tell real improvements from luck."
+    },
+    {
+     "core": true,
+     "title": "Experimentation (Ragas)",
+     "url": "https://docs.ragas.io/en/stable/concepts/experimentation/",
+     "by": "Ragas (docs)",
+     "type": "docs",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Explains how to structure an eval run as an experiment: change one thing at a time, store results systematically, and record metadata such as model version and parameters, using Ragas's @experiment decorator. This is what makes a published benchmark re-runnable."
+    }
+   ]
+  },
+  "l8-4": {
+   "start": "Read Chip Huyen's platform post with your three projects open, and practise explaining how each component maps to something you built. Then use the pitfalls post for the \"what would you do differently\" questions.",
+   "items": [
+    {
+     "core": true,
+     "title": "Building A Generative AI Platform",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "by": "Chip Huyen (2024)",
+     "type": "article",
+     "length": "~40 min",
+     "level": "intermediate",
+     "why": "Builds a generative AI system design up from a bare model call: context and RAG, input and output guardrails, model router and gateway, caching, complex logic and write actions, then observability and orchestration. It is a ready-made structure for AI system design interviews."
+    },
+    {
+     "core": true,
+     "title": "Common pitfalls when building generative AI applications",
+     "url": "https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html",
+     "by": "Chip Huyen (2025)",
+     "type": "article",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Six mistakes seen in real AI products, with examples: using generative AI where it isn't needed, mistaking a bad product for bad AI, starting too complex, over-trusting early success, skipping human evaluation, and crowdsourcing use cases. It gives you material for judgement and trade-off questions."
+    }
+   ]
+  },
+  "l8-5": {
+   "start": "Read the sourcing chapter first and put referrals and outreach ahead of cold applications. Check each company's own rules on using AI in applications; Anthropic's is one published example.",
+   "items": [
+    {
+     "core": true,
+     "title": "2.1.2 How companies source candidates (Machine Learning Interviews Book)",
+     "url": "https://huyenchip.com/ml-interviews-book/contents/2.1.2-how-companies-source-candidates.html",
+     "by": "Chip Huyen (Machine Learning Interviews Book)",
+     "type": "article",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Uses recruiting data and hiring managers' quotes to show that referrals are by far the most effective way to get hired, and that most online applications are screened out early. Written before the generative AI hiring wave and its statistics are older, but the advice on where to focus is still relevant."
+    },
+    {
+     "core": true,
+     "title": "Guidance on Candidates' AI Usage",
+     "url": "https://www.anthropic.com/candidate-ai-guidance",
+     "by": "Anthropic (updated 2025)",
+     "type": "article",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Anthropic's published rules for using AI when applying and interviewing: write your first draft yourself and use Claude to refine it, prepare for interviews with AI, and don't use AI in take-homes or live interviews unless allowed. It is a concrete example of how one AI employer expects candidates to use these tools."
+    }
+   ]
+  },
   "l1-2": {
    "start": "Watch the 3Blue1Brown 'explained briefly' video, then read the OpenAI tokens article (it links an interactive Tokenizer you can try). For how a transformer works inside, watch 3Blue1Brown chapters 5 and 6 and play with the Transformer Explainer; read Prefill vs decode for inference. Then do the LLM settings lab. The Karpathy talk ties it all together when you have an hour.",
    "items": [

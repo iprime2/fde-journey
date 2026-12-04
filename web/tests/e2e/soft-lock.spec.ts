@@ -233,26 +233,11 @@ test.describe("soft lock on task ticks", () => {
     await clear(page, task);
   });
 
-  test("a task without core resources never asks and shows no hint", async ({ page }, testInfo) => {
-    // Phase 5 tasks have no learning resources at all.
-    const task = forProject<Task>(
-      testInfo,
-      { id: "l5-1", title: "Prometheus and log integrations", resources: 0, core: [] },
-      { id: "l5-2", title: "Incident investigation and root-cause analysis", resources: 0, core: [] },
-    );
+  test("a task without core resources never asks and shows no hint", async ({ page }) => {
+    // Every roadmap task now has core picks except l1-1, which states.spec expects to stay unticked,
+    // so this checks l1-1 without ticking it. The "never asks" rule for a task with no core
+    // resources is covered in tests/unit/core-lock.test.ts (askBeforeDone with total 0).
     await gotoReady(page, "/roadmap");
-    await clear(page, task);
-    const tick = taskTick(page, task);
-    await expect(hintOf(page, task)).toHaveCount(0);
-    await tick.click();
-    await expect(tick).toBeChecked();
-    await expect(dialog(page)).toHaveCount(0);
-    await reload(page);
-    await expect(tick).toBeChecked();
-    await tick.click();
-    await expect(tick).not.toBeChecked();
-    await expect(dialog(page)).toHaveCount(0);
-    await page.waitForLoadState("networkidle");
 
     // l1-1 has learning resources but none is core: no hint, no description (not ticked here).
     await expect(hintOf(page, { id: "l1-1" })).toHaveCount(0);
