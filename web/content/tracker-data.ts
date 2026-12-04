@@ -2105,6 +2105,14 @@ export const trackerContent = {
    "url": "https://arxiv.org/abs/2106.09685",
    "by": "Hu et al. (2021)",
    "why": "How fine-tuning became cheap. Helps you answer the \"RAG or fine-tuning?\" question customers ask."
+  },
+  {
+   "week": "2026-11-30",
+   "core": false,
+   "title": "Prefill vs. Decode Bottlenecks: SRAM-Frequency Tradeoffs and the Memory-Bandwidth Ceiling",
+   "url": "https://arxiv.org/abs/2512.22066",
+   "by": "Atmer, Yao, Voigt and Kaxiras (2025)",
+   "why": "A hardware paper, so read the abstract and conclusion only. Its useful idea for you: prefill is limited by compute, but decode is limited by memory bandwidth, so a faster chip speeds up reading the prompt yet barely speeds up writing the answer. Pairs with the Prefill vs decode resource in l1-2."
   }
  ],
  "books": [

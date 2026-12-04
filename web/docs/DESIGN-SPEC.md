@@ -1593,7 +1593,7 @@ Questions 1 to 3 were settled by the lead on 2026-11-26, during the M5a build:
 
 ## Later (not M1 to M3)
 
-**M6 Job applications (sketch only; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
+**M8 Job applications (sketch only; renumbered from M6 on 2026-12-04; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
 - Route `/applications`. Desktop: sidebar item after Career with an "active" count. Phone: first row of the More sheet.
 - Fields: company (required, up to 100 characters), role (required, up to 100), posting link (`https` only), source (select: Company site, Job board, Referral, Recruiter, Other), location (free text, for example "Remote"), status (select, below), applied on (date), next step (up to 120 characters), next step due (date), notes (long text). Created and updated dates are automatic. No fields for other people's contact details (names, emails, phone numbers).
 - Statuses and chips: Saved (neutral), Applied, Screening, Interviewing (ok), Offer (now), Rejected, Withdrawn (neutral, row text `muted`). Next step due before today: warn chip "Overdue".
