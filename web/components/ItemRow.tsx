@@ -2,13 +2,13 @@
 // Server Component. The row element, the tick box and the note controls are small client parts;
 // the title's done style follows the tick box in CSS (.item-row in globals.css), so an optimistic
 // tick restyles the title at once.
-import type { RowModel } from "@/lib/views";
+import { type RowModel, resourceTicks } from "@/lib/views";
 import { cn } from "./cn";
 import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
 import { RowShell } from "./row/RowShell";
 import { TickBox, TickError } from "./row/TickBox";
-import { Count, ExternalLink, StatusChip } from "./ui";
+import { ExternalLink, StatusChip } from "./ui";
 
 export function ItemRow({
   row,
@@ -70,14 +70,7 @@ export function ItemRow({
         readOnly={readOnly}
       />
       {row.resources && (
-        <ResourceList
-          taskId={row.id}
-          summary={
-            <>
-              Learning resources <Count done={row.resources.done} total={row.resources.rows.length} className="font-medium" />
-            </>
-          }
-        >
+        <ResourceList taskId={row.id} resources={resourceTicks(row.resources)}>
           {row.resources.start && (
             <p className="type-small mt-1 mb-2 max-w-[34em] text-muted">
               <b className="font-semibold text-ink">Start here:</b> {row.resources.start}

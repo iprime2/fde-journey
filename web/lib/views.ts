@@ -41,7 +41,9 @@ export interface RowModel {
   /** Hint in the empty note field (the tracker's wording for each kind of item). */
   notePlaceholder: string;
   resources?: ResourceGroupModel;
-  /** Chips after the meta and why lines (Courses & badges: Badge, then the phase). */
+  /** A learning resource marked core in the content (it shows CORE_CHIP). */
+  core?: boolean;
+  /** Chips after the meta and why lines (Courses & badges: Badge, then the phase; resources: Core). */
   chips?: ChipState[];
   /** What the page's tag filter matches (lib/filter.ts). */
   tags?: string[];
@@ -103,6 +105,53 @@ function row(
 
 const doneIn = (rows: readonly RowModel[]) => rows.filter((r) => r.done).length;
 
+/** One learning resource as the resource list's counts and bar track it. */
+export interface ResourceTick {
+  id: string;
+  done: boolean;
+  /** Marked core in the content: counted in the list's core count too. */
+  core: boolean;
+}
+
+/** The task's resources for its counts and bar: saved state from the server, in list order. */
+export const resourceTicks = (group: ResourceGroupModel): ResourceTick[] =>
+  group.rows.map((r) => ({ id: r.id, done: r.done, core: r.core === true }));
+
+/**
+ * The list with one resource ticked or unticked (the optimistic change while its save runs). An id
+ * that isn't in the list changes nothing: a task's own tick never reaches its resources' progress.
+ */
+export function withResourceTick(list: readonly ResourceTick[], change: { id: string; done: boolean }): ResourceTick[] {
+  if (!list.some((r) => r.id === change.id)) return [...list];
+  return list.map((r) => (r.id === change.id ? { ...r, done: change.done } : r));
+}
+
+export interface ResourceProgress {
+  done: number;
+  total: number;
+  /** The bar's fill, for all resources (core or not). */
+  percent: number;
+  /** Core resources done and in all; `coreTotal` 0 means the list shows no core count. */
+  coreDone: number;
+  coreTotal: number;
+}
+
+/**
+ * Done, total and the bar's fill for a task's resources, plus the core count. The fill is not
+ * rounded, so the bar is full only when every resource is done; no resources gives 0.
+ */
+export function resourceProgress(list: readonly ResourceTick[]): ResourceProgress {
+  const done = list.filter((r) => r.done).length;
+  const core = list.filter((r) => r.core);
+  return {
+    done,
+    total: list.length,
+    percent: list.length > 0 ? (done / list.length) * 100 : 0,
+    coreDone: core.filter((r) => r.done).length,
+    coreTotal: core.length,
+  };
+}
+
 export const TYPE_LABEL: Record<Resource["type"], string> = {
   video: "Video",
   article: "Article",
@@ -117,6 +166,9 @@ export function resourceMeta(r: Resource): string {
   return [r.by, TYPE_LABEL[r.type] ?? r.type, r.length, level].filter(Boolean).join(" · ");
 }
 
+/** A learning resource that is essential for its task: an attribute, so an outlined tag (v0.8.2). */
+export const CORE_CHIP: ChipState = { label: "Core", variant: "tag" };
+
 export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string): CardModel[] {
   return c.phases.map((phase) => {
     const rows = phase.tasks.map(([title, tag], j) => {
@@ -130,6 +182,8 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
           meta: resourceMeta(r),
           why: r.why,
           notePlaceholder: NOTE_PLACEHOLDERS.resource,
+          // The chip is searchable too, as on Courses & badges.
+          ...(r.core ? { core: true, chips: [CORE_CHIP], searchExtra: CORE_CHIP.label } : {}),
         }),
       );
       return row(progress, id, {

@@ -268,7 +268,7 @@ test.describe("navigation to Courses", () => {
     for (const b of boxes) rows.set(Math.round(b.y), [...(rows.get(Math.round(b.y)) ?? []), Math.round(b.x + b.width)]);
     for (const ends of rows.values()) expect(Math.max(...ends)).toBe(right);
     // The bars of the tiles in one row share a line, even when a label wraps.
-    const bars = await Promise.all(Array.from({ length: 7 }, (_, i) => boxOf(tiles.nth(i).locator("div.bg-sunk"))));
+    const bars = await Promise.all(Array.from({ length: 7 }, (_, i) => boxOf(tiles.nth(i).locator(".bg-sunk"))));
     const barRows = new Map<number, Set<number>>();
     boxes.forEach((b, i) => barRows.set(Math.round(b.y), (barRows.get(Math.round(b.y)) ?? new Set()).add(Math.round(bars[i].y))));
     for (const ys of barRows.values()) expect(ys.size).toBe(1);

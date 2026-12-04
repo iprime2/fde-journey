@@ -884,6 +884,7 @@ export const trackerContent = {
    "start": "Watch the short AssemblyAI explainer, then do Qdrant Beginner Course Module 1 and the Semantic Search 101 hands-on tutorial.",
    "items": [
     {
+     "core": true,
      "title": "Vector Databases simply explained! (Embeddings & Indexes)",
      "url": "https://www.youtube.com/watch?v=dN0lsF2cvm4",
      "by": "AssemblyAI (2023)",
@@ -902,6 +903,7 @@ export const trackerContent = {
      "why": "Plain-English answer to why vector databases exist: embeddings, indexes, metadata filtering. Vendor-written, but the concepts are general."
     },
     {
+     "core": true,
      "title": "Qdrant Beginner Course, Module 1: Let's Understand Search",
      "url": "https://qdrant.tech/course/beginners/module-1/",
      "by": "Qdrant",
@@ -920,6 +922,7 @@ export const trackerContent = {
      "why": "Hands-on: embed text, store it in a local Qdrant, run your first similarity query in Python."
     },
     {
+     "core": true,
      "title": "Points, Vectors and Payloads (Qdrant Essentials, Day 1)",
      "url": "https://qdrant.tech/course/essentials/day-1/embedding-models/",
      "by": "Qdrant",
@@ -943,6 +946,7 @@ export const trackerContent = {
      "why": "Preview first (not verified): beginner-labelled walkthrough of three simple chunking techniques."
     },
     {
+     "core": true,
      "title": "Chunking Strategies (Qdrant Beginner Course, Module 2)",
      "url": "https://qdrant.tech/course/beginners/module-2/chunking-strategies/",
      "by": "Qdrant",
@@ -961,6 +965,7 @@ export const trackerContent = {
      "why": "Fixed-size, recursive, document-structure, semantic and contextual chunking, and how to choose between them."
     },
     {
+     "core": true,
      "title": "Docling: turn complex documents into structured data",
      "url": "https://docling.ai/",
      "by": "Docling (open source, IBM-originated)",
@@ -970,6 +975,7 @@ export const trackerContent = {
      "why": "Convert PDFs to Markdown in a few lines, then chunk; chunks keep section headings as metadata."
     },
     {
+     "core": true,
      "title": "Filtering: Works with Any Retrieval Method (Qdrant Beginner Course, Module 3)",
      "url": "https://qdrant.tech/course/beginners/module-3/filtering/",
      "by": "Qdrant",
@@ -1002,6 +1008,7 @@ export const trackerContent = {
      "why": "Dense vectors (meaning) versus sparse vectors (exact terms, BM25) in beginner language."
     },
     {
+     "core": true,
      "title": "Hybrid Search: Dense and Sparse (Qdrant Beginner Course, Module 3)",
      "url": "https://qdrant.tech/course/beginners/module-3/hybrid-search/",
      "by": "Qdrant",
@@ -1011,6 +1018,7 @@ export const trackerContent = {
      "why": "Running dense and sparse retrieval in one request and merging the ranked lists."
     },
     {
+     "core": true,
      "title": "Setting Up Hybrid Search in Qdrant (Qdrant Beginner Course, Module 3)",
      "url": "https://qdrant.tech/course/beginners/module-3/hybrid-search-in-qdrant/",
      "by": "Qdrant",
@@ -1020,6 +1028,7 @@ export const trackerContent = {
      "why": "Both vector types on one point, plus sub-queries and fusion, with code."
     },
     {
+     "core": true,
      "title": "Build a Hybrid Search API",
      "url": "https://qdrant.tech/documentation/beginner-tutorials/hybrid-search-fastembed/",
      "by": "Qdrant",
@@ -1043,6 +1052,7 @@ export const trackerContent = {
      "why": "Preview first (not verified): short explainer of why vector search is followed by a reranker."
     },
     {
+     "core": true,
      "title": "Rerankers and Two-Stage Retrieval",
      "url": "https://www.pinecone.io/learn/series/rag/rerankers/",
      "by": "Pinecone",
@@ -1061,6 +1071,7 @@ export const trackerContent = {
      "why": "Defines recall@k, MRR and NDCG and when to use each, with a code example."
     },
     {
+     "core": true,
      "title": "RAG triad of metrics (lesson in 'Building and Evaluating Advanced RAG')",
      "url": "https://learn.deeplearning.ai/courses/building-evaluating-advanced-rag/lesson/lawtd/rag-triad-of-metrics",
      "by": "DeepLearning.AI (2025)",
@@ -1070,6 +1081,7 @@ export const trackerContent = {
      "why": "Context relevance, groundedness and answer relevance: a beginner-friendly frame for answer-quality metrics. The whole course is about 2 h."
     },
     {
+     "core": true,
      "title": "Faithfulness (Ragas docs)",
      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
      "by": "Ragas",
@@ -1111,6 +1123,7 @@ export const trackerContent = {
      "why": "PDF in, answers out, wrapped in a FastAPI endpoint. Uses FAISS and OpenAI; the code may be outdated."
     },
     {
+     "core": true,
      "title": "Building a RAG System with LangChain and FastAPI: From Development to Production",
      "url": "https://www.datacamp.com/tutorial/building-a-rag-system-with-langchain-and-fastapi",
      "by": "DataCamp (2025)",
@@ -1143,6 +1156,7 @@ export const trackerContent = {
      "why": "One-pager layout: problem, success metrics, constraints, deliverables, out-of-scope. Conceptual, so the age does not matter."
     },
     {
+     "core": true,
      "title": "Define your success criteria",
      "url": "https://platform.claude.com/docs/en/test-and-evaluate/define-success",
      "by": "Anthropic (Claude API docs)",
@@ -1161,6 +1175,7 @@ export const trackerContent = {
      "why": "Plain rules for customer conversations: ask about past behaviour, not opinions, and listen. Good prep for the mock call."
     },
     {
+     "core": true,
      "title": "FDE engagement lifecycle (PostHog Handbook)",
      "url": "https://posthog.com/handbook/forward-deployed-engineering/fde-engagement-lifecycle",
      "by": "PostHog Handbook",
@@ -1184,6 +1199,7 @@ export const trackerContent = {
    "start": "Start with Hamel Husain's short minimum-viable-evaluation entry, then his common-mistakes video, before you write any questions.",
    "items": [
     {
+     "core": true,
      "title": "Q: What's a minimum viable evaluation setup?",
      "url": "https://hamel.dev/blog/posts/evals-faq/whats-a-minimum-viable-evaluation-setup.html",
      "by": "Hamel Husain (hamel.dev)",
@@ -1211,6 +1227,7 @@ export const trackerContent = {
      "why": "Set a dataset goal, design the item fields and metadata, and pick a sensible size."
     },
     {
+     "core": true,
      "title": "Golden dataset evaluation: build and maintain LLM test sets",
      "url": "https://langfuse.com/resources/engineering/golden-dataset-evaluation",
      "by": "Langfuse",
@@ -1234,6 +1251,7 @@ export const trackerContent = {
    "start": "Open the Langfuse and Ragas beginner webinar to see how the pieces fit, then follow the Langfuse tracing quickstart before touching Ragas.",
    "items": [
     {
+     "core": true,
      "title": "Beginner's Guide to RAG Evaluation with Langfuse and Ragas",
      "url": "https://langfuse.com/guides/videos/beginners-guide-to-rag-evaluation",
      "by": "Tom Yeh (CU Boulder), hosted by Langfuse",
@@ -1243,6 +1261,7 @@ export const trackerContent = {
      "why": "Beginner webinar: retriever, augmentation and generator, tracing a request end to end, and how Ragas metrics fit."
     },
     {
+     "core": true,
      "title": "Get Started with LLM Tracing",
      "url": "https://langfuse.com/docs/observability/get-started",
      "by": "Langfuse official docs",
@@ -1277,6 +1296,206 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Combines both tools: Ragas faithfulness, answer relevancy and context precision scored on Langfuse traces."
+    }
+   ]
+  },
+  "l3-1": {
+   "start": "Read Bigger Applications first, because it sets the folder layout every later task builds on. Then add the upload endpoint with Request Files.",
+   "items": [
+    {
+     "core": true,
+     "title": "Bigger Applications - Multiple Files",
+     "url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+     "by": "FastAPI (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Shows how to split a FastAPI app across files with APIRouter (a mini-app that groups related endpoints), shared dependencies, and prefixes and tags. Use it to give NexusRAG a clean layout, for example separate routers for ingestion and for questions."
+    },
+    {
+     "core": true,
+     "title": "Request Files",
+     "url": "https://fastapi.tiangolo.com/tutorial/request-files/",
+     "by": "FastAPI (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Covers receiving uploaded files with File and UploadFile, what form data is, optional uploads and multiple file uploads. This is the front door of your ingestion API."
+    }
+   ]
+  },
+  "l3-2": {
+   "start": "Follow the TestDriven.io tutorial end to end to get FastAPI, Redis and a Celery worker running together. Then use the Celery Tasks guide to add retries and make ingestion safe to run twice.",
+   "items": [
+    {
+     "core": true,
+     "title": "Asynchronous Tasks with FastAPI and Celery",
+     "url": "https://testdriven.io/blog/fastapi-and-celery/",
+     "by": "Michael Herman, TestDriven.io (updated 2023)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Step by step: add Celery to a FastAPI app with Redis as the broker (the queue that holds jobs), run FastAPI, Redis and the worker with Docker Compose, check task status, monitor with Flower, and write unit and integration tests. Last updated April 2023, so check package versions against the current docs."
+    },
+    {
+     "core": true,
+     "title": "Tasks",
+     "url": "https://docs.celeryq.dev/en/stable/userguide/tasks.html",
+     "by": "Celery (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "The official guide to writing tasks: retrying, including automatic retry for known exceptions, task states and result backends, and best practices. It explains idempotent tasks (safe to run twice) and the acks_late option, which matter when a worker crashes halfway through a document."
+    }
+   ]
+  },
+  "l3-3": {
+   "start": "Set up the Postgres metadata tables with the FastAPI SQL guide first. Then read Qdrant's Payload page to decide which Postgres ids you store on each vector.",
+   "items": [
+    {
+     "core": true,
+     "title": "SQL (Relational) Databases",
+     "url": "https://fastapi.tiangolo.com/tutorial/sql-databases/",
+     "by": "FastAPI (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Builds a FastAPI app on SQLModel (a library that combines SQLAlchemy and Pydantic): models, an engine, a session dependency, creating tables, and separate table and public models. It is the pattern for your documents and chunks tables in PostgreSQL."
+    },
+    {
+     "core": true,
+     "title": "Payload",
+     "url": "https://qdrant.tech/documentation/manage-data/payload/",
+     "by": "Qdrant (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "A payload is the extra data stored next to each vector. The page covers payload types, setting and updating payloads, payload indexing and facet counts. Storing your Postgres document and chunk ids here is how the two stores stay linked."
+    }
+   ]
+  },
+  "l3-4": {
+   "start": "Read the Search results page first: it shows how to pass your retrieved Qdrant chunks to Claude so the answer cites them. Then add streaming.",
+   "items": [
+    {
+     "core": true,
+     "title": "Search results",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/search-results",
+     "by": "Anthropic (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Shows how to send your own retrieved chunks as search_result blocks, either in a tool result or straight in the user message, each with a source, title and text. With citations turned on (they are off by default), Claude's answer points back to the exact chunk it used, so you can show sources next to each claim."
+    },
+    {
+     "core": true,
+     "title": "Streaming messages",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+     "by": "Anthropic (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Explains streaming with server-sent events (SSE: the server pushes small pieces of the answer as they are ready), the event types and delta types, the Python SDK helpers, and how to recover from errors mid-stream. Read it before you stream cited answers to the browser."
+    }
+   ]
+  },
+  "l3-5": {
+   "start": "Write the tests first with FastAPI's TestClient, then draw one C4 container diagram of NexusRAG for the README.",
+   "items": [
+    {
+     "core": true,
+     "title": "Testing",
+     "url": "https://fastapi.tiangolo.com/tutorial/testing/",
+     "by": "FastAPI (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Shows how to test a FastAPI app with TestClient and pytest, how to keep tests in a separate file, and an extended example. Start with tests for the upload and question endpoints."
+    },
+    {
+     "core": true,
+     "title": "Container diagram",
+     "url": "https://c4model.com/diagrams/container",
+     "by": "Simon Brown, C4 model (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "In C4, a container is an application or a data store. A container diagram shows those parts, the main technology choices and how they talk to each other. For NexusRAG that means the API, the Celery worker, Redis, PostgreSQL, Qdrant and the LLM."
+    }
+   ]
+  },
+  "l3-6": {
+   "start": "Skim the continuous-evaluation and Q&A-over-docs parts of OpenAI's guide to decide which metrics should fail a change. Then build the workflow with GitHub's Python guide.",
+   "items": [
+    {
+     "core": true,
+     "title": "Evaluation best practices",
+     "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+     "by": "OpenAI (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "A general guide to designing evals: types of evaluators (metric-based, human, LLM-as-a-judge), a worked Q&A-over-docs example, and the advice to set up continuous evaluation that runs your evals on every change. It explains the why; it does not show CI setup."
+    },
+    {
+     "core": true,
+     "title": "Building and testing Python",
+     "url": "https://docs.github.com/en/actions/tutorials/build-and-test-code/python",
+     "by": "GitHub (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "The how-to for GitHub Actions, GitHub's built-in CI (continuous integration: checks that run on every push). It covers choosing a Python version, installing and caching dependencies, running pytest, and saving workflow data as artifacts. Use it to run a small eval script on every push and keep the report."
+    }
+   ]
+  },
+  "l3-7": {
+   "start": "Read Render's free-tier page before you choose a layout, because a separate free background worker is not offered. Then create the free Qdrant Cloud cluster for your vectors.",
+   "items": [
+    {
+     "core": true,
+     "title": "Deploy for Free",
+     "url": "https://render.com/docs/free",
+     "by": "Render (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Today Render offers free web services, Postgres, Key Value (Redis-compatible) and static sites; other service types, including background workers, have no free option. A free web service sleeps after 15 minutes without traffic and takes about a minute to wake, and each workspace gets 750 free hours a month. Free Postgres is 1 GB and expires 30 days after creation, and free Key Value keeps data in memory only, so plan the Celery worker and data with these limits in mind."
+    },
+    {
+     "core": true,
+     "title": "Qdrant Cloud Pricing",
+     "url": "https://qdrant.tech/pricing/",
+     "by": "Qdrant",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Today the Free Tier is described as free forever, for testing and prototypes: a single-node cluster with 0.5 vCPU, 1 GB RAM and 4 GB disk, on AWS, Azure or GCP. That is enough to host the NexusRAG vectors for a public demo."
+    }
+   ]
+  },
+  "l3-8": {
+   "start": "Read Diátaxis in five minutes to split the handover into how-to, reference and explanation parts. Then borrow the context, goals and alternatives sections from Design Docs at Google.",
+   "items": [
+    {
+     "core": true,
+     "title": "Start here - Diátaxis in five minutes",
+     "url": "https://diataxis.fr/start-here/",
+     "by": "Diátaxis (Daniele Procida)",
+     "type": "article",
+     "length": "~5 min",
+     "level": "beginner",
+     "why": "Explains the four kinds of documentation: tutorials, how-to guides, reference and explanation, and why each needs a different style. A handover doc mostly needs how-to (run, deploy, fix), reference (config, endpoints) and explanation (why it is built this way)."
+    },
+    {
+     "core": true,
+     "title": "Design Docs at Google",
+     "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+     "by": "Malte Ubl (2020)",
+     "type": "article",
+     "length": "~11 min",
+     "level": "intermediate",
+     "why": "Describes the sections of a good design doc: context and scope, goals and non-goals, the design itself, alternatives considered, and cross-cutting concerns. Reuse these headings so the customer team understands why NexusRAG is built the way it is."
     }
    ]
   },
@@ -1320,6 +1539,7 @@ export const trackerContent = {
      "why": "Temperature and top-p explained simply: low for factual answers, higher for creative ones. Change one, not both."
     },
     {
+     "core": true,
      "title": "[1hr Talk] Intro to Large Language Models",
      "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
      "by": "Andrej Karpathy",
@@ -1329,6 +1549,7 @@ export const trackerContent = {
      "why": "General-audience tour of how LLMs are trained and used; ties tokens, inference and limitations together. Conceptual, so still valid."
     },
     {
+     "core": true,
      "title": "Transformers, the tech behind LLMs (Deep Learning, chapter 5)",
      "url": "https://www.3blue1brown.com/lessons/gpt",
      "by": "3Blue1Brown (Grant Sanderson)",
@@ -1365,6 +1586,7 @@ export const trackerContent = {
      "why": "The classic diagram-by-diagram walk through the original transformer paper. Read it after the videos to fix the vocabulary."
     },
     {
+     "core": true,
      "title": "Prefill vs decode",
      "url": "https://redis.io/blog/prefill-vs-decode/",
      "by": "Redis blog",
@@ -1374,6 +1596,7 @@ export const trackerContent = {
      "why": "Inference in two phases: prefill reads the whole prompt (it sets time to first token), decode writes one token at a time using the KV cache. Explains why long prompts and long answers cost and wait differently."
     },
     {
+     "core": true,
      "title": "Hands-on lab: LLM settings experiment",
      "url": "https://docs.ollama.com/api/openai-compatibility",
      "by": "Ollama docs (run a model locally)",
@@ -1381,6 +1604,24 @@ export const trackerContent = {
      "length": "~1 h",
      "level": "beginner",
      "why": "Run one prompt on a local open-weight model with a fixed seed while changing one setting at a time: temperature, top_p, max_tokens, stop, frequency_penalty, presence_penalty. Free, and current hosted frontier models no longer accept most of these settings."
+    },
+    {
+     "title": "Reasoning models",
+     "url": "https://developers.openai.com/api/docs/guides/reasoning",
+     "by": "OpenAI (API docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Extra: how reasoning models use reasoning tokens before they answer, what the reasoning effort setting changes, and how reasoning works with tool use."
+    },
+    {
+     "title": "Extended thinking",
+     "url": "https://platform.claude.com/docs/en/about-claude/models/extended-thinking-models",
+     "by": "Anthropic (Claude docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Extra: how Claude works through a problem step by step before answering, and how it keeps reasoning between tool calls."
     }
    ]
   },
@@ -1415,6 +1656,7 @@ export const trackerContent = {
      "why": "Plain-English definition of context engineering: filling the context window with the right information for the next step."
     },
     {
+     "core": true,
      "title": "Prompting best practices",
      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
      "by": "Anthropic (Claude docs)",
@@ -1424,6 +1666,7 @@ export const trackerContent = {
      "why": "Long reference on structuring prompts, for example XML tags to separate instructions, context, examples and inputs. Claude-specific but the principles transfer."
     },
     {
+     "core": true,
      "title": "Effective context engineering for AI agents",
      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
      "by": "Anthropic",
@@ -1456,6 +1699,7 @@ export const trackerContent = {
      "why": "The same idea on OpenAI: input as a list of role-tagged messages, and reading the output text. Model names on live pages change, so check them."
     },
     {
+     "core": true,
      "title": "Structured model outputs",
      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
      "by": "OpenAI (API docs)",
@@ -1465,6 +1709,7 @@ export const trackerContent = {
      "why": "Makes replies follow a JSON Schema; shows Pydantic, and why it beats plain JSON mode."
     },
     {
+     "core": true,
      "title": "Function calling",
      "url": "https://developers.openai.com/api/docs/guides/function-calling",
      "by": "OpenAI (API docs)",
@@ -1474,6 +1719,7 @@ export const trackerContent = {
      "why": "A clear five-step loop: the model requests a tool call, your code runs it, you return the result."
     },
     {
+     "core": true,
      "title": "Streaming messages",
      "url": "https://docs.anthropic.com/en/api/messages-streaming",
      "by": "Anthropic (Claude docs)",
@@ -1515,6 +1761,7 @@ export const trackerContent = {
      "why": "A step-by-step web chat UI in pure Python, including session state and streaming output. No frontend skills needed."
     },
     {
+     "core": true,
      "title": "LiteLLM Python SDK",
      "url": "https://docs.litellm.ai/docs/python_sdk",
      "by": "LiteLLM docs",
@@ -1524,6 +1771,7 @@ export const trackerContent = {
      "why": "Call OpenAI, Anthropic and many other providers with one completion() function; replies come back in one format."
     },
     {
+     "core": true,
      "title": "First playground (LiteLLM tutorial)",
      "url": "https://docs.litellm.ai/docs/tutorials/first_playground",
      "by": "LiteLLM docs",
@@ -1547,6 +1795,7 @@ export const trackerContent = {
      "why": "Paste text, see the token split and count. Quick intuition before you count tokens in code. It shows OpenAI-style tokens, which differ from Claude's."
     },
     {
+     "core": true,
      "title": "Token counting",
      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
      "by": "Anthropic (Claude docs)",
@@ -1565,6 +1814,7 @@ export const trackerContent = {
      "why": "Compares the model tiers on capability, speed and price so you can pick candidates to test."
     },
     {
+     "core": true,
      "title": "Pricing",
      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
      "by": "Anthropic (Claude docs)",
@@ -1574,6 +1824,7 @@ export const trackerContent = {
      "why": "Per-million-token input and output prices plus cache write and read multipliers: the numbers for your cost formula. Prices change, so read the live page."
     },
     {
+     "core": true,
      "title": "Prompt caching",
      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
      "by": "Anthropic (Claude docs)",
@@ -1588,6 +1839,7 @@ export const trackerContent = {
    "start": "Build the extractor first with the Instructor tutorial, then read Google's accuracy lesson before you write the 30 labelled examples and the scoring loop.",
    "items": [
     {
+     "core": true,
      "title": "Your First LLM Extraction: Structured Outputs Tutorial",
      "url": "https://python.useinstructor.com/learning/getting_started/first_extraction/",
      "by": "Instructor docs",
@@ -1606,6 +1858,7 @@ export const trackerContent = {
      "why": "Plain definitions of accuracy, precision and recall, and why accuracy alone can mislead."
     },
     {
+     "core": true,
      "title": "Define success criteria and build evaluations",
      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
      "by": "Anthropic (Claude docs)",
@@ -1615,6 +1868,7 @@ export const trackerContent = {
      "why": "Turn vague goals into measurable criteria and build graded test cases, including simple correct/incorrect grading."
     },
     {
+     "core": true,
      "title": "Your AI Product Needs Evals",
      "url": "https://hamel.dev/blog/posts/evals/",
      "by": "Hamel Husain (2024)",

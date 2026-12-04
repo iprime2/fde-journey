@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
 import { trackerContent as c } from "@/content/tracker-data";
+import type { Resource, TrackerContent } from "@/content/types";
 import { JOURNAL_ID, certTaskId, listItems, projectTaskId, scalerClassId } from "@/lib/ids";
 import type { ProgressMap, ProgressRecord } from "@/lib/progress";
 import {
@@ -12,9 +13,13 @@ import {
   projectsView,
   readingView,
   resourceMeta,
+  resourceProgress,
+  resourceTicks,
   roadmapView,
+  CORE_CHIP,
   rowSearchText,
   scalerView,
+  withResourceTick,
 } from "@/lib/views";
 
 const empty: ProgressMap = new Map();
@@ -171,5 +176,127 @@ describe("notes and search", () => {
   it("only link https URLs", () => {
     const rows = roadmapView(c, empty, TODAY).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
     for (const r of rows) expect(r.url?.startsWith("https://"), r.id).toBe(true);
+  });
+});
+
+describe("a task's learning-resource progress (count and bar)", () => {
+  const task = (progress: ProgressMap) => roadmapView(c, progress, TODAY)[0].rows.find((r) => r.id === "l1-2")!;
+  const resources = (progress: ProgressMap) => resourceTicks(task(progress).resources!);
+
+  it("starts from the saved progress, in list order, with an empty bar", () => {
+    const list = resources(empty);
+    expect(list.map((r) => r.id)).toEqual(Array.from({ length: c.resources["l1-2"].items.length }, (_, k) => `r1-2-${k + 1}`));
+    expect(resourceProgress(list)).toMatchObject({ done: 0, total: list.length, percent: 0 });
+  });
+
+  it("counts the saved ticks and matches the task's resource count", () => {
+    const progress = new Map([
+      ["r1-2-1", rec({ done: true })],
+      ["r1-2-4", rec({ done: true })],
+      ["r1-2-5", rec({ note: NOTE })],
+    ]);
+    const list = resources(progress);
+    const { done, total, percent } = resourceProgress(list);
+    expect(done).toBe(2);
+    expect(done).toBe(task(progress).resources!.done);
+    expect(percent).toBeCloseTo((2 / total) * 100);
+  });
+
+  it("is full only when every resource is done", () => {
+    const ids = resources(empty).map((r) => r.id);
+    const allButOne = new Map(ids.slice(1).map((id) => [id, rec({ done: true })]));
+    expect(resourceProgress(resources(allButOne)).percent).toBeLessThan(100);
+    const all = new Map(ids.map((id) => [id, rec({ done: true })]));
+    expect(resourceProgress(resources(all))).toMatchObject({ done: ids.length, total: ids.length, percent: 100 });
+  });
+
+  it("follows a resource's tick and untick at once (optimistic)", () => {
+    const list = resources(empty);
+    const ticked = withResourceTick(list, { id: "r1-2-3", done: true });
+    expect(resourceProgress(ticked).done).toBe(1);
+    expect(ticked.find((r) => r.id === "r1-2-3")?.done).toBe(true);
+    expect(list.every((r) => !r.done)).toBe(true); // the saved list is not changed
+    expect(resourceProgress(withResourceTick(ticked, { id: "r1-2-3", done: false })).done).toBe(0);
+    // Ticking twice is the same as ticking once.
+    expect(resourceProgress(withResourceTick(ticked, { id: "r1-2-3", done: true })).done).toBe(1);
+  });
+
+  it("is never changed by the task's own tick or another task's resources", () => {
+    const list = resources(empty);
+    expect(withResourceTick(list, { id: "l1-2", done: true })).toEqual(list);
+    expect(withResourceTick(list, { id: "r1-3-1", done: true })).toEqual(list);
+    // A ticked task with nothing ticked inside still shows an empty bar.
+    expect(resourceProgress(resources(new Map([["l1-2", rec({ done: true })]])))).toMatchObject({ done: 0, percent: 0 });
+  });
+
+  it("gives an empty bar for an empty list", () => {
+    expect(resourceProgress([])).toEqual({ done: 0, total: 0, percent: 0, coreDone: 0, coreTotal: 0 });
+  });
+});
+
+describe("core learning resources", () => {
+  const groupOf = (progress: ProgressMap, taskId: string) =>
+    roadmapView(c, progress, TODAY).flatMap((card) => card.rows).find((r) => r.id === taskId)!.resources!;
+  const items = (taskId: string): readonly Resource[] => (c.resources as TrackerContent["resources"])[taskId].items;
+  const coreIndexes = (taskId: string) => items(taskId).flatMap((r, k) => (r.core ? [k + 1] : []));
+
+  it("marks a core resource with the outlined Core chip, and leaves the others plain", () => {
+    const rows = groupOf(empty, "l1-2").rows;
+    const core = coreIndexes("l1-2");
+    expect(core.length).toBeGreaterThan(0);
+    expect(core.length).toBeLessThan(rows.length);
+    for (const [k, r] of rows.entries()) {
+      if (core.includes(k + 1)) {
+        expect(r.core, r.id).toBe(true);
+        expect(r.chips, r.id).toEqual([CORE_CHIP]);
+      } else {
+        expect(r.core, r.id).toBeUndefined();
+        expect(r.chips, r.id).toBeUndefined();
+      }
+    }
+    expect(CORE_CHIP).toEqual({ label: "Core", variant: "tag" });
+  });
+
+  it("lets search find a core resource by its chip", () => {
+    const [k] = coreIndexes("l1-2");
+    const entry = filterEntries(roadmapView(c, empty, TODAY)).find((e) => e.id === `r1-2-${k}`);
+    expect(entry?.text).toContain("core");
+  });
+
+  it("counts core resources done and in all, apart from the others", () => {
+    const core = coreIndexes("l1-2");
+    const plain = items("l1-2").map((_, k) => k + 1).find((n) => !core.includes(n))!;
+    const progress = new Map([
+      [`r1-2-${core[0]}`, rec({ done: true })],
+      [`r1-2-${plain}`, rec({ done: true })],
+    ]);
+    const p = resourceProgress(resourceTicks(groupOf(progress, "l1-2")));
+    expect(p).toMatchObject({ done: 2, coreDone: 1, coreTotal: core.length });
+    // The bar keeps counting every resource.
+    expect(p.percent).toBeCloseTo((2 / items("l1-2").length) * 100);
+  });
+
+  it("gives no core count to a task without core resources", () => {
+    expect(coreIndexes("l1-1")).toEqual([]);
+    const p = resourceProgress(resourceTicks(groupOf(new Map([["r1-1-1", rec({ done: true })]]), "l1-1")));
+    expect(p).toMatchObject({ done: 1, coreDone: 0, coreTotal: 0 });
+    expect(groupOf(empty, "l1-1").rows.every((r) => !r.chips)).toBe(true);
+  });
+
+  it("follows a core resource's tick at once and keeps it core", () => {
+    const [k] = coreIndexes("l2-1");
+    const list = resourceTicks(groupOf(empty, "l2-1"));
+    const ticked = withResourceTick(list, { id: `r2-1-${k}`, done: true });
+    expect(ticked.find((r) => r.id === `r2-1-${k}`)).toEqual({ id: `r2-1-${k}`, done: true, core: true });
+    expect(resourceProgress(ticked)).toMatchObject({ done: 1, coreDone: 1, coreTotal: coreIndexes("l2-1").length });
+    expect(resourceProgress(withResourceTick(ticked, { id: `r2-1-${k}`, done: false }))).toMatchObject({ done: 0, coreDone: 0 });
+  });
+
+  it("marks every resource of the Phase 3 lists core", () => {
+    for (let t = 1; t <= 8; t++) {
+      const list = resourceTicks(groupOf(empty, `l3-${t}`));
+      expect(list.length, `l3-${t}`).toBeGreaterThan(0);
+      expect(resourceProgress(list).coreTotal, `l3-${t}`).toBe(list.length);
+    }
   });
 });

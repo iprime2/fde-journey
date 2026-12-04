@@ -1,0 +1,216 @@
+// The progress bar under a roadmap task's "Learning resources x/y" (design spec 4, ResourceList):
+// it shows while the list is closed, follows a resource's tick at once, survives a reload, is full
+// when every resource is done, and stays apart from the task's own tick. It never causes sideways
+// scrolling. Every test that saves uses its own task, different on desktop and phone (helpers.ts).
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone } from "./helpers";
+
+/** A roadmap task with learning resources: its id, how many resources, and its own tick's name. */
+interface Task {
+  id: string;
+  resources: number;
+  /** Core resources in the list (none for the Phase 4 tasks, so their button shows one count). */
+  core?: number;
+  title: RegExp;
+}
+
+const TASKS: { desktop: Task; phone: Task } = {
+  // Four resources each; no other test ticks these.
+  desktop: { id: "l4-10", resources: 4, title: /^Mark done: Claude SDKs/ },
+  phone: { id: "l4-11", resources: 4, title: /^Mark done: OpenAI SDKs/ },
+};
+
+const toggleIn = (row: Locator) => row.getByRole("button", { name: /^Learning resources/ });
+/** The bar's track: decorative, inside the disclosure button. */
+const barIn = (row: Locator) => toggleIn(row).locator('[aria-hidden="true"].bg-sunk');
+/** The bar's fill, as a percentage of the track. */
+const fillOf = (row: Locator) => barIn(row).locator("span").evaluate((el) => parseFloat((el as HTMLElement).style.width));
+const resourceTick = (page: Page, taskId: string, n: number) =>
+  page.locator(`#item-r${taskId.slice(1)}-${n}`).getByRole("checkbox");
+
+/** Start with nothing ticked in the task or its list, whatever an earlier (retried) run left. */
+async function clear(page: Page, task: Task, taskTick: Locator) {
+  for (let n = 1; n <= task.resources; n++) {
+    const tick = resourceTick(page, task.id, n);
+    if (await tick.isChecked()) {
+      await tick.click();
+      await expect(tick).not.toBeChecked();
+    }
+  }
+  if (await taskTick.isChecked()) {
+    await taskTick.click();
+    await expect(taskTick).not.toBeChecked();
+  }
+  await page.waitForLoadState("networkidle");
+}
+
+const isSave = (request: { method(): string; headers(): Record<string, string> }) =>
+  request.method() === "POST" && !!request.headers()["next-action"];
+
+/**
+ * Hold every save on `path` for `ms`, so a test can see what shows before the server answers.
+ * Returns the undo; call it only once the held save has answered (`networkidle` doesn't wait for a
+ * request held here).
+ */
+async function slowSaves(page: Page, path: string, ms: number) {
+  await page.route(`**${path}`, async (route) => {
+    if (isSave(route.request())) await new Promise((r) => setTimeout(r, ms));
+    await route.continue();
+  });
+  return () => page.unroute(`**${path}`);
+}
+
+test.describe("learning resources progress bar", () => {
+  test("fills as resources are ticked, at once and after a reload, and empties as they are unticked", async ({ page }, testInfo) => {
+    const task = forProject(testInfo, TASKS.desktop, TASKS.phone);
+    await gotoReady(page, "/roadmap");
+    const row = page.locator(`#item-${task.id}`);
+    const toggle = toggleIn(row);
+    const taskTick = row.getByRole("checkbox", { name: task.title });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await clear(page, task, taskTick);
+
+    // Closed: the bar shows, empty, and the button's name says the count once (the bar is hidden
+    // from screen readers).
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(barIn(row)).toBeVisible();
+    await expect(barIn(row)).toHaveAttribute("aria-hidden", "true");
+    await expect(toggle).toHaveAccessibleName(`Learning resources 0 of ${task.resources} done`);
+    expect(await fillOf(row)).toBe(0);
+
+    // Tick one: the bar moves before the save returns.
+    await toggle.click();
+    const restore = await slowSaves(page, "/roadmap", 1500);
+    const saved = page.waitForResponse((r) => isSave(r.request()));
+    await resourceTick(page, task.id, 1).click();
+    await expect.poll(() => fillOf(row), { timeout: 1000 }).toBeCloseTo(100 / task.resources);
+    await expect(toggle).toHaveAccessibleName(`Learning resources 1 of ${task.resources} done`);
+    // The task's own tick is not touched by its resources.
+    await expect(taskTick).not.toBeChecked();
+    expect((await saved).ok()).toBe(true);
+    await page.waitForLoadState("networkidle");
+    await restore();
+    expect(await fillOf(row)).toBeCloseTo(100 / task.resources);
+
+    // A reload keeps it, and it shows with the list closed.
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    expect(await fillOf(row)).toBeCloseTo(100 / task.resources);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(barIn(row)).toBeVisible();
+    await expect(taskTick).not.toBeChecked();
+    await toggle.click();
+
+    // The task's own tick never changes the bar.
+    await taskTick.click();
+    await expect(taskTick).toBeChecked();
+    await page.waitForLoadState("networkidle");
+    expect(await fillOf(row)).toBeCloseTo(100 / task.resources);
+    await taskTick.click();
+    await expect(taskTick).not.toBeChecked();
+    await page.waitForLoadState("networkidle");
+
+    // Every resource done: a full bar, still with the task unticked.
+    for (let n = 2; n <= task.resources; n++) await resourceTick(page, task.id, n).click();
+    await expect.poll(() => fillOf(row)).toBe(100);
+    await page.waitForLoadState("networkidle");
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    expect(await fillOf(row)).toBe(100);
+    await expect(toggle).toHaveAccessibleName(`Learning resources ${task.resources} of ${task.resources} done`);
+    await expect(taskTick).not.toBeChecked();
+
+    // Unticking brings it down, at once and after a reload.
+    await resourceTick(page, task.id, task.resources).click();
+    await expect.poll(() => fillOf(row)).toBeCloseTo((100 * (task.resources - 1)) / task.resources);
+    await page.waitForLoadState("networkidle");
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    expect(await fillOf(row)).toBeCloseTo((100 * (task.resources - 1)) / task.resources);
+
+    await clear(page, task, taskTick);
+    expect(await fillOf(row)).toBe(0);
+    // Leave the list closed, as other tests expect a closed list by default.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("sits inside the text column, with no sideways scroll at 320, 390 and 1280 px", async ({ page }) => {
+    test.skip(isPhone(test.info()), "sets its own screen sizes");
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, "/roadmap");
+      await expectNoSidewaysScroll(page);
+      const row = page.locator("#item-l1-2");
+      const bar = await barIn(row).boundingBox();
+      const text = await row.locator(":scope > .item-text").boundingBox();
+      const note = await row.locator(":scope > *").getByRole("button", { name: /^(Add|Edit) note$/ }).first().boundingBox();
+      const card = await row.boundingBox();
+      expect(bar && text && note && card, `${width} px`).toBeTruthy();
+      // Inside the row, never wider than the text column, and clear of the note button.
+      expect(bar!.width, `${width} px`).toBeGreaterThan(0);
+      expect(bar!.x, `${width} px`).toBeGreaterThanOrEqual(card!.x);
+      expect(bar!.x + bar!.width, `${width} px`).toBeLessThanOrEqual(text!.x + text!.width + 1);
+      const overlapsNote = bar!.x < note!.x + note!.width && note!.x < bar!.x + bar!.width && bar!.y < note!.y + note!.height && note!.y < bar!.y + bar!.height;
+      expect(overlapsNote, `${width} px`).toBe(false);
+    }
+  });
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`the fill reaches 3:1 against its track and the card (${scheme})`, async ({ page }) => {
+      test.skip(isPhone(test.info()), "colours don't depend on the screen size");
+      await page.emulateMedia({ colorScheme: scheme });
+      await gotoReady(page, "/roadmap");
+      const row = page.locator("#item-l1-2");
+      const [fill, track, card] = await Promise.all([
+        barIn(row).locator("span").evaluate((el) => getComputedStyle(el).backgroundColor),
+        barIn(row).evaluate((el) => getComputedStyle(el).backgroundColor),
+        row.locator("xpath=ancestor::section[1]").evaluate((el) => getComputedStyle(el).backgroundColor),
+      ]);
+      expect(contrast(fill, track), `fill on track: ${fill} on ${track}`).toBeGreaterThanOrEqual(3);
+      expect(contrast(fill, card), `fill on card: ${fill} on ${card}`).toBeGreaterThanOrEqual(3);
+    });
+  }
+});
+
+/** WCAG 2.x contrast ratio of two computed `rgb(r, g, b)` colours. */
+function contrast(a: string, b: string): number {
+  const luminance = (rgb: string) => {
+    const [r, g, bl] = (rgb.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map((v) => {
+      const c = Number(v) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test.describe("learning resources progress bar, when a save fails", () => {
+  // The test cuts the save request, so the browser logs the failed request on purpose.
+  test.use({ allowedConsoleErrors: [/Failed to load resource: net::ERR_FAILED/] });
+
+  test("goes back with the box", async ({ page }, testInfo) => {
+    // Five resources each; no other test ticks these.
+    const task = forProject<Task>(testInfo, { id: "l1-7", resources: 5, core: 3, title: /^Mark done: Build a structured-extraction test/ }, { id: "l2-8", resources: 5, core: 2, title: /^Mark done: Add Langfuse tracing/ });
+    await gotoReady(page, "/roadmap");
+    const row = page.locator(`#item-${task.id}`);
+    const taskTick = row.getByRole("checkbox", { name: task.title });
+    await toggleIn(row).click();
+    await clear(page, task, taskTick);
+
+    const restore = await failSaves(page, "/roadmap");
+    const tick = resourceTick(page, task.id, 2);
+    await tick.click();
+    await expect(page.locator(`#item-r${task.id.slice(1)}-2`).getByText("Couldn't save this tick.")).toBeVisible();
+    await expect(tick).not.toBeChecked();
+    expect(await fillOf(row)).toBe(0);
+    await expect(toggleIn(row)).toHaveAccessibleName(`Learning resources 0 of ${task.resources} done, 0 of ${task.core} core done`);
+    await restore();
+    await toggleIn(row).click();
+  });
+});

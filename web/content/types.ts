@@ -57,6 +57,8 @@ export interface Resource {
   length: string;
   level: "beginner" | "intermediate";
   why: string;
+  /** Essential for the task: shown with a "Core" chip and counted in the list's core count. */
+  core?: boolean;
 }
 
 export interface ResourceGroup {

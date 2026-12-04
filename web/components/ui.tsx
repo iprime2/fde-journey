@@ -57,15 +57,18 @@ export function StatusChip({ chip }: { chip: ChipState }) {
   );
 }
 
-/** Decorative: the number beside it says the same. */
+/**
+ * Decorative: the number beside it says the same. Block spans, not divs, so it is valid inside a
+ * button too (the resource list's disclosure).
+ */
 export function ProgressBar({ percent, className }: { percent: number; className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-sunk", className)}>
-      <div
-        className="h-full rounded-full bg-accent motion-safe:transition-[width] motion-safe:duration-300"
+    <span aria-hidden="true" className={cn("block h-1.5 overflow-hidden rounded-full bg-sunk", className)}>
+      <span
+        className="block h-full rounded-full bg-accent motion-safe:transition-[width] motion-safe:duration-300"
         style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}
       />
-    </div>
+    </span>
   );
 }
 
