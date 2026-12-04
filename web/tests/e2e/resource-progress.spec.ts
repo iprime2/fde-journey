@@ -43,11 +43,17 @@ async function clear(page: Page, task: Task, taskTick: Locator) {
   await page.waitForLoadState("networkidle");
 }
 
-/** Hold every save on `path` for `ms`, so a test can see what shows before the server answers. */
+const isSave = (request: { method(): string; headers(): Record<string, string> }) =>
+  request.method() === "POST" && !!request.headers()["next-action"];
+
+/**
+ * Hold every save on `path` for `ms`, so a test can see what shows before the server answers.
+ * Returns the undo; call it only once the held save has answered (`networkidle` doesn't wait for a
+ * request held here).
+ */
 async function slowSaves(page: Page, path: string, ms: number) {
   await page.route(`**${path}`, async (route) => {
-    const request = route.request();
-    if (request.method() === "POST" && request.headers()["next-action"]) await new Promise((r) => setTimeout(r, ms));
+    if (isSave(route.request())) await new Promise((r) => setTimeout(r, ms));
     await route.continue();
   });
   return () => page.unroute(`**${path}`);
@@ -76,11 +82,13 @@ test.describe("learning resources progress bar", () => {
     // Tick one: the bar moves before the save returns.
     await toggle.click();
     const restore = await slowSaves(page, "/roadmap", 1500);
+    const saved = page.waitForResponse((r) => isSave(r.request()));
     await resourceTick(page, task.id, 1).click();
     await expect.poll(() => fillOf(row), { timeout: 1000 }).toBeCloseTo(100 / task.resources);
     await expect(toggle).toHaveAccessibleName(`Learning resources 1 of ${task.resources} done`);
     // The task's own tick is not touched by its resources.
     await expect(taskTick).not.toBeChecked();
+    expect((await saved).ok()).toBe(true);
     await page.waitForLoadState("networkidle");
     await restore();
     expect(await fillOf(row)).toBeCloseTo(100 / task.resources);
