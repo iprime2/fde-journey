@@ -10,6 +10,8 @@ import { expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone } fro
 interface Task {
   id: string;
   resources: number;
+  /** Core resources in the list (none for the Phase 4 tasks, so their button shows one count). */
+  core?: number;
   title: RegExp;
 }
 
@@ -194,7 +196,7 @@ test.describe("learning resources progress bar, when a save fails", () => {
 
   test("goes back with the box", async ({ page }, testInfo) => {
     // Five resources each; no other test ticks these.
-    const task = forProject<Task>(testInfo, { id: "l1-7", resources: 5, title: /^Mark done: Build a structured-extraction test/ }, { id: "l2-8", resources: 5, title: /^Mark done: Add Langfuse tracing/ });
+    const task = forProject<Task>(testInfo, { id: "l1-7", resources: 5, core: 3, title: /^Mark done: Build a structured-extraction test/ }, { id: "l2-8", resources: 5, core: 2, title: /^Mark done: Add Langfuse tracing/ });
     await gotoReady(page, "/roadmap");
     const row = page.locator(`#item-${task.id}`);
     const taskTick = row.getByRole("checkbox", { name: task.title });
@@ -207,7 +209,7 @@ test.describe("learning resources progress bar, when a save fails", () => {
     await expect(page.locator(`#item-r${task.id.slice(1)}-2`).getByText("Couldn't save this tick.")).toBeVisible();
     await expect(tick).not.toBeChecked();
     expect(await fillOf(row)).toBe(0);
-    await expect(toggleIn(row)).toHaveAccessibleName(`Learning resources 0 of ${task.resources} done`);
+    await expect(toggleIn(row)).toHaveAccessibleName(`Learning resources 0 of ${task.resources} done, 0 of ${task.core} core done`);
     await restore();
     await toggleIn(row).click();
   });

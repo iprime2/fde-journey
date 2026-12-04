@@ -30,9 +30,13 @@ import { asc, eq } from "drizzle-orm";
 import { saveJournal, saveLink, saveNote, toggleDone } from "@/app/actions/progress";
 import type { Db } from "@/db/client";
 import { progress, progressEvent, user } from "@/db/schema";
+import { trackerContent } from "@/content/tracker-data";
 import { getInsights, getProgress } from "@/lib/data";
+import { istDate } from "@/lib/dates";
+import { phaseTaskId } from "@/lib/ids";
 import { readEvents, readProgress, setDone, setLink, setNote } from "@/lib/progress-db";
 import { requireUser } from "@/lib/session";
+import { pickCurrentPhase } from "@/lib/status";
 import { checkSqlText } from "./support/query-guard";
 import { emptyDb, seedUser, setTestEnv } from "./support/db";
 
@@ -194,8 +198,15 @@ describe("reads", () => {
     expect(empty.phase.done).toBe(0);
     expect(empty.certs.every((c) => c.done === 0)).toBe(true);
 
-    await toggleDone("l1-2", true);
+    // A task of the phase that is current today (A has nothing done, so no phase counts as
+    // complete), so the phase card counts it on any date the tests run.
+    const today = istDate(Date.now());
+    const current = pickCurrentPhase(trackerContent.phases, today, () => false);
+    await toggleDone(phaseTaskId(current.n, 1), true);
     const forA = await getInsights();
+    // Same day as the pick (a run across midnight IST would pick from the day before).
+    expect(forA.today).toBe(today);
+    expect(forA.phase.n).toBe(current.n);
     expect(forA.thisWeek.done).toBe(1);
     expect(forA.weekly.reduce((n, w) => n + w.total, 0)).toBe(1);
     expect(forA.activity.days.reduce((n, d) => n + d.count, 0)).toBe(1);

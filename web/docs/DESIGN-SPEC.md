@@ -1,7 +1,14 @@
-# FDE Journey web app: design spec (v0.8.1)
+# FDE Journey web app: design spec (v0.8.2)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan.
+
+**Changes in v0.8.2** (2026-12-04, owner's request; no new tokens)
+- Content: a learning resource can be marked `core: true` (essential for its task). As of 2026-12-04: 36 resources across l1-2 to l1-7 and l2-1 to l2-8, and every resource of l3-1 to l3-8; l1-1 and Phase 4 have none.
+- ResourceList rows: a core resource shows a **"Core" tag chip** (outlined, the v0.7 `tag` variant: an attribute, not a status) in the row-chip line after the meta and why lines. No clash with "Badge": that tag is on Courses only, and both mean "an attribute of this item" (section 4, StatusChip).
+- ResourceList button: when the task has at least one core resource, a second count follows the first: "Learning resources 4/11 · core 3/4". Name: "Learning resources 4 of 11 done, 3 of 4 core done". It updates at once with the bar. The bar still counts every resource. Tasks without core resources look and read exactly as before (section 4, ResourceList).
+- Not added: a "Core only" option in the status filter. The status filter (All items, Not done, Done, With notes) is shared by every page and picks one value, so "Core only" would sit beside "Not done" instead of combining with it, and "core and not done yet" is the useful question. If the owner wants it, the right shape is a roadmap page filter like the one on Courses (section 4, Toolbar, page filter): "All resources / Core resources", combinable with the status filter. Meanwhile search finds "core" (the chip is searchable, as on Courses), but it also matches words such as "score".
+- "Up next" on Home: following a link to `/roadmap#item-{id}` now scrolls to that task once the roadmap's cards have streamed in. Before, a client navigation left the page at the top whenever the task was below the fold, because Next scrolls to the hash before the cards exist (section 5, `/roadmap`).
 
 **Changes in v0.8.1** (2026-12-04, owner's request; no new tokens)
 - ResourceList: a ProgressBar under "Learning resources x/y" on every roadmap task, inside the disclosure button, so each subtopic's progress shows with the list closed. It fills as that task's `r` items are ticked, at once (optimistic, as the tick box), and the count now follows the tick at once too, instead of after the save returns. The task's own tick and its resources stay separate. `aria-hidden`: the button's name already says "Learning resources 4 of 11 done" (section 4, ResourceList; contrast in 2.2).
@@ -239,6 +246,13 @@ Resource-list bar pairs (v0.8.1; no new tokens, values from the tables above, re
 | UI | `accent` | `surface` | Resource-list bar: fill next to the card | 5.25 | 8.82 |
 
 The track (`sunk` on `surface`, 1.16 light and 1.09 dark) only shows where the bar would end; the "x/y" text carries the number, as for every ProgressBar.
+
+Core chip pairs (v0.8.2; no new tokens). The chip sits in the resource list box (`sunk`):
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `sunk` | "Core" tag chip | 14.42 | 13.11 |
+| UI | `line-strong` | `sunk` | Tag chip outline (decorative: the text carries the meaning) | 3.38 | 3.37 |
 
 Lowest text pair: 4.52 (light `accent` on `sunk`). Lowest UI pair: 3.10 (`brand-faint` on `brand-card`, decorative figure), then 3.37 (dark `line-strong` on `sunk`). `line` on `surface` is 1.33 (light) and 1.31 (dark); it is only used for decorative dividers and must never be the only border of a control. Disabled controls are exempt from contrast rules but must still look disabled (section 4).
 
@@ -546,6 +560,8 @@ Shared rules:
   - Optimistic: the count and the bar follow a resource's tick at once and go back with the box if the save fails ("Couldn't save this tick."). After a reload they come from the saved progress.
   - Separate from the task's tick, as the page description says: ticking resources never ticks the task, and ticking the task never changes the bar.
   - Accessibility: `aria-hidden`, so the count is announced once, in the button's name ("Learning resources 4 of 11 done"). The fill reaches 3:1 against its track and the card in both schemes (section 2.2, resource-list bar pairs). Its width transition is `motion-safe` only (ProgressBar).
+- v0.8.2, **core count.** When at least one of the task's resources is core, the label reads "Learning resources 4/11 · core 3/4": " · core " in the label's style (`small` 600 `accent`, shown only, `aria-hidden`), then a Count. "· core 3/4" is one `whitespace-nowrap` unit after a normal space, so when a column is too narrow it moves whole to a second line (measured 2026-12-04: the l1-2 button, "2/13 · core 1/4", is 237 by 44 px and fits on one line at 320 px). Accessible name "Learning resources 4 of 11 done, 3 of 4 core done": the comma is part of the first Count's hidden words, because a separate visually hidden span is read as " , ". The count follows a resource's tick at once, with the bar, and goes back with the box if the save fails. The bar keeps counting every resource. No core resources: no second count, and the name is unchanged.
+- v0.8.2, **Core chip.** Each core resource row shows the `tag` StatusChip "Core" in the row-chip line (`mt-1 flex flex-wrap gap-2`, `whitespace-nowrap`), after the meta and why lines, as on Courses. Resources that aren't core show no chip; nothing marks "not core". The chip is searchable.
 - Body: `<div id={bodyId} hidden={!open}>`: "**Start here:** {text}" (`small`, `muted`, label in `ink`), then a list box (`sunk`, 1 px `line` border, `md` radius) of ItemRows (index "1.", linked title, meta "by · type · length · level", why line).
 - Remembered per device (`fde-open-res`). Opens when a search or filter matches inside.
 - Optional, as for CollapsibleCard: `hidden="until-found"` on the body, so the browser's find-in-page can reach a closed list (`<details>` gave this in Chrome).
@@ -696,6 +712,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 1. PageHeader: `h1` "Roadmap"; description "Eight phases from 24 Nov 2026 to 15 Feb 2027. Learning resources are tracked separately from roadmap progress."
 2. Banners. 3. Toolbar.
 4. Eight phase Cards in order: `h2` "Phase {n} · {title}", sub line date range (`num`), StatusChip, Count. Rows: tasks with their tag as meta; a ResourceList under each task that has resources.
+   - v0.8.2: arriving with `#item-{id}` (Home's "Up next" links) scrolls to that row once the cards are in, after a client navigation too (a small client part after the cards, `ScrollToHash`; it only acts on `/roadmap`'s own address, as hidden pages stay mounted).
 5. EmptyState when the filter hides everything.
 
 **`/reading`**
