@@ -7,8 +7,9 @@
 //
 // - Focus on open: the field if there is one; otherwise Cancel in destructive dialogs (a stray
 //   Enter does nothing harmful) and the confirm button in the others.
-// - Cancel and Escape close it and return focus to the button that opened it. A click on the
-//   backdrop does nothing.
+// - Cancel and Escape close it and return focus to the button that opened it (or `returnFocusTo`,
+//   when the opener is a control that may not hold focus after a click, such as a tick box in
+//   Safari). A click on the backdrop does nothing.
 // - Pending: the confirm button shows its loading label, Cancel is disabled, Escape is ignored.
 // - `onConfirm` returns null when it worked (the dialog closes), or a message to show above the
 //   buttons (role="alert"; both buttons work again and focus stays on the confirm button), or a
@@ -30,20 +31,26 @@ export function ConfirmDialog({
   title,
   body,
   confirmLabel,
+  cancelLabel = "Cancel",
   pendingLabel,
   tone,
   typed,
+  returnFocusTo,
   onConfirm,
   onClose,
 }: {
   title: string;
   body: React.ReactNode;
   confirmLabel: string;
+  /** "Cancel" unless the dialog says otherwise ("Not yet" in the soft lock on task ticks). */
+  cancelLabel?: string;
   pendingLabel: string;
   /** "danger" for destructive actions (delete, leave, suspend, remove, take away permissions). */
   tone: "danger" | "primary";
   /** Typed confirm (Delete my account only). */
   typed?: TypedConfirm;
+  /** Where focus goes when the dialog closes, instead of the element focused when it opened. */
+  returnFocusTo?: React.RefObject<HTMLElement | null>;
   onConfirm(value: string): Promise<ConfirmOutcome>;
   /**
    * "cancel": focus is already back on the opener. "done": the action worked; focus is on the
@@ -78,7 +85,7 @@ export function ConfirmDialog({
   }, [tone]);
 
   function returnFocus() {
-    const target = opener.current;
+    const target = returnFocusTo?.current ?? opener.current;
     if (target?.isConnected) target.focus();
   }
 
@@ -192,7 +199,7 @@ export function ConfirmDialog({
         )}
         <div className="grid gap-2 md:flex md:justify-end">
           <button ref={cancelButton} type="button" onClick={cancel} disabled={pending} className={cn(buttonStyles.secondary, "w-full md:w-auto")}>
-            Cancel
+            {cancelLabel}
           </button>
           <button
             ref={confirmButton}

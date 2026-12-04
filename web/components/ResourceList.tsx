@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useId, useOptimistic } from "react";
+import { useId } from "react";
 import { OPEN_RESOURCES_KEY } from "@/lib/open-state";
-import { type ResourceTick, resourceProgress, withResourceTick } from "@/lib/views";
 import { Caret } from "./Card";
 import { useFilter } from "./filter/FilterProvider";
 import { ResourceTickContext } from "./row/ResourceTickContext";
+import { useRow } from "./row/RowShell";
 import { Count, ProgressBar } from "./ui";
 import { useRememberedOpen } from "./useRememberedOpen";
 
@@ -15,19 +15,11 @@ const NO_DEFAULTS: string[] = [];
  * "› Learning resources x/y" under a roadmap task, with a progress bar under the label (design
  * spec 4, ResourceList). When the task has core resources, a second count follows: "· core 3/4".
  * The counts and the bar follow a resource's tick at once (optimistic) and come from the saved
- * progress after a reload. The bar is `aria-hidden`: the button's name already says "Learning
+ * progress after a reload. The live list is held by the task's row (RowShell), because the task's
+ * core hint and soft lock read the same count. The bar is `aria-hidden`: the button's name already says "Learning
  * resources 4 of 11 done" (", 3 of 4 core done").
  */
-export function ResourceList({
-  taskId,
-  resources,
-  children,
-}: {
-  taskId: string;
-  /** The task's resources and their saved done state, in list order. */
-  resources: ResourceTick[];
-  children: React.ReactNode;
-}) {
+export function ResourceList({ taskId, children }: { taskId: string; children: React.ReactNode }) {
   const f = useFilter();
   const bodyId = useId();
   const { open, toggle } = useRememberedOpen({
@@ -36,9 +28,10 @@ export function ResourceList({
     defaults: NO_DEFAULTS,
     matchInside: f.visibility.openParents.has(taskId),
   });
-  const [shown, setShown] = useOptimistic(resources, withResourceTick);
-  const report = useCallback((id: string, done: boolean) => setShown({ id, done }), [setShown]);
-  const { done, total, percent, coreDone, coreTotal } = resourceProgress(shown);
+  const row = useRow();
+  if (!row.resources) throw new Error("ResourceList must be inside a task row given its resources");
+  const { progress, report } = row.resources;
+  const { done, total, percent, coreDone, coreTotal } = progress;
   return (
     <div className="col-span-full -mt-2 mb-1 pl-3 md:col-start-2 md:pl-0">
       <button

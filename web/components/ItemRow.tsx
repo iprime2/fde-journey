@@ -7,7 +7,7 @@ import { cn } from "./cn";
 import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
 import { RowShell } from "./row/RowShell";
-import { TickBox, TickError } from "./row/TickBox";
+import { CoreHint, TickBox, TickError } from "./row/TickBox";
 import { ExternalLink, StatusChip } from "./ui";
 
 export function ItemRow({
@@ -25,6 +25,7 @@ export function ItemRow({
       id={row.id}
       done={row.done}
       readOnly={readOnly}
+      resources={row.resources && resourceTicks(row.resources)}
       className={cn(
         "item-row grid grid-cols-[44px_minmax(0,1fr)] items-start border-t border-line py-1 pr-4 pl-1 md:grid-cols-[44px_minmax(0,1fr)_auto]",
         inList && "first:border-t-0 pr-3",
@@ -59,6 +60,7 @@ export function ItemRow({
             ))}
           </span>
         )}
+        {row.resources && <CoreHint />}
         <TickError />
       </div>
       <NoteArea
@@ -70,7 +72,7 @@ export function ItemRow({
         readOnly={readOnly}
       />
       {row.resources && (
-        <ResourceList taskId={row.id} resources={resourceTicks(row.resources)}>
+        <ResourceList taskId={row.id}>
           {row.resources.start && (
             <p className="type-small mt-1 mb-2 max-w-[34em] text-muted">
               <b className="font-semibold text-ink">Start here:</b> {row.resources.start}
