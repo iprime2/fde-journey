@@ -1892,6 +1892,7 @@ export const trackerContent = {
    "start": "Do Anthropic's free Claude Code in Action course first; it ends with a quiz and a completion badge.",
    "items": [
     {
+     "core": true,
      "title": "Claude Code in Action",
      "url": "https://academy.claude.com/courses/claude-code-in-action",
      "by": "Anthropic Academy",
@@ -1899,6 +1900,15 @@ export const trackerContent = {
      "length": "~1 h, 9 lessons",
      "level": "intermediate",
      "why": "CLAUDE.md, permission modes, hooks, scheduled tasks and plugins, with a completion badge. Free; needs a Skilljar account."
+    },
+    {
+     "title": "Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan",
+     "url": "https://www.youtube.com/watch?v=96jN2OCOfLs",
+     "by": "Sequoia Capital (YouTube)",
+     "type": "video",
+     "length": "",
+     "level": "beginner",
+     "why": "Extra: a conversation with Andrej Karpathy about moving from vibe coding, where you accept whatever the model writes, to agentic engineering with coding agents. Good context before you set up Claude Code and Codex."
     }
    ]
   },
@@ -1906,6 +1916,7 @@ export const trackerContent = {
    "start": "Start with the Agent SDK overview, then build the quickstart agent. Take the longer Claude API course alongside if you want its completion badge.",
    "items": [
     {
+     "core": true,
      "title": "Agent SDK overview",
      "url": "https://code.claude.com/docs/en/agent-sdk/overview",
      "by": "Anthropic (Claude Code docs)",
@@ -1915,6 +1926,7 @@ export const trackerContent = {
      "why": "What the Agent SDK is: the agent loop, tools and context management behind Claude Code, as a Python or TypeScript library."
     },
     {
+     "core": true,
      "title": "Agent SDK quickstart",
      "url": "https://code.claude.com/docs/en/agent-sdk/quickstart",
      "by": "Anthropic (Claude Code docs)",
@@ -1956,6 +1968,7 @@ export const trackerContent = {
      "why": "The map of OpenAI's official SDKs, so you know which package does what before you install anything."
     },
     {
+     "core": true,
      "title": "Quickstart: OpenAI Agents SDK",
      "url": "https://openai.github.io/openai-agents-python/quickstart/",
      "by": "OpenAI (Agents SDK docs)",
@@ -1965,6 +1978,7 @@ export const trackerContent = {
      "why": "Define an agent, run it with Runner, add function tools and hand off between agents."
     },
     {
+     "core": true,
      "title": "Tools: OpenAI Agents SDK",
      "url": "https://openai.github.io/openai-agents-python/tools/",
      "by": "OpenAI (Agents SDK docs)",
@@ -1974,6 +1988,7 @@ export const trackerContent = {
      "why": "Function tools, hosted tools and agents as tools: the part to compare with the Claude Agent SDK."
     },
     {
+     "core": true,
      "title": "Codex SDK",
      "url": "https://developers.openai.com/codex/sdk",
      "by": "OpenAI (Codex docs)",

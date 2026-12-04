@@ -221,9 +221,11 @@ test.describe("a user with history", () => {
   test("a tick on another page changes This week after a reload", async ({ page }) => {
     const E = e2eInsightsExpected(seedClock().shift);
     await gotoReady(page, "/roadmap");
-    const tick = page.locator("#item-l1-6").getByRole("checkbox");
+    const tick = page.locator("#item-l1-6").getByRole("checkbox", { name: /^Mark done: / });
     await expect(tick).not.toBeChecked();
     await tick.click();
+    // l1-6 has core resources this user hasn't ticked, so the soft lock asks first (v0.8.3).
+    await page.getByRole("dialog").getByRole("button", { name: "Mark done anyway" }).click();
     await expect(tick).toBeChecked();
     await page.waitForLoadState("networkidle");
     await gotoReady(page, "/insights");

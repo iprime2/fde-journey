@@ -1,0 +1,141 @@
+// The soft lock on roadmap task ticks (design spec 4, ItemRow, v0.8.3): when to ask, the hint line
+// and the dialog's copy.
+import { describe, expect, it } from "vitest";
+import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
+import { trackerContent as c } from "@/content/tracker-data";
+import { askBeforeDone, coreHint, coreLockCopy, coreUnfinished } from "@/lib/core-lock";
+import type { ProgressMap } from "@/lib/progress";
+import {
+  type CardModel,
+  certsView,
+  careerView,
+  coursesView,
+  projectsView,
+  readingView,
+  resourceProgress,
+  resourceTicks,
+  roadmapView,
+  scalerView,
+  withResourceTick,
+} from "@/lib/views";
+
+const TODAY = "2026-11-25";
+const empty: ProgressMap = new Map();
+
+describe("askBeforeDone: whether ticking a task asks first", () => {
+  it("asks when a task that isn't done is ticked on with core resources unfinished", () => {
+    expect(askBeforeDone(true, false, { done: 2, total: 4 })).toBe(true);
+    expect(askBeforeDone(true, false, { done: 0, total: 4 })).toBe(true);
+    expect(askBeforeDone(true, false, { done: 0, total: 1 })).toBe(true);
+    expect(askBeforeDone(true, false, { done: 3, total: 4 })).toBe(true);
+  });
+
+  it("never asks once every core resource is ticked", () => {
+    expect(askBeforeDone(true, false, { done: 4, total: 4 })).toBe(false);
+    expect(askBeforeDone(true, false, { done: 1, total: 1 })).toBe(false);
+  });
+
+  it("never asks for a task without core resources", () => {
+    expect(askBeforeDone(true, false, { done: 0, total: 0 })).toBe(false);
+  });
+
+  it("never asks when unticking, whatever the core count", () => {
+    expect(askBeforeDone(false, true, { done: 0, total: 4 })).toBe(false);
+    expect(askBeforeDone(false, true, { done: 4, total: 4 })).toBe(false);
+    expect(askBeforeDone(false, false, { done: 1, total: 4 })).toBe(false);
+  });
+
+  it("never asks for a task that is already done", () => {
+    expect(askBeforeDone(true, true, { done: 1, total: 4 })).toBe(false);
+  });
+
+  it("reads the live count: a core resource ticked a moment ago counts at once", () => {
+    const list = resourceTicks(roadmapView(c, empty, TODAY).flatMap((card) => card.rows).find((r) => r.id === "l3-1")!.resources!);
+    const live = (l: typeof list) => {
+      const p = resourceProgress(l);
+      return { done: p.coreDone, total: p.coreTotal };
+    };
+    expect(askBeforeDone(true, false, live(list))).toBe(true);
+    // Every l3-1 resource is core: tick them all, optimistically, and it no longer asks.
+    const allTicked = list.reduce((l, r) => withResourceTick(l, { id: r.id, done: true }), list);
+    expect(askBeforeDone(true, false, live(allTicked))).toBe(false);
+    // A resource save that fails puts the box back, and with it the question.
+    expect(askBeforeDone(true, false, live(withResourceTick(allTicked, { id: list[0].id, done: false })))).toBe(true);
+  });
+});
+
+describe("coreUnfinished", () => {
+  it("is true only with core resources and not all of them done", () => {
+    expect(coreUnfinished({ done: 0, total: 2 })).toBe(true);
+    expect(coreUnfinished({ done: 2, total: 2 })).toBe(false);
+    expect(coreUnfinished({ done: 0, total: 0 })).toBe(false);
+  });
+});
+
+describe("coreHint: the muted line on the task row", () => {
+  it("says how many core resources are done while the task isn't", () => {
+    expect(coreHint(false, { done: 2, total: 4 })).toBe("Finish the core resources first (2 of 4 done)");
+    expect(coreHint(false, { done: 0, total: 1 })).toBe("Finish the core resource first (0 of 1 done)");
+  });
+
+  it("goes once every core resource is done, or the task is done", () => {
+    expect(coreHint(false, { done: 4, total: 4 })).toBeNull();
+    // A done task never shows it, even when a core resource is unticked later.
+    expect(coreHint(true, { done: 1, total: 4 })).toBeNull();
+  });
+
+  it("never shows for a task without core resources", () => {
+    expect(coreHint(false, { done: 0, total: 0 })).toBeNull();
+  });
+});
+
+describe("coreLockCopy: the dialog", () => {
+  it("names the task, gives the count and uses the owner's words", () => {
+    expect(coreLockCopy("Embeddings and vector databases", { done: 2, total: 4 })).toEqual({
+      title: "Mark “Embeddings and vector databases” done?",
+      body: "You've done 2 of 4 core resources for this task. Mark it done anyway?",
+      confirm: "Mark done anyway",
+      cancel: "Not yet",
+    });
+    expect(coreLockCopy("A task", { done: 0, total: 1 }).body).toBe("You've done 0 of 1 core resource for this task. Mark it done anyway?");
+  });
+});
+
+describe("only roadmap tasks can be locked", () => {
+  const rowsOf = (cards: CardModel[]) => cards.flatMap((card) => card.rows);
+  const coreTotalOf = (row: CardModel["rows"][number]) => (row.resources ? resourceProgress(resourceTicks(row.resources)).coreTotal : 0);
+
+  it("no row outside the roadmap's tasks has resources, so none can ask", () => {
+    const others = [
+      ...rowsOf(readingView(c, empty, TODAY)),
+      ...rowsOf(scalerView(c, empty)),
+      ...rowsOf(certsView(c, empty)),
+      ...rowsOf(projectsView(c, empty)),
+      ...careerView(c, empty).milestones.rows,
+      ...rowsOf(coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, empty)),
+    ];
+    expect(others.length).toBeGreaterThan(0);
+    for (const row of others) expect(row.resources, row.id).toBeUndefined();
+    // Resources never have resources of their own.
+    const resources = rowsOf(roadmapView(c, empty, TODAY)).flatMap((r) => r.resources?.rows ?? []);
+    expect(resources.length).toBeGreaterThan(0);
+    for (const r of resources) expect(r.resources, r.id).toBeUndefined();
+  });
+
+  it("a task without core resources (l1-1, Phase 5) never asks", () => {
+    const tasks = rowsOf(roadmapView(c, empty, TODAY));
+    const l11 = tasks.find((r) => r.id === "l1-1")!;
+    expect(coreTotalOf(l11)).toBe(0);
+    const phase5 = tasks.filter((r) => r.id.startsWith("l5-"));
+    expect(phase5.length).toBeGreaterThan(0);
+    for (const row of [l11, ...phase5]) {
+      expect(askBeforeDone(true, false, { done: 0, total: coreTotalOf(row) }), row.id).toBe(false);
+      expect(coreHint(false, { done: 0, total: coreTotalOf(row) }), row.id).toBeNull();
+    }
+  });
+
+  it("a task with core resources asks on a fresh tracker", () => {
+    const l12 = rowsOf(roadmapView(c, empty, TODAY)).find((r) => r.id === "l1-2")!;
+    expect(askBeforeDone(true, false, { done: 0, total: coreTotalOf(l12) })).toBe(true);
+  });
+});

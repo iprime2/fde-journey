@@ -10,15 +10,21 @@ import { expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone } fro
 interface Task {
   id: string;
   resources: number;
-  /** Core resources in the list (none for the Phase 4 tasks, so their button shows one count). */
-  core?: number;
+  /** Core resources in the list, by position (the button adds "· core x/y" when there are any). */
+  core: number[];
   title: RegExp;
 }
 
 const TASKS: { desktop: Task; phone: Task } = {
-  // Four resources each; no other test ticks these.
-  desktop: { id: "l4-10", resources: 4, title: /^Mark done: Claude SDKs/ },
-  phone: { id: "l4-11", resources: 4, title: /^Mark done: OpenAI SDKs/ },
+  // Four resources each; no other test ticks these. Core since 2026-12-04: l4-10 1 and 2; l4-11 2 to 4.
+  desktop: { id: "l4-10", resources: 4, core: [1, 2], title: /^Mark done: Claude SDKs/ },
+  phone: { id: "l4-11", resources: 4, core: [2, 3, 4], title: /^Mark done: OpenAI SDKs/ },
+};
+
+/** The disclosure button's name with resources 1 to `ticked` done: "… 2 of 4 done, 1 of 2 core done". */
+const listName = (task: Task, ticked: number) => {
+  const coreDone = task.core.filter((n) => n <= ticked).length;
+  return `Learning resources ${ticked} of ${task.resources} done, ${coreDone} of ${task.core.length} core done`;
 };
 
 const toggleIn = (row: Locator) => row.getByRole("button", { name: /^Learning resources/ });
@@ -78,7 +84,7 @@ test.describe("learning resources progress bar", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(barIn(row)).toBeVisible();
     await expect(barIn(row)).toHaveAttribute("aria-hidden", "true");
-    await expect(toggle).toHaveAccessibleName(`Learning resources 0 of ${task.resources} done`);
+    await expect(toggle).toHaveAccessibleName(listName(task, 0));
     expect(await fillOf(row)).toBe(0);
 
     // Tick one: the bar moves before the save returns.
@@ -87,7 +93,7 @@ test.describe("learning resources progress bar", () => {
     const saved = page.waitForResponse((r) => isSave(r.request()));
     await resourceTick(page, task.id, 1).click();
     await expect.poll(() => fillOf(row), { timeout: 1000 }).toBeCloseTo(100 / task.resources);
-    await expect(toggle).toHaveAccessibleName(`Learning resources 1 of ${task.resources} done`);
+    await expect(toggle).toHaveAccessibleName(listName(task, 1));
     // The task's own tick is not touched by its resources.
     await expect(taskTick).not.toBeChecked();
     expect((await saved).ok()).toBe(true);
@@ -105,8 +111,10 @@ test.describe("learning resources progress bar", () => {
     await expect(taskTick).not.toBeChecked();
     await toggle.click();
 
-    // The task's own tick never changes the bar.
+    // The task's own tick never changes the bar. Its core resources aren't all done, so the soft
+    // lock asks first (v0.8.3; soft-lock.spec.ts covers it).
     await taskTick.click();
+    await page.getByRole("dialog").getByRole("button", { name: "Mark done anyway" }).click();
     await expect(taskTick).toBeChecked();
     await page.waitForLoadState("networkidle");
     expect(await fillOf(row)).toBeCloseTo(100 / task.resources);
@@ -121,7 +129,7 @@ test.describe("learning resources progress bar", () => {
     await page.reload();
     await page.waitForLoadState("networkidle");
     expect(await fillOf(row)).toBe(100);
-    await expect(toggle).toHaveAccessibleName(`Learning resources ${task.resources} of ${task.resources} done`);
+    await expect(toggle).toHaveAccessibleName(listName(task, task.resources));
     await expect(taskTick).not.toBeChecked();
 
     // Unticking brings it down, at once and after a reload.
@@ -196,7 +204,7 @@ test.describe("learning resources progress bar, when a save fails", () => {
 
   test("goes back with the box", async ({ page }, testInfo) => {
     // Five resources each; no other test ticks these.
-    const task = forProject<Task>(testInfo, { id: "l1-7", resources: 5, core: 3, title: /^Mark done: Build a structured-extraction test/ }, { id: "l2-8", resources: 5, core: 2, title: /^Mark done: Add Langfuse tracing/ });
+    const task = forProject<Task>(testInfo, { id: "l1-7", resources: 5, core: [1, 3, 4], title: /^Mark done: Build a structured-extraction test/ }, { id: "l2-8", resources: 5, core: [1, 2], title: /^Mark done: Add Langfuse tracing/ });
     await gotoReady(page, "/roadmap");
     const row = page.locator(`#item-${task.id}`);
     const taskTick = row.getByRole("checkbox", { name: task.title });
@@ -209,7 +217,7 @@ test.describe("learning resources progress bar, when a save fails", () => {
     await expect(page.locator(`#item-r${task.id.slice(1)}-2`).getByText("Couldn't save this tick.")).toBeVisible();
     await expect(tick).not.toBeChecked();
     expect(await fillOf(row)).toBe(0);
-    await expect(toggleIn(row)).toHaveAccessibleName(`Learning resources 0 of ${task.resources} done, 0 of ${task.core} core done`);
+    await expect(toggleIn(row)).toHaveAccessibleName(listName(task, 0));
     await restore();
     await toggleIn(row).click();
   });
