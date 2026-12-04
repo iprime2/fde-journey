@@ -92,7 +92,9 @@ Later tables arrive with their features (for example `applications`, `log_entrie
 | D1 | Design refresh (runs alongside M3): logo, modern sign-in page, account menu with the GitHub avatar, then a whole-app visual pass. Phase 1 (logo, sign-in page, account menu, responsive fixes) built and reviewed 2026-11-26; phase 2 is the whole-app visual pass | Screens reviewed at 320, 390, 768, 1024, 1440 and 1920 px wide, phone landscape included, light and dark, with no sideways scroll |
 | M4 | Multi-user (section 12) | Two test users can never see or change each other's data (tests prove it); the owner's data is kept; sign-up is invite-only |
 | M5 | Insights dashboard (section 13; scope in `docs/M5-DESIGN.md`) | M5a: weekly charts, streaks, active days, phase and cert progress per user, no migration. M5b: weekly target and time zone (owner to confirm) |
-| M6+ | New sections, one at a time (job applications first) | Each has its own short design note first |
+| M6 | Admin-added resources and notifications (section 14) | An admin adds a reading resource or a learning resource from the app; it appears for every user without a deploy; users get an in-app notice, and a browser push if they opted in |
+| M7 | Community: share milestones and talk (section 15). Later, after M6 | Opt-in profiles, milestone posts, a forum with replies, reporting and moderation; nothing is shared unless the person chooses to |
+| M8+ | New sections, one at a time (job applications first) | Each has its own short design note first |
 
 Carried into M2 from the M1 code review:
 - Make tick boxes and the weekly-notes field controlled components once they save (today they use default values).
@@ -182,6 +184,67 @@ The owner decided:
 - Notes written and resources finished this month.
 **Usage telemetry (optional).** Vercel Web Analytics for page views and Speed Insights for page speed: free on Hobby within limits, no cookies. Only after the privacy page exists (M4).
 **Charts.** Accessible and colour-blind safe, with the same numbers available as a table.
+
+## 14. M6: admin-added resources and notifications (plan, added 2026-12-04)
+**Why.** Today every new paper or resource goes through a code change and a deploy (for example pp16 and the Phase 3 lists). An admin should be able to add one from the app when a learner or the owner finds something worth reading, and everyone should hear about it.
+
+**What an admin can add**
+- A paper or book on the Reading page: title, https link, author and year, why it's worth reading, week, and core or optional.
+- A learning resource under a roadmap task: the same fields, plus the task it belongs to.
+
+**How it fits the app**
+- **Storage:** content written in code stays as it is. Admin-added items live in a new `content_item` table and are merged into the page at read time.
+- **Ids:**
+  - They get their own prefix and are never reused, so they can't collide with code ids or move saved progress: `xp{n}` for papers and books, `xr{task}-{n}` for resources.
+  - Deleting an item hides it (`hidden_at`); it never frees its id.
+- **Saving:** ticks, notes and links reuse the `progress` table. Validation accepts code ids and published `content_item` ids.
+- **Who can do it:** a new permission, `content.manage`, which the super admin can grant. Every add, edit and hide writes an audit row.
+- **Checks on save:**
+  - https only;
+  - no tracking parameters (strip `utm_*` and the like);
+  - title and why lengths capped;
+  - a duplicate-link warning;
+  - a "draft / published" status, so an admin can preview before everyone sees it.
+- **Elsewhere:** exports (Download my data, Claude export) and Insights include the new items like any other.
+
+**Notifications**
+1. **In-app first:**
+   - A `notification` table and a per-user "seen" marker.
+   - A bell in the sidebar and the More sheet, with an unread count.
+   - A short list: "New reading: … (added by an admin)".
+   - No email; that matches the M4 decision.
+2. **Browser push, opt-in:**
+   - Web Push with a service worker and VAPID keys, which are environment secrets.
+   - A `push_subscription` table, one row per browser.
+   - Asked only after the person clicks "Turn on notifications" in Settings, never on first visit.
+   - On iPhone it works only when the app is added to the Home Screen, so Settings says so.
+   - Sending is done from the server after publish, with failed or expired subscriptions removed.
+3. **Limits:**
+   - One notice per published item.
+   - Admins can't send free-text broadcasts in M6.
+   - A user can turn each kind off.
+
+**Open for the owner:** whether non-admin users may *suggest* a resource for an admin to approve (a small queue in Admin). Suggested as M6b.
+
+## 15. M7: community (plan, later; added 2026-12-04)
+**Goal.** Learners can share milestones ("Finished Phase 2", "Passed AIF-C01") and talk in a small forum.
+
+**Principles, because the app holds people's learning notes:**
+- Nothing is shared by default.
+- A profile is opt-in, with a display name and avatar only.
+- A milestone is posted only when the person presses "Share".
+- Notes, links and Weekly notes are never shown to others.
+
+**Scope sketch:**
+- A feed of shared milestones, with reactions.
+- A forum: topics and replies, per phase or free.
+- Report a post; admins with a new `community.moderate` permission can hide posts or suspend posting.
+- Rate limits, and a short code of conduct on the page.
+- No direct messages in the first version.
+
+**Before building:**
+- A design note, a privacy page update, and a moderation plan.
+- A decision on whether posts are visible to all signed-in users or only within a cohort.
 
 ## Sources (checked 2026-11-25)
 - Next.js releases and support policy: https://nextjs.org/blog/next-16-4 , https://nextjs.org/support-policy

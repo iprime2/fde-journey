@@ -432,6 +432,7 @@
   "pp13": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
   "pp14": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
   "pp15": "LoRA: Low-Rank Adaptation of Large Language Models",
+  "pp16": "Prefill vs. Decode Bottlenecks: SRAM-Frequency Tradeoffs and the Memory-Bandwidth Ceiling",
   "bk1": "AI Engineering",
   "bk2": "Hands-On Large Language Models",
   "bk3": "The Mom Test",
