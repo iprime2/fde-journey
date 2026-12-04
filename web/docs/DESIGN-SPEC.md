@@ -1,7 +1,11 @@
-# FDE Journey web app: design spec (v0.8)
+# FDE Journey web app: design spec (v0.8.1)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan.
+
+**Changes in v0.8.1** (2026-12-04, owner's request; no new tokens)
+- ResourceList: a ProgressBar under "Learning resources x/y" on every roadmap task, inside the disclosure button, so each subtopic's progress shows with the list closed. It fills as that task's `r` items are ticked, at once (optimistic, as the tick box), and the count now follows the tick at once too, instead of after the save returns. The task's own tick and its resources stay separate. `aria-hidden`: the button's name already says "Learning resources 4 of 11 done" (section 4, ResourceList; contrast in 2.2).
+- ProgressBar renders block `<span>`s instead of `<div>`s, so it is valid inside a button. It looks the same everywhere.
 
 **Changes in v0.8** (M5a Insights, 2026-11-26; designed from the scope and the code, no screens yet)
 - New page `/insights`, all of it in the new section 10: layout at 320 to 1920 px, six blocks with their empty states and skeletons, two server-rendered SVG charts (a stacked weekly bar chart and a 26-week calendar heatmap), accessibility for each chart, and all copy.
@@ -227,6 +231,15 @@ Courses & badges pairs (v0.7; no new tokens, values from the tables above):
 | Text | `muted` | `sunk` | Phase chip (neutral) | 4.91 | 5.98 |
 | UI | `line-strong` | `surface` | Tag chip outline (decorative: the text carries the meaning) | 3.93 | 3.68 |
 
+Resource-list bar pairs (v0.8.1; no new tokens, values from the tables above, rechecked 2026-12-04). The bar sits on the card (`surface`), so the fill must stand out from both its track and the card:
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| UI | `accent` | `sunk` | Resource-list bar: fill on its track | 4.52 | 8.09 |
+| UI | `accent` | `surface` | Resource-list bar: fill next to the card | 5.25 | 8.82 |
+
+The track (`sunk` on `surface`, 1.16 light and 1.09 dark) only shows where the bar would end; the "x/y" text carries the number, as for every ProgressBar.
+
 Lowest text pair: 4.52 (light `accent` on `sunk`). Lowest UI pair: 3.10 (`brand-faint` on `brand-card`, decorative figure), then 3.37 (dark `line-strong` on `sunk`). `line` on `surface` is 1.33 (light) and 1.31 (dark); it is only used for decorative dividers and must never be the only border of a control. Disabled controls are exempt from contrast rules but must still look disabled (section 4).
 
 ### 2.3 Tailwind setup
@@ -436,7 +449,7 @@ Shared rules:
 - v0.7, **bar at the bottom.** Tiles in a row stretch to the same height, but the bar followed the label, so a two-line label ("Courses done · 0 badges earned" at 1280 px, "Scaler classes · now Module 1" at 390 px) put its bar lower than its neighbours' (`home-1280-dark.png`, `home-390-light.png`). Make the tile a column and push the bar down: tile `flex flex-col gap-1` (replacing `grid content-start gap-1`), ProgressBar `mt-auto` inside a wrapper with `pt-1.5` (so the 6 px gap above it stays when the label is the longest in the row). The `li` keeps `grid` so the tile fills its cell.
 - v0.5, **plain variant** (admin Overview): the same box as a `<div>`, not a link, so no hover border and no focus. The bar is optional (only "Places taken" has one). When the admin may open the matching tab (for example Waitlist), the tile is a link to it, with the usual hover and focus. The number keeps a visually hidden full reading, for example "42 of 100 places taken".
 
-**ProgressBar.** 6 px tall, `full` radius, `sunk` track, `accent` fill, width animates (motion rule). `aria-hidden="true"` because the number beside it already says the same.
+**ProgressBar.** 6 px tall, `full` radius, `sunk` track, `accent` fill, width animates (motion rule). `aria-hidden="true"` because the number beside it already says the same. v0.8.1: built from block `<span>`s, so it may sit inside a button (ResourceList).
 
 **StatusChip.** `label` type, padding 3 px by 8 px, `full` radius, always has text. Variants: neutral (`muted` on `sunk`), ok (`accent` on `accent-soft`), now (`accent-ink` on `accent`), warn (`warn` on `warn-soft`). Labels: phases Complete / This phase / Behind / Upcoming; modules Complete / Current / In progress / Not started; certifications Passed or their priority (First, Second, Third, Optional, When eligible, Parked); projects Complete / In progress / Not started.
 - v0.5: new variant **danger** (`danger` on `danger-soft`). Account labels on admin pages: Active (ok), Waitlisted (warn), Suspended (danger); roles: Owner (now), Admin (neutral). A person can show one status chip and one role chip, in that order.
@@ -480,6 +493,7 @@ Shared rules:
 | [ ]  Embeddings and vector databases           [ Add note ]  |   desktop: note button on the right
 | 44px Embeddings . Qdrant                                     |
 |      > Learning resources  x/y                               |
+|        [=========---------]                                  |   v0.8.1: bar under the label, as wide as it
 +---------------------------------------------------------------+
 ```
 - Grid: `[44px] [1fr] [auto]`; padding 4 px 16 px 4 px 4 px, so the box lines up with the 16 px card padding. Below `md` the grid is `[44px] [1fr]` and the note button sits under the text, left-aligned.
@@ -525,6 +539,13 @@ Shared rules:
 
 **ResourceList** (inside roadmap task rows). A disclosure made of a button and a body, as built in M1 (it replaced the `<details>` of v0.2). The open state is controlled from three places (the stored list, a search or filter that matches inside, and the owner's last click under the current filter), which a native `<details>` makes awkward because its `toggle` event also fires for changes made by code. The button follows the WAI-ARIA disclosure pattern, so nothing is lost for screen readers.
 - `<button type="button" aria-expanded aria-controls={bodyId}>` holding the caret (`aria-hidden`, turns 90° when open) and "Learning resources" plus the Count. Accessible name "Learning resources 3 of 10 done". `small` 600 `accent`, at least 44 px tall, `w-fit`, focus ring with `sm` radius. Not inside a heading, and none is needed.
+- v0.8.1, **progress bar** (the owner's request: each subtopic's progress at a glance). A ProgressBar for the task's learning resources (`r{phase}-{task}-{n}`, done of total), under the label, inside the button:
+  - Layout: the button is a two-column grid (`grid-cols-[auto_auto] content-center items-center gap-x-2 gap-y-1`): the caret, then the label and Count; the bar sits in row 2, column 2 (`col-start-2`), so it starts under "Learning" and is as wide as the label. The button stays `w-fit` and at least 44 px tall (the label, 4 px, the 6 px bar: about 29 px, centred). So the bar is always inside the text column, never pushes the NoteButton (the list is its own grid row) and can't cause sideways scrolling: at 320 px the label is about 180 px wide in a column of about 250 px.
+  - Visible with the list closed and open; clicking it opens or closes the list like the rest of the button; the focus ring goes round label and bar.
+  - Fill: done / total, not rounded, so it is full only when every resource is done. Zero is not special: an empty track, as on StatTile.
+  - Optimistic: the count and the bar follow a resource's tick at once and go back with the box if the save fails ("Couldn't save this tick."). After a reload they come from the saved progress.
+  - Separate from the task's tick, as the page description says: ticking resources never ticks the task, and ticking the task never changes the bar.
+  - Accessibility: `aria-hidden`, so the count is announced once, in the button's name ("Learning resources 4 of 11 done"). The fill reaches 3:1 against its track and the card in both schemes (section 2.2, resource-list bar pairs). Its width transition is `motion-safe` only (ProgressBar).
 - Body: `<div id={bodyId} hidden={!open}>`: "**Start here:** {text}" (`small`, `muted`, label in `ink`), then a list box (`sunk`, 1 px `line` border, `md` radius) of ItemRows (index "1.", linked title, meta "by · type · length · level", why line).
 - Remembered per device (`fde-open-res`). Opens when a search or filter matches inside.
 - Optional, as for CollapsibleCard: `hidden="until-found"` on the body, so the browser's find-in-page can reach a closed list (`<details>` gave this in Chrome).
