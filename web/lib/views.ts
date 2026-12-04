@@ -103,6 +103,33 @@ function row(
 
 const doneIn = (rows: readonly RowModel[]) => rows.filter((r) => r.done).length;
 
+/** One learning resource as the resource list's count and bar track it: its id and done state. */
+export interface ResourceTick {
+  id: string;
+  done: boolean;
+}
+
+/** The task's resources for its count and bar: saved state from the server, in list order. */
+export const resourceTicks = (group: ResourceGroupModel): ResourceTick[] => group.rows.map((r) => ({ id: r.id, done: r.done }));
+
+/**
+ * The list with one resource ticked or unticked (the optimistic change while its save runs). An id
+ * that isn't in the list changes nothing: a task's own tick never reaches its resources' progress.
+ */
+export function withResourceTick(list: readonly ResourceTick[], change: ResourceTick): ResourceTick[] {
+  if (!list.some((r) => r.id === change.id)) return [...list];
+  return list.map((r) => (r.id === change.id ? { id: r.id, done: change.done } : r));
+}
+
+/**
+ * Done, total and the bar's fill for a task's resources. The fill is not rounded, so the bar is full
+ * only when every resource is done; no resources gives 0.
+ */
+export function resourceProgress(list: readonly ResourceTick[]): { done: number; total: number; percent: number } {
+  const done = list.filter((r) => r.done).length;
+  return { done, total: list.length, percent: list.length > 0 ? (done / list.length) * 100 : 0 };
+}
+
 export const TYPE_LABEL: Record<Resource["type"], string> = {
   video: "Video",
   article: "Article",

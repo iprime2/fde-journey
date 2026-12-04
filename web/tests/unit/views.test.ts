@@ -12,9 +12,12 @@ import {
   projectsView,
   readingView,
   resourceMeta,
+  resourceProgress,
+  resourceTicks,
   roadmapView,
   rowSearchText,
   scalerView,
+  withResourceTick,
 } from "@/lib/views";
 
 const empty: ProgressMap = new Map();
@@ -171,5 +174,60 @@ describe("notes and search", () => {
   it("only link https URLs", () => {
     const rows = roadmapView(c, empty, TODAY).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
     for (const r of rows) expect(r.url?.startsWith("https://"), r.id).toBe(true);
+  });
+});
+
+describe("a task's learning-resource progress (count and bar)", () => {
+  const task = (progress: ProgressMap) => roadmapView(c, progress, TODAY)[0].rows.find((r) => r.id === "l1-2")!;
+  const resources = (progress: ProgressMap) => resourceTicks(task(progress).resources!);
+
+  it("starts from the saved progress, in list order, with an empty bar", () => {
+    const list = resources(empty);
+    expect(list.map((r) => r.id)).toEqual(Array.from({ length: c.resources["l1-2"].items.length }, (_, k) => `r1-2-${k + 1}`));
+    expect(resourceProgress(list)).toEqual({ done: 0, total: list.length, percent: 0 });
+  });
+
+  it("counts the saved ticks and matches the task's resource count", () => {
+    const progress = new Map([
+      ["r1-2-1", rec({ done: true })],
+      ["r1-2-4", rec({ done: true })],
+      ["r1-2-5", rec({ note: NOTE })],
+    ]);
+    const list = resources(progress);
+    const { done, total, percent } = resourceProgress(list);
+    expect(done).toBe(2);
+    expect(done).toBe(task(progress).resources!.done);
+    expect(percent).toBeCloseTo((2 / total) * 100);
+  });
+
+  it("is full only when every resource is done", () => {
+    const ids = resources(empty).map((r) => r.id);
+    const allButOne = new Map(ids.slice(1).map((id) => [id, rec({ done: true })]));
+    expect(resourceProgress(resources(allButOne)).percent).toBeLessThan(100);
+    const all = new Map(ids.map((id) => [id, rec({ done: true })]));
+    expect(resourceProgress(resources(all))).toEqual({ done: ids.length, total: ids.length, percent: 100 });
+  });
+
+  it("follows a resource's tick and untick at once (optimistic)", () => {
+    const list = resources(empty);
+    const ticked = withResourceTick(list, { id: "r1-2-3", done: true });
+    expect(resourceProgress(ticked).done).toBe(1);
+    expect(ticked.find((r) => r.id === "r1-2-3")?.done).toBe(true);
+    expect(list.every((r) => !r.done)).toBe(true); // the saved list is not changed
+    expect(resourceProgress(withResourceTick(ticked, { id: "r1-2-3", done: false })).done).toBe(0);
+    // Ticking twice is the same as ticking once.
+    expect(resourceProgress(withResourceTick(ticked, { id: "r1-2-3", done: true })).done).toBe(1);
+  });
+
+  it("is never changed by the task's own tick or another task's resources", () => {
+    const list = resources(empty);
+    expect(withResourceTick(list, { id: "l1-2", done: true })).toEqual(list);
+    expect(withResourceTick(list, { id: "r1-3-1", done: true })).toEqual(list);
+    // A ticked task with nothing ticked inside still shows an empty bar.
+    expect(resourceProgress(resources(new Map([["l1-2", rec({ done: true })]])))).toMatchObject({ done: 0, percent: 0 });
+  });
+
+  it("gives an empty bar for an empty list", () => {
+    expect(resourceProgress([])).toEqual({ done: 0, total: 0, percent: 0 });
   });
 });

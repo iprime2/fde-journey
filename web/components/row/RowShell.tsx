@@ -8,6 +8,7 @@ import { toggleDone } from "@/app/actions/progress";
 import { useFilter } from "../filter/FilterProvider";
 import { safeCall } from "../save/safeCall";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
+import { ResourceTickContext } from "./ResourceTickContext";
 
 interface RowState {
   done: boolean;
@@ -38,6 +39,8 @@ export function RowShell({
   const page = useSaveStatus();
   const canWrite = useCanWrite(readOnly);
   const [shownDone, setShownDone] = useOptimistic(done);
+  // Set only for a learning resource: its task's count and bar follow this tick at once.
+  const reportResourceTick = use(ResourceTickContext);
   const [failedTarget, setFailedTarget] = useState<boolean | null>(null);
   const rowRef = useRef<HTMLLIElement>(null);
   const failureKey = `tick:${id}`;
@@ -45,6 +48,7 @@ export function RowShell({
   function toggle(next: boolean) {
     startTransition(async () => {
       setShownDone(next);
+      reportResourceTick?.(id, next);
       const result = await safeCall(() => toggleDone(id, next));
       if (result.ok) {
         setFailedTarget(null);
