@@ -58,7 +58,10 @@ export function NotificationList({ items }: { items: NotificationRowView[] }) {
   const onShow = useEffectEvent(() => {
     // Hidden pages kept by Cache Components can run this too: act only on this page's own address.
     if (window.location.pathname !== PAGE_PATH) return;
-    setVisitUnread(unreadIds(items));
+    const unread = unreadIds(items);
+    setVisitUnread(unread);
+    // Nothing new: nothing to mark, so no request.
+    if (unread.size === 0) return;
     const newest = items[0]?.createdAt;
     if (!newest) return;
     clearUnread(newest);

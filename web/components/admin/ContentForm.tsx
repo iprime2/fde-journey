@@ -36,6 +36,7 @@ import {
   formInput,
   formProblems,
   hiddenLine,
+  weekLabel,
   hideBody,
   oneLine,
   problemsLine,
@@ -424,6 +425,8 @@ export function ContentForm({
         />
       )}
       <NoticeBanners />
+      {/* Before the fields: why they can't be edited (design spec 11.4, v0.9.1). */}
+      {hidden && current && <p className="type-small text-muted">{hiddenLine(current.updatedAt)}</p>}
       <form
         noValidate
         className="grid gap-5 lg:gap-6"
@@ -465,7 +468,7 @@ export function ContentForm({
                   The Monday its reading week starts. Papers show in week order.
                 </p>
                 {hidden ? (
-                  <input id={id("week")} readOnly value={weeks.find((w) => w.value === values.week)?.label ?? values.week} className={cn(INPUT, "border-line-strong")} aria-describedby={id("week-hint")} />
+                  <input id={id("week")} readOnly value={values.week ? weekLabel(values.week) : ""} className={cn(INPUT, "border-line-strong")} aria-describedby={id("week-hint")} />
                 ) : (
                   <select
                     ref={ref("week")}
@@ -648,13 +651,15 @@ export function ContentForm({
                 onChange={(e) => set("why", e.target.value)}
                 onBlur={() => blurCheck("why")}
                 aria-invalid={errors.why ? true : undefined}
-                aria-describedby={describe(id("why-hint"), id("why-count"), errors.why && id("why-error"))}
+                aria-describedby={describe(id("why-hint"), !hidden && id("why-count"), errors.why && id("why-error"))}
                 className={cn("type-input min-h-[120px] w-full max-w-full resize-y rounded-md border bg-surface px-3 py-2.5 text-ink read-only:bg-sunk", border(errors.why))}
               />
-              {/* Not a live region: it would be read on every keystroke. */}
-              <p id={id("why-count")} className={cn("type-num", oneLine(values.why).length > CONTENT_LIMITS.why ? "text-danger" : "text-muted")}>
-                {characterCount(values.why, CONTENT_LIMITS.why)}
-              </p>
+              {/* Not a live region: it would be read on every keystroke. Left out while nothing can be typed. */}
+              {!hidden && (
+                <p id={id("why-count")} className={cn("type-num", oneLine(values.why).length > CONTENT_LIMITS.why ? "text-danger" : "text-muted")}>
+                  {characterCount(values.why, CONTENT_LIMITS.why)}
+                </p>
+              )}
               {errorLine("why")}
             </div>
           </div>
@@ -663,7 +668,6 @@ export function ContentForm({
         {/* ---- Preview */}
         <ContentPreview values={values} taskTitle={taskTitle} resourceIndex={resourceIndex} todayIso={todayIso} />
 
-        {hidden && current && <p className="type-small text-muted">{hiddenLine(current.updatedAt)}</p>}
 
         {failed && problemCount > 0 && (
           <p role="alert" className="type-small text-danger">
@@ -732,7 +736,7 @@ export function ContentForm({
         <ConfirmDialog
           tone="primary"
           title={`Publish “${oneLine(values.title)}”?`}
-          body={publishBody(kind, oneLine(values.title), taskTitle, values.core)}
+          body={<PublishBody {...publishBody(kind, oneLine(values.title), taskTitle, values.core)} />}
           confirmLabel="Publish"
           pendingLabel="Publishing…"
           onConfirm={publish}
@@ -758,6 +762,17 @@ export function ContentForm({
           }}
         />
       )}
+    </>
+  );
+}
+
+/** The Publish dialog's body: the notification on its own line (design spec 11.4, v0.9.1). */
+function PublishBody({ lead, notification, core }: { lead: string; notification: string; core: string | null }) {
+  return (
+    <>
+      <p>{lead}</p>
+      <p className="type-body-strong mt-2 rounded-md bg-sunk px-3 py-2 text-ink [overflow-wrap:anywhere]">{notification}</p>
+      {core && <p className="mt-2">{core}</p>}
     </>
   );
 }
@@ -921,7 +936,7 @@ function RadioGroup({
   onChange(value: string): void;
 }) {
   return (
-    <fieldset className="grid min-w-0 gap-1" aria-describedby={error ? errorId : undefined}>
+    <fieldset className="grid min-w-0 gap-1">
       <legend className="type-body-strong mb-1">{legend}</legend>
       {options.map((o, i) => {
         const optionId = `${name}-${o.value}`;

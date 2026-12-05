@@ -256,12 +256,15 @@ export function weekOptions({
   }
   return weeks.map((w) => {
     const n = counts[w] ?? 0;
-    const parts = [`${formatWeekdayDate(w)} ${w.slice(0, 4)}`];
+    const parts = [weekLabel(w)];
     if (n > 0) parts.push(`${n} ${n === 1 ? "paper" : "papers"}`);
     if (w === thisWeek) parts.push("this week");
     return { value: w, label: parts.join(" · ") };
   });
 }
+
+/** A week as a date only, "Mon 7 Dec 2026" (a hidden item's read-only Week: no counts, nothing to choose). */
+export const weekLabel = (week: string) => `${formatWeekdayDate(week)} ${week.slice(0, 4)}`;
 
 /** "This task has 11 learning resources, 4 of them core. This one becomes number 12." */
 export function taskContextLine(t: { resources: number; core: number; nextIndex: number }): string {
@@ -312,16 +315,24 @@ export function previewSub(kind: ContentKind, taskTitle: string | null, index: n
   return `How it will look under “${taskTitle ?? "its task"}”${index ? `, as learning resource ${index}` : ""}.`;
 }
 
-/** The Publish dialog's body (the exact notification text, a last check). */
-export function publishBody(kind: ContentKind, title: string, taskTitle: string | null, core: boolean): string {
-  if (kind !== "resource") return `Everyone sees it on Reading and gets a notification: “New reading: ${title}”.`;
+/**
+ * The Publish dialog's body (design spec 11.4, v0.9.1): a lead sentence, then the notification on a
+ * line of its own exactly as the list will show it (a last check), then, for core resources, what
+ * that means for the task.
+ */
+export function publishBody(kind: ContentKind, title: string, taskTitle: string | null, core: boolean): { lead: string; notification: string; core: string | null } {
+  if (kind !== "resource") return { lead: "Everyone sees it on Reading and gets this notification:", notification: `New reading: ${title}`, core: null };
   const task = taskTitle ?? "its task";
-  return `Everyone sees it under “${task}” on the Roadmap and gets a notification: “New resource for ${task}: ${title}”.${core ? " It's core, so it counts in that task's core resources." : ""}`;
+  return {
+    lead: `Everyone sees it under “${task}” on the Roadmap and gets this notification:`,
+    notification: `New resource for ${task}: ${title}`,
+    core: core ? "It's core, so it counts in that task's core resources." : null,
+  };
 }
 
-/** The Hide dialog's body: published items disappear for everyone; nobody else has seen a draft. */
+/** The Hide dialog's body: published items disappear for everyone; learners never see drafts. */
 export const hideBody = (status: ContentStatus) =>
-  status === "published" ? "It disappears for everyone. Saved progress is kept." : "Nobody else has seen it. You can unhide it later.";
+  status === "published" ? "It disappears for everyone. Saved progress is kept." : "Learners can't see drafts, so nothing changes for them. You can unhide it later.";
 
 /** "Hidden on 6 Dec 2026. Unhide it …" (a hidden item can't be edited, so its last change is the hide). */
 export const hiddenLine = (hiddenAtIso: string) =>

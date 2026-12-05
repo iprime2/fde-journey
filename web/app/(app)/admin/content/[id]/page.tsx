@@ -36,7 +36,9 @@ export default function EditContentPage({ params }: PageProps<"/admin/content/[i
 async function EditContent({ params }: Pick<PageProps<"/admin/content/[id]">, "params">) {
   await requirePermission("content.manage", { onDenied: "not-found" });
   const { id } = await params;
-  const item = await getItemForAdmin(decodeURIComponent(id));
+  // Ids are letters, digits and "-" only (isContentItemId), so the segment is used as it comes: a
+  // malformed one such as "%" simply finds nothing (decoding it would throw).
+  const item = await getItemForAdmin(id);
   if (!item) notFound();
   const [picker, today, published] = await Promise.all([getPickerData(), getTodayIst(), getPublishedContent()]);
   const { weeks, groups } = formPickers(picker, today, item);

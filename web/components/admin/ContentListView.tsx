@@ -68,7 +68,15 @@ function Where({ item, tasks }: { item: AdminContentItem; tasks: ReadonlyMap<str
   );
 }
 
-const addedBy = (item: AdminContentItem) => item.addedBy?.name ?? null;
+/** "4 Dec 2026", then "by Sam Example" (or "by a deleted account"): the table cell and the card fact. */
+function Added({ item }: { item: AdminContentItem }) {
+  return (
+    <span className="grid min-w-0">
+      <span className="type-num">{formatIstDate(item.createdAt)}</span>
+      <span className="type-small text-muted [overflow-wrap:anywhere]">{item.addedBy ? `by ${item.addedBy.name}` : "by a deleted account"}</span>
+    </span>
+  );
+}
 
 export function ContentListView({
   page,
@@ -135,12 +143,7 @@ export function ContentListView({
       key: "added",
       header: "Added",
       className: "w-32",
-      cell: (r) => (
-        <span className="grid min-w-0">
-          <span className="type-num">{formatIstDate(r.createdAt)}</span>
-          <span className="type-small text-muted [overflow-wrap:anywhere]">{addedBy(r) ? `by ${addedBy(r)}` : "by a deleted account"}</span>
-        </span>
-      ),
+      cell: (r) => <Added item={r} />,
     },
     {
       key: "published",
@@ -209,14 +212,7 @@ export function ContentListView({
                 facts={[
                   { term: "Kind", value: CONTENT_KIND_LABELS[r.kind] },
                   { term: "Where", value: <Where item={r} tasks={taskMap} /> },
-                  {
-                    term: "Added",
-                    value: (
-                      <>
-                        <span className="type-num">{formatIstDate(r.createdAt)}</span> · {addedBy(r) ?? "a deleted account"}
-                      </>
-                    ),
-                  },
+                  { term: "Added", value: <Added item={r} /> },
                   { term: "Published", value: r.publishedAt ? <span className="type-num">{formatIstDate(r.publishedAt)}</span> : "Not yet" },
                 ]}
               />

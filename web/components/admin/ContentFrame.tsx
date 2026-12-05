@@ -2,6 +2,7 @@
 // left-aligned in the 960 px column, with the back link "← All content" above the header.
 // Server Component.
 import Link from "next/link";
+import { CONTENT_HEADER_LINE } from "@/lib/admin-tabs";
 import { AdminHeader } from "./AdminHeader";
 
 export function ContentFrame({ title, children }: { title: string; children: React.ReactNode }) {
@@ -12,7 +13,7 @@ export function ContentFrame({ title, children }: { title: string; children: Rea
           <span aria-hidden="true">←</span>
           All content
         </Link>
-        <AdminHeader title={title} />
+        <AdminHeader title={title} description={CONTENT_HEADER_LINE} />
       </div>
       {children}
     </div>

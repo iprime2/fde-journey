@@ -32,3 +32,9 @@ export const currentAdminTab = (pathname: string): AdminTab | null =>
 
 /** The description under every admin page heading. */
 export const ADMIN_PRIVACY_LINE = "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here.";
+
+/**
+ * The Content pages' description instead (design spec 11.2, v0.9.1): they show links to public
+ * content, so "links are never shown here" would read as false there.
+ */
+export const CONTENT_HEADER_LINE = "Papers, books and learning resources added in the app. Learners' own notes and links are never shown here.";

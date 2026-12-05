@@ -7,6 +7,7 @@ import { ContentListView } from "@/components/admin/ContentListView";
 import { NoticeBanners, NoticeProvider } from "@/components/notices";
 import { ContentListSkeleton } from "@/components/Skeleton";
 import { CONTENT_KIND_FILTERS, CONTENT_STATUS_FILTERS, type ContentKindFilter, type ContentStatusFilter, listItemsForAdmin } from "@/lib/content-db";
+import { CONTENT_HEADER_LINE } from "@/lib/admin-tabs";
 import { adminTaskRefs } from "@/lib/content-tasks";
 import { requirePermission } from "@/lib/session";
 
@@ -17,7 +18,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 export default function ContentPage({ searchParams }: PageProps<"/admin/content">) {
   return (
     <NoticeProvider>
-      <AdminHeader title="Content" />
+      <AdminHeader title="Content" description={CONTENT_HEADER_LINE} />
       <NoticeBanners />
       <Suspense fallback={<ContentListSkeleton />}>
         <ContentList searchParams={searchParams} />

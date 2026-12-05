@@ -80,7 +80,7 @@ export function UnreadBadge({ state, onIcon = false, className }: { state: Unrea
     <span
       aria-hidden="true"
       data-unread-badge=""
-      className={cn(BADGE, onIcon ? "absolute -top-1.5 -right-2.5 h-4 min-w-4 px-1 ring-2 ring-surface" : "h-5 min-w-5 px-1.5", className)}
+      className={cn(BADGE, onIcon ? "absolute -top-2 -right-3 h-4 min-w-4 px-1 ring-2 ring-surface" : "h-5 min-w-5 px-1.5", className)}
     >
       {label}
     </span>
