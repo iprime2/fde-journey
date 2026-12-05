@@ -277,7 +277,7 @@ describe("exports", () => {
     expect(claude.progress[1]).toEqual({ itemId: "xp1", done: true, note: "", link: "", doneAt: expect.any(String), updatedAt: expect.any(String) });
     const mine = await buildMyData(db, "a", false);
     expect(Object.keys(mine).sort()).toEqual(["events", "exportedAt", "format", "notifications", "profile", "progress", "settings", "version"]);
-    expect(mine.notifications).toEqual({ seenAt: null });
+    expect(mine.notifications).toEqual({ seenAt: null, devices: [] });
     // Download my data is everything the user saved, including the note on the item hidden since.
     expect(mine.progress.map((p) => p.itemId)).toEqual(["xb1", "xp1", "xr1-1-1"]);
     // B's exports have none of A's rows.
@@ -303,8 +303,8 @@ describe("exports", () => {
     as("a");
     const marked = await markNotificationsSeen();
     const seenAt = marked.ok ? marked.value.seenAt : "";
-    expect((await buildMyData(db, "a", false)).notifications).toEqual({ seenAt });
-    expect((await buildMyData(db, "b", false)).notifications).toEqual({ seenAt: null });
+    expect((await buildMyData(db, "a", false)).notifications).toEqual({ seenAt, devices: [] });
+    expect((await buildMyData(db, "b", false)).notifications).toEqual({ seenAt: null, devices: [] });
   });
 });
 

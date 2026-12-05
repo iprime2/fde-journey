@@ -108,10 +108,12 @@ export interface MyData {
   settings: SectionSettings & { scalerUnlockedAt: string | null };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
-  /** When the user last opened the notifications list (M6a), or null if they never have. */
-  notifications: { seenAt: string | null };
-  /** Browsers with push notifications on (M6b): the label and when, never the address or keys. */
-  pushDevices: { label: string; createdAt: string }[];
+  notifications: {
+    /** When the user last opened the notifications list (M6a), or null if they never have. */
+    seenAt: string | null;
+    /** Browsers with push notifications on (M6b), oldest first: the name and when, never the id, address or keys. */
+    devices: { label: string; createdAt: string }[];
+  };
 }
 
 /**
@@ -139,7 +141,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
-    listDevices(userId, db),
+    listDevices(userId, db, "oldest"),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -152,8 +154,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     settings: { ...settings, scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
-    notifications: { seenAt: seenAt?.toISOString() ?? null },
-    pushDevices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })),
+    notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
   };
 }
 

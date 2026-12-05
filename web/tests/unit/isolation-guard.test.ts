@@ -39,11 +39,12 @@ const REVIEWED = new Map([
   // M6b: a first publish goes to every subscribed browser, so sending reads push_subscription across
   // users. Endpoints and keys only (needed to send), of active users, and only the owner's in
   // owner-only mode; never logged or returned (lib/push.ts).
-  ["lib/push.ts", [`select s."id", s."user_id", s."endpoint", s."p256dh", s."auth" from "push_subscription" s join "user" u on u."id" = s."user_id" where u."status" = 'active' and (${everyone}::boolean or exists (select 1 from "account" a where a."user_id" = u."id" and a."provider_id" = 'github' and a."account_id" = ${ownerId})) order by s."created_at", s."id" limit ${SEND_ALL_LIMIT}`]],
+  ["lib/push.ts", [`select s."id", s."user_id", s."endpoint", s."p256dh", s."auth" from "push_subscription" s join "user" u on u."id" = s."user_id" where u."status" = 'active' and (\${everyone}::boolean or exists (select 1 from "account" a where a."user_id" = u."id" and a."provider_id" = 'github' and a."account_id" = \${ownerId})) order by s."created_at", s."id" limit \${SEND_ALL_LIMIT}`]],
   // M6b: one browser, one row. When a second account turns notifications on in a browser the first
   // one used, the row (found by its endpoint, an unguessable address only that browser knows) moves
-  // to the account now using it. The values bind user_id to the session's userId only.
-  ["lib/push-db.ts", [`insert into "push_subscription" ("user_id", "endpoint", "p256dh", "auth", "label") values (${userId}, ${sub.endpoint}, ${sub.p256dh}, ${sub.auth}, ${label}) on conflict ("endpoint") do update set "user_id" = excluded."user_id", "p256dh" = excluded."p256dh", "auth" = excluded."auth", "label" = excluded."label", "created_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."created_at" else now() end, "last_success_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."last_success_at" else null end, "test_sent_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."test_sent_at" else null end returning "id", "label", (extract(epoch from "created_at") * 1000)::float8 as created_ms`]],
+  // to the account now using it, if that account is under its device limit. The values bind user_id
+  // to the session's userId only, and the limit counts only that user's rows.
+  ["lib/push-db.ts", [`insert into "push_subscription" ("user_id", "endpoint", "p256dh", "auth", "label") select \${userId}, \${sub.endpoint}, \${sub.p256dh}, \${sub.auth}, \${label} where exists (select 1 from "push_subscription" where "user_id" = \${userId} and "endpoint" = \${sub.endpoint}) or (select count(*) from "push_subscription" where "user_id" = \${userId}) < \${PUSH_DEVICES_MAX} on conflict ("endpoint") do update set "user_id" = excluded."user_id", "p256dh" = excluded."p256dh", "auth" = excluded."auth", "label" = excluded."label", "created_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."created_at" else now() end, "last_success_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."last_success_at" else null end, "test_sent_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."test_sent_at" else null end returning "id", "label", (extract(epoch from "created_at") * 1000)::float8 as created_ms`]],
 ]);
 /**
  * Admin modules (M4b): cross-user by design. Every exported function checks its permission first;
@@ -159,6 +160,30 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     const noted = admin.replace('from "progress" where "done" and "done_at"', 'from "progress" where "done" and "note" <> \'\' and "done_at"');
     expect(noted).not.toBe(admin);
     expect(problems("lib/admin-db.ts", noted)).toEqual(["admin SQL that names note, link, token_hash or email"]);
+  });
+
+  it("covers push_subscription (M6b): a removed filter, an unreviewed cross-user statement or a changed reviewed one is caught", () => {
+    const pushDb = readFileSync(path.join(WEB, "lib/push-db.ts"), "utf8");
+    const listFilter = ".where(eq(pushSubscription.userId, userId))\n    .orderBy(...by);";
+    expect(pushDb).toContain(listFilter);
+    const unscoped = pushDb.replace(listFilter, ".orderBy(...by);");
+    expect(problems("lib/push-db.ts", unscoped)).toEqual(["from(pushSubscription) needs one where() with eq(pushSubscription.userId, userId) at its top level"]);
+    const deleteFilter = ".where(and(eq(pushSubscription.userId, userId), eq(pushSubscription.id, id)))\n    .returning";
+    expect(pushDb).toContain(deleteFilter);
+    expect(problems("lib/push-db.ts", pushDb.replace(deleteFilter, ".where(eq(pushSubscription.id, id))\n    .returning"))).toEqual([
+      "delete(pushSubscription) needs one where() with eq(pushSubscription.userId, userId) at its top level",
+    ]);
+    // The reviewed upsert, changed in any way (here: its device limit no longer per user), is checked like any other SQL.
+    const widened = pushDb.replace(`(select count(*) from "push_subscription" where "user_id" = \${userId})`, `(select count(*) from "push_subscription")`);
+    expect(widened).not.toBe(pushDb);
+    expect(problems("lib/push-db.ts", widened)).toEqual(expect.arrayContaining(["from push_subscription without a where clause", "on conflict without user_id in its target", "on conflict do update sets user_id"]));
+    // The send list, changed or copied elsewhere, is refused.
+    const push = readFileSync(path.join(WEB, "lib/push.ts"), "utf8");
+    const changed = push.replace(`where u."status" = 'active' and`, "where");
+    expect(changed).not.toBe(push);
+    expect(problems("lib/push.ts", changed)).toEqual(expect.arrayContaining(["SQL that names a per-user table outside the allowed files"]));
+    expect(problems("lib/notifications.ts", 'const q = `select endpoint from "push_subscription" where "user_id" = ${userId}`;')).toEqual(["SQL that names a per-user table outside the allowed files"]);
+    expect(problems("app/actions/push.ts", `import { pushSubscription } from "@/db/schema";`)[0]).toMatch(/^imports the pushSubscription table: only /);
   });
 
   it("every reviewed admin function exists and is exported", () => {
