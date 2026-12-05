@@ -78,7 +78,10 @@ async function saveDraftAndWait(page: Page) {
   const url = page.url();
   const answered = page.waitForResponse((r) => r.request().method() === "POST" && r.url() === url);
   await page.getByRole("button", { name: "Save draft" }).click();
-  await answered;
+  // The whole answer, not just its headers: it carries the refreshed page too, and the form takes
+  // that fresh item's values when it lands, so typing before then would be overwritten.
+  await (await answered).finished();
+  await page.waitForLoadState("networkidle");
 }
 
 /** The task's resource list button and its counts: done, total, core done, core total. */
@@ -293,9 +296,10 @@ test.describe("admin content (the owner)", () => {
   });
 
   test("a form left open in another tab: saving after the item was hidden there shows the error banner", async ({ page, context }, testInfo) => {
-    // The server refuses an edit to a row that changed state since the form was read. (An edit
-    // racing another save inside the same moment answers "That item changed meanwhile. Reload the
-    // page.", through the same banner; a test can't time that.)
+    // The server refuses an edit to a hidden row ("not-found") before its stale-tab check, so a
+    // hide in another tab shows the error banner, not the conflict line. (A guarded edit racing
+    // another save inside the same moment answers "conflict"; unit tests cover that, as a test here
+    // can't time it.)
     const tag = tagOf(testInfo);
     const title = `Example Raced Book (${tag})`;
     await gotoReady(page, "/admin/content/new");

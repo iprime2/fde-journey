@@ -227,21 +227,30 @@ export function ContentForm({
     if (target && focusTarget(target)) focusNext.current = null;
   });
 
-  // A fresh reading from the server carries the item's current `updatedAt`.
-  useEffect(() => {
-    if (source) loadedAt.current = source.updatedAt;
-  }, [source]);
-
-  // After "Load their version": the conflict is gone once the fresh item has replaced the form's
-  // values (above). If the refresh ended without one, say so; the edits are still on screen.
+  // After "Load their version": the fresh item has replaced the form's values (above).
   const afterReload = useEffectEvent(() => {
-    if (!reloadAsked.current || reloading) return;
+    if (!reloadAsked.current) return;
     reloadAsked.current = false;
-    if (conflict) return notices.error(ACTION_FAILED.message);
     notices.info(RESULT_TEXT.reloaded);
     requestFocus("h1");
   });
-  useEffect(() => afterReload(), [reloading, conflict]);
+  // A fresh reading from the server carries the item's current `updatedAt`.
+  useEffect(() => {
+    if (source) loadedAt.current = source.updatedAt;
+    afterReload();
+  }, [source]);
+  // The refresh ended without a fresh item: say so; the edits are still on screen. Checked a frame
+  // later, in case the item lands just after the refresh ends; if it lands even later, the result
+  // banner above replaces this one.
+  const reloadEnded = useEffectEvent(() => {
+    if (!reloadAsked.current) return;
+    requestAnimationFrame(() => {
+      if (reloadAsked.current) notices.error(ACTION_FAILED.message);
+    });
+  });
+  useEffect(() => {
+    if (!reloading) reloadEnded();
+  }, [reloading]);
 
   const status: ContentStatus | "new" = current?.status ?? "new";
   const itemId = current?.id ?? null;

@@ -25,6 +25,7 @@ import {
   previewSub,
   problemsLine,
   publishBody,
+  RESULT_TEXT,
   removedSentence,
   resourceTaskOf,
   sameValues,
@@ -341,5 +342,9 @@ describe("the add and edit form (design spec 11.4)", () => {
     expect(removedSentence(["utm_source", "utm_medium", "utm_source"])).toBe("Removed tracking parts from the link: utm_source, utm_medium.");
     expect(removedSentence([])).toBeNull();
     expect(withRemoved("Changes saved. Everyone sees them now.", ["fbclid"])).toBe("Changes saved. Everyone sees them now. Removed tracking parts from the link: fbclid.");
+  });
+
+  it("words the result of Load their version, after a stale tab's save was refused (v0.10.2)", () => {
+    expect(RESULT_TEXT.reloaded).toBe("Loaded their version. Your edits were discarded.");
   });
 });
