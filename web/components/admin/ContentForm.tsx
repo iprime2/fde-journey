@@ -10,10 +10,14 @@
 // - Saving a new item moves to its edit page with router.replace, so Back goes to the list; the
 //   result banner is handed over (takeFlash) because the edit page is another page.
 // - Next keeps visited pages mounted but hidden, so the add page clears itself after a save.
+// - Stale tabs (docs/M6-DESIGN.md, design spec 11.4): every edit sends the item's `updatedAt` as this
+//   tab last had it (loaded, or returned by its own last save, publish, hide or unhide). If someone
+//   saved since, nothing is written: the server's message shows above the buttons, the typed values
+//   stay so they can be copied, and "Load their version" refreshes the page to the saved item.
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useTransition } from "react";
 import { checkContentLink, createContentItem, hideContentItem, publishContentItem, unhideContentItem, updateContentItem } from "@/app/actions/content";
-import type { ActionError } from "@/lib/action-result";
+import { ACTION_FAILED, type ActionError } from "@/lib/action-result";
 import { formatIstDate } from "@/lib/admin-format";
 import type { AdminContentItem } from "@/lib/content-db";
 import { CONTENT_KIND_LABELS, type DuplicateMatch, cleanUrl } from "@/lib/content-items";
@@ -161,15 +165,9 @@ export function ContentForm({
   const [source, setSource] = useState(item);
   const [values, setValues] = useState<ContentFormValues>(item ? toValues(item) : EMPTY_FORM);
   const [saved, setSaved] = useState<ContentFormValues>(item ? toValues(item) : EMPTY_FORM);
-  if (item !== source) {
-    // A fresh reading from the server (the actions refresh the page).
-    setSource(item);
-    setCurrent(item);
-    if (item) {
-      setValues(toValues(item));
-      setSaved(toValues(item));
-    }
-  }
+  // Someone saved the item after this tab loaded it: the server's message. `n` changes on every
+  // refusal, so the alert is announced again when the same words come back.
+  const [conflict, setConflict] = useState<{ message: string; n: number } | null>(null);
   const [errors, setErrors] = useState<FormProblems>({});
   // After a failed submit: which one, for "… then publish again." / "… then save again."
   const [failed, setFailed] = useState<"publish" | "save" | null>(null);
@@ -177,6 +175,21 @@ export function ContentForm({
   const [duplicates, setDuplicates] = useState<DuplicateMatch[]>(() => (item && flash?.id === item.id ? flash.duplicates : []));
   const [pending, setPending] = useState<Pending>(null);
   const [dialog, setDialog] = useState<"publish" | "hide" | null>(null);
+  if (item !== source) {
+    // A fresh reading from the server (the actions refresh the page, and so does "Load their version").
+    setSource(item);
+    setCurrent(item);
+    if (item) {
+      setValues(toValues(item));
+      setSaved(toValues(item));
+    }
+    if (conflict) {
+      setConflict(null);
+      setErrors({});
+      setFailed(null);
+      setDuplicates([]);
+    }
+  }
 
   const fieldRefs = useRef<Partial<Record<ContentFormField, HTMLElement | null>>>({});
   const publishButton = useRef<HTMLButtonElement>(null);
@@ -184,6 +197,15 @@ export function ContentForm({
   const linkCheck = useRef(0);
   // Set when Publish on the add page saved a draft but publishing failed.
   const createdId = useRef<string | null>(null);
+  // The item's `updatedAt` as this tab last had it, sent with every edit (the stale-tab guard). A
+  // ref, not state: Publish can save and then publish in one step, and a retry in the same dialog
+  // must send what that save returned.
+  const loadedAt = useRef<string | null>(item?.updatedAt ?? null);
+  // A Publish dialog closed by a conflict: focus stays on Publish, not the h1.
+  const publishConflict = useRef(false);
+  // "Load their version": a page refresh, then the result once the fresh item has arrived.
+  const [reloading, startReload] = useTransition();
+  const reloadAsked = useRef(false);
   // Focus asked for after an action. The button it names may only appear once the new status is
   // rendered, which can come after the dialog has closed (the actions also refresh the page), so
   // it is tried on the next frame and after every render until it lands.
@@ -204,6 +226,22 @@ export function ContentForm({
     const target = focusNext.current;
     if (target && focusTarget(target)) focusNext.current = null;
   });
+
+  // A fresh reading from the server carries the item's current `updatedAt`.
+  useEffect(() => {
+    if (source) loadedAt.current = source.updatedAt;
+  }, [source]);
+
+  // After "Load their version": the conflict is gone once the fresh item has replaced the form's
+  // values (above). If the refresh ended without one, say so; the edits are still on screen.
+  const afterReload = useEffectEvent(() => {
+    if (!reloadAsked.current || reloading) return;
+    reloadAsked.current = false;
+    if (conflict) return notices.error(ACTION_FAILED.message);
+    notices.info(RESULT_TEXT.reloaded);
+    requestFocus("h1");
+  });
+  useEffect(() => afterReload(), [reloading, conflict]);
 
   const status: ContentStatus | "new" = current?.status ?? "new";
   const itemId = current?.id ?? null;
@@ -281,9 +319,17 @@ export function ContentForm({
     return true;
   }
 
-  /** A refused action outside a dialog: signed out, permission gone, a field, or the error banner. */
+  /** A refused action outside a dialog: signed out, permission gone, a stale tab, a field, or the error banner. */
   function failure(error: ActionError, action: "publish" | "save") {
     if (error.code === "signed-out") return save.markSignedOut();
+    if (error.code === "conflict") {
+      // Nothing was saved. The typed values stay until "Load their version"; focus stays where it is.
+      notices.clear();
+      setErrors({});
+      setFailed(null);
+      setConflict((c) => ({ message: error.message, n: (c?.n ?? 0) + 1 }));
+      return;
+    }
     if (error.code === "invalid" && error.field && (FORM_FIELDS as readonly string[]).includes(error.field)) {
       const field = error.field as ContentFormField;
       setErrors((e) => ({ ...e, [field]: error.message }));
@@ -295,6 +341,8 @@ export function ContentForm({
   }
 
   function applyItem(next: AdminContentItem) {
+    loadedAt.current = next.updatedAt;
+    setConflict(null);
     setCurrent(next);
     setValues(toValues(next));
     setSaved(toValues(next));
@@ -319,7 +367,7 @@ export function ContentForm({
     if (showProblems(formProblems(values, saveMode), "save")) return;
     setPending("save");
     const input = formInput(values);
-    const result = await callAction(() => (itemId ? updateContentItem(itemId, input) : createContentItem(input)));
+    const result = await callAction(() => (itemId ? updateContentItem(itemId, input, loadedAt.current ?? undefined) : createContentItem(input)));
     setPending(null);
     if (!result.ok) return failure(result.error, "save");
     const { item: next, duplicates: found, removedParams } = result.value;
@@ -341,7 +389,9 @@ export function ContentForm({
 
   /** A refused action inside a dialog: closes it (null) for signed out, permission and field problems. */
   function dialogFailure(error: ActionError): ConfirmOutcome {
-    if (error.code === "signed-out" || error.code === "forbidden" || (error.code === "invalid" && error.field)) {
+    if (error.code === "signed-out" || error.code === "forbidden" || error.code === "conflict" || (error.code === "invalid" && error.field)) {
+      // A conflict closes the dialog too: "Load their version" is in the form.
+      if (error.code === "conflict") publishConflict.current = true;
       failure(error, "publish");
       return null;
     }
@@ -357,11 +407,14 @@ export function ContentForm({
       if (!created.ok) return dialogFailure(created.error);
       target = created.value.item.id;
       createdId.current = target;
+      loadedAt.current = created.value.item.updatedAt;
       removed = created.value.removedParams;
     } else if (changed || createdId.current) {
       // Publish on a draft with unsaved edits saves them and publishes in one step.
-      const updated = await callAction(() => updateContentItem(target!, input));
+      const updated = await callAction(() => updateContentItem(target!, input, loadedAt.current ?? undefined));
       if (!updated.ok) return dialogFailure(updated.error);
+      // Saved: if publishing now fails, the next try must not conflict with this save.
+      loadedAt.current = updated.value.item.updatedAt;
       removed = updated.value.removedParams;
     }
     const result = await callAction(() => publishContentItem(target!));
@@ -410,7 +463,13 @@ export function ContentForm({
     fieldRefs.current[field] = el;
   };
   const duplicateText = duplicateSentence(duplicates);
-  const busy = pending !== null;
+  const busy = pending !== null || reloading;
+
+  function loadTheirVersion() {
+    if (reloading) return;
+    reloadAsked.current = true;
+    startReload(() => router.refresh());
+  }
 
   return (
     <>
@@ -675,6 +734,26 @@ export function ContentForm({
           </p>
         )}
 
+        {/* Stale tab (design spec 11.4, v0.10.2): the server's message, then the way out. */}
+        {conflict && (
+          <div className="grid gap-2 md:justify-items-start">
+            <p key={conflict.n} id={id("conflict")} role="alert" className="type-small text-danger">
+              {conflict.message}
+            </p>
+            <button
+              type="button"
+              onClick={loadTheirVersion}
+              disabled={!canWrite || busy}
+              aria-busy={reloading || undefined}
+              aria-describedby={id("conflict")}
+              className={cn(buttonStyles.secondary, "w-full md:w-auto")}
+            >
+              {reloading && <Spinner />}
+              {reloading ? "Loading…" : "Load their version"}
+            </button>
+          </div>
+        )}
+
         {/* Stacked and full width below md, Hide 8 px further down; one row from md, Hide on the right. */}
         <div className="grid gap-2 md:flex md:flex-wrap md:items-center">
           {(status === "new" || status === "draft") && (
@@ -742,9 +821,12 @@ export function ContentForm({
           onConfirm={publish}
           onClose={(reason) => {
             setDialog(null);
+            const conflicted = publishConflict.current;
+            publishConflict.current = false;
             // Publish on the add page saved a draft, then publishing failed: go to the draft.
             if (!itemId && createdId.current) return goToItem(createdId.current, RESULT_TEXT.draftSaved);
-            if (reason === "done" && itemId) requestFocus("h1");
+            // Refused as stale: focus stays on Publish (the dialog returned it there), by the message.
+            if (reason === "done" && itemId && !conflicted) requestFocus("h1");
           }}
         />
       )}

@@ -14,7 +14,9 @@ import { expectNoSidewaysScroll, forProject, gotoReady, isPhone, pageHeading } f
 const NOT_FOUND = "This page doesn't exist.";
 /** The Content pages' description, instead of the admin privacy line (design spec 11.2, v0.9.1). */
 const CONTENT_LINE = "Papers, books and learning resources added in the app. Learners' own notes and links are never shown here.";
-const PRIVACY_LINE = "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here.";
+/** The server's stale-tab message (lib/content-db.ts), shown above the buttons (design spec 11.4, v0.10.2). */
+const CONFLICT_TEXT = "Someone changed this item after you opened it, so your edits weren't saved. Copy anything you need, then load their version.";
+const PRIVACY_LINE ="Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here.";
 
 /** The Publish dialog's body: the lead, then the notification on its own line (design spec 11.4, v0.9.1). */
 async function expectPublishBody(dialog: Locator, lead: string, notification: string, core: boolean) {
@@ -69,6 +71,14 @@ async function publish(page: Page, title: string): Promise<string> {
   await expect(banner(page, `Published. Everyone can see “${title}” now, and it's in their notifications.`)).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/content\/x[a-z0-9-]+$/);
   return page.url().split("/").pop()!;
+}
+
+/** Save draft on an existing item, then wait for the Server Action's answer (it posts to the page's address). */
+async function saveDraftAndWait(page: Page) {
+  const url = page.url();
+  const answered = page.waitForResponse((r) => r.request().method() === "POST" && r.url() === url);
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await answered;
 }
 
 /** The task's resource list button and its counts: done, total, core done, core total. */
@@ -313,6 +323,61 @@ test.describe("admin content (the owner)", () => {
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("button", { name: "Unhide" })).toBeVisible();
     await expect(field(page, "Why it's worth it")).toHaveValue("");
+  });
+
+  test("a stale tab: its save is refused with the conflict message, the typed text stays, and Load their version shows the saved item", async ({ page, context }, testInfo) => {
+    // Design spec 11.4 (v0.10.2), "Someone saved it in another tab". The form sends the item's
+    // updatedAt with every edit; page B's copy is older than page A's save.
+    const tag = tagOf(testInfo);
+    const title = `Example Stale Book (${tag})`;
+    const WHY = "Why it's worth it";
+    await gotoReady(page, "/admin/content/new");
+    await page.getByRole("radio", { name: "Book" }).check();
+    await field(page, "Title").fill(title);
+    await field(page, "Link").fill(`https://example.com/m6a/${tag}/stale-book`);
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page).toHaveURL(/\/admin\/content\/xb\d+$/);
+    const url = page.url();
+
+    // Page B opens the same item before page A saves again.
+    const other = await context.newPage();
+    await gotoReady(other, url);
+    await expect(field(other, "Title")).toHaveValue(title);
+
+    // Page A saves twice in a row: its own second save must not count as stale. (The banner reads
+    // the same after each save, so wait for each save's answer; the reload below shows both landed.)
+    await field(page, WHY).fill("A made-up first reason from page A.");
+    await saveDraftAndWait(page);
+    await field(page, WHY).fill("A made-up reason from page A.");
+    await saveDraftAndWait(page);
+    await expect(page.getByText(CONFLICT_TEXT)).toHaveCount(0);
+
+    // Page B saves its own edit: refused, nothing saved, the typed text stays for copying.
+    await field(other, WHY).fill("A made-up reason from page B.");
+    const save = other.getByRole("button", { name: "Save draft" });
+    await save.click();
+    await expect(other.getByRole("alert").filter({ hasText: CONFLICT_TEXT })).toBeVisible();
+    await expect(field(other, WHY)).toHaveValue("A made-up reason from page B.");
+    const load = other.getByRole("button", { name: "Load their version" });
+    await expect(load).toBeVisible();
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(field(page, WHY)).toHaveValue("A made-up reason from page A.");
+
+    // Load their version: page A's text, the result banner, focus on the h1, and the message goes.
+    await load.click();
+    await expect(field(other, WHY)).toHaveValue("A made-up reason from page A.");
+    await expect(banner(other, "Loaded their version. Your edits were discarded.")).toBeVisible();
+    await expect(pageHeading(other)).toBeFocused();
+    await expect(other.getByText(CONFLICT_TEXT)).toHaveCount(0);
+    await expect(load).toHaveCount(0);
+
+    // Page B can save again now, without a conflict.
+    await field(other, WHY).fill("A made-up reason from page B, after loading.");
+    await save.click();
+    await expect(banner(other, "Draft saved. Learners won't see it until you publish.")).toBeVisible();
+    await expect(other.getByText(CONFLICT_TEXT)).toHaveCount(0);
+    await other.close();
   });
 
   test("a malformed address is not found", async ({ page }) => {

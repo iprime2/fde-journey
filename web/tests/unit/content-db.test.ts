@@ -163,6 +163,7 @@ describe("the Server Actions", () => {
     const calls = [
       () => actions.createContentItem(PAPER),
       () => actions.updateContentItem("xp1", PAPER),
+      () => actions.updateContentItem("xp1", PAPER, "2026-12-05T10:00:00.000Z"),
       () => actions.publishContentItem("xp1"),
       () => actions.hideContentItem("xp2"),
       () => actions.unhideContentItem("xb1"),
@@ -351,6 +352,131 @@ describe("editing", () => {
     const before = await snapshot();
     expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Sneaky made-up edit" })).toMatchObject({ ok: false, error: { code: "not-found", message: "Hidden items can't be edited. Unhide it first." } });
     expect(await snapshot()).toEqual(before);
+  });
+
+  describe("the stale-tab guard (loadedUpdatedAt)", () => {
+    const CONFLICT = {
+      ok: false,
+      error: { code: "conflict", message: "Someone changed this item after you opened it, so your edits weren't saved. Copy anything you need, then load their version." },
+    };
+    /** What the edit form loaded: the item's updatedAt. */
+    const loadedAt = async (id: string) => (await contentDb.getItemForAdmin(id))!.updatedAt;
+    /** Moves the stored updatedAt a minute back, so the next change can't land in the same millisecond. */
+    const age = (id: string) => db.execute(sql`update "content_item" set "updated_at" = "updated_at" - interval '1 minute' where "id" = ${id}`);
+
+    it("saves with a matching timestamp, and the returned updatedAt guards the next save", async () => {
+      await contentDb.createItem(PAPER);
+      await age("xp1");
+      const first = await contentDb.updateItem("xp1", { ...PAPER, title: "First made-up edit" }, await loadedAt("xp1"));
+      expect(first).toMatchObject({ ok: true, value: { item: { title: "First made-up edit" } } });
+      await age("xp1");
+      const second = await contentDb.updateItem("xp1", { ...PAPER, title: "Second made-up edit" }, await loadedAt("xp1"));
+      expect(second).toMatchObject({ ok: true, value: { item: { title: "Second made-up edit" } } });
+      // A matching timestamp with nothing changed is still fine, and writes nothing.
+      const before = await snapshot();
+      expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Second made-up edit" }, await loadedAt("xp1"))).toMatchObject({ ok: true });
+      expect(await snapshot()).toEqual(before);
+      // The same instant written with another zone, or with microseconds, matches too.
+      const at = new Date(await loadedAt("xp1"));
+      const plus0530 = new Date(at.getTime() + 330 * 60_000).toISOString().replace("Z", "+05:30");
+      expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Second made-up edit" }, plus0530)).toMatchObject({ ok: true });
+      expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Second made-up edit" }, at.toISOString().replace("Z", "999Z"))).toMatchObject({ ok: true });
+    });
+
+    it("answers conflict for a stale timestamp, a millisecond off is enough, and leaves the row unchanged", async () => {
+      await contentDb.createItem(PAPER);
+      const loaded = await loadedAt("xp1");
+      // Another admin saves in another tab (a minute later).
+      await db.execute(sql`update "content_item" set "title" = 'The other admin''s made-up title', "updated_at" = "updated_at" + interval '1 minute' where "id" = 'xp1'`);
+      const before = await snapshot();
+      expect(await contentDb.updateItem("xp1", { ...PAPER, by: "My made-up author" }, loaded)).toEqual(CONFLICT);
+      // A stale tab with no changes of its own still hears about it.
+      expect(await contentDb.updateItem("xp1", { ...PAPER, title: "The other admin's made-up title" }, loaded)).toEqual(CONFLICT);
+      // Conflict comes before validation: an invalid edit from a stale tab gets the conflict.
+      expect(await contentDb.updateItem("xp1", { ...PAPER, url: "http://example.com" }, loaded)).toEqual(CONFLICT);
+      const offByOne = new Date(Date.parse(await loadedAt("xp1")) - 1).toISOString();
+      expect(await contentDb.updateItem("xp1", { ...PAPER, by: "My made-up author" }, offByOne)).toEqual(CONFLICT);
+      expect(await snapshot()).toEqual(before);
+      expect((await items())[0]).toMatchObject({ title: "The other admin's made-up title", by: "Example Author, 2026" });
+      // Through the Server Action too.
+      expect(await actions.updateContentItem("xp1", { ...PAPER, by: "My made-up author" }, loaded)).toEqual(CONFLICT);
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it("keeps the old behaviour when omitted or undefined: the later save wins", async () => {
+      await contentDb.createItem(PAPER);
+      await db.execute(sql`update "content_item" set "title" = 'The other admin''s made-up title', "updated_at" = "updated_at" + interval '1 minute' where "id" = 'xp1'`);
+      expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Later made-up title" })).toMatchObject({ ok: true, value: { item: { title: "Later made-up title" } } });
+      expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Even later made-up title" }, undefined)).toMatchObject({ ok: true, value: { item: { title: "Even later made-up title" } } });
+      expect(await actions.updateContentItem("xp1", { ...PAPER, title: "Action made-up title" })).toMatchObject({ ok: true, value: { item: { title: "Action made-up title" } } });
+    });
+
+    it("answers invalid for a timestamp that isn't a real ISO date and time, writing nothing", async () => {
+      await contentDb.createItem(PAPER);
+      const before = await snapshot();
+      const bad: unknown[] = [
+        null,
+        "",
+        "yesterday",
+        "2026-12-05",
+        "2026-12-05T10:00:00",
+        "2026-02-30T10:00:00.000Z",
+        "2026-13-01T10:00:00.000Z",
+        "2026-12-05T24:00:00.000Z",
+        "2026-12-05T10:00:00.000+25:00",
+        ` ${await loadedAt("xp1")}`,
+        `${await loadedAt("xp1")}${"0".repeat(40)}`,
+        Date.parse(await loadedAt("xp1")),
+        new Date(await loadedAt("xp1")),
+        { updatedAt: await loadedAt("xp1") },
+      ];
+      for (const value of bad) {
+        expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Made-up edit" }, value)).toMatchObject({ ok: false, error: { code: "invalid" } });
+      }
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it("still answers not-found first for a hidden item or a missing one, whatever the timestamp", async () => {
+      await contentDb.createItem(PAPER);
+      const loaded = await loadedAt("xp1");
+      await contentDb.hideItem("xp1");
+      const before = await snapshot();
+      for (const value of [loaded, await loadedAt("xp1"), "not a date"]) {
+        expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Sneaky made-up edit" }, value)).toEqual({ ok: false, error: { code: "not-found", message: "Hidden items can't be edited. Unhide it first." } });
+      }
+      expect(await contentDb.updateItem("xp9", PAPER, loaded)).toMatchObject({ ok: false, error: { code: "not-found" } });
+      expect(await contentDb.updateItem("not an id", PAPER, loaded)).toMatchObject({ ok: false, error: { code: "invalid" } });
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it("answers conflict when another tab published the item after this one loaded it", async () => {
+      await contentDb.createItem(PAPER);
+      await age("xp1");
+      const loaded = await loadedAt("xp1");
+      expect(await contentDb.publishItem("xp1")).toMatchObject({ ok: true });
+      const before = await snapshot();
+      expect(await contentDb.updateItem("xp1", { ...PAPER, title: "Stale made-up edit" }, loaded)).toEqual(CONFLICT);
+      expect(await snapshot()).toEqual(before);
+      expect((await items())[0]).toMatchObject({ status: "published", title: "A made-up paper" });
+    });
+
+    it("answers conflict when a save or a publish lands between reading and writing, writing nothing", async () => {
+      await contentDb.createItem({ ...PAPER, why: "" });
+      await age("xp1");
+      interleave(`update "content_item" set "status" = 'published', "published_at" = now(), "why" = 'Filled in by someone else.', "updated_at" = now() where "id" = 'xp1'`);
+      const raced = await contentDb.updateItem("xp1", { ...PAPER, why: "", title: "Draft-only made-up edit" }, await loadedAt("xp1"));
+      vi.restoreAllMocks();
+      expect(raced).toEqual(CONFLICT);
+      expect((await items())[0]).toMatchObject({ status: "published", title: "A made-up paper", why: "Filled in by someone else." });
+
+      const loaded = await loadedAt("xp1");
+      interleave(`update "content_item" set "title" = 'The other admin''s made-up title', "updated_at" = "updated_at" + interval '1 second' where "id" = 'xp1'`);
+      const saved = await contentDb.updateItem("xp1", { ...PAPER, why: "Filled in by someone else.", by: "My made-up author" }, loaded);
+      vi.restoreAllMocks();
+      expect(saved).toEqual(CONFLICT);
+      expect((await items())[0]).toMatchObject({ title: "The other admin's made-up title", by: "Example Author, 2026" });
+      expect((await audit()).map((r) => r.action)).toEqual(["content_added"]);
+    });
   });
 });
 
