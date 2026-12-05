@@ -71,14 +71,25 @@ export type SharedUser = (typeof SHARED_USERS)[number];
  * signs in as "deleter-desktop-0" or "deleter-phone-0" by the project, and as "…-1" on the retry,
  * so neither the two screen sizes nor a retry ever share one.
  */
-export const PER_PROJECT_USERS = ["settings", "deleter", "leaver", "joiner", "insights"] as const;
+export const PER_PROJECT_USERS = ["settings", "deleter", "leaver", "joiner", "insights", "push", "pushfull"] as const;
 export type PerProjectUser = (typeof PER_PROJECT_USERS)[number];
 /**
  * Spare users used only in some projects get sessions only there, which keeps the seed under the
- * guard's limit of 128 (scripts/lib/e2e-guard.mjs). The Insights users have saved history, so the
- * @fresh projects never use them.
+ * guard's limit of 128 (scripts/lib/e2e-guard.mjs). None of them is used by an @fresh test or by
+ * the owner-only spec, so they all get sessions in the "desktop" and "phone" projects only (7 roles
+ * × 2 projects × 3 attempts = 42 sessions, plus 6 second sessions for "push"). The Insights users
+ * have saved history, so the @fresh projects must never use them.
  */
-const PER_PROJECT_USER_PROJECTS: Partial<Record<PerProjectUser, readonly string[]>> = { insights: ["desktop", "phone"] };
+const MAIN_PROJECTS = ["desktop", "phone"] as const;
+const PER_PROJECT_USER_PROJECTS: Partial<Record<PerProjectUser, readonly string[]>> = {
+  settings: MAIN_PROJECTS,
+  deleter: MAIN_PROJECTS,
+  leaver: MAIN_PROJECTS,
+  joiner: MAIN_PROJECTS,
+  insights: MAIN_PROJECTS,
+  push: MAIN_PROJECTS,
+  pushfull: MAIN_PROJECTS,
+};
 export type Screen = "desktop" | "phone";
 export type SpareUser = `${PerProjectUser}-${Screen}-${number}`;
 export type E2eUser = SharedUser | SpareUser;
@@ -98,10 +109,26 @@ export function userSessionToken(user: E2eUser, project: string, attempt: number
 }
 
 /**
+ * Spare users with a second session of their own, per project and attempt: a test that signs one
+ * out (ending its first session) checks what happened from a second browser with this one
+ * (tests/e2e/push.spec.ts, sign-out removes this device).
+ */
+export const SECOND_SESSION_ROLES: readonly PerProjectUser[] = ["push"];
+
+export function secondSessionToken(user: SpareUser, project: string, attempt: number): string {
+  if (!Number.isInteger(attempt) || attempt < 0 || attempt >= SPARE_ATTEMPTS) {
+    throw new Error(`No session for attempt ${attempt + 1}: raise E2E_ATTEMPTS in scripts/lib/e2e-data.mjs.`);
+  }
+  const { secret } = e2eRunSecrets();
+  return createHmac("sha256", secret).update(`e2e-user-second-session\n${user}\n${project}\n${attempt}`).digest("base64url");
+}
+
+/**
  * Every user session, as `user:token` pairs, for the seed (E2E_USER_SESSION_TOKENS). Shared users
  * get one per project and attempt; a spare user only the ones it is used in (projects of its screen
  * size, its own attempt, and for some roles only some projects), which keeps the list under the
- * seed guard's limit of 128 (126 with the Insights users).
+ * seed guard's limit of 128: 108 in all (shared users 4 × 5 projects × 3 attempts = 60; spare users
+ * 42, every one limited to the main projects; second sessions for SECOND_SESSION_ROLES 6).
  */
 export function userSessionTokens(projects: readonly string[]): string[] {
   const shared = SHARED_USERS.flatMap((user) =>
@@ -113,9 +140,10 @@ export function userSessionTokens(projects: readonly string[]): string[] {
       .flatMap((project) =>
         Array.from({ length: SPARE_ATTEMPTS }, (_, attempt) => {
           const user = spareUserFor(role, project, attempt);
-          return `${user}:${userSessionToken(user, project, attempt)}`;
+          const first = `${user}:${userSessionToken(user, project, attempt)}`;
+          return SECOND_SESSION_ROLES.includes(role) ? [first, `${user}:${secondSessionToken(user, project, attempt)}`] : [first];
         }),
-      ),
+      ).flat(),
   );
   return [...shared, ...spare];
 }
@@ -129,7 +157,10 @@ export function e2eExportKey(): string {
 /** The key's SHA-256, as the app stores it (lib/export-token.ts). */
 export const e2eExportKeyHash = () => createHash("sha256").update(e2eExportKey(), "utf8").digest("hex");
 
-/** Every spare session's token, for the seed (E2E_SPARE_SESSION_TOKENS). */
+/**
+ * Every spare session's token, for the seed (E2E_SPARE_SESSION_TOKENS): 2 names × 5 projects × 3
+ * attempts = 30, under the seed guard's limit of 64.
+ */
 export function spareSessionTokens(projects: readonly string[]): string[] {
   return SPARE_SESSIONS.flatMap((name) =>
     projects.flatMap((project) => Array.from({ length: SPARE_ATTEMPTS }, (_, attempt) => spareSessionToken(name, project, attempt))),

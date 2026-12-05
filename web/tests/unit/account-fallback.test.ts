@@ -9,17 +9,19 @@ vi.mock("@/app/actions/auth", () => ({ signOut: async () => {} }));
 
 import type { ReactElement } from "react";
 import { redirect } from "next/navigation";
-import { signOut } from "@/app/actions/auth";
 import { SheetAccount, SidebarAccount } from "@/components/account/Account";
 import { AccountMenu } from "@/components/account/AccountMenu";
 import { SignOutButton } from "@/components/account/SignOutButton";
+import { SignOutForm } from "@/components/account/SignOutForm";
 
 type El = ReactElement<{ action?: unknown; children?: unknown; look?: string; account?: unknown }>;
 
-/** A form for the sign-out action holding the SignOutButton, with the expected look. */
+/**
+ * The sign-out form (it removes this device's notifications first, then posts to the signOut
+ * action) holding the SignOutButton, with the expected look.
+ */
 function expectSignOutForm(el: El, look: string) {
-  expect(el.type).toBe("form");
-  expect(el.props.action).toBe(signOut);
+  expect(el.type).toBe(SignOutForm);
   const button = el.props.children as El;
   expect(button.type).toBe(SignOutButton);
   expect(button.props.look).toBe(look);

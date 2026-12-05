@@ -36,6 +36,13 @@
       "when": 1796442670479,
       "tag": "0004_m6a_content_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796456398520,
+      "tag": "0005_m6b_push_subscription",
+      "breakpoints": true
     }
   ]
 }

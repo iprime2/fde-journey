@@ -75,3 +75,43 @@ An admin can add a paper, a book or a learning resource from the app, and it app
 
 ## Known limit (accepted for M6a)
 - **Stale tabs:** if two admins edit the same item in two tabs, the later save wins. The guard only catches saves that land at the same moment. To catch stale tabs, the form would send the `updatedAt` it loaded and `updateContentItem` would compare it. That's a small follow-up, worth doing once there's more than one content admin.
+
+## M6b: browser push notifications (plan, 2026-12-05)
+The owner asked to start M6b push. Learner suggestions stay out of this milestone.
+
+**What the person sees**
+- **Settings card "Notifications on this device":**
+  - a "Turn on" button that asks the browser for permission only when pressed, never on first visit;
+  - "Turn off" removes this device;
+  - the line "On iPhone and iPad, add FDE Journey to your Home Screen first (Share → Add to Home Screen)", shown where push needs it.
+- **When something is published:** every subscribed device gets "New reading: {title}" or "New resource for {task}: {title}". Tapping it opens the item, the same link as the in-app notification.
+- **Fallbacks:** the in-app bell and the Notifications page stay as they are. Push is extra, and nothing is lost without it.
+
+**How**
+- **Service worker:** `public/sw.js`, plain JavaScript with no build step. It handles `push` (shows the notification) and `notificationclick` (opens or focuses the app at the item's path). It is scoped to `/` and registered only after the person turns notifications on.
+- **Table:** `push_subscription`, one row per device:
+  - id, `user_id` (cascades on account delete), endpoint (unique), keys (`p256dh` and `auth`);
+  - a user agent label for the Settings list ("Chrome on Mac"), `created_at` and `last_success_at`.
+- **Sending:**
+  - Publishing (`publishItem`, first publish only) sends to all subscriptions after the response, using `after()`, so the admin isn't kept waiting.
+  - The VAPID keys come from environment secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`.
+  - A 404 or 410 from the push service deletes that subscription. Other errors are logged as names and codes only, never endpoints or keys.
+  - With the keys missing, push is switched off quietly: the Settings card says notifications on this device aren't available yet, and publishing still works.
+- **Library:** `web-push`, pinned exactly.
+- **Privacy:**
+  - The endpoint and keys are personal device data. They are stored only to send these notices, deleted on Turn off or account deletion, and never shown to admins.
+  - The privacy page gets one paragraph about it.
+  - Download my data lists each device's label and creation date, never the keys.
+- **Proxy:** `/sw.js` must be served without the sign-in gate. It's a static `.js` file, so the matcher already skips it; this needs checking.
+
+**Owner action before push works in production:** generate a VAPID key pair on their own computer and add the three variables in Vercel. Secrets never go in chat; the lead gives the exact steps.
+
+### M6b decisions on the design questions (lead, 2026-12-05)
+1. **Per-kind switches:** later, not in M6b.
+2. **Web app manifest:** added in M6b (`app/manifest.ts`, `display: "standalone"`). The iPhone Home Screen app needs it to receive push.
+3. **GitHub sign-in inside the iPhone Home Screen app:** a known risk. The owner checks it on a real iPhone after release, and the copy stays as specified.
+4. **Signing out removes this device:** the browser unsubscribes and the server row is deleted, so a shared computer stops getting notices after sign-out. This replaces the spec's "keep on sign-out".
+5. **Icons:** reuse `/apple-icon.png` for the notification icon, with no separate Android badge in M6b.
+6. **Device limit:** 10 per person, with an error the card can recognise.
+7. **Server-side request safety:** the server only sends to endpoints on known push services: `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`, `web.push.apple.com` and `*.push.apple.com`, over https only. Any other endpoint is refused on save.
+8. **Delivery:** publish sends to active users' devices only, including the publishing admin's. Time to live is 3 days.

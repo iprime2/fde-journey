@@ -15,6 +15,8 @@ export type ActionError =
   | { code: "no-place"; message: string }
   /** Too many tries; try again later. */
   | { code: "rate-limited"; message: string }
+  /** Push (M6b): the person already has notifications on the most devices allowed (10). */
+  | { code: "device-limit"; message: string }
   /** Anything else (database unreachable and so on). Nothing was changed; safe to retry. */
   | { code: "failed"; message: string };
 

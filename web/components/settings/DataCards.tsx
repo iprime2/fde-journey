@@ -59,7 +59,8 @@ export function YourDataCard() {
       <div className={BODY}>
         <p className={TEXT}>
           Download everything you&apos;ve saved: your GitHub profile details, ticks, notes, links, Weekly notes, section
-          choices and activity history. It comes as a JSON file (a plain text format other apps can read).
+          choices, activity history and the devices you get notifications on. It comes as a JSON file (a plain text
+          format other apps can read).
         </p>
         <div className="grid gap-1">
           <button
@@ -388,8 +389,8 @@ export function DeleteAccountCard({ canDelete, githubLogin }: { canDelete: boole
         {canDelete ? (
           <>
             <p className={TEXT}>
-              Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It
-              can&apos;t be undone, so download your data first if you want a copy.
+              Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, notification
+              devices and sign-ins. It can&apos;t be undone, so download your data first if you want a copy.
             </p>
             {githubLogin ? (
               <button type="button" disabled={!canWrite} onClick={() => setOpen(true)} className={buttonStyles.dangerSecondary}>
@@ -407,7 +408,7 @@ export function DeleteAccountCard({ canDelete, githubLogin }: { canDelete: boole
         <ConfirmDialog
           tone="danger"
           title="Delete your account?"
-          body="This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."
+          body="This deletes your progress, notes, links, Weekly notes, settings, notification devices and sign-ins at once. It can't be undone."
           confirmLabel="Delete my account"
           pendingLabel="Deleting…"
           typed={{ expected: githubLogin, check: (value) => usernameProblem(value, githubLogin) }}

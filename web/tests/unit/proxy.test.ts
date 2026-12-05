@@ -581,4 +581,25 @@ describe("proxy config", () => {
       expect(matches(url), url).toBe(false);
     }
   });
+
+  // M6b: the service worker, the web app manifest (app/manifest.ts) and the notification icon load
+  // without the sign-in gate: the browser fetches them with no session (a worker update, the Home
+  // Screen app being installed, a notice shown while signed out).
+  it("skips the push service worker, the web app manifest and the notification icon", () => {
+    const matches = compiled();
+    for (const url of ["/sw.js", "/manifest.webmanifest", "/apple-icon.png", "/icon.svg"]) {
+      expect(matches(url), url).toBe(false);
+      expect(unstable_doesMiddlewareMatch({ config, url }), url).toBe(false);
+    }
+    // Pages near those names are still gated.
+    for (const url of ["/sw", "/manifest", "/settings"]) expect(matches(url), url).toBe(true);
+  });
+
+  it("serves the manifest from app/manifest.ts, with the Home Screen settings push needs", async () => {
+    const fs = nodeRequire("node:fs") as typeof import("node:fs");
+    expect(fs.existsSync(`${process.cwd()}/app/manifest.ts`)).toBe(true);
+    const { default: manifest } = await import("@/app/manifest");
+    expect(manifest()).toMatchObject({ name: "FDE Journey", short_name: "FDE Journey", start_url: "/", display: "standalone" });
+    expect(manifest().icons?.map((i) => i.src)).toEqual(["/apple-icon.png", "/icon.svg"]);
+  });
 });

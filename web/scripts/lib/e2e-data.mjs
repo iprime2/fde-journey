@@ -37,6 +37,10 @@ const SPARE_USER_BASES = {
   // M5a: a few weeks of made-up history for the Insights tests (E2E_INSIGHTS_HISTORY). Sessions only
   // in the "desktop" and "phone" projects (tests/e2e/auth.ts), which keeps the seed under its limit.
   insights: { status: "active", desktop: ["Ivy Insights", "ivy-insights"], phone: ["Ike Insights", "ike-insights"] },
+  // M6b: notifications on this device (tests/e2e/push.spec.ts). "push" starts with no devices;
+  // "pushfull" starts with E2E_PUSH_DEVICE_LABELS.length devices, the most allowed (10).
+  push: { status: "active", desktop: ["Pia Pushing", "pia-pushing"], phone: ["Pax Pushing", "pax-pushing"] },
+  pushfull: { status: "active", desktop: ["Fay Full", "fay-full"], phone: ["Fen Full", "fen-full"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 
@@ -198,3 +202,22 @@ export function e2eIstMonday(nowMs, weeksAgo) {
 
 /** The IST date ("YYYY-MM-DD") of an instant. */
 export const e2eIstDate = (date) => new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+
+/**
+ * M6b: the made-up devices every spare "pushfull" user starts with, newest first (each a day older
+ * than the one before). Ten, the most one person may have, so turning notifications on is refused
+ * until one is removed. Endpoints are on the real push service's host (the server only accepts
+ * those) but are made up, and the keys are made-up bytes in the right format: nothing is ever sent.
+ */
+export const E2E_PUSH_DEVICE_LABELS = [
+  "Chrome on Mac",
+  "Safari on iPhone",
+  "Firefox on Windows",
+  "Edge on Windows",
+  "Chrome on Android",
+  "Home Screen app on iPad",
+  "Samsung Internet on Android",
+  "Firefox on Linux",
+  "Chrome on ChromeOS",
+  "Opera on Windows",
+];

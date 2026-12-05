@@ -56,7 +56,7 @@ test.describe("settings", () => {
     await expect(page).toHaveTitle("Settings · FDE Journey");
     await expect(pageHeading(page)).toHaveText("Settings");
     // Roadmap and Courses & badges can't be switched off: "Always on", no switch.
-    await expect(page.getByText("Always on")).toHaveCount(2);
+    await expect(page.getByText("Always on", { exact: true })).toHaveCount(2);
     const coursesRow = page.locator("li", { hasText: "Courses & badges" });
     await expect(coursesRow).toContainText("Courses from OpenAI and Anthropic, by roadmap phase.");
     await expect(coursesRow.getByText("Always on")).toBeVisible();

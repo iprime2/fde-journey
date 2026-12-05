@@ -18,6 +18,7 @@ const ALLOWED = new Set([
   "lib/progress-db.ts", // the app's data layer
   "lib/settings-db.ts", // user_settings and export_token
   "lib/notification-db.ts", // user_notification_state (M6a)
+  "lib/push-db.ts", // push_subscription (M6b)
   "scripts/lib/import-core.mjs", // npm run db:import, for the owner
   "scripts/e2e-seed.mjs", // end-to-end test data
 ]);
@@ -35,6 +36,15 @@ const REVIEWED = new Map([
       `update "export_token" t set "last_used_at" = now(), "window_start" = case when t."window_start" is null or t."window_start" < now() - interval '1 hour' then now() else t."window_start" end, "window_count" = case when t."window_start" is null or t."window_start" < now() - interval '1 hour' then 1 else t."window_count" + 1 end from "user" u where t."token_hash" = \${tokenHash} and t."revoked_at" is null and u."id" = t."user_id" and u."status" = 'active' returning t."user_id", t."window_count"`,
     ],
   ],
+  // M6b: a first publish goes to every subscribed browser, so sending reads push_subscription across
+  // users. Endpoints and keys only (needed to send), of active users, and only the owner's in
+  // owner-only mode; never logged or returned (lib/push.ts).
+  ["lib/push.ts", [`select s."id", s."user_id", s."endpoint", s."p256dh", s."auth" from "push_subscription" s join "user" u on u."id" = s."user_id" where u."status" = 'active' and (\${everyone}::boolean or exists (select 1 from "account" a where a."user_id" = u."id" and a."provider_id" = 'github' and a."account_id" = \${ownerId})) order by s."created_at", s."id" limit \${SEND_ALL_LIMIT}`]],
+  // M6b: one browser, one row. When a second account turns notifications on in a browser the first
+  // one used, the row (found by its endpoint, an unguessable address only that browser knows) moves
+  // to the account now using it, if that account is under its device limit. The values bind user_id
+  // to the session's userId only, and the limit counts only that user's rows.
+  ["lib/push-db.ts", [`insert into "push_subscription" ("user_id", "endpoint", "p256dh", "auth", "label") select \${userId}, \${sub.endpoint}, \${sub.p256dh}, \${sub.auth}, \${label} where exists (select 1 from "push_subscription" where "user_id" = \${userId} and "endpoint" = \${sub.endpoint}) or (select count(*) from "push_subscription" where "user_id" = \${userId}) < \${PUSH_DEVICES_MAX} on conflict ("endpoint") do update set "user_id" = excluded."user_id", "p256dh" = excluded."p256dh", "auth" = excluded."auth", "label" = excluded."label", "created_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."created_at" else now() end, "last_success_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."last_success_at" else null end returning "id", "label", (extract(epoch from "created_at") * 1000)::float8 as created_ms`]],
 ]);
 /**
  * Admin modules (M4b): cross-user by design. Every exported function checks its permission first;
@@ -135,6 +145,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(tables).not.toContain("userSettings");
     expect(tables).not.toContain("exportToken");
     expect(tables).not.toContain("userNotificationState");
+    expect(tables).not.toContain("pushSubscription");
   });
 
   it("would object if a filter were removed from the settings layer, or a permission check from an admin function", () => {
@@ -149,6 +160,30 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     const noted = admin.replace('from "progress" where "done" and "done_at"', 'from "progress" where "done" and "note" <> \'\' and "done_at"');
     expect(noted).not.toBe(admin);
     expect(problems("lib/admin-db.ts", noted)).toEqual(["admin SQL that names note, link, token_hash or email"]);
+  });
+
+  it("covers push_subscription (M6b): a removed filter, an unreviewed cross-user statement or a changed reviewed one is caught", () => {
+    const pushDb = readFileSync(path.join(WEB, "lib/push-db.ts"), "utf8");
+    const listFilter = ".where(eq(pushSubscription.userId, userId))\n    .orderBy(...by);";
+    expect(pushDb).toContain(listFilter);
+    const unscoped = pushDb.replace(listFilter, ".orderBy(...by);");
+    expect(problems("lib/push-db.ts", unscoped)).toEqual(["from(pushSubscription) needs one where() with eq(pushSubscription.userId, userId) at its top level"]);
+    const deleteFilter = ".where(and(eq(pushSubscription.userId, userId), eq(pushSubscription.id, id)))\n    .returning";
+    expect(pushDb).toContain(deleteFilter);
+    expect(problems("lib/push-db.ts", pushDb.replace(deleteFilter, ".where(eq(pushSubscription.id, id))\n    .returning"))).toEqual([
+      "delete(pushSubscription) needs one where() with eq(pushSubscription.userId, userId) at its top level",
+    ]);
+    // The reviewed upsert, changed in any way (here: its device limit no longer per user), is checked like any other SQL.
+    const widened = pushDb.replace(`(select count(*) from "push_subscription" where "user_id" = \${userId})`, `(select count(*) from "push_subscription")`);
+    expect(widened).not.toBe(pushDb);
+    expect(problems("lib/push-db.ts", widened)).toEqual(expect.arrayContaining(["from push_subscription without a where clause", "on conflict without user_id in its target", "on conflict do update sets user_id"]));
+    // The send list, changed or copied elsewhere, is refused.
+    const push = readFileSync(path.join(WEB, "lib/push.ts"), "utf8");
+    const changed = push.replace(`where u."status" = 'active' and`, "where");
+    expect(changed).not.toBe(push);
+    expect(problems("lib/push.ts", changed)).toEqual(expect.arrayContaining(["SQL that names a per-user table outside the allowed files"]));
+    expect(problems("lib/notifications.ts", 'const q = `select endpoint from "push_subscription" where "user_id" = ${userId}`;')).toEqual(["SQL that names a per-user table outside the allowed files"]);
+    expect(problems("app/actions/push.ts", `import { pushSubscription } from "@/db/schema";`)[0]).toMatch(/^imports the pushSubscription table: only /);
   });
 
   it("every reviewed admin function exists and is exported", () => {
@@ -232,7 +267,7 @@ describe("the checker catches", () => {
       ["note text", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select note from progress\`; }`, "admin SQL that names note, link, token_hash or email"],
       ["links", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress where link <> ''\`; }`, "admin SQL that names note, link, token_hash or email"],
       ["emails", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress p join "user" u on u.id = p.user_id where u.email like '%x'\`; }`, "admin SQL that names note, link, token_hash or email"],
-      ["settings", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select * from user_settings\`; }`, "admin SQL that names user_settings, export_token or user_notification_state"],
+      ["settings", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select * from user_settings\`; }`, "admin SQL that names user_settings, export_token, user_notification_state or push_subscription"],
       ["a table object", `import { progress } from "@/db/schema";\n`, "imports the progress table: admin modules use reviewed SQL only"],
     ])("%s", (_label, source, problem) => {
       expect(problems(ADMIN, source)).toContain(problem);
@@ -247,7 +282,7 @@ describe("the checker catches", () => {
   it("any other file that imports the tables or writes SQL naming them", () => {
     const page = `import { progress } from "@/db/schema";\nconst q = "select note from progress where user_id = $1";`;
     expect(problems("app/(app)/page.tsx", page)).toEqual([
-      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
+      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
       "SQL that names a per-user table outside the allowed files",
     ]);
   });

@@ -1,5 +1,5 @@
-// /settings (design spec 5): sections, the Scaler access code, your data (download and Claude
-// export keys) and deleting the account. Every active user. The content column is 640 px, left
+// /settings (design spec 5): sections, the Scaler access code, notifications on this device (M6b,
+// 11.13), your data (download and Claude export keys) and deleting the account. Every active user. The content column is 640 px, left
 // in the 960 px column: switch rows across 960 px would put each label far from its switch.
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -7,8 +7,10 @@ import { Suspense } from "react";
 import { NoticeBanners, NoticeProvider } from "@/components/notices";
 import { PageHeader } from "@/components/PageHeader";
 import { DeleteAccountCard, ExportKeysCard, YourDataCard } from "@/components/settings/DataCards";
+import { PushCard } from "@/components/settings/PushCard";
 import { SectionSettings } from "@/components/settings/SectionSettings";
 import { CardsSkeleton } from "@/components/Skeleton";
+import { getMyPushState } from "@/lib/push";
 import { getMyExportKeys, getMySettings } from "@/lib/settings";
 import { getNowMs } from "@/lib/today";
 
@@ -18,7 +20,7 @@ export default function SettingsPage() {
   return (
     <NoticeProvider>
       <div className="grid w-full max-w-[640px] gap-5 lg:gap-6">
-        <PageHeader title="Settings" description="Choose your sections, download your data or delete your account." />
+        <PageHeader title="Settings" description="Choose your sections and notifications, download your data or delete your account." />
         <NoticeBanners />
         <Suspense fallback={<CardsSkeleton cards={2} rows={4} />}>
           <SettingsContent />
@@ -29,11 +31,12 @@ export default function SettingsPage() {
 }
 
 async function SettingsContent() {
-  const [settings, keys, address] = await Promise.all([getMySettings(), getMyExportKeys(), exportAddress()]);
+  const [settings, keys, push, address] = await Promise.all([getMySettings(), getMyExportKeys(), getMyPushState(), exportAddress()]);
   const nowMs = await getNowMs();
   return (
     <>
       <SectionSettings initial={settings.sections} scalerUnlocked={settings.scalerUnlocked} />
+      <PushCard initial={push} />
       <YourDataCard />
       <ExportKeysCard initial={keys} nowMs={nowMs} address={address} />
       <DeleteAccountCard canDelete={settings.canDeleteAccount} githubLogin={settings.githubLogin} />

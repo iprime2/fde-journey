@@ -11,7 +11,8 @@
 //   lib/places.ts explains the two-statement transaction), so two admins adding at the same moment
 //   get different ids. Nothing is ever deleted: hiding keeps the id and everyone's saved progress.
 // - Publishing writes the item's one notification, in the same statement, only the first time
-//   (the unique index on notification.content_item_id makes a second one impossible).
+//   (the unique index on notification.content_item_id makes a second one impossible). That first
+//   publish also schedules the browser push to every subscribed device (M6b, lib/push.ts).
 //
 // Changes return an ActionResult; app/actions/content.ts turns a refused session or permission into
 // its "signed-out" or "forbidden" answer.
@@ -35,6 +36,7 @@ import {
   cleanUrl,
   codeLinks,
   contentIdNumberPattern,
+  contentItemHref,
   contentIdPrefix,
   findDuplicates,
   itemDraft,
@@ -50,6 +52,7 @@ import {
 } from "./content-items";
 import { CONTENT_KINDS, CONTENT_STATUSES, type ContentStatus, isContentItemId } from "./content-types";
 import { runLocked } from "./places";
+import { PUSH_TITLE, schedulePushToAll } from "./push";
 import { withSafeErrors } from "./safe-log";
 import { requirePermission } from "./session";
 
@@ -363,7 +366,9 @@ async function stateProblem(db: Db, id: string, already: Partial<Record<ContentS
  * (never reset) and writes the item's one notification ("New reading: …", "New resource for
  * {task}: …"); publishing again after hide and unhide reuses that notification (the unique index on
  * notification.content_item_id). Audited as `content_published` (with `notified`). `notified` in
- * the result says whether this publish wrote the notification.
+ * the result says whether this publish wrote the notification. Only then is the browser push sent
+ * to every subscribed device (after the response, with the same text and link; nothing with push
+ * off), so re-publishing after unhide sends none.
  */
 export async function publishItem(id: unknown): Promise<ActionResult<{ item: AdminContentItem; notified: boolean }>> {
   const actor = await requirePermission("content.manage");
@@ -399,9 +404,13 @@ export async function publishItem(id: unknown): Promise<ActionResult<{ item: Adm
     select upd.*, (select count(*)::int from note) as notified from upd`,
   );
   if (!row) return stateProblem(db, id, { published: "It's already published. Reload the page.", hidden: "It's hidden. Unhide it first, then publish it." });
+  const notified = Number(row.notified) > 0;
+  // M6b: the first publish (the one that wrote the notification) also goes to every subscribed
+  // browser, after the response, with the in-app notice's text and link. Never throws.
+  if (notified) schedulePushToAll({ title: PUSH_TITLE, body: `${prefix}${row.title}`, url: contentItemHref({ id: row.id, kind: row.kind }), tag: `item-${row.id}` });
   const item = await readAdminItem(db, row.id);
   if (!item) return fail({ code: "not-found", message: NOT_THERE });
-  return ok({ item, notified: Number(row.notified) > 0 });
+  return ok({ item, notified });
 }
 
 /**

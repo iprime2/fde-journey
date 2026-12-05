@@ -1,7 +1,22 @@
-# FDE Journey web app: design spec (v0.9.1)
+# FDE Journey web app: design spec (v0.10.1)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+
+**Changes in v0.10.1** (M6b build, 2026-12-05; the lead's M6b decisions in `M6-DESIGN.md`; no new tokens)
+- **Signing out removes this device** (lead decision 4): the browser asks the server to delete this device, then unsubscribes, then the usual sign-out runs. If that step fails, the sign-out still happens. This replaces open question 4's "keep on sign-out" (11.13, "Signing out").
+- **Icons** (lead decision 5): the notification icon is `/apple-icon.png`. No new PNGs in `public/brand/` and no Android badge (11.13, "The notification").
+- **Names match the code:** Download my data lists each device as `{ label, createdAt }` (not `addedAt`); the actions are `getPushState`, `subscribePush`, `isThisDevice`, `unsubscribePush`, `removeDevice` and `sendTestPush` (11.13, "What the back end provides").
+- **Web app manifest** (lead decision 2): in M6b, `app/manifest.ts`. Open questions 1 to 6 are settled (11.13).
+
+**Changes in v0.10** (M6b push notifications, 2026-12-05; designed from the scope and the code, no screens yet; no new colour tokens)
+- New subsection 11.13: the Settings card **"Notifications on this device"** with its states (not available yet, Home Screen only, this browser can't, off, blocked, on, checking, working), exact copy, results and focus; the **"Your devices"** list; the notification itself; the privacy paragraph; devices in Download my data; responsive rules, contrast, accessibility, what the back end must provide, and open questions.
+- **Settings:** the new card goes second, after Sections (and Unlock Scaler course while it shows), before Your data. PageHeader description, Your data text and Delete account text updated to mention notifications and devices (section 5, `/settings`).
+- **Buttons** "Turn on notifications" and "Turn off notifications" (the `PLAN.md` wording), no confirm for Turn off or Remove, and a **"Send a test notification"** button in the On state, because publishing is rare and a silent failure would go unnoticed.
+- **Results show in the card** (a status line and an error line), not in the page banners, which are off screen at 390 px.
+- **Notification icon:** new PNGs `public/brand/notification-icon.png` (192 px, from `app/icon.svg`) and `public/brand/notification-badge.png` (96 px, mono, for Android); fallback `/apple-icon.png` (11.13, section 9). Superseded in v0.10.1: `/apple-icon.png`, no badge.
+- **Privacy page:** a new section "Notifications on your devices" between "Where it's stored" and "Who can see it", and the Download and Delete bullets name devices (section 5, `/privacy`; section 8).
+- **Open for the lead:** per-kind on/off (left out), a web app manifest for iPhone Home Screen notifications, sign-in inside the iPhone Home Screen app, sign-out keeping devices, the icon files, and the proposed limits (11.13).
 
 **Changes in v0.9.1** (M6a build review, 2026-12-05; screenshots at 390 and 1280, light and dark, made-up data; no new tokens)
 - **Fixes:**
@@ -929,7 +944,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 **Suspended** (no page of its own). A suspended account can't sign in, and its sessions end at once (`M4-DESIGN.md` section 2), so the person only ever sees `/login` with an error banner above the button: "This account is suspended, so it can't sign in. If you think this is a mistake, open an issue on GitHub." The banner's action is a link "Open an issue" to the public repo's new-issue page (opens a new tab, "↗"). The same banner shows after any later sign-in attempt. If a suspension lands while they are using the app, their next save fails with the existing "signed out while using" banner (section 6), and its Sign in link leads to this message.
 
 **`/settings`** (every active user; `<title>` "Settings · FDE Journey"). The usual app frame (sidebar or bottom bar). The content column is capped at **640 px**, left-aligned in the 960 px column: switch rows across 960 px would put each label far from its switch.
-1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account."
+1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account.")
 2. Banners (offline, save failed, action results).
 3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change.
 3a. Card **Unlock Scaler course** (v0.6, as built, `M4-DESIGN.md` 10.2; shown only until Scaler is unlocked, never to the owner). `h2` "Unlock Scaler course" (the build says "Scaler course", the same words as the switch row just above it, so the two read as duplicates). Text (`small`, `muted`, `max-w-[34em]`, also the field's description): "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." A label "Access code" (`body-strong`), a 16 px text field (`autocomplete="off"`, `autocapitalize="characters"`, `spellcheck="false"`, max 64 characters) and a secondary Button "Unlock" (loading "Checking…") on one row that wraps. Enter in the field presses Unlock.
@@ -951,13 +966,13 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
    - It opens a typed-confirm Dialog: title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; the typed field (Dialog); buttons "Cancel" and "Delete my account" (`danger`, loading "Deleting…"). On success the person is signed out and lands on `/login?status=deleted`.
    - **The owner** (super admin) sees the card with the text "The owner's account can't be deleted here." and no button (`M4-DESIGN.md` section 2: the owner can't be deleted from the app).
 - **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
-- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
+- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
 - 390 px: cards full width, switch rows as specified (the description wraps under the label, the switch stays top-right, aligned with the label's first line). 1280 px: the 640 px column beside the sidebar.
 
 **`/privacy`** (public, no sign-in; `<title>` "Privacy · FDE Journey"). Same page for everyone, with no sidebar or bottom bar, because signed-out visitors and waitlisted users read it too.
 - Frame: like CenteredPage, but the column is 640 px wide (text capped at `34em`), top-aligned, same paddings. BrandLockup on top, then the content straight on the page (no card: it is a document), then a "Back to FDE Journey" link (to `/`, which sends signed-out visitors to `/login`).
 - Type: `h1` "Privacy" (`display`), "Last updated {date}." (`small`, `muted`), `h2` per section (`title`), `body` paragraphs and lists (disc bullets, 4 px between items), 24 px between sections. Links in `accent`, underlined.
-- Content, in this order (exact copy in section 8): In short; What's stored; Where it's stored; Who can see it; What isn't done with it; Download or delete your data; Questions. The "Questions" section ends with a link "Open an issue on GitHub" (new tab, "↗") and the warning that issues are public.
+- Content, in this order (exact copy in section 8): In short; What's stored; Where it's stored; Notifications on your devices (v0.10, 11.13); Who can see it; What isn't done with it; Download or delete your data; Questions. The "Questions" section ends with a link "Open an issue on GitHub" (new tab, "↗") and the warning that issues are public.
 - **"Last updated" (v0.6).** The date the wording last changed, not the build date: change `LAST_UPDATED` in the same commit as any change to the page's text, and set it to the launch date when the reviewed text goes live. Format "Last updated 30 Nov 2026." (the app's date style).
 - **Numbers on the page (v0.6).** State only numbers someone has checked, and keep each tied to its source: the 6-hour restore history is Neon's `history_retention_seconds` (21,600) on the production project, read by the lead on 2026-11-26. If that setting changes, the page changes with it. Vercel's log retention has no published number for Hobby, so the page gives none.
 - 390 px and 1280 px: the same single column; at 1280 it is centred on the page.
@@ -1076,7 +1091,7 @@ Every admin page, top to bottom: AdminTabs; PageHeader with eyebrow "Admin", `h1
 | Not allowed (admin, v0.5) | An `/admin` page without its permission | The not-found page | The Admin nav item is absent when the user has no permission at all |
 | Permission removed mid-use (v0.5) | An admin action is refused for permission | Error banner "You no longer have permission to do this." | The Dialog closes; next visit shows not-found |
 | No free places (v0.5) | Places taken equals the cap | Waitlist tab: "All 100 places are taken." with a link to Sign-up; Let in disabled | New sign-ups go to the waitlist |
-| Offline (v0.5 pages) | Browser reports offline | The usual warning banner | Settings switches, Download, Delete, Unlock, Create a key, Revoke, and every admin action are disabled; lists and text stay readable |
+| Offline (v0.5 pages) | Browser reports offline | The usual warning banner | Settings switches, Download, Delete, Unlock, Create a key, Revoke, and every admin action are disabled; lists and text stay readable. v0.10: the notification card's buttons and Remove too (11.13) |
 | Insights with little or no history (v0.8) | A new user, or nothing done in the chart's window | Each block's own empty text, never an empty or all-zero chart (section 10.2) | Tiles show zeros with a hint; charts are replaced by a sentence; the page never looks broken |
 | Scaler code wrong or limited (v0.6) | A wrong access code, or five wrong tries in an hour | The field error under "Access code" (section 8) with the tries left | Focus stays in the field. Each wrong try is counted in the audit log, never the code |
 
@@ -1266,7 +1281,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Admin: generic failures | In a Dialog or a row: "That didn't work, and nothing was changed. Try again." Permission gone: "You no longer have permission to do this." |
 | Privacy page | See "Privacy page text" below |
 
-**Privacy page text (v0.6).** Plain words; "the owner" is the one person who runs FDE Journey. v0.6 replaces the v0.5 draft and the built page's text. Changes from the build, and why:
+**Privacy page text (v0.6).** v0.10: add the section "Notifications on your devices" after "Where it's stored", and name devices in the Download and Delete bullets; exact text in 11.13. Plain words; "the owner" is the one person who runs FDE Journey. v0.6 replaces the v0.5 draft and the built page's text. Changes from the build, and why:
 - Restore history: "removed automatically after a while" becomes 6 hours (Neon `history_retention_seconds` = 21,600 on the production project, read by the lead on 2026-11-26).
 - Vercel logs: no number (Hobby's retention isn't published as one); the page says they're kept for a short time on Vercel's schedule, and promises only what the app controls: it never writes notes, links, email addresses or keys to its logs. It no longer says "logs of visits" or implies the logs hold nothing personal: request logs can hold page addresses, which include search text.
 - Owner access: says plainly that the owner can reach everything, including notes, and when they would. Approved by the owner as written on 2026-11-26: it is a promise about their own behaviour, so change it only with their approval.
@@ -1347,7 +1362,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 - `app/favicon.ico` is still the Next.js default "N" from the scaffold. Replace it with the matching ICO (16, 32 and 48 px, rendered from `icon.svg`) for browsers that only read `.ico`. Otherwise the two disagree.
 - Add `app/apple-icon.png`, 180 by 180, full bleed with no rounded corners and no transparency (iOS rounds it), for "Add to Home Screen".
 - The lead has candidate files for both and decides whether to add them.
-- The installable app (PWA manifest icons) comes later, with that feature.
+- The installable app (PWA manifest icons) comes later, with that feature. v0.10: M6b adds two notification PNGs in `public/brand/` and may need a manifest for iPhone Home Screen notifications (11.13, open question 2).
 
 ## 10. Insights (M5a, v0.8)
 
@@ -2117,6 +2132,257 @@ Desktop sidebar (second group)            Phone: More sheet (second group)      
 7. **Seven Admin tabs wrap to three rows at 390 px** for the owner. If that's too tall, the fallback is shorter labels below `md` (none suggested yet), not a scrolling strip.
 8. **"Live" for duplicates** means draft or published, not hidden. Confirm.
 
+### 11.13 M6b push notifications (v0.10)
+
+Scope and rules: the "M6b" section of `M6-DESIGN.md` (service worker, `push_subscription` table, sending, privacy) and `PLAN.md` section 14. This subsection decides how push looks, reads and behaves. Written on 2026-12-05 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (table at the end). Two new icons: `BellOffIcon` (lucide "bell-off") and `MonitorSmartphoneIcon` (lucide "monitor-smartphone"). `BellIcon` already exists.
+
+**Words.** People see "notifications" and "this device", never "push", "subscription", "service worker", "VAPID" or "endpoint". The privacy page is the one place that names a push subscription, and it says what one is in the same sentence.
+
+#### Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where the card goes | **Second card on Settings**: after Sections (and after Unlock Scaler course while that shows), before Your data | It's a preference like Sections. Your data, Claude export keys and Delete account are about data and stay together at the end |
+| One card or two | **One card**, "Notifications on this device", holding the state of this device and, under a divider, the list **Your devices** | Turning on here adds a row to the list, so the cause and the effect stay in view together |
+| Button labels | **"Turn on notifications"** and **"Turn off notifications"**, not bare "Turn on" | Matches `PLAN.md` section 14, and reads well on its own in a screen reader's list of buttons, beside the Sections switches |
+| Test notification | **Yes**, "Send a test notification", in the On state only, to this device only | Push only fires when an admin publishes, which can be weeks apart. Without a test, the person can't tell whether the browser, the system's notification settings or Do Not Disturb blocks it until something is missed |
+| Turn off asks first | **No** | Nothing is lost, and Turn on undoes it |
+| Remove asks first | **No**, and the button is `secondary`, not red | It deletes nothing the person made. The device can be added again by turning notifications on there |
+| Where results show | **A status line inside the card**, not the page banners | At 390 px the banner area is a screen or more above this card. The Claude keys card already uses an in-card status line for Copy |
+| State shown how | **A chip in the card head**: "On", "Off", "Blocked", "Not available", "Home Screen only" | One glance tells the state; the chip has words, so it isn't colour alone |
+| Prompt timing | **Only when "Turn on notifications" is pressed.** Never on first visit, never on page load, and the service worker is registered only then | The plan's rule, and the browser's prompt is easier to say yes to when the person has just asked for it |
+| Per-kind on/off | **Not in M6b** (Later) | Not in the M6b scope; `PLAN.md` section 14 lists it, so it's open question 1 |
+
+#### Settings: place and page header
+
+- **Card order** (section 5, `/settings`): Sections, Unlock Scaler course (until unlocked), **Notifications on this device**, Your data, Claude export keys, Delete account.
+- **PageHeader description:** "Choose your sections and notifications, download your data or delete your account."
+- The card shows for every active user, the owner included. Its head and intro render on the server. The state part needs the browser, so it starts as a skeleton (state F1) and fills in after the first client check.
+
+#### The card
+
+Built like the other Settings cards (`components/settings/DataCards.tsx`): `section` with `aria-labelledby`, `CARD_STYLES`, `CardHead`, body `grid justify-items-start gap-3 px-4 pb-4`.
+
+```
+390 px (state Off)                         1280 px: the same card in the 640 px column
++------------------------------------+
+| Notifications on this device  OFF  |     h2 and chip (chip wraps under the title when there's no room)
+| Get a notification on this phone   |     intro, small muted
+| or computer when new reading or a  |
+| learning resource is added. The    |
+| same news is always on the         |
+| Notifications page, so nothing is  |
+| lost if this stays off.            |
+| When you turn them on, your        |     state text, small ink
+| browser asks whether to allow      |
+| notifications from FDE Journey.    |
+| Choose Allow. …                    |
+| [ (bell) Turn on notifications ]   |
+| (status line, empty until an action)|
+| ---------------------------------- |
+| Your devices                  (h3) |
+| (dev) Safari on iPhone   [Remove]  |
+|       Added 2 Dec 2026, 09:10 IST  |
++------------------------------------+
+```
+
+**Head:** `CardHead` with `title` "Notifications on this device" and `chip` (variants below). The `h2` gets `tabindex="-1"`: it's a focus target (Accessibility, below).
+
+**Intro** (every state, `type-small max-w-[34em] text-muted`): "Get a notification on this phone or computer when new reading or a learning resource is added. The same news is always on the Notifications page, so nothing is lost if this stays off." "Notifications page" is a link to `/notifications` (`text-accent underline underline-offset-2`, same tab). This sentence is the fallback for every state, so no state repeats it.
+
+**State text:** `type-small max-w-[34em] text-ink`. **Buttons:** a `flex flex-wrap gap-2` row; each `buttonStyles.secondary` with `w-fit`, an 18 px icon (`flex-none`, hidden while the spinner shows, as on "Download my data") and the loading pattern from section 4 (`Spinner`, `aria-busy`, full opacity).
+
+**Status line:** `<p role="status" class="type-small text-ink">`, under the buttons, **in the DOM from the first render and empty**, so screen readers announce what goes into it. It's only filled after something the person did, never by the first check on page load. **Error line:** `<p role="alert" class="type-small text-danger">` under the status line, rendered only after a failure and cleared by the next action.
+
+**States** (the client works them out in this order, after mount and again on `visibilitychange` and on a permission change where `navigator.permissions` supports it):
+
+| State | When | Chip | State text (exact copy) | Buttons |
+|---|---|---|---|---|
+| **A. Not available yet** | The server has no VAPID keys (`available: false`) | "Not available" (`neutral`) | "Notifications on this device aren't available yet." | None |
+| **B1. Home Screen only** | iPhone or iPad (iPadOS reports a Mac: treat "Macintosh" with `navigator.maxTouchPoints > 1` as an iPad), not opened from the Home Screen (`navigator.standalone !== true` and not `(display-mode: standalone)`). Checked before feature detection | "Home Screen only" (`neutral`) | "On iPhone and iPad, add FDE Journey to your Home Screen first (Share → Add to Home Screen)." Then the steps panel (below) | None |
+| **B2. This browser can't** | `serviceWorker`, `PushManager` or `Notification` is missing (old browsers, some private windows, an iPhone Home Screen app on iOS older than 16.4) | "Not available" (`neutral`) | "This browser can't show notifications from FDE Journey. Recent versions of Chrome, Edge, Firefox and Safari can. Private or incognito windows usually can't." | None |
+| **C. Off** | Supported, and this browser has no subscription the server knows about | "Off" (`neutral`) | Permission not asked yet (`default`): "When you turn them on, your browser asks whether to allow notifications from FDE Journey. Choose Allow. You'll only get notifications about new reading and learning resources." Permission already `granted`: "Your browser already allows notifications from FDE Journey, so it won't ask again. You'll only get notifications about new reading and learning resources." | "Turn on notifications" (`BellIcon`; loading "Turning on…") |
+| **D. Blocked** | `Notification.permission === "denied"` | "Blocked" (`warn`) | "Your browser is blocking notifications from FDE Journey, so the app can't ask again. To allow them:" then the allow panel (below) | None |
+| **E. On** | Permission `granted`, this browser has a subscription, and the server confirms it's one of this person's devices | "On" (`ok`) | "This device gets a notification when new reading or a learning resource is added." | "Send a test notification" (loading "Sending…"), then "Turn off notifications" (`BellOffIcon`; loading "Turning off…") |
+| **F1. Checking** | Before the first client check finishes | A 56 by 24 px `sunk` pill skeleton | Skeleton: one 16 px bar, 70% wide, and a 44 by 200 px block (`sunk`, `sm` radius). The state block has `aria-busy="true"` | None |
+| **F2. Working** | After a button press, until the answer arrives (this includes the time the browser's own prompt is open) | The previous chip | The previous text | The pressed button shows its loading label; every other button in the card, Remove included, is disabled |
+
+- **Offline:** the state is still worked out (from the browser alone if the server can't be asked: a local subscription shows E, none shows C). Every button in the card, Remove included, is disabled (shared rule); the page's offline banner explains. The device list stays readable.
+- **Signed out mid-visit:** a failed action goes through the existing signed-out handling (`save.markSignedOut()`), as on the other Settings cards.
+
+**B1 steps panel** (only in B1; never in A, B2, C, D or E, and never on Android or a computer): `<div class="w-full rounded-md bg-sunk px-3 py-2.5">` holding `<ol class="type-small grid list-decimal gap-1 pl-5 text-ink">`:
+1. "Tap Share (the square with an arrow pointing up)."
+2. "Choose Add to Home Screen, then Add."
+3. "Open FDE Journey from your Home Screen, sign in, and come back here to turn notifications on."
+
+and under the list, `type-small text-muted`: "Needs iOS or iPadOS 16.4 or later." In the lead line, the arrow is `<span aria-hidden="true">→</span><span class="sr-only">, then</span>`, so it's read as "Share, then Add to Home Screen", not "right arrow".
+
+**D allow panel** (only in D), the same `sunk` panel with `<ul class="type-small grid list-disc gap-1 pl-5 text-ink">`, all three lines in this order, because guessing the platform wrong would hide the line the person needs:
+- "On a computer: click the icon at the left of the address bar, find Notifications and choose Allow. Then reload this page."
+- "On Android: tap the icon at the left of the address bar, then Permissions, and allow Notifications. Then reload this page."
+- "In the Home Screen app on iPhone or iPad: open the Settings app, then Notifications, then FDE Journey, and turn on Allow Notifications."
+
+and under it, `type-small text-muted`: "The steps can differ a little between browsers." Nothing promises the browser will ask again, and there's no button that can't work. When the browser starts allowing notifications (found on return to the tab or by the permission listener), the card moves to C with the "already allows" text and the status line says "Your browser now allows notifications. Turn them on to finish."
+
+**Turn on, step by step** (for the engineer; the order matters on Safari):
+1. In the click handler, call `Notification.requestPermission()` first, before any `await`, so the browser still counts it as the person's tap. Skip it if permission is already `granted`.
+2. `granted`: register `/sw.js` with scope `/`, wait for `navigator.serviceWorker.ready`, then `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })` with the public key from the server, then send the subscription to the server, with `standalone` and `isIpad` flags for the device name.
+3. If the server save fails, call `subscription.unsubscribe()`, so the browser and the server agree.
+4. `denied` (Block was chosen): the card moves to D. `default` (the prompt was closed without a choice): the card stays in C.
+
+**Turn off:** delete this device's row on the server first, then `subscription.unsubscribe()`. If the server call fails, nothing changes locally, so the device never looks off while it still gets notifications. The service worker can stay registered: it has no `fetch` handler, so it changes nothing about loading or offline.
+
+**Signing out** (v0.10.1, lead decision 4): every Sign out button in the app (the sidebar's account panel, the More sheet, and their fallbacks; not the waitlist page's, since waitlisted people can't turn notifications on) first removes this device, if this browser has a subscription: `unsubscribePush(endpoint)` on the server, then `subscription.unsubscribe()`, then the existing sign-out. The button shows "Signing out…" for the whole time. Each step gives up after a few seconds, and a failure never stops the sign-out. The service worker is never registered for this: the check uses `getRegistration()`. Other devices stay in the list.
+
+**Results and focus**
+
+| Action | Status line (`role="status"`) or error line (`role="alert"`) | State after | Focus after |
+|---|---|---|---|
+| Turn on, allowed and saved | "Notifications are on for this device." | E | "Send a test notification" (it takes the place of the pressed button, and the natural next step is harmless if pressed by mistake) |
+| Turn on, Block chosen | "You chose Block, so notifications stay off. You can allow them later in your browser's settings." | D | The card's `h2` (the button is gone) |
+| Turn on, prompt closed | "Nothing changed. Notifications are still off." | C | Stays on "Turn on notifications" |
+| Turn on, the browser couldn't subscribe | Error: "Couldn't turn on notifications. Try again. Private or incognito windows often can't get them." | C | Stays on "Turn on notifications" |
+| Turn on, server save failed | Error: "Couldn't turn on notifications, and nothing was changed. Try again." | C | Stays on "Turn on notifications" |
+| Turn on, device limit | Error: "You have notifications on 10 devices. Remove one below, then try again." | C | Stays on "Turn on notifications" |
+| Turn off | "Notifications are off for this device." | C | "Turn on notifications" |
+| Turn off failed | Error: "Couldn't turn off notifications. They're still on. Try again." | E | Stays on "Turn off notifications" |
+| Test sent | "Test sent. It should arrive within a minute. If it doesn't, check that this device allows notifications from your browser and that Do Not Disturb or Focus is off." | E | Stays on "Send a test notification" |
+| Test failed | Error: "Couldn't send the test. Try again." | E | Stays on the button |
+| Test: the push service says this device has gone (404 or 410; the server deletes the row) | Error: "Notifications on this device had stopped working, so they're off now. Turn them on again to fix it." | C (and the row leaves the list) | "Turn on notifications" |
+| Test: too soon | Error: "You sent a test less than a minute ago. Try again in a minute." | E | Stays on the button |
+| Remove, another device | "Removed Chrome on Mac." | Unchanged | The next row's Remove; if it was the last row, the previous row's Remove; if the list is now empty, the "Your devices" `h3` (`tabindex="-1"`) |
+| Remove, this device | "Removed this device. Notifications are off for it." (Removing this device's row runs Turn off) | C | As the row above |
+| Remove failed | Error: "Couldn't remove Chrome on Mac. Try again." | Unchanged | Stays on that Remove |
+| Allowed again in the browser (D to C) | "Your browser now allows notifications. Turn them on to finish." | C | Unchanged (it happens while the person is elsewhere) |
+
+#### "Your devices" list
+
+Under the state part, inside the same card: a divider (`w-full border-t border-line pt-4`), then `<h3 class="type-body-strong text-ink" tabindex="-1">Your devices</h3>` and the list.
+
+- **Shown** whenever the server has the VAPID keys (B1 to F), and in A only if rows exist, so old devices can still be removed.
+- **Rows:** `<ul class="grid w-full">`; each `<li class="grid grid-cols-[18px_1fr_auto] items-start gap-x-3 border-t border-line py-3 first:border-t-0">`, like the key rows:
+  - `MonitorSmartphoneIcon`, 18 px, `mt-0.5 text-muted`, `aria-hidden`;
+  - the device name, `type-body-strong text-ink [overflow-wrap:anywhere]`: "Chrome on Mac";
+  - under it a line `flex flex-wrap items-center gap-x-2 gap-y-1`: "Added 5 Dec 2026, 14:05 IST" (`type-small text-muted`, from `formatIstDateTime`), then on this browser's row the tag chip **"This device"** (StatusChip `tag`). The time is there for the same reason as on key rows: two "Chrome on Mac" rows added the same day must be told apart;
+  - **"Remove"**: `buttonStyles.secondarySm`, top-aligned, loading "Removing…". Accessible name through visually hidden text: "Remove Chrome on Mac, added 5 Dec 2026, 14:05 IST"; on this device's row "Remove Chrome on Mac, this device".
+- **Order:** this device first, then newest added first.
+- **Never shown:** the endpoint, the keys, the push service's host, the full user agent, or `last_success_at`.
+- **"This device"** needs the browser's own subscription: the server renders the rows, and the client adds the chip after its first check (the chip appears in the meta line, so nothing above it moves).
+- **Empty:** "No devices yet." (`type-small text-muted`).
+- **Device names** come from the server, worked out at Turn on from the User-Agent header plus the two flags the client sends: "{browser} on {system}". Browsers: Chrome, Edge, Firefox, Safari, Samsung Internet, Opera, otherwise "A browser". Systems: Mac, Windows, Linux, ChromeOS, Android, iPhone, iPad, otherwise left out ("A browser"). A Home Screen app on iOS is "Home Screen app on iPhone" or "Home Screen app on iPad". Only the name is stored, never the full user agent. Up to 60 characters.
+
+#### The notification
+
+| Part | Value |
+|---|---|
+| Title | "FDE Journey" |
+| Body | "New reading: {title}" for papers and books; "New resource for {task title}: {title}" for learning resources. The same sentence as the in-app list (`notificationPrefix` plus the title), at publish time. Not cut short by the app: the system does that |
+| Icon | **`/apple-icon.png`** (v0.10.1, lead decision 5): Next serves `app/apple-icon.png` there, 180 px, and the proxy's matcher already skips `.png`. No new icon files |
+| Badge (Android's status bar) | **None** in M6b (lead decision 5): Android shows its generic bell |
+| Tag | `item-{id}`, so a repeat replaces the earlier one instead of stacking |
+| Data | `{ url: "/reading#item-xp3" }`: the same `href` as the in-app row (`contentItemHref`) |
+| Timestamp | The item's `published_at` |
+| Not used | Action buttons, `requireInteraction`, images, vibration patterns, a badge. `renotify` is set to `false`. One plain notice per item |
+
+- **Payload** (JSON, sent by the server): `{ "title": "FDE Journey", "body": "…", "url": "/reading#item-xp3", "tag": "item-xp3" }`. The service worker adds the icon. If the payload is missing or not valid JSON, it still shows a notice (browsers require one for every push): "FDE Journey" / "Something new was added." with the url `/notifications`.
+- **Tapping it:** close the notice. Take `data.url` only if it starts with `/` and not `//`, otherwise use `/notifications`. Look for an open window of the app (`clients.matchAll({ type: "window", includeUncontrolled: true })`). If there is one, focus it and navigate it to the url; if navigating fails (the page isn't controlled by the worker yet), or there's no window, `clients.openWindow(url)`.
+- **What opens:** the page and row as in 11.5 ("Arriving from a notification"): `/reading` scrolls to the row; `/roadmap` opens the task's resource list, then scrolls to the row. The "New" chip marks it.
+- **Known limits** (accepted):
+  - Signed out: the proxy sends the person to `/login?next=/reading`. The `#item-…` part never reaches the server, so after signing in they land at the top of Reading, not on the row.
+  - An item hidden after the notice went out: the page opens without that row. No error.
+  - Tapping a notice doesn't mark it as seen in the app. The bell's badge clears only when `/notifications` is opened, as in M6a (11.6).
+- **Test notification:** "FDE Journey" / "Test notification: notifications work on this device.", tag `test`, url `/settings`.
+
+#### Privacy page
+
+A new `h2` section, **"Notifications on your devices"**, between "Where it's stored" and "Who can see it". One paragraph:
+
+> If you turn on notifications in Settings, your browser gives FDE Journey a push subscription: a private web address and two keys that let the app send notices to that browser, through a delivery service run by the browser's maker (such as Google, Apple or Mozilla). The app stores the subscription, a device name such as “Chrome on Mac”, when you turned it on and when a notice last got through. It uses them only to tell you about new reading and learning resources, and each notice is encrypted, so the delivery service can't read it. Turning notifications off, removing the device in Settings or deleting your account deletes all of it at once. Admins never see it.
+
+Two existing bullets in "Download or delete your data" change to match:
+- Download: "… gives you your GitHub profile details, ticks, notes, links, Weekly notes, section choices, activity history and the devices you get notifications on (each one's name and the date you added it), as a JSON file (a plain text format other apps can read)."
+- Delete: "… removes your account, progress, notes, activity, settings, export keys, notification devices and sign-ins at once. …" (the rest unchanged).
+
+Change `LAST_UPDATED` in the same commit (the v0.6 rule). The content order in section 5 (`/privacy`) becomes: In short; What's stored; Where it's stored; **Notifications on your devices**; Who can see it; What isn't done with it; Download or delete your data; Questions.
+
+#### Download my data, and the other Settings cards
+
+- **File:** inside the existing `notifications` object, a `devices` array, oldest first, with the name and the date only:
+  ```json
+  "notifications": {
+    "seenAt": "2026-12-05T09:12:00.000Z",
+    "devices": [
+      { "label": "Chrome on Mac", "createdAt": "2026-12-05T08:35:00.000Z" }
+    ]
+  }
+  ```
+  An empty list is `[]`. Never the id, endpoint, keys or `last_success_at`. The field is an addition, so `version` can stay `1` (the back end decides). The Claude export (`/api/export`) never includes devices.
+- **Your data card text:** "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)."
+- **Delete account card text:** "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, notification devices and sign-ins. It can't be undone, so download your data first if you want a copy." The Dialog body: "This deletes your progress, notes, links, Weekly notes, settings, notification devices and sign-ins at once. It can't be undone."
+
+#### Responsive (390 and 1280; light and dark)
+
+| Width | Card |
+|---|---|
+| 320 | 288 px card. The chip wraps under the title. The two E buttons stack, each `w-fit`. Device rows: the name column is about 150 px and wraps; Remove stays top-right |
+| 390 | 358 px card. The chip still wraps under the title (the title is about 250 px at 18 px). "Send a test notification" and "Turn off notifications" don't fit one row (about 340 of 326 px), so they wrap to two rows. The steps and allow panels are full width |
+| 768 and 1280 | The card in the 640 px column; the chip sits beside the title; the E buttons share one row |
+
+No sideways scrolling: device names use `[overflow-wrap:anywhere]`, buttons wrap, and the panels are `w-full`. Light and dark use the existing tokens only.
+
+#### Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `muted` | `surface` | Intro, "Added …" line, "Needs iOS …", "No devices yet." | 5.71 | 6.52 |
+| Text | `ink` | `surface` | State text, status line, device names | 16.76 | 14.29 |
+| Text | `ink` | `sunk` | Steps and allow panels | 14.42 | 13.11 |
+| Text | `muted` | `sunk` | "Not available", "Off" and "Home Screen only" chips | 4.91 | 5.98 |
+| Text | `accent` | `accent-soft` | "On" chip | 4.61 | 6.42 |
+| Text | `warn` | `warn-soft` | "Blocked" chip | 4.95 | 7.36 |
+| Text | `ink` | `surface` | "This device" tag chip | 16.76 | 14.29 |
+| Text | `danger` | `surface` | Error line | 6.57 | 8.11 |
+| Text | `accent` | `surface` | "Notifications page" link | 5.25 | 8.82 |
+
+#### Accessibility (the checklist, applied)
+
+- **Live regions:** one polite `role="status"` line per card, present and empty from the first render, filled only after the person acts (never by the page-load check or the skeleton swap). Failures use a `role="alert"` line. The chip and state text change silently: the status line says the same in a sentence.
+- **Focus:** as the Results table says. It never falls to the page body when a button disappears: Turn on to D goes to the `h2`, the last Remove goes to the "Your devices" `h3`. Both headings have `tabindex="-1"`, like the key card's `h2`.
+- **Names:** visible labels are the names, except Remove, whose name adds the device and date ("Remove Chrome on Mac, added 5 Dec 2026, 14:05 IST"). No icon-only controls. Icons are `aria-hidden`.
+- **Wording for screen readers:** no arrows read aloud (the "→" in the iPhone line is hidden and replaced by ", then"); the Share button is described in words ("the square with an arrow pointing up"); no "push", "subscription" or "endpoint" outside the privacy page.
+- **Busy:** a working button has `aria-busy="true"` and its loading label; the F1 state block has `aria-busy="true"` until the first check is done.
+- **Keyboard:** everything is a native button or link, in DOM order: intro link, state buttons, then each row's Remove. The browser's own permission prompt is the browser's; the app adds no dialog of its own.
+- **Targets:** state buttons 44 px; Remove is the `sm` button with its 44 px hit area, as Revoke.
+- **Not colour alone:** every chip has words; errors say what happened in words.
+- **Reduced motion:** only the existing spinner (`motion-safe`).
+- **The notice itself** is drawn by the system, which reads the title and body aloud with its own screen reader. The body is a plain sentence that starts with what happened ("New reading: …").
+
+#### What the back end provides (v0.10.1: the names as built, in `app/actions/push.ts` and `lib/push.ts`)
+
+1. **Config for the page:** `available` (all three VAPID variables set) and the **public** key, passed to the card as props. The private key never leaves the server.
+2. **`subscribePush({ ...subscription.toJSON(), standalone, isIpad })`:** session and active-user check; endpoint must be `https`, at most 2,048 characters (the draft schema's check), and on a known push service host (Google, Mozilla, Apple, Microsoft), because the server will send requests to it. Upsert by endpoint: an endpoint already stored for another user moves to this user (the same browser, a different person signed in). Device name worked out on the server (list above). **Limit: 10 devices per person** (proposal), with the error code the card maps to the device-limit message. Returns the new row (`id`, `label`, `createdAt`).
+3. **`isThisDevice(endpoint)`:** returns `{ id }`, with `id: null` when it isn't one of the caller's rows, so the card can tell On from Off and mark "This device". The endpoint goes up from the browser; it's never sent down.
+4. **`removeDevice(id)`** and **turn off by endpoint**, `unsubscribePush(endpoint)` (Turn off and sign-out): only the caller's own rows.
+5. **`getMyPushState()`** for the server render (and the `getPushState()` action): `available`, the public key, and the devices (`id`, `label`, `createdAt`, newest first). Nothing else.
+6. **`sendTestPush(id)`:** the caller's own device only; **one a minute** per person, across their devices (as in the back end's draft schema, `test_sent_at`); results the card can tell apart: sent, failed, gone (404 or 410, row deleted), too soon.
+7. **Sending on publish:** the payload in "The notification"; to **active users only** (not waitlisted or suspended); the publishing admin too, as in 11.11; people who hid Reading too, as in-app. A TTL of about 3 days is suggested, since the in-app list keeps everything anyway. 404 and 410 delete the row; other errors log names and codes only. `last_success_at` set on success.
+8. **Download my data:** `notifications.devices` as above.
+9. **Account deletion:** rows go with the account (the planned cascade).
+10. **Files and serving:**
+    - `public/sw.js` (and `/apple-icon.png` for the icon). The proxy matcher already skips `.js` and `.png`, so both are served without the sign-in gate; an end-to-end test proves it.
+    - **A web app manifest** (`app/manifest.ts`: name "FDE Journey", `start_url` "/", `display` "standalone", icons at 192 and 512 px). The iPhone steps only lead to working notifications if the Home Screen app opens as an app. This is open question 2.
+
+#### Open questions (for the lead)
+
+Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 yes, the manifest is in M6b; 3 a known risk, checked on a real iPhone after release; 4 replaced: signing out removes this device; 5 reuse `/apple-icon.png`, no badge; 6 ten devices, one test a minute. The original questions, for the record:
+
+1. **Per-kind on/off.** `PLAN.md` section 14 says "A user can turn each kind off"; the M6b plan doesn't include it, and there are only two kinds today. Left out (Later). Confirm.
+2. **The web app manifest.** iPhone and iPad need FDE Journey on the Home Screen as an app for notifications. That needs a manifest with `display: standalone`, which is the first piece of the "installable phone app" from the plan's list of later sections. It's the minimum to make the plan's iPhone line true. Confirm it's in M6b.
+3. **Signing in on the Home Screen app.** On iOS a Home Screen app keeps its own cookies, so the person signs in once more there (step 3 says so). Whether GitHub sign-in completes inside the Home Screen app, rather than finishing in Safari, needs checking on a real iPhone before launch. If it doesn't, the steps need another line.
+4. **Sign out doesn't remove the device.** Notices carry only public titles, the device list shows every device, and Remove works from anywhere. The alternative (remove this device on sign-out) loses notices for anyone who signs out by habit. Confirm.
+5. **New icon files** (`notification-icon.png`, `notification-badge.png`) versus reusing `/apple-icon.png` with no badge.
+6. **Device limit:** 10 per person is a proposal; the draft schema has none. The test limit follows the draft schema (one a minute).
+
 ## Later (not M1 to M3)
 
 **M8 Job applications (sketch only; renumbered from M6 on 2026-12-04; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
@@ -2153,11 +2419,18 @@ Desktop sidebar (second group)            Phone: More sheet (second group)      
 - Grouping the page filter's phase options under an `<optgroup label="Roadmap phase">`.
 
 **From M6a (v0.9), not in M6a:**
-- M6b (needs the owner's yes, `M6-DESIGN.md`): browser push, opted into from Settings ("Turn on notifications", with the iPhone Home Screen note), a per-kind on/off, and learners suggesting resources into an Admin queue.
+- M6b (needs the owner's yes, `M6-DESIGN.md`): browser push, opted into from Settings ("Turn on notifications", with the iPhone Home Screen note), a per-kind on/off, and learners suggesting resources into an Admin queue. v0.10: push is specified in 11.13. Still later: the per-kind on/off and learner suggestions.
 - Search on the Content list (by title or link), once there are enough items to need it.
 - A warning when leaving the add or edit page with unsaved changes.
 - A notification popover on desktop, if leaving the current page to read notifications turns out to annoy.
 - Badge updates without navigation (polling or push).
+
+**From M6b (v0.10), not in M6b:**
+- A per-kind on/off ("New reading", "New learning resources"), as `PLAN.md` section 14 lists (11.13, open question 1).
+- Renaming a device in "Your devices", and a "last notified" date on each row (`last_success_at` is stored but not shown).
+- Tapping a notice marks that notification as seen in the app, so the bell's badge drops too.
+- A line on `/notifications` pointing to Settings: "Get these on your phone too: turn on notifications in Settings."
+- Keeping the `#item-…` part through sign-in, so a signed-out tap still lands on the row.
 - v0.9.1 idea from the build review: lead resource notifications with the item, "New resource: {title}", with "For {task title}" on the date line. A long task title currently pushes the item's title to the end of a two- or three-line link at 390 px. It needs the back end's sentence builder and the Publish dialog to change together, so it waits for the owner.
 
 **From Insights (v0.8), not in M5a:**

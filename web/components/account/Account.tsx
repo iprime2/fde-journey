@@ -2,13 +2,13 @@
 // Components: they read the session (lib/session.ts) and build the avatar URL here, on the
 // server, so nothing from the browser decides which image loads. Render each inside <Suspense>
 // with its skeleton (design spec 4, AccountMenu).
-import { signOut } from "@/app/actions/auth";
 import { type AccountView, accountView } from "@/lib/account";
 import { describeError, rethrowNextControl } from "@/lib/safe-log";
 import { getIdentity } from "@/lib/session";
 import { AccountMenu } from "./AccountMenu";
 import { Avatar } from "./Avatar";
 import { SignOutButton } from "./SignOutButton";
+import { SignOutForm } from "./SignOutForm";
 
 /**
  * The signed-in user's account, or null when it can't be read. Signed-out visitors never get here (the
@@ -32,9 +32,9 @@ export async function SidebarAccount() {
   const account = await loadAccount();
   if (!account) {
     return (
-      <form action={signOut}>
+      <SignOutForm>
         <SignOutButton look="ghost" />
-      </form>
+      </SignOutForm>
     );
   }
   return <AccountMenu account={account} />;
@@ -45,9 +45,9 @@ export async function SheetAccount() {
   const account = await loadAccount();
   if (!account) {
     return (
-      <form action={signOut} className="flex justify-end py-2 pr-1">
+      <SignOutForm className="flex justify-end py-2 pr-1">
         <SignOutButton look="secondary" />
-      </form>
+      </SignOutForm>
     );
   }
   return (
@@ -57,9 +57,9 @@ export async function SheetAccount() {
         <p className="type-body-strong line-clamp-2 [overflow-wrap:anywhere]">{account.name}</p>
         <p className="type-small text-muted">Signed in with GitHub</p>
       </div>
-      <form action={signOut} className="flex-none">
+      <SignOutForm className="flex-none">
         <SignOutButton look="secondary" />
-      </form>
+      </SignOutForm>
     </div>
   );
 }

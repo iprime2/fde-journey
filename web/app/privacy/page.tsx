@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Privacy" };
  * The date the wording last changed, not the build date (design spec 5, "Last updated"). Change it
  * in the same commit as any change to the text, and set it to the launch date when it goes live.
  */
-const LAST_UPDATED = "2026-11-26";
+const LAST_UPDATED = "2026-12-05";
 
 const LINK = "text-accent underline underline-offset-2 [overflow-wrap:anywhere]";
 
@@ -99,6 +99,18 @@ export default function PrivacyPage() {
           </List>
         </Section>
 
+        <Section title="Notifications on your devices">
+          <p>
+            If you turn on notifications in Settings, your browser gives FDE Journey a push subscription: a private web
+            address and two keys that let the app send notices to that browser, through a delivery service run by the
+            browser&apos;s maker (such as Google, Apple or Mozilla). The app stores the subscription, a device name such
+            as &ldquo;Chrome on Mac&rdquo;, when you turned it on and when a notice last got through. It uses them only to
+            tell you about new reading and learning resources, and each notice is encrypted, so the delivery service
+            can&apos;t read it. Turning notifications off, removing the device in Settings or deleting your account
+            deletes all of it at once. Admins never see it.
+          </p>
+        </Section>
+
         <Section title="Who can see it">
           <List>
             <li>You.</li>
@@ -132,13 +144,13 @@ export default function PrivacyPage() {
           <List>
             <li>
               Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, notes,
-              links, Weekly notes, section choices and activity history, as a JSON file (a plain text format other apps
-              can read).
+              links, Weekly notes, section choices, activity history and the devices you get notifications on (each
+              one&apos;s name and the date you added it), as a JSON file (a plain text format other apps can read).
             </li>
             <li>
               Delete: Settings → &ldquo;Delete my account&rdquo; removes your account, progress, notes, activity,
-              settings, export keys and sign-ins at once. The audit log keeps its entries, but they show &ldquo;a deleted
-              account&rdquo; instead of your name.
+              settings, export keys, notification devices and sign-ins at once. The audit log keeps its entries, but
+              they show &ldquo;a deleted account&rdquo; instead of your name.
             </li>
             <li>
               Neon keeps a restore history of the database for 6 hours, so for up to 6 hours after you delete your
