@@ -1,0 +1,46 @@
+// Endpoints that must never be accepted or sent to (M6b review, B1). Each one either names a host
+// that isn't a known push service, or is read as a push service host by one URL parser (WHATWG)
+// and as another host by the other (Node's legacy url.parse(), which web-push 3.6.7 connects with).
+// Shared by tests/unit/push-subscription.test.ts and tests/unit/push.test.ts. All made up.
+export const SSRF_ENDPOINTS: readonly string[] = [
+  // The reviewer's five: the legacy parser stops at the odd character and connects to the start.
+  "https://10.0.0.5;.push.apple.com/x",
+  "https://169.254.169.254{.push.apple.com/latest",
+  "https://localhost`.notify.windows.com/x",
+  "https://internal-admin'.push.apple.com/x",
+  "https://evil.com%E3%80%82.push.apple.com/x",
+  // Variants: percent-encoding, backslashes, control characters, user info, case, ports, dots.
+  "https://evil.com%2e.push.apple.com/x",
+  "https://evil.com%2E.push.apple.com/x",
+  "https://web.push.apple.com%2fevil.com/x",
+  "https://evil.com\\.push.apple.com/x",
+  "https://web.push.apple.com\\@evil.com/x",
+  "https://evil.com\t.push.apple.com/x",
+  "https://web.push.apple.com\t/x",
+  "https://evil.com\n.push.apple.com/x",
+  "https://evil.com@web.push.apple.com/x",
+  "https://web.push.apple.com@evil.com/x",
+  "https://user:pass@web.push.apple.com/x",
+  "https://WEB.PUSH.APPLE.COM/x",
+  "https://Web.Push.Apple.Com/x",
+  "HTTPS://web.push.apple.com/x",
+  "https://web.push.apple.com:443/x",
+  "https://web.push.apple.com:8443/x",
+  "https://web.push.apple.com./x",
+  "https://evil.com..push.apple.com/x",
+  "https://web.push.apple.com",
+  "https://web.push.apple.com?x=1",
+  "https://web.push.apple.com#x",
+  "https://10.0.0.5/.push.apple.com/x",
+  "https://[::1].push.apple.com/x",
+  "https://evil_host.push.apple.com/x",
+  "https://ｗｅｂ.push.apple.com/x",
+  "https://xn--evil.push.apple.com%00/x",
+  "https://evil.com%00.push.apple.com/x",
+  "https://evil.com#.push.apple.com/x",
+  "https://evil.com?.push.apple.com/x",
+  "https://evil.com/.push.apple.com/x",
+  "https://127.0.0.1/fcm/send/x",
+  "https:///web.push.apple.com/x",
+  "https:/web.push.apple.com/x",
+];

@@ -97,6 +97,23 @@ describe("sw.js: safePath (where a tap may go)", () => {
       expect(safePath(bad, ORIGIN), JSON.stringify(bad)).toBe("/notifications");
     }
   });
+
+  // M6b review S1: paths that pass the first check but normalise to "//host", which a later
+  // new URL(path, origin) would read as another site.
+  it.each(["/.//evil.com", "/..//evil.com", "/a/..//evil.com", "/%2e//evil.com", "/%2E//evil.com", "/./\\evil.com", "/a/b/../..//evil.com", "/.%2f/evil.com", "/./\t/evil.com"])(
+    "never lets %j become another host",
+    (bad) => {
+      const path = safePath(bad, ORIGIN);
+      expect(new URL(path, ORIGIN).origin).toBe(ORIGIN);
+      expect(path.startsWith("//")).toBe(false);
+    },
+  );
+
+  it("sends the ones that normalise to //host to /notifications", () => {
+    for (const bad of ["/.//evil.com", "/..//evil.com", "/a/..//evil.com", "/%2e//evil.com", "/./\\evil.com"]) {
+      expect(safePath(bad, ORIGIN), JSON.stringify(bad)).toBe("/notifications");
+    }
+  });
 });
 
 describe("sw.js: push", () => {

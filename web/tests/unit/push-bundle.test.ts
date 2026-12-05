@@ -1,7 +1,8 @@
 // Where `web-push` may end up (M6b). It holds no secret itself, but it is Node-only (node:https,
 // node:crypto) and only the server sends notices, so:
-// - only lib/push.ts imports it, and lib/push.ts and lib/push-db.ts are marked server-only (a client
-//   import fails the build);
+// - only lib/push.ts imports it, and lib/push.ts, lib/push-db.ts, lib/push-subscription.ts (Node's
+//   URL parser) and lib/push-network.ts (the https agent) are marked server-only (a client import
+//   fails the build);
 // - the proxy's import graph never reaches it (the proxy runs before every page);
 // - no client component's import graph reaches it ("use server" action files are where a client
 //   bundle stops: it gets a reference to the action, not its code).
@@ -12,7 +13,7 @@ import { describe, expect, it } from "vitest";
 
 const WEB = process.cwd();
 const SKIP = new Set(["node_modules", ".next", ".data", ".git", "test-results", "playwright-report", "tests", "public", "db"]);
-const PUSH_FILES = ["lib/push.ts", "lib/push-db.ts"];
+const PUSH_FILES = ["lib/push.ts", "lib/push-db.ts", "lib/push-subscription.ts", "lib/push-network.ts"];
 
 function sourceFiles(rel = ""): string[] {
   const full = path.join(WEB, rel);
@@ -67,7 +68,7 @@ describe("web-push stays on the server", () => {
     expect(importers).toEqual(["lib/push.ts"]);
   });
 
-  it("lib/push.ts and lib/push-db.ts are server-only", () => {
+  it("lib/push.ts, lib/push-db.ts, lib/push-subscription.ts and lib/push-network.ts are server-only", () => {
     for (const file of PUSH_FILES) expect(read(file), file).toMatch(/^import "server-only";$/m);
   });
 

@@ -383,16 +383,19 @@ export const notification = pgTable(
 );
 
 /**
- * When each user last opened the notifications list. Unread means created after it. A table of its
- * own rather than a user_settings column: a user_settings row freezes that user's section choices
- * (users without one get the defaults, lib/sections.ts), so opening the bell must not create one.
- * Per-user: every query filters on user_id (lib/notification-db.ts).
+ * Per-user notification state. A table of its own rather than user_settings columns: a
+ * user_settings row freezes that user's section choices (users without one get the defaults,
+ * lib/sections.ts), so opening the bell or sending a test notice must not create one.
+ * Per-user: every query filters on user_id (lib/notification-db.ts, lib/push-db.ts).
  */
 export const userNotificationState = pgTable("user_notification_state", {
   userId: text("user_id")
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
-  seenAt: timestamp("seen_at", tz).notNull(),
+  /** When the user last opened the notifications list; unread means created after it. Null: never (M6b made it nullable, for rows made by a test notice). */
+  seenAt: timestamp("seen_at", tz),
+  /** The user's last test push notice (M6b): one a minute per person, whatever happens to their devices. */
+  pushTestAt: timestamp("push_test_at", tz),
 });
 
 // ---- M6b: browser push (docs/M6-DESIGN.md)
@@ -403,7 +406,8 @@ export const userNotificationState = pgTable("user_notification_state", {
  * the row: the Settings list shows the label), never logged, deleted on "Turn off", when the push
  * service says the subscription is gone (404 or 410), and with the account (cascade).
  * Per-user: every query filters on user_id, except the two reviewed statements (sending to
- * everyone, lib/push.ts; moving a browser to the account now using it, lib/push-db.ts).
+ * everyone, lib/push.ts; moving a browser to the account now using it, lib/push-db.ts). The test
+ * notice's rate limit lives in user_notification_state.push_test_at, per person.
  */
 export const pushSubscription = pgTable(
   "push_subscription",
@@ -423,8 +427,6 @@ export const pushSubscription = pgTable(
     createdAt: timestamp("created_at", tz).notNull().defaultNow(),
     /** The last notice the push service accepted for this browser. */
     lastSuccessAt: timestamp("last_success_at", tz),
-    /** The last test notice ("Send a test"): one a minute per user, across their devices. */
-    testSentAt: timestamp("test_sent_at", tz),
   },
   (t) => [
     uniqueIndex("push_subscription_endpoint_idx").on(t.endpoint),

@@ -73,7 +73,8 @@ async function fingerprint() {
     appSettings: await rows(`select * from app_setting order by key`),
     content: await rows(`select * from content_item order by id`),
     notifications: await rows(`select * from notification order by id`),
-    seen: await rows(`select * from user_notification_state order by user_id`),
+    // Named columns: 0005 adds push_test_at, which isn't there before.
+    seen: await rows(`select user_id, seen_at from user_notification_state order by user_id`),
   };
 }
 
@@ -104,6 +105,20 @@ describe("migration 0005", () => {
     await migrateAll();
     expect(await fingerprint()).toEqual(before);
     expect(await rows(`select count(*)::int as n from push_subscription`)).toEqual([{ n: 0 }]);
+    // The existing notification state keeps its seen time and has no test notice yet.
+    expect(await rows(`select user_id, push_test_at from user_notification_state`)).toEqual([{ user_id: "u", push_test_at: null }]);
+  });
+
+  it("lets user_notification_state hold a test notice's time without a seen time", async () => {
+    await migrateAll();
+    await addUser("u", OTHER_GITHUB_ID);
+    await client.query(`insert into user_notification_state (user_id, push_test_at) values ('u', now())`);
+    expect(await rows(`select seen_at from user_notification_state`)).toEqual([{ seen_at: null }]);
+    expect(await rows(`select column_name from information_schema.columns where table_name = 'push_subscription' order by ordinal_position`)).toEqual(
+      ["id", "user_id", "endpoint", "p256dh", "auth", "label", "created_at", "last_success_at"].map((column_name) => ({ column_name })),
+    );
+    await client.query(`delete from "user" where id = 'u'`);
+    expect(await rows(`select count(*)::int as n from user_notification_state`)).toEqual([{ n: 0 }]);
   });
 
   it("guards push subscriptions with constraints", async () => {
@@ -156,12 +171,19 @@ describe("migration 0005", () => {
     expect(await checkBeforeMigrate(query, {}, journal)).toEqual({ ok: true, checked: false });
   });
 
-  it("only creates the table, its foreign key and indexes: no data statements", () => {
+  it("only creates the table, its foreign key and indexes, and widens user_notification_state: no data statements", () => {
     const text = readFileSync(path.join(MIGRATIONS, `${TAG}.sql`), "utf8");
     const statements = text
       .split("--> statement-breakpoint")
       .map((s) => s.replace(/^\s*--.*$/gm, "").trim())
       .filter(Boolean);
-    expect(statements.map((s) => s.split(/\s+/).slice(0, 3).join(" "))).toEqual(["CREATE TABLE \"push_subscription\"", "ALTER TABLE \"push_subscription\"", "CREATE UNIQUE INDEX", "CREATE INDEX \"push_subscription_user_idx\""]);
+    expect(statements).toEqual([
+      expect.stringMatching(/^CREATE TABLE "push_subscription" \(/),
+      `ALTER TABLE "user_notification_state" ALTER COLUMN "seen_at" DROP NOT NULL;`,
+      `ALTER TABLE "user_notification_state" ADD COLUMN "push_test_at" timestamp with time zone;`,
+      expect.stringMatching(/^ALTER TABLE "push_subscription" ADD CONSTRAINT "push_subscription_user_id_user_id_fk" FOREIGN KEY/),
+      expect.stringMatching(/^CREATE UNIQUE INDEX "push_subscription_endpoint_idx"/),
+      expect.stringMatching(/^CREATE INDEX "push_subscription_user_idx"/),
+    ]);
   });
 });

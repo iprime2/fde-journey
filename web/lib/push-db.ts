@@ -81,16 +81,20 @@ const userLock = (purpose: string, userId: string) => sql`select pg_advisory_xac
  * - the user's own endpoint again (keys renewed, or "Turn on" pressed twice): keys and label
  *   updated, the row keeps its id, creation date and last success; never refused for the limit;
  * - an endpoint another account had (the same browser, now signed in as this user): the row moves
- *   to this user, as a new device (creation date now, no last success, no test sent), if the
- *   limit allows.
+ *   to this user, as a new device (creation date now, no last success), if the limit allows.
  * Returns null when the limit refused it (nothing changed). Runs under the user's lock, so two
  * browsers turning on at the same moment can't take the user past the limit.
  */
 export async function saveSubscription(userId: string, db: Db, sub: PushSubscriptionInput, label: string): Promise<PushDeviceRow | null> {
   checkUserId(userId);
+  // Accepted trade-off (reviewed): whoever presents an endpoint gets that row. Someone who learned
+  // another person's endpoint could move that device to their own account, so the other person
+  // stops getting notices there; nothing about them is disclosed (the result is the row's id, the
+  // label just worked out, and the time), and the notices go to the same browser either way.
+  // Endpoints are unguessable addresses that only the browser and its push service know.
   const rows = await runLocked<SavedRow>(
     db,
-    sql`insert into "push_subscription" ("user_id", "endpoint", "p256dh", "auth", "label") select ${userId}, ${sub.endpoint}, ${sub.p256dh}, ${sub.auth}, ${label} where exists (select 1 from "push_subscription" where "user_id" = ${userId} and "endpoint" = ${sub.endpoint}) or (select count(*) from "push_subscription" where "user_id" = ${userId}) < ${PUSH_DEVICES_MAX} on conflict ("endpoint") do update set "user_id" = excluded."user_id", "p256dh" = excluded."p256dh", "auth" = excluded."auth", "label" = excluded."label", "created_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."created_at" else now() end, "last_success_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."last_success_at" else null end, "test_sent_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."test_sent_at" else null end returning "id", "label", (extract(epoch from "created_at") * 1000)::float8 as created_ms`,
+    sql`insert into "push_subscription" ("user_id", "endpoint", "p256dh", "auth", "label") select ${userId}, ${sub.endpoint}, ${sub.p256dh}, ${sub.auth}, ${label} where exists (select 1 from "push_subscription" where "user_id" = ${userId} and "endpoint" = ${sub.endpoint}) or (select count(*) from "push_subscription" where "user_id" = ${userId}) < ${PUSH_DEVICES_MAX} on conflict ("endpoint") do update set "user_id" = excluded."user_id", "p256dh" = excluded."p256dh", "auth" = excluded."auth", "label" = excluded."label", "created_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."created_at" else now() end, "last_success_at" = case when "push_subscription"."user_id" = excluded."user_id" then "push_subscription"."last_success_at" else null end returning "id", "label", (extract(epoch from "created_at") * 1000)::float8 as created_ms`,
     userLock("push-devices", userId),
   );
   const row = rows[0];
@@ -131,10 +135,12 @@ export const TEST_PUSH_INTERVAL_SECONDS = 60;
 
 /**
  * Takes the user's test notice for this minute: returns the devices to send it to (the one with
- * `deviceId`, or all of the user's when it is null) and marks every device of the user as tested,
- * or "too-soon" when they sent one in the last minute (nothing is changed then). An empty list
- * means no such device of theirs. Runs under the user's lock (runLocked), so two presses at the
- * same moment can't both pass: the second statement starts after the first has committed.
+ * `deviceId`, or all of the user's when it is null), and records the time in
+ * user_notification_state.push_test_at, per person, so removing and adding devices doesn't reset
+ * it. Returns "too-soon" when they sent one in the last minute (nothing is changed then), and an
+ * empty list when there is no such device of theirs (nothing recorded). Runs under the user's lock
+ * (runLocked), so two presses at the same moment can't both pass: the second statement starts
+ * after the first has committed.
  */
 export async function takeTestPush(userId: string, db: Db, deviceId: string | null): Promise<PushTarget[] | "too-soon"> {
   checkUserId(userId);
@@ -142,15 +148,14 @@ export async function takeTestPush(userId: string, db: Db, deviceId: string | nu
     db,
     sql`
     with recent as (
-      select 1 from "push_subscription" where "user_id" = ${userId} and "test_sent_at" > now() - make_interval(secs => ${TEST_PUSH_INTERVAL_SECONDS}) limit 1
+      select 1 from "user_notification_state" where "user_id" = ${userId} and "push_test_at" > now() - make_interval(secs => ${TEST_PUSH_INTERVAL_SECONDS})
     ), chosen as (
-      select 1 from "push_subscription" where "user_id" = ${userId} and (${deviceId}::uuid is null or "id" = ${deviceId}::uuid) limit 1
-    ), upd as (
-      update "push_subscription" set "test_sent_at" = now()
-      where "user_id" = ${userId} and not exists (select 1 from recent) and exists (select 1 from chosen)
-      returning "id", "user_id", "endpoint", "p256dh", "auth"
+      select "id", "user_id", "endpoint", "p256dh", "auth" from "push_subscription" where "user_id" = ${userId} and (${deviceId}::uuid is null or "id" = ${deviceId}::uuid)
+    ), mark as (
+      insert into "user_notification_state" ("user_id", "push_test_at") select ${userId}, now() where not exists (select 1 from recent) and exists (select 1 from chosen)
+      on conflict ("user_id") do update set "push_test_at" = excluded."push_test_at"
     )
-    select "id", "user_id", "endpoint", "p256dh", "auth", false as limited from upd where ${deviceId}::uuid is null or "id" = ${deviceId}::uuid
+    select "id", "user_id", "endpoint", "p256dh", "auth", false as limited from chosen where not exists (select 1 from recent)
     union all
     select null, null, null, null, null, true from recent`,
     userLock("push-test", userId),

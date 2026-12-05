@@ -1,5 +1,5 @@
 {
-  "id": "5fe4cfe7-15a2-42d2-9f44-cab10f2c94bb",
+  "id": "cb2f0dfd-9a2e-4876-ba5d-c43841dc2f38",
   "prevId": "1791894a-3444-4660-a282-83910166fdbb",
   "version": "7",
   "dialect": "postgresql",
@@ -1057,12 +1057,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "test_sent_at": {
-          "name": "test_sent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -1396,7 +1390,13 @@
           "name": "seen_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "push_test_at": {
+          "name": "push_test_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},

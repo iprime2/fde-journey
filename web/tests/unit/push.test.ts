@@ -51,12 +51,16 @@ import { eq, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { getPushState, isThisDevice, removeDevice, sendTestPush, subscribePush, unsubscribePush } from "@/app/actions/push";
 import type { Db } from "@/db/client";
-import { pushSubscription } from "@/db/schema";
+import { pushSubscription, userNotificationState } from "@/db/schema";
 import * as contentDb from "@/lib/content-db";
+import { markNotificationsSeen } from "@/app/actions/notifications";
 import { getMyPushState, pushAvailable, PUBLISH_TTL_SECONDS, sendToAll, vapidConfig } from "@/lib/push";
+import { getNotifications } from "@/lib/notifications";
+import { PublicOnlyAgent } from "@/lib/push-network";
 import { PUSH_DEVICES_MAX, saveSubscription } from "@/lib/push-db";
 import { buildClaudeExport, buildMyData, deleteUserAccount } from "@/lib/settings";
 import { captureOutput } from "./support/capture-output";
+import { SSRF_ENDPOINTS } from "./support/push-endpoints";
 import { checkSqlText } from "./support/query-guard";
 import { OWNER_ID, emptyDb, recordStatements, seedUser, setTestEnv } from "./support/db";
 
@@ -140,6 +144,20 @@ describe("config", () => {
     }
   });
 
+  it("is off when the two keys aren't a pair, and says so by variable name only, once", () => {
+    const other = createECDH("prime256v1");
+    other.generateKeys();
+    const output = captureOutput();
+    const mismatched = { ...VAPID, VAPID_PUBLIC_KEY: other.getPublicKey().toString("base64url") };
+    expect(pushAvailable(mismatched)).toBe(false);
+    expect(pushAvailable(mismatched)).toBe(false);
+    expect(pushAvailable({ ...VAPID, VAPID_PRIVATE_KEY: other.getPrivateKey().toString("base64url") })).toBe(false);
+    expect(pushAvailable({ ...VAPID })).toBe(true);
+    const lines = output.filter((l) => l.includes("not a key pair"));
+    expect(lines).toEqual(["warn: Push is off: VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not a key pair."]);
+    for (const secret of [VAPID.VAPID_PRIVATE_KEY, VAPID.VAPID_PUBLIC_KEY, other.getPrivateKey().toString("base64url")]) expect(output.join("\n")).not.toContain(secret);
+  });
+
   it("is off with malformed values, and says which variable by name only", () => {
     const output = captureOutput();
     expect(pushAvailable({ ...VAPID, VAPID_PRIVATE_KEY: "short" })).toBe(false);
@@ -218,12 +236,12 @@ describe("subscribePush", () => {
 
   it("moves a browser another account used to the account now turning it on", async () => {
     const { sub, device } = await turnOn("a");
-    await db.update(pushSubscription).set({ lastSuccessAt: new Date("2026-12-01T00:00:00Z"), testSentAt: new Date() });
+    await db.update(pushSubscription).set({ lastSuccessAt: new Date("2026-12-01T00:00:00Z") });
     const moved = await turnOn("b", sub);
     expect(moved.device.id).toBe(device.id);
     expect(await rowsOf("a")).toEqual([]);
     const [row] = await rowsOf("b");
-    expect(row).toMatchObject({ endpoint: sub.endpoint, lastSuccessAt: null, testSentAt: null });
+    expect(row).toMatchObject({ endpoint: sub.endpoint, lastSuccessAt: null });
     expect(row.createdAt.getTime()).toBeGreaterThanOrEqual(new Date(device.createdAt).getTime());
     as("a");
     expect(await getPushState()).toMatchObject({ ok: true, value: { devices: [] } });
@@ -316,7 +334,7 @@ describe("sendTestPush", () => {
     as("b");
     expect(await sendTestPush(b1.device.id)).toEqual({ ok: true, value: { result: "sent", sent: 1, failed: 0, gone: 0 } });
     // A minute later A may again; with an id, only that device.
-    await db.update(pushSubscription).set({ testSentAt: sql`now() - interval '61 seconds'` }).where(eq(pushSubscription.userId, "a"));
+    await db.update(userNotificationState).set({ pushTestAt: sql`now() - interval '61 seconds'` }).where(eq(userNotificationState.userId, "a"));
     webPush.sendNotification.mockClear();
     as("a");
     expect(await sendTestPush(a2.device.id)).toMatchObject({ ok: true, value: { result: "sent", sent: 1 } });
@@ -337,7 +355,7 @@ describe("sendTestPush", () => {
     webPush.sendNotification.mockRejectedValueOnce(new webPush.WebPushError("Received unexpected response code", 500, {}, "", "x"));
     expect(await sendTestPush(device.id)).toEqual({ ok: true, value: { result: "failed", sent: 0, failed: 1, gone: 0 } });
     expect(await rowsOf("a")).toHaveLength(1);
-    await db.update(pushSubscription).set({ testSentAt: null });
+    await db.update(userNotificationState).set({ pushTestAt: null });
     webPush.sendNotification.mockRejectedValueOnce(new webPush.WebPushError("Received unexpected response code", 410, {}, "", "x"));
     expect(await sendTestPush(device.id)).toEqual({ ok: true, value: { result: "gone", sent: 0, failed: 0, gone: 1 } });
     expect(await rowsOf("a")).toEqual([]);
@@ -351,7 +369,7 @@ describe("sendTestPush", () => {
     as("a");
     expect(await sendTestPush()).toEqual({ ok: false, error: { code: "not-found", message: "Notifications on this device aren't available yet." } });
     expect(webPush.sendNotification).not.toHaveBeenCalled();
-    expect((await rowsOf("a"))[0].testSentAt).toBeNull();
+    expect(await db.select().from(userNotificationState)).toEqual([]);
   });
 });
 
@@ -368,7 +386,7 @@ describe("sendToAll", () => {
       if (sub.endpoint === gone410.sub.endpoint) throw new webPush.WebPushError("Received unexpected response code", 410, {}, "", sub.endpoint);
       return { statusCode: 201, body: "", headers: {} };
     });
-    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 2, gone: 2, failed: 0 });
+    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 2, gone: 2, failed: 0, skipped: 0 });
     expect(webPush.sendNotification).toHaveBeenCalledTimes(4);
     const [sub, payload, options] = webPush.sendNotification.mock.calls[0];
     expect(sub).toEqual({ endpoint: owner.sub.endpoint, keys: owner.sub.keys });
@@ -385,14 +403,14 @@ describe("sendToAll", () => {
     const a = await turnOn("a");
     await turnOn("b");
     await db.execute(sql`update "user" set "status" = 'suspended' where "id" = 'b'`);
-    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 2, gone: 0, failed: 0 });
+    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 2, gone: 0, failed: 0, skipped: 0 });
     await db.execute(sql`update "user" set "status" = 'waitlisted' where "id" = 'b'`);
     webPush.sendNotification.mockClear();
     await sendToAll(PAYLOAD);
     expect(webPush.sendNotification.mock.calls.map(([s]) => (s as { endpoint: string }).endpoint).sort()).toEqual([owner.sub.endpoint, a.sub.endpoint].sort());
     process.env.SIGNUP_MODE = "owner-only";
     webPush.sendNotification.mockClear();
-    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 1, gone: 0, failed: 0 });
+    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 1, gone: 0, failed: 0, skipped: 0 });
     expect(webPush.sendNotification.mock.calls[0][0]).toMatchObject({ endpoint: owner.sub.endpoint });
   });
 
@@ -402,7 +420,7 @@ describe("sendToAll", () => {
     // A row that got past the save check somehow (the table only requires https).
     await db.update(pushSubscription).set({ endpoint: "https://internal.example/made-up" }).where(eq(pushSubscription.id, id));
     const output = captureOutput();
-    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 1, gone: 0, failed: 1 });
+    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 1, gone: 0, failed: 1, skipped: 0 });
     expect(webPush.sendNotification.mock.calls.map(([s]) => (s as { endpoint: string }).endpoint)).toEqual([good.sub.endpoint]);
     expect(output.join("\n")).not.toContain("internal.example");
   });
@@ -419,7 +437,7 @@ describe("sendToAll", () => {
       throw `failed for ${sub.endpoint} ${sub.keys.auth}`;
     });
     const output = captureOutput();
-    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 0, gone: 0, failed: 3 });
+    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 0, gone: 0, failed: 3, skipped: 0 });
     const text = output.join("\n");
     expect(text).toContain("WebPushError, status 500");
     expect(text).toContain("ECONNRESET");
@@ -436,7 +454,7 @@ describe("sendToAll", () => {
     });
     const output = captureOutput();
     try {
-      expect(await sendToAll(PAYLOAD)).toEqual({ sent: 0, gone: 0, failed: 0 });
+      expect(await sendToAll(PAYLOAD)).toEqual({ sent: 0, gone: 0, failed: 0, skipped: 0 });
     } finally {
       client.query = real;
     }
@@ -447,7 +465,7 @@ describe("sendToAll", () => {
   it("sends nothing while push isn't available", async () => {
     await turnOn("a");
     pushOff();
-    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 0, gone: 0, failed: 0 });
+    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 0, gone: 0, failed: 0, skipped: 0 });
     expect(webPush.sendNotification).not.toHaveBeenCalled();
   });
 });
@@ -572,5 +590,100 @@ describe("isolation at run time", () => {
     for (const s of unscoped) {
       expect(s).toMatch(/^(insert into "push_subscription" \("user_id", "endpoint", "p256dh", "auth", "label"\) select \$1, \$2, \$3, \$4, \$5 where exists \(select 1 from "push_subscription" where "user_id" = \$6 and "endpoint" = \$7\) or \(select count\(\*\) from "push_subscription" where "user_id" = \$8\) < \$9 on conflict \("endpoint"\) do update set "user_id" = excluded\."user_id"|select s\."id", s\."user_id", s\."endpoint", s\."p256dh", s\."auth" from "push_subscription" s join "user" u on u\."id" = s\."user_id" where u\."status" = 'active' and )/);
     }
+  });
+});
+
+describe("request forgery (B1)", () => {
+  it("refuses every look-alike endpoint on save", async () => {
+    as("a");
+    for (const endpoint of SSRF_ENDPOINTS) {
+      expect(await subscribePush({ ...browser(), endpoint }), JSON.stringify(endpoint)).toMatchObject({ ok: false, error: { code: "invalid", field: "endpoint" } });
+    }
+    expect(await rows()).toEqual([]);
+  });
+
+  it("refuses them again on send, even if one were in the table", async () => {
+    const good = await turnOn("owner");
+    // Only what the table's own check allows (https, no whitespace) can be stored at all.
+    const storable = SSRF_ENDPOINTS.filter((e) => /^https:\/\/[^\s]+$/.test(e) && e.length <= 2048);
+    expect(storable.length).toBeGreaterThanOrEqual(10);
+    for (const endpoint of storable) {
+      const sub = browser();
+      await db.insert(pushSubscription).values({ userId: "a", endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, label: "Chrome on Mac" });
+    }
+    const output = captureOutput();
+    expect(await sendToAll(PAYLOAD)).toEqual({ sent: 1, gone: 0, failed: storable.length, skipped: 0 });
+    expect(webPush.sendNotification.mock.calls.map(([s]) => (s as { endpoint: string }).endpoint)).toEqual([good.sub.endpoint]);
+    // The test notice goes through the same check.
+    as("a");
+    expect(await sendTestPush()).toMatchObject({ ok: true, value: { result: "failed", sent: 0, failed: storable.length } });
+    expect(webPush.sendNotification).toHaveBeenCalledTimes(1);
+    expect(output.join("\n")).not.toMatch(/10\.0\.0\.5|169\.254|localhost|internal-admin|evil/);
+  });
+
+  it("sends through the public-only agent", async () => {
+    await turnOn("a");
+    await sendToAll(PAYLOAD);
+    const options = webPush.sendNotification.mock.calls[0][2] as { agent?: unknown };
+    expect(options.agent).toBeInstanceOf(PublicOnlyAgent);
+  });
+});
+
+describe("the publish deadline (N3)", () => {
+  it("starts no request after the deadline and logs how many were skipped, as counts", async () => {
+    for (const who of ["owner", "a", "b"]) {
+      await turnOn(who);
+      await turnOn(who);
+    }
+    await turnOn("a");
+    const output = captureOutput();
+    expect(await sendToAll(PAYLOAD, { deadlineMs: 0 })).toEqual({ sent: 0, gone: 0, failed: 0, skipped: 7 });
+    expect(webPush.sendNotification).not.toHaveBeenCalled();
+    expect(output.join("\n")).toContain("Push: stopped at the deadline; 7 of 7 notices not sent");
+
+    // Five go at once (the concurrency); they take longer than the deadline, so the other two never start.
+    webPush.sendNotification.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve({ statusCode: 201 }), 120)));
+    expect(await sendToAll(PAYLOAD, { deadlineMs: 60 })).toEqual({ sent: 5, gone: 0, failed: 0, skipped: 2 });
+    expect(webPush.sendNotification).toHaveBeenCalledTimes(5);
+    expect(output.join("\n")).not.toContain("made-up-endpoint");
+  });
+});
+
+describe("the test notice's rate limit is per person (S2)", () => {
+  it("survives removing and adding devices", async () => {
+    const first = await turnOn("a");
+    as("a");
+    expect(await sendTestPush()).toMatchObject({ ok: true, value: { result: "sent" } });
+    expect(await removeDevice(first.device.id)).toEqual({ ok: true, value: { removed: true } });
+    const second = await turnOn("a");
+    as("a");
+    expect(await sendTestPush(second.device.id)).toMatchObject({ ok: true, value: { result: "too-soon" } });
+    expect(webPush.sendNotification).toHaveBeenCalledTimes(1);
+    const [state] = await db.select().from(userNotificationState).where(eq(userNotificationState.userId, "a"));
+    expect(state.pushTestAt).toBeInstanceOf(Date);
+    expect(state.seenAt).toBeNull();
+  });
+
+  it("a test notice's row doesn't change what's unread or the seen time in Download my data", async () => {
+    await turnOn("a");
+    as("a");
+    const before = await getNotifications();
+    expect(await sendTestPush()).toMatchObject({ ok: true, value: { result: "sent" } });
+    expect(await getNotifications()).toEqual(before);
+    expect((await buildMyData(db, "a", false)).notifications.seenAt).toBeNull();
+    // Opening the list later still records the time.
+    const seen = await markNotificationsSeen();
+    expect(seen).toMatchObject({ ok: true, value: { moved: true } });
+    expect((await buildMyData(db, "a", false)).notifications.seenAt).toBe(seen.ok ? seen.value.seenAt : "");
+    const [state] = await db.select().from(userNotificationState).where(eq(userNotificationState.userId, "a"));
+    expect(state.pushTestAt).toBeInstanceOf(Date);
+  });
+
+  it("an unknown device id records nothing", async () => {
+    await turnOn("a");
+    as("a");
+    expect(await sendTestPush("00000000-0000-4000-8000-000000000000")).toMatchObject({ ok: false, error: { code: "not-found" } });
+    expect(await db.select().from(userNotificationState)).toEqual([]);
+    expect(await sendTestPush()).toMatchObject({ ok: true, value: { result: "sent" } });
   });
 });

@@ -2,6 +2,8 @@
 // the device name worked out from the user agent. Pure functions; all values are made up.
 import { createECDH, randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { parse as legacyParse } from "node:url";
+import { SSRF_ENDPOINTS } from "./support/push-endpoints";
 import { ENDPOINT_MAX, LABEL_MAX, deviceFlags, deviceLabel, isKnownPushHost, parseEndpoint, parseEndpointToRemove, parseSubscription } from "@/lib/push-subscription";
 
 const ecdh = createECDH("prime256v1");
@@ -68,6 +70,34 @@ describe("parseEndpoint", () => {
     expect(longest.length).toBe(ENDPOINT_MAX);
     expect(parseEndpoint(longest)).toBe(longest);
     expect(parseEndpoint(`${longest}a`)).toBeNull();
+  });
+});
+
+describe("parseEndpoint against URL-parser differences (B1)", () => {
+  it.each(SSRF_ENDPOINTS.map((e) => [JSON.stringify(e), e]))("refuses %s", (_label, endpoint) => {
+    expect(parseEndpoint(endpoint)).toBeNull();
+    expect(parseSubscription(sub({ endpoint }))).toMatchObject({ ok: false, field: "endpoint" });
+  });
+
+  it("the reviewer's five really do split the two parsers (so this test means something)", () => {
+    for (const endpoint of SSRF_ENDPOINTS.slice(0, 5)) {
+      const whatwg = new URL(endpoint).hostname;
+      expect(whatwg.endsWith(".push.apple.com") || whatwg.endsWith(".notify.windows.com"), endpoint).toBe(true);
+      expect(legacyParse(endpoint).hostname, endpoint).not.toBe(whatwg);
+    }
+  });
+
+  it("still accepts real-looking endpoints from each push service, where both parsers agree", () => {
+    for (const endpoint of [
+      "https://fcm.googleapis.com/fcm/send/dMade-up:APA91bMadeUp_token-1",
+      "https://updates.push.services.mozilla.com/wpush/v2/gAAAAABmadeup",
+      "https://web.push.apple.com/QMadeUpToken",
+      "https://api.push.apple.com/3/device/madeup",
+      "https://wns2-par02p.notify.windows.com/w/?token=AwYAAABmade%2bup%2fx%3d",
+    ]) {
+      expect(parseEndpoint(endpoint), endpoint).toBe(endpoint);
+      expect(legacyParse(endpoint).hostname).toBe(new URL(endpoint).hostname);
+    }
   });
 });
 

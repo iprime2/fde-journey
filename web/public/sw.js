@@ -23,7 +23,9 @@ var TAG = /^[A-Za-z0-9_-]{1,100}$/;
 /**
  * A path on this app's origin to open, from untrusted input: it must start with "/" (not "//"),
  * and still be on `origin` once the browser's URL parser has read it (which drops tabs and line
- * breaks and reads "\" as "/"). Anything else gives /notifications.
+ * breaks and reads "\" as "/"). The path the parser gives back must not start with "//" either:
+ * "/.//evil.com" or "/a/..//evil.com" normalise to "//evil.com", which a later
+ * `new URL(path, origin)` would read as another host. Anything else gives /notifications.
  */
 function safePath(value, origin) {
   if (typeof value !== "string" || value.length === 0 || value.length > PATH_MAX) return FALLBACK_PATH;
@@ -35,6 +37,7 @@ function safePath(value, origin) {
     return FALLBACK_PATH;
   }
   if (url.origin !== origin) return FALLBACK_PATH;
+  if (url.pathname.charAt(0) !== "/" || url.pathname.charAt(1) === "/" || url.pathname.charAt(1) === "\\") return FALLBACK_PATH;
   return url.pathname + url.search + url.hash;
 }
 
@@ -71,7 +74,9 @@ function notificationFrom(text, origin) {
  */
 function openApp(path) {
   var origin = self.location.origin;
-  var target = new URL(path, origin).href;
+  var url = new URL(path, origin);
+  // Checked again where it's used: only ever a page of this app.
+  var target = url.origin === origin ? url.href : new URL(FALLBACK_PATH, origin).href;
   return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (windows) {
     var client = null;
     for (var i = 0; i < windows.length; i++) {

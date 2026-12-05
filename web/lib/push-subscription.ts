@@ -5,7 +5,10 @@
 // A subscription is what the browser's PushSubscription.toJSON() gives:
 //   { endpoint: "https://fcm.googleapis.com/fcm/send/…", expirationTime: null, keys: { p256dh, auth } }
 // The server later sends an HTTPS request to the endpoint, so the endpoint must be https on a known
-// push service: a made-up endpoint can't make the server call any other address.
+// push service: a made-up endpoint can't make the server call any other address. Server-only: it
+// uses Node's legacy URL parser, the one web-push sends with.
+import "server-only";
+import { parse as legacyParse } from "node:url";
 
 /** Longest endpoint accepted. Real ones are 150 to 500 characters; the table allows the same. */
 export const ENDPOINT_MAX = 2048;
@@ -53,18 +56,44 @@ function decodeKey(value: unknown, maxLength: number): Buffer | null {
   return Buffer.from(value.replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"), "base64url");
 }
 
-/** The endpoint, if it is an https address on a known push service with no user, password or port. */
+/** A plain DNS host name, lower case: letters, digits and hyphens, at least two labels. */
+const PLAIN_HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+/** Printable ASCII with no space or backslash: what real endpoints are made of. */
+const PLAIN_TEXT = /^[\x21-\x5b\x5d-\x7e]+$/;
+
+/**
+ * The endpoint, if it is an https address on a known push service, written plainly. Two URL
+ * parsers read it: the WHATWG one here, and Node's legacy url.parse() in web-push, which decides
+ * where the request really goes. They read odd host names differently ("https://10.0.0.5;.push.apple.com/"
+ * is a push.apple.com host to one and 10.0.0.5 to the other), so the endpoint must be one both
+ * agree on:
+ * - only printable ASCII, no spaces or backslashes;
+ * - the WHATWG host a plain lower-case DNS name, on the allowlist;
+ * - the raw text starting with exactly "https://{that host}/": no user, password, port, upper case,
+ *   percent-encoding or Unicode in the host as written;
+ * - url.parse() reading the same host, with no user or port.
+ * Used on save and again before each send (lib/push.ts).
+ */
 export function parseEndpoint(value: unknown): string | null {
   if (typeof value !== "string" || value.length === 0 || value.length > ENDPOINT_MAX) return null;
-  if (!/^https:\/\/[^\s]+$/.test(value)) return null;
+  if (!PLAIN_TEXT.test(value) || !value.startsWith("https://")) return null;
   let url: URL;
   try {
     url = new URL(value);
   } catch {
     return null;
   }
+  const host = url.hostname;
   if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-  return isKnownPushHost(url.hostname) ? value : null;
+  if (!PLAIN_HOST.test(host) || !value.startsWith(`https://${host}/`)) return null;
+  let legacy: ReturnType<typeof legacyParse>;
+  try {
+    legacy = legacyParse(value);
+  } catch {
+    return null;
+  }
+  if (legacy.protocol !== "https:" || legacy.hostname !== host || legacy.auth || legacy.port) return null;
+  return isKnownPushHost(host) ? value : null;
 }
 
 /**

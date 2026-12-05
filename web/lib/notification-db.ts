@@ -100,16 +100,17 @@ export async function setNotificationsSeen(userId: string, db: Db, upTo: Date | 
     .onConflictDoUpdate({
       target: userNotificationState.userId,
       set: { seenAt: sql`excluded."seen_at"` },
-      setWhere: sql`${userNotificationState.seenAt} < excluded."seen_at"`,
+      // A row a test push notice made (M6b) has no seen time yet: any time moves it.
+      setWhere: sql`${userNotificationState.seenAt} is null or ${userNotificationState.seenAt} < excluded."seen_at"`,
     })
     .returning({ seenAt: userNotificationState.seenAt });
-  if (row) return { seenAt: row.seenAt, moved: true };
+  if (row?.seenAt) return { seenAt: row.seenAt, moved: true };
   const current = await readSeenAt(userId, db);
   if (!current) throw new Error("The seen time could not be read back.");
   return { seenAt: current, moved: false };
 }
 
-/** When the user last opened the notifications list, or null if they never have. */
+/** When the user last opened the notifications list, or null if they never have (no row, or a row with no seen time). */
 export async function readSeenAt(userId: string, db: Db): Promise<Date | null> {
   checkUserId(userId);
   const [row] = await db.select({ seenAt: userNotificationState.seenAt }).from(userNotificationState).where(eq(userNotificationState.userId, userId)).limit(1);

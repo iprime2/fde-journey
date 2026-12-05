@@ -286,15 +286,19 @@ export function PushCard({ initial }: { initial: PushState }) {
   }
 
   async function sendTest() {
+    // Only to this browser's own device, which the server has confirmed (the button is disabled
+    // until then): never to all of the person's devices.
+    const thisId = localRef.current?.thisId ?? null;
+    if (!thisId) return;
     begin("test");
-    const thisId = localRef.current?.thisId ?? undefined;
     const result = await callAction(() => sendTestPush(thisId));
     if (result.ok) {
       const line = testResultLine(result.value.result);
       if (result.value.result === "gone") {
-        // The push service said this device has gone; the server deleted its row.
+        // The push service said this device (the one the test went to) has gone; the server
+        // deleted its row.
         await dropSubscription(await existingSubscription().catch(() => null));
-        dropRow(thisId ?? null);
+        dropRow(thisId);
         updateLocal({ endpoint: null, thisId: null, known: false });
       }
       if ("status" in line) setStatus(line.status);
@@ -309,7 +313,7 @@ export function PushCard({ initial }: { initial: PushState }) {
     }
     if (result.error.code === "not-found") {
       // The device was removed elsewhere (or push was switched off): it's off here now.
-      dropRow(thisId ?? null);
+      dropRow(thisId);
       updateLocal({ thisId: null, known: false });
       await reload();
       setError(PUSH_COPY.error.gone);
@@ -378,6 +382,7 @@ export function PushCard({ initial }: { initial: PushState }) {
             onTurnOn={turnOn}
             onTurnOff={() => void turnOff()}
             onTest={() => void sendTest()}
+            canTest={!!local?.thisId}
             refs={{ onButton, offButton, testButton }}
           />
           <div className="grid w-full gap-1">
@@ -427,6 +432,7 @@ function StateBody({
   onTurnOn,
   onTurnOff,
   onTest,
+  canTest,
   refs,
 }: {
   state: PushCardState;
@@ -436,6 +442,8 @@ function StateBody({
   onTurnOn(): void;
   onTurnOff(): void;
   onTest(): void;
+  /** The server has confirmed this browser's device, so a test can go to it alone. */
+  canTest: boolean;
   refs: {
     onButton: React.RefObject<HTMLButtonElement | null>;
     offButton: React.RefObject<HTMLButtonElement | null>;
@@ -500,7 +508,7 @@ function StateBody({
         <>
           <p className={STATE_TEXT}>{PUSH_COPY.state.on}</p>
           <div className="flex flex-wrap gap-2">
-            <CardButton buttonRef={refs.testButton} label={PUSH_COPY.sendTest} busyLabel={PUSH_COPY.sending} busy={busy === "test"} disabled={disabled} onClick={onTest} />
+            <CardButton buttonRef={refs.testButton} label={PUSH_COPY.sendTest} busyLabel={PUSH_COPY.sending} busy={busy === "test"} disabled={disabled || !canTest} onClick={onTest} />
             <CardButton buttonRef={refs.offButton} icon={<BellOffIcon size={18} />} label={PUSH_COPY.turnOff} busyLabel={PUSH_COPY.turningOff} busy={busy === "off"} disabled={disabled} onClick={onTurnOff} />
           </div>
         </>

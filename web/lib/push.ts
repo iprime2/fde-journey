@@ -13,12 +13,14 @@
 // - Logs: error names and status codes only, never an endpoint, a key or the payload.
 // - Neither ever throws into its caller.
 import "server-only";
+import { createECDH } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { after } from "next/server";
 import type { RequestOptions } from "web-push";
 import { type Db, getDb } from "@/db/client";
 import { ownerGithubId } from "./owner";
 import { type PushDeviceRow, type PushTarget, deleteDevice, listDevices, markDelivered } from "./push-db";
+import { pushAgent } from "./push-network";
 import { parseEndpoint } from "./push-subscription";
 import { describeError, withSafeErrors } from "./safe-log";
 import { requireUser } from "./session";
@@ -50,6 +52,8 @@ export const PUBLISH_TTL_SECONDS = 3 * 24 * 60 * 60;
 export const TEST_TTL_SECONDS = 5 * 60;
 /** Each push service request gives up after this long. */
 export const PUSH_TIMEOUT_MS = 10_000;
+/** A publish stops starting new requests after this long (after() runs within the function's time limit). */
+export const SEND_ALL_DEADLINE_MS = 25_000;
 /** The most subscriptions one publish sends to (well above the user cap). */
 export const SEND_ALL_LIMIT = 10_000;
 
@@ -73,12 +77,36 @@ function validSubject(subject: string): boolean {
   }
 }
 
-let warnedMalformed = false;
+/** Warnings already printed: each one once per process. */
+const warned = new Set<string>();
+function warnOnce(message: string) {
+  if (!warned.has(message)) console.warn(message);
+  warned.add(message);
+}
+
+/** The last key pair checked, so the check runs once per pair, not on every request. */
+let checkedPair: { publicKey: string; privateKey: string; matches: boolean } | null = null;
+
+/** True when `privateKey` is the private half of `publicKey` (P-256, as web-push generates them). */
+function keysMatch(publicKey: string, privateKey: string): boolean {
+  if (checkedPair && checkedPair.publicKey === publicKey && checkedPair.privateKey === privateKey) return checkedPair.matches;
+  let matches = false;
+  try {
+    const ecdh = createECDH("prime256v1");
+    ecdh.setPrivateKey(Buffer.from(privateKey, "base64url"));
+    matches = ecdh.getPublicKey().toString("base64url") === publicKey;
+  } catch {
+    matches = false;
+  }
+  checkedPair = { publicKey, privateKey, matches };
+  return matches;
+}
 
 /**
  * The VAPID settings, or null when push is off: any of the three missing, or present but not in
  * the shape web-push needs (keys as `npx web-push generate-vapid-keys` prints them; the subject an
- * https URL or a mailto: address). Malformed settings are logged once, by variable name only.
+ * https URL or a mailto: address), or the two keys not a pair. Each problem is logged once, by
+ * variable name only.
  */
 export function vapidConfig(env: Env = process.env): VapidConfig | null {
   const publicKey = env.VAPID_PUBLIC_KEY?.trim() ?? "";
@@ -91,8 +119,11 @@ export function vapidConfig(env: Env = process.env): VapidConfig | null {
     validSubject(subject) ? null : "VAPID_SUBJECT",
   ].filter((name) => name !== null);
   if (bad.length > 0) {
-    if (!warnedMalformed) console.warn(`Push is off: ${bad.join(", ")} ${bad.length === 1 ? "is" : "are"} not in the expected format.`);
-    warnedMalformed = true;
+    warnOnce(`Push is off: ${bad.join(", ")} ${bad.length === 1 ? "is" : "are"} not in the expected format.`);
+    return null;
+  }
+  if (!keysMatch(publicKey, privateKey)) {
+    warnOnce("Push is off: VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not a key pair.");
     return null;
   }
   return { publicKey, privateKey, subject };
@@ -109,9 +140,11 @@ export interface SendSummary {
   gone: number;
   /** Any other failure, or an endpoint not on a known push service (not sent). Logged as names and codes; the subscription is kept. */
   failed: number;
+  /** Not tried: the deadline passed first. Logged as a count. */
+  skipped: number;
 }
 
-const NOTHING_SENT: SendSummary = { sent: 0, gone: 0, failed: 0 };
+const NOTHING_SENT: SendSummary = { sent: 0, gone: 0, failed: 0, skipped: 0 };
 
 /** `web-push`, loaded when first needed (a CommonJS module: its exports may sit on `default`). */
 async function loadWebPush(): Promise<typeof import("web-push")> {
@@ -137,10 +170,11 @@ function payloadText(payload: PushPayload): string {
 }
 
 /**
- * Sends one payload to each target, PUSH_CONCURRENCY at a time. Never throws: every failure is
- * counted and logged as names and codes.
+ * Sends one payload to each target, PUSH_CONCURRENCY at a time, through the public-only agent
+ * (lib/push-network.ts). With a `deadline` (a Date.now() time), no new request starts after it;
+ * the rest count as skipped. Never throws: every failure is counted and logged as names and codes.
  */
-async function deliver(db: Db, targets: readonly PushTarget[], payload: PushPayload, config: VapidConfig, ttl: number): Promise<SendSummary> {
+async function deliver(db: Db, targets: readonly PushTarget[], payload: PushPayload, config: VapidConfig, ttl: number, deadline: number | null = null): Promise<SendSummary> {
   if (targets.length === 0) return { ...NOTHING_SENT };
   const webPush = await loadWebPush();
   const body = payloadText(payload);
@@ -150,11 +184,13 @@ async function deliver(db: Db, targets: readonly PushTarget[], payload: PushPayl
     timeout: PUSH_TIMEOUT_MS,
     urgency: "normal",
     contentEncoding: "aes128gcm",
+    agent: pushAgent(),
   };
   const summary: SendSummary = { ...NOTHING_SENT };
   let next = 0;
   const worker = async () => {
     while (next < targets.length) {
+      if (deadline !== null && Date.now() >= deadline) return;
       const target = targets[next];
       next += 1;
       // Checked again before every request (it was checked on save): the server only ever sends
@@ -185,6 +221,8 @@ async function deliver(db: Db, targets: readonly PushTarget[], payload: PushPayl
     }
   };
   await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, targets.length) }, worker));
+  summary.skipped = targets.length - next;
+  if (summary.skipped > 0) console.error(`Push: stopped at the deadline; ${summary.skipped} of ${targets.length} notices not sent`);
   return summary;
 }
 
@@ -214,16 +252,17 @@ async function readAllTargets(db: Db): Promise<PushTarget[]> {
 }
 
 /**
- * Sends a new item's notice to every subscribed device (see readAllTargets). With push off, sends
- * nothing. Never throws: a failure to read the list is logged as names and codes, and counts as
- * nothing sent.
+ * Sends a new item's notice to every subscribed device (see readAllTargets), starting no request
+ * after `deadlineMs` (SEND_ALL_DEADLINE_MS). With push off, sends nothing. Never throws: a
+ * failure to read the list is logged as names and codes, and counts as nothing sent.
  */
-export async function sendToAll(payload: PushPayload): Promise<SendSummary> {
+export async function sendToAll(payload: PushPayload, { deadlineMs = SEND_ALL_DEADLINE_MS }: { deadlineMs?: number } = {}): Promise<SendSummary> {
+  const deadline = Date.now() + deadlineMs;
   const config = vapidConfig();
   if (!config) return { ...NOTHING_SENT };
   try {
     const db = await getDb();
-    return await deliver(db, await readAllTargets(db), payload, config, PUBLISH_TTL_SECONDS);
+    return await deliver(db, await readAllTargets(db), payload, config, PUBLISH_TTL_SECONDS, deadline);
   } catch (error) {
     console.error(`Push: sending a new item's notice failed (${describeError(error)})`);
     return { ...NOTHING_SENT };
