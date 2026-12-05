@@ -2,24 +2,28 @@
 
 // Phone and tablet navigation, below 1024 px (design spec 3.1 and 3.5): Home and the first three
 // visible sections at the bottom of the screen, then More, which opens a sheet with Insights (always
-// its first row, design spec 10.7), the other visible sections, Settings, Admin (admins only) and
-// the account row. On short screens (phone
-// landscape) the bar is 48 px with icons beside the labels.
+// its first row, design spec 10.7), the other visible sections, Notifications (design spec 11.6),
+// Settings, Admin (admins only) and the account row. When a notification is unread, the More icon
+// carries the badge; the bar's cells never change for it. On short screens (phone landscape) the
+// bar is 48 px with icons beside the labels.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "../cn";
 import { EllipsisIcon } from "../icons";
-import { ADMIN_ITEM, INSIGHTS_HREF, INSIGHTS_ITEM, SETTINGS_ITEM, type ExtraItem, isCurrentExtra, isCurrentSection, sectionFor } from "./sections";
+import { EXTRA_ITEMS, INSIGHTS_HREF, INSIGHTS_ITEM, NOTIFICATIONS_HREF, type ExtraItem, isCurrentExtra, isCurrentSection, sectionFor } from "./sections";
+import { NO_UNREAD, UnreadBadge, UnreadLabel, type UnreadState } from "./Unread";
 
 /** What the bar shows. Null while the user's sections stream in: Home and Roadmap, two empty cells and More. */
 export interface PhoneNav {
   bar: readonly string[];
   more: readonly string[];
   adminHref: string | null;
+  /** The unread notifications badge (design spec 11.6). */
+  unread: UnreadState;
 }
 
-const LOADING: PhoneNav = { bar: ["/", "/roadmap", "", ""], more: [], adminHref: null };
+const LOADING: PhoneNav = { bar: ["/", "/roadmap", "", ""], more: [], adminHref: null, unread: NO_UNREAD };
 
 /** The current-page pill: above the icon, or on its left in the compact bar. */
 function Pill() {
@@ -38,7 +42,7 @@ const CELL =
 const ICON = "short:size-5";
 
 export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: React.ReactNode }) {
-  const { bar, more, adminHref } = nav ?? LOADING;
+  const { bar, more, adminHref, unread } = nav ?? LOADING;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const sheetId = useId();
@@ -53,13 +57,21 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
   }
 
   const extras: { item: ExtraItem; href: string }[] = [
+    { item: "notifications", href: NOTIFICATIONS_HREF },
     { item: "settings", href: "/settings" },
     ...(adminHref ? [{ item: "admin" as const, href: adminHref }] : []),
   ];
   const moreIsCurrent =
     isCurrentExtra(pathname, "insights") || more.some((href) => isCurrentSection(pathname, href)) || extras.some((e) => isCurrentExtra(pathname, e.item));
 
-  const row = (key: string, href: string, label: string, Icon: (p: { size?: number; className?: string }) => React.ReactNode, current: boolean) => (
+  const row = (
+    key: string,
+    href: string,
+    label: string,
+    Icon: (p: { size?: number; className?: string }) => React.ReactNode,
+    current: boolean,
+    unreadState?: UnreadState,
+  ) => (
     <li key={key}>
       <Link
         href={href}
@@ -71,7 +83,18 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
         )}
       >
         <Icon size={22} className={current ? "text-accent" : "text-muted"} />
-        {label}
+        {unreadState ? (
+          <>
+            <span>
+              <UnreadLabel label={label} state={unreadState} />
+            </span>
+            <span className="ml-auto flex">
+              <UnreadBadge state={unreadState} />
+            </span>
+          </>
+        ) : (
+          label
+        )}
       </Link>
     </li>
   );
@@ -120,8 +143,8 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
           </ul>
           <ul>
             {extras.map(({ item, href }) => {
-              const entry = item === "settings" ? SETTINGS_ITEM : ADMIN_ITEM;
-              return row(item, href, entry.label, entry.Icon, isCurrentExtra(pathname, item));
+              const entry = EXTRA_ITEMS[item];
+              return row(item, href, entry.label, entry.Icon, isCurrentExtra(pathname, item), item === "notifications" ? unread : undefined);
             })}
           </ul>
           <div className="mt-2 border-t border-line pt-2">{account}</div>
@@ -162,8 +185,14 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
             className={cn(CELL, moreIsCurrent ? "text-accent" : open ? "text-ink" : "text-muted hover:text-ink")}
           >
             {moreIsCurrent && <Pill />}
-            <EllipsisIcon size={22} className={ICON} />
-            More
+            {/* The unread badge sits on the icon (design spec 11.6); the name says the number. */}
+            <span className="relative inline-flex">
+              <EllipsisIcon size={22} className={ICON} />
+              <UnreadBadge state={unread} onIcon />
+            </span>
+            <span>
+              <UnreadLabel label="More" state={unread} more />
+            </span>
           </button>
         </li>
       </ul>

@@ -149,6 +149,7 @@ export const PERMISSION_COPY: Record<Permission, { label: string; description: s
   "users.manage": { label: "Suspend and reactivate users", description: "Stop someone signing in, or let them back." },
   "waitlist.manage": { label: "Manage the waitlist", description: "Let people in or remove them from the queue." },
   "settings.manage": { label: "Change the user cap and Scaler code", description: "Set how many people can have a place, and the Scaler access code." },
+  "content.manage": { label: "Manage content", description: "Add, edit, publish and hide reading and learning resources." },
   "audit.view": { label: "See the audit log", description: "Every admin action and account change, newest first." },
   "admins.manage": { label: "Manage admins", description: "Make people admins and change their permissions." },
 };
@@ -187,6 +188,15 @@ interface AuditInput {
 const num = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : null);
 const permissionList = (value: unknown): Permission[] =>
   Array.isArray(value) ? inOrder(value.filter((v): v is Permission => typeof v === "string" && (PERMISSIONS as readonly string[]).includes(v))) : [];
+
+const CONTENT_KIND_WORDS: Record<string, string> = { paper: "the paper", book: "the book", resource: "the learning resource" };
+
+/** "the paper “Attention Is All You Need”", from a content action's details (public content only). */
+function contentPhrase(d: Record<string, unknown>): string {
+  const kind = typeof d.kind === "string" && Object.hasOwn(CONTENT_KIND_WORDS, d.kind) ? CONTENT_KIND_WORDS[d.kind] : "the item";
+  const title = typeof d.title === "string" && d.title.trim() !== "" ? d.title.trim() : null;
+  return title ? `${kind} “${title}”` : kind;
+}
 
 /** The person an action names: "@sam-example", their name without a username, or "a deleted account". */
 function who(entry: AuditInput): SentencePart {
@@ -237,6 +247,16 @@ export function auditSentence(entry: AuditInput): SentencePart[] {
     }
     case "account_deleted":
       return [d.status === "waitlisted" ? "Left the waitlist, which deleted their account." : "Deleted their account."];
+    case "content_added":
+      return [`Added ${contentPhrase(d)} as a draft.`];
+    case "content_updated":
+      return [`Edited ${contentPhrase(d)}.`];
+    case "content_published":
+      return [`Published ${contentPhrase(d)}.`];
+    case "content_hidden":
+      return [`Hid ${contentPhrase(d)}.`];
+    case "content_unhidden":
+      return [`Unhid ${contentPhrase(d)}, back to a draft.`];
     default:
       return ["Made a change."];
   }

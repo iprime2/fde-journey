@@ -7,10 +7,12 @@ import { cn } from "../cn";
 import { EXTRA_ITEMS, type ExtraItem, isCurrentExtra, isCurrentSection, sectionFor } from "./sections";
 
 /**
- * A desktop sidebar link (design spec 3.2): a section (looked up by `href`), or Insights, Settings
- * or Admin (`item`, design spec 3.5 and 10.7; Admin is current on every admin page). `count` is rendered on the server.
+ * A desktop sidebar link (design spec 3.2): a section (looked up by `href`), or Insights,
+ * Notifications, Settings or Admin (`item`, design spec 3.5, 10.7 and 11.6; Admin is current on
+ * every admin page). `count` is rendered on the server. `label` replaces the plain label (the
+ * Notifications link, whose name carries the unread count).
  */
-export function NavLink({ href, item, count }: { href: string; item?: ExtraItem; count?: React.ReactNode }) {
+export function NavLink({ href, item, count, label }: { href: string; item?: ExtraItem; count?: React.ReactNode; label?: React.ReactNode }) {
   const pathname = usePathname();
   const entry = item ? EXTRA_ITEMS[item] : sectionFor(href);
   const current = !!entry && (item ? isCurrentExtra(pathname, item) : isCurrentSection(pathname, href));
@@ -38,7 +40,7 @@ export function NavLink({ href, item, count }: { href: string; item?: ExtraItem;
       )}
     >
       <Icon size={20} className={current ? "text-accent" : "text-muted"} />
-      <span className="type-body-strong flex-1">{entry.label}</span>
+      <span className="type-body-strong flex-1">{label ?? entry.label}</span>
       {count}
     </Link>
   );

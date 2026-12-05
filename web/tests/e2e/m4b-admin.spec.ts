@@ -9,7 +9,7 @@ import { expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, gotoReady, isPhone, pageHeading } from "./helpers";
 
 const NOT_FOUND = "This page doesn't exist.";
-const ALL_TABS = ["Overview", "Users", "Waitlist", "Sign-up", "Admins", "Audit log"];
+const ALL_TABS = ["Overview", "Users", "Waitlist", "Sign-up", "Content", "Admins", "Audit log"];
 const PRIVACY_LINE = "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here.";
 
 const tabs = (page: Page) => page.getByRole("navigation", { name: "Admin pages" }).getByRole("link");
@@ -20,7 +20,7 @@ const target = (testInfo: TestInfo, role: "letin" | "remove" | "suspend"): { nam
   e2eTarget(role, screenOf(testInfo.project.name), testInfo.retry);
 
 test.describe("admin tabs per permission", () => {
-  test("the owner sees all six tabs and every page", async ({ page }) => {
+  test("the owner sees all seven tabs and every page", async ({ page }) => {
     await gotoReady(page, "/admin");
     await expect(page).toHaveTitle("Overview · Admin · FDE Journey");
     await expect(pageHeading(page)).toHaveText("Overview");
@@ -33,6 +33,7 @@ test.describe("admin tabs per permission", () => {
     for (const [name, h1] of [
       ["Users", "Users"],
       ["Sign-up", "Sign-up"],
+      ["Content", "Content"],
       ["Admins", "Admins"],
       ["Audit log", "Audit log"],
     ] as const) {
@@ -257,6 +258,7 @@ test.describe("admin actions (the owner)", () => {
       "Permissions changed",
       "Scaler access code",
       "Accounts deleted",
+      "Content",
     ]);
     await show.selectOption("Scaler access code");
     await expect(page).toHaveURL("/admin/audit?action=scaler-code");

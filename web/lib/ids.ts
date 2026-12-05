@@ -26,9 +26,13 @@ export const JOURNAL_ID = "journal";
 /**
  * Which kind of item an id is, from its prefix and shape, or null for anything else (the journal,
  * a malformed id). Courses (`cr1`) are tested first, before any rule on a single letter, so they
- * can never be taken for certification steps (`c1-1`); likewise `pp` before `p`.
+ * can never be taken for certification steps (`c1-1`); likewise `pp` before `p`. Admin-added items
+ * (M6a, lib/content-items.ts) count like their code twins: `xr…` resources, `xp…` and `xb…` reading.
+ * Whether such an item is published is for the caller to check (only published ones count).
  */
 const KIND_PATTERNS: readonly (readonly [RegExp, DoneSection])[] = [
+  [/^xr[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*$/, "resources"],
+  [/^x[pb][1-9][0-9]*$/, "reading"],
   [/^cr[1-9][0-9]*$/, "courses"],
   [/^pp[1-9][0-9]*$/, "reading"],
   [/^bk[1-9][0-9]*$/, "reading"],

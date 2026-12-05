@@ -1,7 +1,40 @@
-# FDE Journey web app: design spec (v0.8.3)
+# FDE Journey web app: design spec (v0.9.1)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request.
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review.
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+
+**Changes in v0.9.1** (M6a build review, 2026-12-05; screenshots at 390 and 1280, light and dark, made-up data; no new tokens)
+- **Fixes:**
+  - The Content pages no longer show the admin privacy line, which says "links … are never shown here" above a Link field and a column of link hosts. They get their own line (11.2).
+  - The More badge moves 2 px up and 2 px right (`-top-2 -right-3`), so its ring no longer cuts the third dot of the More icon (11.6).
+  - The Hide dialog for a draft no longer says "Nobody else has seen it": other content admins see drafts, and a draft may have been published before (11.4, 11.10).
+- **Polish:**
+  - The phone card's "Added" fact uses two lines, like the table, so the name doesn't break across lines (11.3).
+  - A hidden item's explanation line moves above the cards (11.4).
+  - The Publish dialog shows the notification on its own line (11.4).
+- **Agreed deviations, now the spec:**
+  - Paper order: code papers keep their list order, and an admin paper goes in right before the first code paper of a later week (11.5).
+  - The "New" chip counts IST days. That was already the rule, now confirmed against the build (11.5).
+  - The context line for one resource ("This task has 1 learning resource, and it's core."), the "By" hint before a kind is chosen ("Who made it.") and the duplicate place "on Courses & badges" (11.4, 11.10).
+  - A hidden item shows its fields as read-only text fields, the selects and Core or optional included. Kind and the task stay plain text, as on any saved item (11.4).
+- **Confirmed in the build:** seven Admin tabs wrap to three rows at 390 px (132 px, as estimated; 11.2); the owner's twelve sidebar links fit at 1280×900 (11.6).
+
+**Changes in v0.9** (M6a, 2026-12-05; designed from the scope and the code, no screens yet; no new colour tokens)
+- New section 11: the Admin **Content** tab, its add and edit page, how published admin items look for learners, and in-app notifications, with layouts at 320, 390, 768 and 1280 px, contrast, accessibility, all copy, what the back end must provide, and open questions.
+- **Content tab** (`content.manage`) between Sign-up and Admins. Its list is a table from 1280 px and cards below, with Status and Kind filters. "Added by" is folded into the Added column, and there's no Actions column: the title opens the edit page (11.3).
+- **Add and edit form on a page**, not a panel (`/admin/content/new`, `/admin/content/{id}`), in a 640 px column.
+  - Kind is a radio with no default. Papers get a week select (Mondays only, with the paper count per week); learning resources get a task select grouped by phase, with a "becomes number 12" line.
+  - Type, length and level apply to learning resources only.
+  - A duplicate link is a warning, not an error.
+  - A static preview of the learner's row.
+  - Publish asks first and shows the exact notification text. Hide uses a destructive Dialog. **Unhide** returns an item to Draft.
+  - Kind and task are fixed after the first save, because they set the id (11.4).
+- **Learners** see admin items exactly like code items, plus a **"New" tag chip** for 14 days after publishing, until they tick the item. Admin papers sort into their week; books and resources come after the code ones and count everywhere (counts, bar, core count, soft lock). Notification links scroll to the row and open a closed resource list (11.5).
+- **Notifications** live on a **page, `/notifications`**, linked as "Notifications" (new `BellIcon`) at the top of the second group in the sidebar and the More sheet.
+  - The unread badge ("1" to "9", then "9+") also sits on the **More** icon on phones. No bottom-bar cell changes.
+  - Opening the page marks everything as seen from a client effect, never during render, because prefetching would clear the badge.
+  - Accessible names: "Notifications, 3 new" and "More, 3 new notifications" (11.6).
+- Cross-references: the Admin tab table (section 5), navigation (section 3.5), the Admins permission list (11.10) and Later.
 
 **Changes in v0.8.3** (2026-12-04, owner's request; no new tokens)
 - Content note: since 2026-12-04 Phase 4 has core resources too (l4-5, l4-10, l4-11); l1-1 and Phase 5 have none.
@@ -437,12 +470,13 @@ Every user chooses which sections they see (`M4-DESIGN.md` section 5). New users
 - The second group is a second `<ul>` inside the same `<nav aria-label="Sections">`, with a 1 px `line` top border (8 px above and below). Its links look and behave like the section links (44 px, 20 px icon, `body-strong`, `aria-current="page"`), with no count. Icons: lucide `settings` and `shield`.
 - Settings is current on `/settings`; Admin is current on `/admin` and every `/admin/...` page.
 - Admin appears only when the user holds at least one admin permission (section 5, `/admin`). Hiding it is not the protection; every admin page checks on the server.
-- The Admin link goes to the first admin page the user may open, in tab order (Overview, Users, Waitlist, Sign-up, Admins, Audit log).
+- The Admin link goes to the first admin page the user may open, in tab order (Overview, Users, Waitlist, Sign-up, Admins, Audit log; v0.9: Content between Sign-up and Admins, section 11.2).
+- v0.9, **Notifications** (bell icon, everyone) is the first row of the second group, above Settings, with an unread badge; see section 11.6.
 - Height: the owner has seven sections plus Settings and Admin, nine links of 44 px with 4 px gaps. Below about 680 px of window height the list no longer fits with the foot, so the nav part of the sidebar scrolls (`overflow-y: auto`, `min-height: 0`) while the lockup and the foot stay put. Check at 1024×600. v0.7: with Courses the owner has ten links, so the list scrolls below about 730 px of window height. That is handled by the existing scroll (as built in `Sidebar.tsx`); nothing else changes. At 1280×900 all ten fit with room to spare (`courses-1280-light-top.png`).
 
 *Phone and tablet (below 1024 px).*
 - **Bottom bar:** Home, then the **first three visible sections** in today's order, then More. Owner: Home, Roadmap, Reading, Scaler, More (unchanged). New user with the defaults: Home, Roadmap, Reading, Certifications, More. With fewer visible sections the bar has fewer cells (at least Home, Roadmap and More); the grid takes as many equal columns as there are cells.
-- **More sheet,** top to bottom: the visible sections not in the bar (52 px rows, as today); then a 1 px `line` divider; Settings; Admin (admins only); a divider; the account row (unchanged). When no section is left for the sheet, it starts with Settings. Opening it still focuses the first row.
+- **More sheet,** top to bottom: the visible sections not in the bar (52 px rows, as today); then a 1 px `line` divider; Notifications (v0.9, section 11.6); Settings; Admin (admins only); a divider; the account row (unchanged). v0.9: when something is new, the More icon carries the unread badge; the bar's cells don't change. When no section is left for the sheet, it starts with Settings. Opening it still focuses the first row.
 - More takes the current style whenever the current page is in the sheet, including `/settings` and `/admin/...`.
 - A section moving between the bar and the sheet when the user switches sections on or off is expected; the order of sections never changes.
 - v0.7, **Courses** counts as a visible section that is always on. Because it comes after Certifications, the bar doesn't change for the owner (Home, Roadmap, Reading, Scaler, More) or for new users (Home, Roadmap, Reading, Certifications, More). Courses is the first row of the sheet for new users and the second for the owner, after Certifications. A user who turns off Reading and Certifications gets Home, Roadmap, Courses and More. None of these cases causes a layout problem except the sheet's height in phone landscape (section 3.1, sheet height). Courses never shows the hidden-section banner and isn't named in the first-visit sentence, because it can't be switched off.
@@ -937,6 +971,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 | Waitlist | `/admin/waitlist` | `waitlist.manage` | "Waitlist · Admin · FDE Journey" |
 | Sign-up | `/admin/sign-up` | `settings.manage` | "Sign-up · Admin · FDE Journey" |
 | Admins | `/admin/admins` | `admins.manage` | "Admins · Admin · FDE Journey" |
+| Content (v0.9, section 11) | `/admin/content`, `/admin/content/new`, `/admin/content/{id}` | `content.manage` | "Content · Admin · FDE Journey" (add and edit pages: section 11.2) |
 | Audit log | `/admin/audit` | `audit.view` | "Audit log · Admin · FDE Journey" |
 
 The tab for the user cap is called "Sign-up", not "Settings", so it is never confused with the person's own `/settings`.
@@ -1612,6 +1647,476 @@ Questions 1 to 3 were settled by the lead on 2026-11-26, during the M5a build:
 4. **Week labels** use the IST Monday's date; with M5b's personal time zones they'd follow the person's zone. Nothing to do now.
 5. **"Days left" for an open-ended date (new, build review).** The rule in 1 also counts down to dates that are a floor or a maybe, not a target: "April 2027 or later, when practice exams say ready · 155 days left" reads as a deadline the text itself says isn't one. Suggestion: no days left when the date text contains "or later" (the row shows the text alone, as for "After joining…"). "February–March 2027, after Phase 7, if time allows · 125 days left" is a softer case and can keep its count. The parse rule is the back end's (`M5-DESIGN.md`, rule 9), so this is the lead's call.
 
+## 11. Admin content and notifications (M6a, v0.9)
+
+Scope and rules: `M6-DESIGN.md` v0.1 (ids, storage, validation, the notification model). This section decides how it looks, reads and behaves. Written on 2026-12-05 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (11.8). One new icon, `BellIcon` (lucide "bell"), and one optional, `PlusIcon` (lucide "plus").
+
+**Words.** Learners keep today's words: "reading" (papers and books) and "learning resource". Admins see "content" for the three kinds together. Learner copy never says "admin item" or "content item".
+
+### 11.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where the tab goes | **Content**, between Sign-up and Admins | Day-to-day tabs first, then the two about admins themselves (Admins, Audit log) |
+| Form: page or panel | **A page**: `/admin/content/new` and `/admin/content/{id}` | About 11 fields and a preview: a panel would be cramped at 320 px and need its own focus trap. A page works with Back, can be linked to, and the tab stays current |
+| Unhide | **Yes, back to Draft** | Hiding is then reversible, which keeps the Hide dialog honest. Returning to Draft (not Published) means nothing reappears for everyone without a second, deliberate Publish |
+| Publish asks first | **Yes**, a primary Dialog | Publishing notifies every user and can't be taken back, which falls under "nothing is given away by one tap" (section 1). The dialog shows the exact notification text, which doubles as a last check |
+| Preview | **Yes**, a static row under the fields | Cheap: it reuses the row's meta builders, needs no request, and catches a wrong "by" or a missing "why" before Publish |
+| How learners see admin items | **The same as code items, plus a "New" tag chip** for 14 days after publishing, until the person ticks the item | The notification link lands in a list of up to 18 papers or 13 resources, and the chip shows which row is new. Learners who never open notifications still spot it. Nothing says "added by an admin": that tells a learner nothing useful |
+| Notification list | **A page, `/notifications`**, not a popover or a sheet | On phones the entry already sits inside the More sheet, and a sheet opened from a sheet needs a second focus trap, scrim and Back behaviour. A page reuses the Insights and Settings pattern, renders on the server and needs one small client part. Cost: on desktop you leave the page you were on, but every row links somewhere else anyway |
+| The bell | A **"Notifications" link** in the sidebar's second group and the More sheet's second group, both above Settings. On phones the **More button carries the badge**; no bottom-bar cell changes | Icon-only controls don't exist in this app (section 7). Without a badge on More, a phone user would never learn there's something new without opening the sheet |
+| Type, length, level | **Learning resources only** | Code papers and books have none of these fields, and Reading rows have no place to show them (meta is "{by} · Core or Optional") |
+| Kind and task after the first save | **Fixed** | The id is chosen from them (`xp`, `xb`, `xr{phase}-{task}-{n}`) at the first save and is never reused |
+
+### 11.2 The Content tab: place, permission, header
+
+- **Tab order:** Overview, Users, Waitlist, Sign-up, **Content**, Admins, Audit log. In `ADMIN_TABS`, add `{ key: "content", label: "Content", href: "/admin/content", permission: "content.manage" }` after `sign-up`. Someone with only `content.manage` sees one tab, and the Admin link goes to `/admin/content` (the existing `firstAdminHref` rule).
+- **Current tab:** Content is current on `/admin/content`, `/admin/content/new` and `/admin/content/{id}` (`currentAdminTab` already matches by prefix).
+- **Titles:** "Content · Admin · FDE Journey", "Add content · Admin · FDE Journey", "Edit content · Admin · FDE Journey".
+- **Wrapping:** with seven tabs, the owner's tabs wrap to three rows at 390 px (3, 3, 1; 132 px) and four at 320 px. v0.9.1: measured in the build at 390 px, 3, 3, 1 rows and 132 px, as estimated. Accepted: only someone with all seven permissions sees seven tabs, and each row is a 44 px target. No sideways-scrolling tab strip. 320 px is still to be checked.
+- **Admins tab:** a new permission checkbox, **"Manage content"**, after "Change the user cap and Scaler code" (the order of `PERMISSIONS`): "Add, edit, publish and hide reading and learning resources."
+- **Header:** `AdminHeader` with eyebrow "Admin" and `h1` "Content".
+  - v0.9.1: the Content list, add and edit pages don't use the admin privacy line ("Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here."). On a page with a Link field and a column of link hosts, "links are never shown here" reads as false. Their description is **"Papers, books and learning resources added in the app. Learners' own notes and links are never shown here."**
+  - `AdminHeader` gets an optional `description` prop (default `ADMIN_PRIVACY_LINE`). The constant goes in `lib/admin-tabs.ts` beside the privacy line, as `CONTENT_HEADER_LINE`. The other admin pages keep the privacy line unchanged.
+
+### 11.3 The list (`/admin/content`)
+
+Order (the same at every width):
+1. AdminTabs, AdminHeader, banners.
+2. **"Add content"**: a primary button-styled link (`<Link>`, `buttonStyles.primary`, `w-fit`, optional 20 px `PlusIcon`) to `/admin/content/new`. It navigates, so it's a link, not a button.
+3. **Toolbar:** two native selects, no search (not in scope; under Later).
+   - **Status** (visually hidden label "Show"): "All statuses", "Drafts", "Published", "Hidden". URL `?status=draft|published|hidden`.
+   - **Kind** (visually hidden label "Kind"): "All kinds", "Papers", "Books", "Learning resources". URL `?kind=paper|book|resource`.
+   - Both use `router.replace` and the live region "{n} items shown" ("1 item shown"; "or more" when another page exists, as on Audit log). `AdminToolbar` takes one select today; it needs a second one, placed like the Toolbar's page filter (v0.7): natural width in the same row; below 360 px the Kind select takes its own full-width row.
+   - Hidden when there's nothing at all and no filter is set (the empty state below).
+4. **DataTable (from 1280 px) or CardList (below)**, newest added first, 50 at a time, then a secondary "Show 50 more" (focus to the first new row's title link). Caption: "Content, newest added first. 12 shown."
+
+**Columns at 1280** (960 px card, `table-fixed`):
+
+| Column | Width | Cell |
+|---|---|---|
+| Title | the rest (about 268 px) | `<th scope="row">`. The title as a link to `/admin/content/{id}` (`body-strong`, `accent`, underline offset 2 px, `[overflow-wrap:anywhere]`; it stays in the app, so no "↗"). Under it the link's host, `small` `muted`, plain text, `www.` dropped: "arxiv.org" |
+| Kind | 120 | "Paper", "Book" or "Learning resource" |
+| Where | 220 | Paper: "Week of 7 Dec" with "Reading" under it. Book: "Books" with "Reading". Resource: the task title (wraps) with "Roadmap · Phase 2, task 3" under it. The second line is `small` `muted`. No ids |
+| Status | 112 | StatusChip: **Draft** (`warn`: not finished, nobody sees it), **Published** (`ok`, as "Active" on Users), **Hidden** (`neutral`) |
+| Added | 128 | "4 Dec 2026" (`num`), then "by Sam Example" (`small`, `muted`, `[overflow-wrap:anywhere]`); a deleted account reads "by a deleted account". The brief's separate "Added by" column is folded in here: seven columns would leave the title about 130 px |
+| Published | 112 | "5 Dec 2026" (`num`), or "–" (`muted`, visually hidden "Not published yet"). A hidden item keeps its published date |
+
+No Actions column: the title opens the edit page, where Publish, Hide and Unhide live, so the list has no per-row dialogs.
+
+**Card (below 1280).** Head: the title link as an `h3` (`body-strong`), the host under it, and the status chip, which wraps under the title when there's no room (the Card head rule). Body: `CardFacts` with "Kind", "Where" (both lines), "Added" and "Published" ("5 Dec 2026" or "Not yet").
+- v0.9.1: "Added" uses **two lines, as in the table**: "4 Dec 2026" (`type-num`), then "by Sam Example" (`type-small text-muted [overflow-wrap:anywhere]`) or "by a deleted account". The one-line "5 Dec 2026 · Sam Example" mixed mono and sans and broke the name over two lines in a 160 px column (`content-list-390-*`). Reuse the table's Added cell.
+
+```
+390 px                                    1280 px (content column 960 px)
++------------------------------+          TITLE              KIND        WHERE              STATUS     ADDED        PUBLISHED
+| [ Add content ]              |          Example Paper on   Paper       Week of 7 Dec      DRAFT      4 Dec 2026   –
+| [All statuses v] [All kinds v]          Retrieval                      Reading                       by Sam Ex.
+| +--------------------------+ |          arxiv.org
+| | Example Paper on   DRAFT | |          ---------------------------------------------------------------------------------
+| | Retrieval                | |          Example Guide to   Learning    Embeddings and     PUBLISHED  3 Dec 2026   3 Dec 2026
+| | arxiv.org                | |          Evals              resource    vector databases              by Alex Ex.
+| | KIND        WHERE        | |          example.com                    Roadmap · Phase 2,
+| | Paper       Week of 7 Dec| |                                         task 3
+| |             Reading      | |
+| | ADDED       PUBLISHED    | |
+| | 4 Dec 2026  Not yet      | |
+| | by Sam Ex.               | |
+| +--------------------------+ |
+```
+
+**States**
+- **Empty** (nothing added yet): the toolbar is hidden, and EmptyState reads "Nothing added yet. Papers, books and learning resources you add here show up for everyone once you publish them." No button inside: "Add content" is right above it.
+- **No matches:** EmptyState "Nothing matches this filter." with a secondary "Show everything" (resets both selects, then focus moves to the Status select).
+- **Loading:** AdminTabs and the header at once; skeleton of the button, the toolbar and five 56 px rows (or five 120 px cards).
+- **Error:** the page error card. **Offline:** the warning banner; the list stays readable.
+
+### 11.4 Add and edit page (`/admin/content/new`, `/admin/content/{id}`)
+
+An unknown id shows not-found. **One column, at most 640 px wide** (`max-w-[640px]`), left-aligned in the 960 px column, as on Settings: a label and its field must not drift apart on a wide screen. The same layout at every width.
+
+Order:
+1. AdminTabs (Content current).
+2. A back link "All content" with a leading "←" (`type-small font-semibold text-accent`, `inline-flex min-h-11 items-center gap-1`), to `/admin/content`.
+3. AdminHeader: `h1` "Add content" or "Edit content"; the Content line (v0.9.1, 11.2), not the privacy line.
+4. **Facts** (edit only): "Status" (the chip), "Added" "4 Dec 2026 · Sam Example", "Published" "5 Dec 2026" or "Not yet", and for a hidden item "Hidden" "6 Dec 2026".
+5. Banners (results, offline, failures).
+   - v0.9.1, **hidden items only:** the hidden line ("Hidden on 6 Dec 2026. Unhide it …", `type-small text-muted`) comes right after the banners, not above the buttons. That way the reason the fields can't be edited comes before the fields.
+6. Card **"What it is"** (`h2`): Kind, then Where.
+7. Card **"Details"** (`h2`): the fields.
+8. Card **"Preview"** (`h2`).
+9. The form error line (only after a failed submit), then the buttons.
+
+**Fields, shared look.** Cards keep 16 px padding; fields sit in a `grid gap-5`. Label `body-strong`; hint `small` `muted` under the label and above the field, so it's read before typing. Text fields and selects: `type-input h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-ink`; the textarea `min-h-[120px] resize-y py-2.5`. Each field's `aria-describedby` lists its hint, then its error or warning. Error: border `danger`, message under the field in `small` `danger`, `aria-invalid="true"`. Selects are always `w-full` (with `max-w-full`): a native select sizes to its longest option, and a long task title would push a 320 px page sideways.
+
+**Radio rows** (Kind, Core or optional). A `<fieldset>` with a `<legend>` (`body-strong`). Each option is a row like the Admins permission checkboxes: grid `[44px] [1fr]`, a real `<input type="radio">` drawn with `appearance: none` (20 px circle, 2 px `line-strong` border; checked: `accent` border and a 10 px `accent` dot) centred in a 44 by 44 px cell, then the label (`body-strong`) and a description (`small`, `muted`, linked with `aria-describedby`). The whole label is clickable. Focus: the shared ring around the 20 px circle. Arrow keys move between options (native). In forced-colours mode draw the dot with a real background in `CanvasText` and keep the border.
+
+**Card "What it is"**
+- **Kind** (new items only), legend "Kind", no default (a wrong default is how a paper ends up under a roadmap task):
+  - "Paper": "A research paper, shown on Reading in its week."
+  - "Book": "Shown on Reading, after the other books."
+  - "Learning resource": "Shown under a roadmap task, after its other resources."
+- **Where**, which appears once a kind is chosen (before that: "Choose a kind first." in `small` `muted`):
+  - **Paper: "Week".** Hint "The Monday its reading week starts. Papers show in week order." A native select, not a date field: a date picker lets you pick a Tuesday, and Safari on iPhone ignores `step="7"`. Options: "Choose a week" (empty value), then every Monday from **Mon 23 Nov 2026** (the roadmap's first week) to 26 weeks after the later of this week and the roadmap's last week (Mon 15 Feb 2027), oldest first. Labels: "Mon 7 Dec 2026 · 2 papers", "Mon 28 Dec 2026 · 1 paper", "Mon 15 Feb 2027" (no papers yet), with " · this week" on the current IST week. The count is code papers plus published admin papers, not counting this one, so a second paper in a week is a choice, not an accident. An item saved with a week outside the range keeps that week as an extra option.
+  - **Book:** no field. One `small` `muted` line: "Books show on Reading, after the existing books."
+  - **Learning resource: "Roadmap task".** A native select with an empty first option, "Choose a task", then one `<optgroup label="Phase 2 · RAG and retrieval">` per phase in roadmap order, each with options "2.3 · {task title}" (phase.task, then the title). Under it, once a task is chosen, a context line (`small`, `muted`, in the select's `aria-describedby`): "This task has 11 learning resources, 4 of them core. This one becomes number 12." or "This task has no learning resources yet. This one starts its list." Counts are code plus published admin resources.
+    - v0.9.1, as built and agreed: with no core resources the clause goes ("This task has 5 learning resources. This one becomes number 6."). With one resource: "This task has 1 learning resource, and it's core." or "This task has 1 learning resource.", then "This one becomes number 2."
+- **After the first save**, Kind and Where (for resources, the task) are shown as text, not controls: "Kind" "Learning resource"; "Roadmap task" "Phase 2, task 3: Embeddings and vector databases", with the line "Kind and task can't change after the first save. To move it, hide it and add a new one." A paper's week stays editable (it doesn't set the id).
+
+**Card "Details"**, in this order:
+1. **"Title"**. Hint "Up to 200 characters." Text field.
+2. **"Link"**. Hint "Starts with https://. Tracking parts such as utm_source are removed when you save." `type="url"`, `inputmode="url"`, `autocomplete="off"`, `spellcheck="false"`, placeholder "https://…". Then the duplicate warning (below), when there is one.
+3. **"By"**. Hint by kind: paper "Authors and year, for example “Example and Sample, 2024”."; book "Author or publisher, for example “Sam Example”."; resource "Who made it, for example “Example Labs”."; before a kind is chosen "Who made it." (v0.9.1, as built). Up to 120 characters.
+4. **Learning resources only**, three fields in one row from `md` (`grid gap-4 md:grid-cols-3`), stacked below:
+   - **"Type"**: "Choose a type", "Video", "Article", "Docs", "Course", "Interactive".
+   - **"Length"**: hint "For example 25 min, 2 h or 12 lessons." Up to 40 characters (proposal; the scope sets no limit).
+   - **"Level"**: "Choose a level", "Beginner", "Intermediate" (the two levels code resources use).
+5. **"Core or optional"** (radio rows), "Optional" checked by default:
+   - "Optional": paper or book "Worth reading if there's time."; resource "Useful, but not needed to finish the task."
+   - "Core": paper or book "One of the main readings. Shows “Core” after the author."; resource "Essential for its task. It counts in the task's core resources, so learners are asked to finish it before ticking the task."
+6. **"Why it's worth it"**. Hint "One or two sentences, shown under the title." Textarea. Under it a counter, "212 of 600 characters" (`type-num`, `muted`; `danger` when over), in the field's `aria-describedby` and not a live region, so it isn't read on every keystroke.
+
+**When fields are checked**
+- **Save draft** needs what the table itself requires (`content_item` checks, as drafted by the back end on 2026-12-05): the kind, the week (papers) or the task (resources), the title and an https link; for resources also the type and level. "By", "Why it's worth it" and the length may be empty in a draft. Any field that holds text must pass its rule.
+- **Publish** also needs "By", "Why it's worth it" and, for resources, the length: every code item has them, and an empty why line would look broken on Reading. This needs a publish-time check on the server (open question 3). Core or optional always has a value.
+- Format and length rules show on blur when the field isn't empty. "Required" shows only on submit.
+- **On a failed submit** nothing is saved. Focus moves to the first field with an error, and a line above the buttons (`small`, `danger`, `role="alert"`) reads "Fix the 2 problems above, then publish again." ("1 problem"; "save again" after Save draft). Errors the server sends back go to the same fields with the same words.
+
+**Validation messages** (exact copy). Aligned with the messages already in `lib/content-items.ts` (`validateDraft`, `cleanUrl`), so the client and the server say the same thing. The client adds the measured length ("This has 214.") because it has the text. Messages marked "spec" are new and need adding on the server for Publish.
+
+| Field | Problem | Message |
+|---|---|---|
+| Kind | Not chosen | "Choose paper, book or learning resource." |
+| Week | Not chosen, or not a Monday (the select can't produce one; server only) | "Choose the Monday of the reading week." |
+| Roadmap task | Not chosen, or not on the roadmap (server only) | "Choose the roadmap task it belongs to." |
+| Title | Empty | "Add a title." |
+| Title | Over 200 | "Titles can be up to 200 characters. This has 214." |
+| Link | Empty | "Add the link." |
+| Link | Not https, or not a link | "Use a link that starts with https://" |
+| Link | Over 2,000 | "Links can be up to 2,000 characters." |
+| Link | Holds a user name or password | "Links can't include a user name or password." |
+| By | Over 120 | "“By” can be up to 120 characters. This has 131." |
+| By | Empty, on Publish (spec) | Paper "Add the authors and year." / book "Add the author or publisher." / resource "Add who made it." |
+| Type | Not chosen | "Choose the type: video, article, docs, course or interactive." |
+| Level | Not chosen | "Choose the level: beginner or intermediate." |
+| Length | Over 40 | "The length can be up to 40 characters." |
+| Length | Empty, on Publish (spec) | "Add the length, such as 25 min." |
+| Why it's worth it | Over 600 | "“Why it's worth it” can be up to 600 characters. This has 640." |
+| Why it's worth it | Empty, on Publish (spec) | "Add a sentence on why it's worth it." |
+
+**Duplicate-link warning** (never blocks saving)
+- **When:** the link, normalised, matches a code item or another draft or published item. Hidden items and the item itself don't count. Normalised means tracking parts removed, host in lower case, no `www.`, no trailing slash, no `#…` part. Checked when the link field loses focus (a read-only lookup) and again with each save's result.
+- **Look:** a line under the link field in `small` `warn` (5.67:1 light, 9.24:1 dark on `surface`), with no `aria-invalid` and no red border, because nothing is wrong. It's in the field's `aria-describedby`, and its container is `role="status"`, so it's announced once when it appears.
+- **Copy:** "This link is already in the app: “{title}”, {where}. You can still save it." {where} is "on Reading, week of 7 Dec", "on Reading, in Books", "under “{task title}” on the Roadmap", "on Courses & badges" (v0.9.1, as built: a code course can share a link) or "in Content, as a draft". When there are several: "… “{title}”, {where}, and 1 more place. You can still save it." ("2 more places").
+- It clears when the link changes.
+
+**Tracking parts.** When a save removes tracking parts, the field shows the cleaned link, and the result banner adds a sentence: "Removed tracking parts from the link: utm_source, utm_medium."
+
+**Card "Preview"**
+- Sub line: "How it will look in Research papers, on Reading." / "How it will look in Books, on Reading." / "How it will look under “{task title}”, as learning resource 12." Before a kind is chosen, the body reads "Choose a kind to see a preview." (`small`, `muted`).
+- **Body:** the row as learners will see it, built from the same pieces and the same meta builders as the real row (the Reading meta and `resourceMeta`), so the two can't drift:
+  - index ("Week of 7 Dec" for papers, "12." for resources);
+  - title in link style with "↗";
+  - meta: "{by} · Core" for papers and books, "{by} · {type} · {length} · {level}" for resources;
+  - the why line;
+  - the row chips: "New", then "Core" (resources);
+  - a resource sits inside the `sunk` list box, as in a real ResourceList.
+- **Static:** the tick box is a drawn 20 px box (a `<span>`), there's no NoteButton, and the title is a `<span>`, not a link. The preview has no focusable parts and is `aria-hidden="true"`, because everything in it is already in the labelled fields.
+- Empty fields show as "Title", "By" and so on in `muted`, so the shape is visible from the start. It updates as you type, with no request.
+
+**Buttons**, by status. Below `md`: stacked, full width, in DOM order, with Hide 8 px further down. From `md`: one row, left-aligned, gap 8 px, Hide pushed to the right (`md:ml-auto`).
+
+| Status | Buttons (DOM order) | Fields |
+|---|---|---|
+| New | "Publish" (primary), "Save draft" (secondary) | Editable |
+| Draft | "Publish" (primary), "Save draft" (secondary), "Hide" (`danger-secondary`) | Editable |
+| Published | "Save changes" (primary, disabled until a field changes, as "Save cap"), "Hide" (`danger-secondary`) | Editable; saving changes it for everyone at once, with no new notification |
+| Hidden | "Unhide" (secondary) | Read-only (the NoteEditor read-only look: `sunk`, full-contrast text, `readonly`, not `disabled`), with the line "Hidden on 6 Dec 2026. Unhide it to make it a draft again, then publish it when it's ready." (placed under the banners, item 5) |
+
+**Hidden item, read-only** (v0.9.1, agreed deviation: the build uses read-only text fields throughout)
+- Kind and the task are plain text, as on any saved item. Every other field is an `<input readonly>` or `<textarea readonly>` with the read-only look above, still focusable and still labelled.
+- The selects (Week, Type, Level) and the Core or optional radios become read-only text fields holding the chosen option's label: "Article", "Intermediate", "Core".
+- **Week** shows the date only, "Mon 7 Dec 2026", without the picker's " · 2 papers" or " · this week" (those help with choosing, and nothing can be chosen here). Use `formatWeekdayDate(week)` plus the year, not the option label.
+- The "212 of 600 characters" counter is left out, because nothing can be typed. The hints stay, so the fields read the same as on the other statuses.
+
+Publish on a draft with unsaved edits saves them and publishes in one step. Loading labels: "Publishing…", "Saving…", "Hiding…", "Unhiding…". Offline: every button is disabled, and the fields stay editable.
+
+**Dialogs**
+- **Publish** (primary; focus starts on "Publish"):
+  - Title: "Publish “{title}”?"
+  - Body, paper or book: "Everyone sees it on Reading and gets a notification: “New reading: {title}”."
+  - Body, resource: "Everyone sees it under “{task title}” on the Roadmap and gets a notification: “New resource for {task title}: {title}”." A core resource adds: " It's core, so it counts in that task's core resources."
+  - v0.9.1, polish: **the notification on its own line.** With a long task title the one-paragraph body ran to six lines at 390 px and used the task title twice, so the "last check" was hard to read (`content-publish-dialog-*`). The body (a ReactNode; `ConfirmDialog` already takes one) becomes:
+    1. `<p>`: "Everyone sees it on Reading and gets this notification:" or "Everyone sees it under “{task title}” on the Roadmap and gets this notification:".
+    2. `<p class="mt-2 rounded-md bg-sunk px-3 py-2 type-body-strong text-ink [overflow-wrap:anywhere]">`: the notification sentence exactly as the list will show it, without quotes: "New reading: {title}" or "New resource for {task title}: {title}". Contrast: `ink` on `sunk`, 14.42 light, 13.11 dark.
+    3. Core resources only, `<p class="mt-2">`: "It's core, so it counts in that task's core resources."
+    The whole body stays in the Dialog's `aria-describedby`, so a screen reader reads all three parts.
+  - Buttons: "Cancel" / "Publish" (loading "Publishing…").
+  - Field errors found on Publish never open the dialog: the form shows them first.
+- **Hide** (destructive; `danger` confirm, focus starts on Cancel):
+  - Published item: "Hide “{title}”?" / "It disappears for everyone. Saved progress is kept." / "Cancel", "Hide" (loading "Hiding…").
+  - Draft: the same title, with the body "Learners can't see drafts, so nothing changes for them. You can unhide it later." (v0.9.1. It replaces "Nobody else has seen it.", which is wrong twice: other admins with `content.manage` see drafts in the list, and a draft may be a published item that was hidden and unhidden.)
+- **Unhide** is one tap (it only makes a draft, which learners don't see), so it has no dialog.
+
+**Results and focus** (banners are `role="status"`)
+
+| Action | Banner | Focus afterwards |
+|---|---|---|
+| Save draft, new item | "Draft saved. Learners won't see it until you publish." The page moves to `/admin/content/{id}` with `router.replace`, so Back goes to the list, not an empty form | The `h1` |
+| Save draft, existing | The same banner | Stays on "Save draft" |
+| Publish | "Published. Everyone can see “{title}” now, and it's in their notifications." | The `h1` (Publish is gone) |
+| Save changes | "Changes saved. Everyone sees them now." | The `h1` (the button is disabled again) |
+| Hide | "“{title}” is hidden. Saved progress is kept." | "Unhide" |
+| Unhide | "“{title}” is a draft again. Publish it when it's ready." | "Publish" |
+| Any failure | In a Dialog, or as the error banner: "That didn't work, and nothing was changed. Try again." Permission gone: "You no longer have permission to do this." | The Dialog rule; otherwise stays on the button pressed |
+
+Known and accepted for M6a: two admins editing the same item at once means the last save wins. Leaving the page with unsaved changes gives no warning (Later).
+
+```
+390 px (Add content, learning resource)       1280 px: the same column, 640 px wide, left-aligned in 960
++------------------------------+
+| ← All content                |
+| ADMIN                        |
+| Add content            (h1)  |
+| Papers, books and learni…    |
+| +--------------------------+ |
+| | What it is               | |
+| | KIND                     | |
+| | ( ) Paper                | |
+| | ( ) Book                 | |
+| | (o) Learning resource    | |
+| | Roadmap task             | |
+| | [2.3 · Embeddings an… v] | |
+| | This task has 11 …       | |
+| +--------------------------+ |
+| | Details                  | |
+| | Title / Link / By        | |
+| | Type / Length / Level    | |   from md: Type | Length | Level in one row
+| | Core or optional         | |
+| | Why it's worth it        | |
+| | 212 of 600 characters    | |
+| +--------------------------+ |
+| | Preview                  | |
+| | +----------------------+ | |
+| | | [ ] 12. Example …  ↗ | | |   sunk list box, as on the Roadmap
+| | |  Example Labs · video| | |
+| | |  [NEW] [CORE]        | | |
+| | +----------------------+ | |
+| +--------------------------+ |
+| [        Publish         ]   |
+| [       Save draft       ]   |
++------------------------------+
+```
+
+### 11.5 Published admin items, as learners see them
+
+They look and behave exactly like code items: the same ItemRow, tick, NoteButton, links that open in a new tab, search, counts and soft lock. One addition, for these items only: the **"New" chip**.
+
+**"New" chip**
+- StatusChip, `tag` variant (outlined: an attribute, not a status), label "New". First in the row-chip line, before "Core" (the v0.7 row-chip rule: `mt-1 flex flex-wrap gap-2`, `whitespace-nowrap`). "NEW" plus "CORE" is about 110 px and fits the 222 px text column at 320 px.
+- **When it shows:** from the IST day the item is published through the 13th day after it (14 days in all; `published_at`), and only while the person hasn't ticked the item. It goes at once when ticked, and comes back if unticked within the 14 days.
+  - v0.9.1, confirmed in the build: "day" means the IST calendar day for everyone (`isNewOnDay`, from `getTodayIst`), like "This week" and "This phase". It doesn't follow the person's own time zone, which the app doesn't store until M5b.
+- It follows midnight like "This week" (`MidnightRefresh`).
+- Not searchable: it isn't in `searchExtra`, because "new" is a common word and the chip is temporary. ("Core" stays searchable.)
+
+**Reading**
+- **Research papers:** rows in week order; within a week, code papers first, then admin papers in id order.
+  - v0.9.1, as built and agreed (`mergeByWeek` in `lib/views.ts`): code papers keep their list order, because their ids come from it. Each admin paper (taken in week order, then id order) goes in right before the first code paper of a later week, or at the end when no code paper is later. While the code list is in week order, as it is today, this gives exactly the rule above. If a code paper is ever appended out of week order, an admin paper sits before that paper's later-week neighbours rather than being re-sorted with it. That's accepted, because code order never changes. Index "Week of 7 Dec"; meta "{by} · Core" or "· Optional" (plus " · This week" by the existing rule); why line; then the row-chip line ("New"). Reading rows had no chip line until now, and get one only when a chip shows.
+- **Books:** after the code books, in id order, with the same meta.
+- The card Counts, the sidebar Reading count and Insights include published admin items.
+
+**Roadmap**
+- In the task's ResourceList, after the code resources, in id order. The index continues ("12.", "13.").
+- Meta "{by} · {type} · {length} · {level}" (`resourceMeta`); chips "New", then "Core" when core.
+- The Count, the bar, "· core x/y", the core hint line and the soft lock all include them, live, like code resources (sections 4, ResourceList and ItemRow).
+- A task with no code resources gets a ResourceList when its first admin resource is published: the same button ("Learning resources 0/1"), and no "Start here" line (there's no text for it).
+- The Home tile "Learning resources studied" includes them.
+
+**Hidden later:** the row disappears and the counts drop it; saved progress stays in the database, unseen. A page that's already open changes on its next load.
+
+**Arriving from a notification.** Links are `/reading#item-{id}` and `/roadmap#item-{id}`, with no `?q=` or `?status=`, so the page opens unfiltered.
+- `/reading` gets `ScrollToHash` (today it's only on `/roadmap`).
+- On `/roadmap`, a hash that points at a resource (`r…` or `xr…`) first opens that task's ResourceList and stores it as open (as a click would), then scrolls to the resource row.
+- Focus doesn't move (ScrollToHash only scrolls). The "New" chip marks the row; there's no highlight animation.
+
+### 11.6 Notifications
+
+**Navigation**
+```
+Desktop sidebar (second group)            Phone: More sheet (second group)       Phone: bottom bar
+ Career                    2/9             Insights                                Home Roadmap Reading Scaler  More
+ ------------------------------            Certifications                                                      (3)
+ [bell] Notifications      (3)             …                                                              badge on the
+ [gear] Settings                           ---------------------------                                     More icon
+ [shld] Admin                              [bell] Notifications      (3)
+                                           [gear] Settings
+                                           [shld] Admin
+```
+- **Sidebar:** first row of the second group, above Settings, for everyone. 20 px `BellIcon`, label "Notifications", and the badge where section counts sit. Current on `/notifications`.
+- **More sheet:** first row of the second group, above Settings, a 52 px row like the others, with the badge pushed right (`ml-auto`). Insights stays the first row, and opening the sheet still focuses it. The owner's sheet grows by one row (about 526 px); the v0.7 sheet-height rule already scrolls it in phone landscape. More takes the current style on `/notifications`, as for Settings.
+- **Bottom bar:** no cell changes for anyone. When something is new, the More icon carries the badge.
+- **Sidebar height:** the owner now has twelve links. They fit at 1280×900 (about 790 px with the lockup and the foot; v0.9.1: confirmed in the build), and the existing scroll handles shorter windows.
+
+**Badge**
+- **Number:** how many of the latest 20 notifications are unread, so 1 to 20. Shown as "1" to "9", then "9+". At 0 there's no badge at all: no "0" and no dot.
+- **In the sidebar and the sheet:** `inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 font-mono text-xs font-semibold tabular-nums leading-none text-accent-ink` (20 px tall, 12 px figures).
+- **On More:** wrap the 22 px icon in `relative inline-flex`; the badge is `absolute -top-2 -right-3 h-4 min-w-4 px-1 ring-2 ring-surface` (v0.9.1: was `-top-1.5 -right-2.5`, where the ring cut into the third dot of the 22 px ellipsis icon, so More read "··2" (`badge-more-390-*`). At the new offset a one-figure badge clears the dot; "9+" may still touch it, which is accepted) with the same type and colours (16 px tall; "9+" is about 22 px wide). The 2 px `surface` ring separates it from the icon. The compact landscape bar uses the same wrapper.
+- **Teal:** the bar's rule is "teal and the pill mark the current page only". A numbered circle doesn't read as a current-page mark (that's a bar plus a teal label), and More's icon and label stay `muted` when it isn't current. So the badge stays teal: no red, because red means "not saved" in this app.
+- **Forced colours:** add `forced-colors:border forced-colors:border-[CanvasText]` so the shape survives; the figures stay.
+- **Accessible names:** the badge is `aria-hidden`, and the visually hidden text carries the real number (never "9+"):
+  - sidebar link and sheet row: ", 3 new" after the label, so the name is "Notifications, 3 new";
+  - More button: ", 3 new notifications" after "More".
+  - Count changes are not announced: they only happen on navigation, and a live region in the nav would talk on every page.
+- **Updates:** the count is read on the server with the nav data on each navigation (one count query, cached per request). No polling and no push in M6a. Opening `/notifications` clears the badges at once in the client; the server's value follows on the next navigation.
+
+**Page `/notifications`** (`<title>` "Notifications · FDE Journey"; the usual app frame; one column; the same order at every width)
+1. PageHeader: `h1` "Notifications"; description "New readings and learning resources, newest first. Opening this page marks them all as seen."
+2. Banners.
+3. Card, `h2` "Latest", sub line "The 20 most recent." A `<ul>` of rows:
+   ```
+   | [book]  New reading: Example Paper on Retrieval                   |
+   |         Today  [NEW]                                              |
+   |-------------------------------------------------------------------|
+   | [map]   New resource for Embeddings and vector databases:        |
+   |         Example Guide to Evals                                    |
+   |         3 days ago                                                |
+   ```
+   - **Row:** grid `[20px] [1fr]`, gap 12 px, padding 12 px 16 px, at least 56 px tall, 1 px `line` between rows.
+   - **Icon:** `BookOpenIcon` for reading, `MapIcon` for resources; 20 px, `muted`, `aria-hidden`.
+   - **The sentence is the link:** "New reading: {title}" for papers and books, "New resource for {task title}: {title}" for resources. `body-strong`, `accent`, underline offset 2 px, `[overflow-wrap:anywhere]`, same tab. It uses the item's current title, so a fixed typo shows fixed.
+   - **Under it,** one line (`flex flex-wrap items-center gap-2`): the date in `<time dateTime="…">` (`small`, `muted`), then the "New" tag chip when unread.
+   - **Dates,** in IST days: "Today", "Yesterday", "2 days ago" to "6 days ago", then "Mon 30 Nov", and "Mon 30 Nov 2025" for another year.
+   - There's no "Show more": the list is the latest 20 (scope).
+4. **Empty:** EmptyState "Nothing new yet." in place of the card.
+
+**Seen state**
+- **When:** opening the page marks everything as seen. A client effect runs after the page shows (on mount, and again when a kept-hidden page is shown) and calls a Server Action `markNotificationsSeen(upTo)`, where `upTo` is the `created_at` of the newest row shown.
+- **Not during the server render:** Next prefetches sidebar links, and a prefetch would clear the badge for a page nobody opened.
+- **On the server:** `seen_at = greatest(seen_at, upTo)`, so anything published while the page was loading stays new.
+- **This visit:** the "New" chips come from the `seen_at` read at render time, so they stay for this visit; the next visit shows none.
+- **If marking fails** (offline or an error): no message. The badge comes back on the next navigation, and the next visit tries again.
+- **New users** start with nothing unread (`seen_at` defaults to their sign-up time), so a first visit isn't 20 old "new" rows.
+
+**Other states**
+- Loading: the header at once; a skeleton card with five rows (a 20 px circle and two bars each).
+- Page error card; offline banner as everywhere.
+- Rows about Reading still show for someone who hid Reading from their menu; the link opens Reading with the v0.6 "You've hidden Reading" banner.
+- Rows for items hidden later drop out.
+
+**Keyboard and focus.** It's a page, so the usual rules hold: after a client navigation, focus moves to the `h1`. Tab goes through the row links in order. Choosing one navigates, and Back returns to the list (now without "New" chips). There's nothing to close, so Escape does nothing here; Escape on the More sheet is unchanged.
+
+### 11.7 Responsive behaviour (320, 390, 768, 1280; light and dark)
+
+| Width | Content list | Add and edit page | Learner rows | Notifications | Navigation |
+|---|---|---|---|---|---|
+| 320 | Cards (facts in one column below 360 px). Toolbar: Status at natural width, Kind on its own full-width row. "Add content" at natural width | 288 px column. Type, Length and Level stacked. Buttons stacked, full width. Selects `w-full`, so long options are cut by the select, not the page | Chip line "NEW" + "CORE" fits (about 110 of 222 px); wraps between chips if not | Long sentences wrap anywhere; the icon stays top-aligned | AdminTabs four rows (owner only); More badge 16 px; bar cells unchanged |
+| 390 | Cards (facts in two columns). Both selects on one row (about 130 + 190 of 358 px) | As 320, 358 px | As 320 | As 320 | AdminTabs three rows (owner only) |
+| 768 | Cards. Toolbar one row. "Add content" at natural width | 640 px column. Type, Length and Level in three columns (about 202 px each). Buttons in one row, Hide on the right | As today | As today | Bottom bar; badge on More |
+| 1280 | Table (11.3 widths) | 640 px column, left-aligned in 960 px | As today | 960 px card | Sidebar link with the badge; AdminTabs one row |
+
+- **No sideways scroll:** the table is `table-fixed`; titles, hosts, task titles and names use `[overflow-wrap:anywhere]`; selects are `w-full max-w-full` on the form; the radio descriptions wrap.
+- **Light and dark:** no new tokens. Every surface here is `surface` or `sunk`, as on the existing pages. The Dialog backdrop follows the v0.6 scrim.
+
+### 11.8 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `accent-ink` | `accent` | Badge figures | 5.25 | 8.69 |
+| UI | `accent` | `surface` | Badge shape in the sidebar, the sheet and on More | 5.25 | 8.82 |
+| UI | `accent` | `accent-soft` | Badge on the current sidebar item or sheet row | 4.61 | 6.42 |
+| UI | `accent` | `hover` | Badge on a hovered nav item | 4.68 | 7.61 |
+| Text | `ink` | `surface` | "New" tag chip on cards (Reading, Notifications) | 16.76 | 14.29 |
+| Text | `ink` | `sunk` | "New" tag chip in resource lists and the Preview | 14.42 | 13.11 |
+| UI | `line-strong` | `surface` / `sunk` | Tag outline (decorative), radio border | 3.93 / 3.38 | 3.68 / 3.37 |
+| UI | `accent` | `surface` | Checked radio, focus ring | 5.25 | 8.82 |
+| Text | `warn` | `warn-soft` | "Draft" chip | 4.95 | 7.36 |
+| Text | `accent` | `accent-soft` | "Published" chip | 4.61 | 6.42 |
+| Text | `muted` | `sunk` | "Hidden" chip | 4.91 | 5.98 |
+| Text | `warn` | `surface` | Duplicate-link warning | 5.67 | 9.24 |
+| Text | `danger` | `surface` | Field errors, the form error line, the counter over its limit | 6.57 | 8.11 |
+| Text | `accent` | `surface` | Title links in the table, cards and notification rows | 5.25 | 8.82 |
+| Text | `muted` | `surface` | Hosts, dates, hints, the counter | 5.71 | 6.52 |
+| Text | `ink` | `sunk` | Read-only fields of a hidden item | 14.42 | 13.11 |
+| Text | `accent` | `sunk` | Link-style title of a resource in the Preview (as in a real resource list) | 4.52 | 8.09 |
+
+### 11.9 Accessibility (the checklist, applied)
+
+- **Contrast:** every pair above passes; the lowest text pair is 4.52 (a resource title on `sunk` in the Preview, light, the same as today's resource lists), then 4.61 (the "Published" chip, light).
+- **Focus:** the shared ring on radios (around the circle), selects, fields, title links, the back link and "Add content". After each action focus goes where 11.4's table says. It never falls to the body when a button disappears (Publish, Hide, Unhide, Show everything).
+- **Keyboard:** the form works in DOM order, with arrow keys inside a radio group. Enter in a text field never publishes: "Publish" is a `type="button"` that opens the Dialog, and "Save draft" (or "Save changes" on a published item) is the form's only `type="submit"`. Escape closes the Dialogs (as Cancel). The notifications page is ordinary links.
+- **Labels:** every field has a visible label; the hint, then the error or warning, through `aria-describedby`. The two list selects have visually hidden labels, "Show" and "Kind". Radio groups have legends. The badge has a text alternative in its link or button name ("Notifications, 3 new"; "More, 3 new notifications").
+- **Targets:** radio cells 44 by 44; selects, fields and buttons 44 px; the back link 44 px tall; sheet rows 52 px; nav links 44 px. Title links in rows follow WCAG 2.5.8 by spacing.
+- **Status messages:** result banners `role="status"`; the form error line and Dialog errors `role="alert"`; the duplicate warning `role="status"`; the list's "{n} items shown" polite region. The character counter and the badge are not live.
+- **Tables:** caption, `th scope="col"`, the title cell as `th scope="row"`; one of table or cards in the accessibility tree.
+- **Not colour alone:** status chips carry text; the warning says it's a warning in words ("You can still save it."); the badge is a number.
+- **Reduced motion:** nothing here moves except the existing spinner on loading buttons (`motion-safe`).
+- **Preview:** `aria-hidden` with no focusable parts; everything it shows is in the labelled fields.
+
+### 11.10 Copy
+
+| Where | Copy |
+|---|---|
+| Content pages, description (v0.9.1) | "Papers, books and learning resources added in the app. Learners' own notes and links are never shown here." (list, add and edit; replaces the admin privacy line there) |
+| Admin tab, page titles | "Content"; "Content · Admin · FDE Journey", "Add content · Admin · FDE Journey", "Edit content · Admin · FDE Journey" |
+| List | Button "Add content"; selects "All statuses", "Drafts", "Published", "Hidden" and "All kinds", "Papers", "Books", "Learning resources"; columns "Title", "Kind", "Where", "Status", "Added", "Published"; card facts "Kind", "Where", "Added", "Published"; "Not yet"; "by a deleted account"; caption "Content, newest added first. 12 shown."; live "12 items shown"; "Show 50 more" |
+| List: Where | "Week of 7 Dec" / "Reading"; "Books" / "Reading"; "{task title}" / "Roadmap · Phase 2, task 3" |
+| Chips | Admin "Draft", "Published", "Hidden"; learners and Notifications "New" |
+| List: empty | "Nothing added yet. Papers, books and learning resources you add here show up for everyone once you publish them." / filtered "Nothing matches this filter." + "Show everything" |
+| Form: frame | Back link "All content"; `h1` "Add content" / "Edit content"; cards "What it is", "Details", "Preview"; facts "Status", "Added", "Published", "Hidden" |
+| Form: kind | Legend "Kind"; "Paper" ("A research paper, shown on Reading in its week."), "Book" ("Shown on Reading, after the other books."), "Learning resource" ("Shown under a roadmap task, after its other resources."); before choosing "Choose a kind first." |
+| Form: where | "Week" + "The Monday its reading week starts. Papers show in week order."; "Choose a week"; options "Mon 7 Dec 2026 · 2 papers" / "· 1 paper" / " · this week"; book "Books show on Reading, after the existing books."; "Roadmap task" + "Choose a task", options "2.3 · {task title}"; context "This task has 11 learning resources, 4 of them core. This one becomes number 12." / "This task has no learning resources yet. This one starts its list." / no core: "This task has 5 learning resources. This one becomes number 6." / one: "This task has 1 learning resource, and it's core." or "This task has 1 learning resource." (v0.9.1); "By" hint before a kind is chosen "Who made it." (v0.9.1); fixed "Kind and task can't change after the first save. To move it, hide it and add a new one." |
+| Form: details | Labels "Title", "Link", "By", "Type", "Length", "Level", "Core or optional", "Why it's worth it"; hints and options as in 11.4; counter "212 of 600 characters" |
+| Form: problems | Table in 11.4 (aligned with `lib/content-items.ts`); form line "Fix the 2 problems above, then publish again." / "… then save again." ("1 problem") |
+| Duplicate link | "This link is already in the app: “{title}”, on Reading, week of 7 Dec. You can still save it." / "…, on Reading, in Books." / "…, under “{task title}” on the Roadmap." / "…, on Courses & badges." (v0.9.1) / "…, in Content, as a draft." / "…, and 1 more place." |
+| Preview | "How it will look in Research papers, on Reading." / "How it will look in Books, on Reading." / "How it will look under “{task title}”, as learning resource 12." / "Choose a kind to see a preview." |
+| Buttons | "Publish" ("Publishing…"), "Save draft" ("Saving…"), "Save changes" ("Saving…"), "Hide" ("Hiding…"), "Unhide" ("Unhiding…") |
+| Publish dialog | "Publish “{title}”?" / v0.9.1: "Everyone sees it on Reading and gets this notification:" or "Everyone sees it under “{task title}” on the Roadmap and gets this notification:", then on its own line "New reading: {title}" or "New resource for {task title}: {title}", then for core resources "It's core, so it counts in that task's core resources." / "Cancel", "Publish" |
+| Hide dialog | "Hide “{title}”?" / "It disappears for everyone. Saved progress is kept." (draft: "Learners can't see drafts, so nothing changes for them. You can unhide it later.") / "Cancel", "Hide" |
+| Hidden item line | "Hidden on 6 Dec 2026. Unhide it to make it a draft again, then publish it when it's ready." |
+| Results | "Draft saved. Learners won't see it until you publish." / "Published. Everyone can see “{title}” now, and it's in their notifications." / "Changes saved. Everyone sees them now." / "“{title}” is hidden. Saved progress is kept." / "“{title}” is a draft again. Publish it when it's ready." / extra sentence "Removed tracking parts from the link: utm_source, utm_medium." |
+| Admins tab permission | "Manage content": "Add, edit, publish and hide reading and learning resources." (the back end's `PERMISSION_COPY` has "Add, publish and hide …"; add "edit", because editing a published item changes it for everyone) |
+| Audit log | Filter option "Content" (after "Accounts deleted"; `AUDIT_FILTERS.content`). Sentences, approved as drafted in `lib/admin-format.ts`: "Added the paper “{title}” as a draft." ("the book", "the learning resource") / "Edited the paper “{title}”." / "Published the paper “{title}”." / "Hid the paper “{title}”." / "Unhid the paper “{title}”, back to a draft." Long titles wrap; no link in the sentence |
+| Navigation | "Notifications"; hidden names "Notifications, 3 new", "More, 3 new notifications" |
+| Notifications page | `h1` "Notifications"; description "New readings and learning resources, newest first. Opening this page marks them all as seen."; card "Latest", "The 20 most recent."; rows "New reading: {title}" / "New resource for {task title}: {title}"; dates "Today", "Yesterday", "3 days ago", "Mon 30 Nov", "Mon 30 Nov 2025"; empty "Nothing new yet." |
+
+### 11.11 What the back end needs to provide
+
+1. **`content_item`** as in the scope, plus:
+   - The hide date, for the "Hidden on" line and fact. No `hidden_at` column is needed: a hidden item can't be edited (11.4), so its `updated_at` is the hide date.
+   - The display name of `created_by`, or null for a deleted account.
+   - Type, length and level nullable for papers and books.
+2. **List query:** filters `status` and `kind`; order `created_at` desc; 50 per page with a next offset (as Audit log).
+3. **Save results.** `validateDraft` returns the first problem as `{ field, message }`. That's enough: the client checks every field first, with the same rules and words (11.4), so the server's answer is a fallback. Also needed:
+   - the publish-time check for "By", "Why it's worth it" and the length (open question 3);
+   - `removedParams`, for the banner sentence;
+   - the duplicate matches.
+4. **Duplicate lookup** for the blur check (read-only, `content.manage`): `findDuplicates` and `linkKey` already normalise as 11.4 says and skip hidden items and the item itself. The UI also needs each match's **where**: the week for a paper, "Books", the task title for a resource, and "draft" for an unpublished item. Code ids can be mapped with the existing id helpers. `duplicateWarning` builds a titles-only sentence ("“A”, “B” and 1 more"); use the 11.4 wording instead, which names one match and where it lives.
+5. **Picker data:**
+   - every Monday in the range, with the paper count per week (code plus published);
+   - per task: the resource count, the core count and the next index (code plus published).
+6. **Ids fixed at the first save** (draft), so kind and task can't change afterwards. If ids are allocated at publish instead, tell the designer: kind and task could then stay editable for drafts.
+7. **Unhide** sets the status to `draft`. **Re-publishing** an item that already had a notification makes its old notification visible again, with its original date; it doesn't create a second one. The drafted schema already does this (`published_at` is set once; the notification index is unique per item). The first `published_at` also drives the 14-day "New" chip.
+8. **Learner reads:** published items with `published_at`, merged in the orders of 11.5 (papers by week, code first within a week; books and resources after code, in id order). Per-task resource counts and core counts include them.
+9. **Notifications:**
+   - **For the nav:** a cheap unread count, the number unread among the latest 20 (0 to 20), cached per request.
+   - **For the page:** the latest 20 not-hidden notifications, each with kind (reading or resource), the item's **current** title, the task title for resources, the item id (for the `#item-` link), `created_at` and `unread`. The drafted `notification.title` stores the sentence at publish time. Build the sentence from the item's current title instead (or rewrite `notification.title` when a published item's title is edited), so a fixed typo doesn't live on in everyone's list.
+   - **`markNotificationsSeen(upTo)`:** `seen_at = greatest(seen_at, upTo)`, never during a render.
+   - **No `user_notification_state` row counts as the user's sign-up time** (`user.created_at`), not as "never seen".
+   - The publishing admin gets the notification like everyone else (simplest; say if you'd rather skip them).
+10. **Audit:** the five actions and the "Content" filter value (11.10).
+11. **Permission label** for the Admins tab (11.10). The Users tab's "Done" line includes admin items under "Resources" and "Reading", like code items.
+
+### 11.12 Open questions (for the lead)
+
+1. **Type, length and level for learning resources only.** The scope lists them as common fields, but papers and books have none in code, and Reading can't show them. The drafted schema already enforces this (`content_item_resource_fields`); confirm it's what the owner wants.
+2. **Level options:** "Beginner" and "Intermediate", as code resources use and the drafted schema allows. "Advanced" would need a schema change.
+3. **"By", "Why it's worth it" and the length required to publish** (not to save a draft). The scope sets limits but not which fields are required, and the drafted check allows them empty. Code items always have all three. (The 40-character length limit is now in the drafted schema.)
+4. **What a draft needs** follows the drafted table checks (kind, week or task, title, https link; type and level for resources). If the back end relaxes them, drafts could save with less.
+5. **Unhide returns to Draft, and re-publishing doesn't notify again** (11.11, point 7).
+6. **The "New" chip goes once the item is ticked.** Simpler alternative: show it for the full 14 days regardless.
+7. **Seven Admin tabs wrap to three rows at 390 px** for the owner. If that's too tall, the fallback is shorter labels below `md` (none suggested yet), not a scrolling strip.
+8. **"Live" for duplicates** means draft or published, not hidden. Confirm.
+
 ## Later (not M1 to M3)
 
 **M8 Job applications (sketch only; renumbered from M6 on 2026-12-04; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
@@ -1646,6 +2151,14 @@ Questions 1 to 3 were settled by the lead on 2026-11-26, during the M5a build:
 - A Courses switch in Settings, if people ask to hide it (`COURSES.md` build notes: needs a `user_settings` column and a migration). Then the 3-tile Home grid returns (section 5, tile grid) and Courses joins the hidden-section banner and the first-visit sentence.
 - The Badge tag reading "Badge earned" once the course is ticked (only from the tick: the app can't check the badge itself).
 - Grouping the page filter's phase options under an `<optgroup label="Roadmap phase">`.
+
+**From M6a (v0.9), not in M6a:**
+- M6b (needs the owner's yes, `M6-DESIGN.md`): browser push, opted into from Settings ("Turn on notifications", with the iPhone Home Screen note), a per-kind on/off, and learners suggesting resources into an Admin queue.
+- Search on the Content list (by title or link), once there are enough items to need it.
+- A warning when leaving the add or edit page with unsaved changes.
+- A notification popover on desktop, if leaving the current page to read notifications turns out to annoy.
+- Badge updates without navigation (polling or push).
+- v0.9.1 idea from the build review: lead resource notifications with the item, "New resource: {title}", with "For {task title}" on the date line. A long task title currently pushes the item's title to the end of a two- or three-line link at 390 px. It needs the back end's sentence builder and the Publish dialog to change together, so it waits for the owner.
 
 **From Insights (v0.8), not in M5a:**
 - M5b (needs the owner's yes, `M5-DESIGN.md`): a weekly target, shown as a dashed target line across the weekly chart and as "5 of 8" on the This week tile; the "Weekly goal" card in Settings (above).

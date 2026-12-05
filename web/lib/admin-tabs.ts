@@ -8,6 +8,8 @@ export const ADMIN_TABS = [
   { key: "users", label: "Users", href: "/admin/users", permission: "users.view" },
   { key: "waitlist", label: "Waitlist", href: "/admin/waitlist", permission: "waitlist.manage" },
   { key: "sign-up", label: "Sign-up", href: "/admin/sign-up", permission: "settings.manage" },
+  // M6a (design spec 11.2): current on /admin/content, /admin/content/new and /admin/content/{id}.
+  { key: "content", label: "Content", href: "/admin/content", permission: "content.manage" },
   { key: "admins", label: "Admins", href: "/admin/admins", permission: "admins.manage" },
   { key: "audit", label: "Audit log", href: "/admin/audit", permission: "audit.view" },
 ] as const satisfies readonly { key: string; label: string; href: string; permission: Permission }[];
@@ -30,3 +32,9 @@ export const currentAdminTab = (pathname: string): AdminTab | null =>
 
 /** The description under every admin page heading. */
 export const ADMIN_PRIVACY_LINE = "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here.";
+
+/**
+ * The Content pages' description instead (design spec 11.2, v0.9.1): they show links to public
+ * content, so "links are never shown here" would read as false there.
+ */
+export const CONTENT_HEADER_LINE = "Papers, books and learning resources added in the app. Learners' own notes and links are never shown here.";

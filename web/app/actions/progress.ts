@@ -10,6 +10,8 @@
 import { revalidatePath } from "next/cache";
 import { type Db, getDb } from "@/db/client";
 import { touchActivity } from "@/lib/activity";
+import { isPublishedItem } from "@/lib/content";
+import { isContentItemId } from "@/lib/content-types";
 import { JOURNAL_ID } from "@/lib/ids";
 import type { ProgressEntry } from "@/lib/progress";
 import { setDone, setLink, setNote } from "@/lib/progress-db";
@@ -18,7 +20,7 @@ import { sectionSettingsFor } from "@/lib/settings";
 import { describeError } from "@/lib/safe-log";
 import { FAILED_ERROR, SIGNED_OUT_ERROR, type SaveResult } from "@/lib/save-result";
 import { SignedOutError, requireUser } from "@/lib/session";
-import { type Parsed, doneSchema, linkSchema, noteIdSchema, noteSchema, parseField, tickableIdSchema } from "@/lib/validation";
+import { CANT_SAVE, type Parsed, doneSchema, linkSchema, noteIdSchema, noteSchema, parseField, tickableIdSchema } from "@/lib/validation";
 
 async function save<T>(
   parse: () => Parsed<T>,
@@ -32,9 +34,15 @@ async function save<T>(
     const input = parse();
     if (!input.ok) return { ok: false, error: input.error };
     const db = await getDb();
+    const itemId = itemIdOf(input.value);
+    // Admin-added items (M6a) save only while published: drafts, hidden and unknown ids are refused.
+    // Code ids were checked in memory by the parse above and never reach this lookup.
+    if (isContentItemId(itemId) && !(await isPublishedItem(db, itemId))) {
+      return { ok: false, error: { code: "invalid", field: "itemId", message: CANT_SAVE } };
+    }
     // Scaler items save only once the section is unlocked (the access code; always for the owner).
     // The page itself is not found while locked, so only a crafted request gets this answer.
-    if (isScalerItemId(itemIdOf(input.value)) && !(await sectionSettingsFor(db, userId, isSuperAdmin)).scalerUnlocked) {
+    if (isScalerItemId(itemId) && !(await sectionSettingsFor(db, userId, isSuperAdmin)).scalerUnlocked) {
       return { ok: false, error: { code: "invalid", field: "itemId", message: SCALER_LOCKED_MESSAGE } };
     }
     const record = await write(userId, db, input.value);

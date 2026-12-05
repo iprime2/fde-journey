@@ -10,6 +10,8 @@ import { describeError, rethrowNextControl } from "@/lib/safe-log";
 import { getIdentity } from "@/lib/session";
 import type { BannerSpec } from "@/lib/banners";
 import { getMySettings } from "@/lib/settings";
+import { getNotifications } from "@/lib/notifications";
+import type { UnreadState } from "./Unread";
 
 export interface NavData {
   sections: SectionChoices;
@@ -57,4 +59,21 @@ export async function hiddenSectionBanner(section: Exclude<keyof SectionChoices,
     text: `You've hidden ${SECTION_LABELS[section]} from your menu.`,
     action: { label: "Turn it back on in Settings", href: "/settings" },
   };
+}
+
+/**
+ * The unread notifications badge (design spec 11.6): how many of the latest 20 are unread, and when
+ * the newest of those was published. From getNotifications(), memoised per request, so the
+ * sidebar, the bottom bar and the notifications page share one query. A nicety: if it can't be
+ * read, there is no badge, and the navigation still works.
+ */
+export async function getUnread(): Promise<UnreadState> {
+  try {
+    const { items, unread } = await getNotifications();
+    return { unread, newest: items.find((n) => n.unread)?.createdAt ?? null };
+  } catch (error) {
+    rethrowNextControl(error);
+    console.error(`Navigation: reading notifications failed (${describeError(error)})`);
+    return { unread: 0, newest: null };
+  }
 }

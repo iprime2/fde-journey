@@ -11,6 +11,7 @@ import { ListSkeleton } from "@/components/Skeleton";
 import { ROADMAP_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
+import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getTodayIst } from "@/lib/today";
@@ -31,8 +32,9 @@ export default function RoadmapPage({ searchParams }: PageProps<"/roadmap">) {
 }
 
 async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "searchParams">) {
-  const [sp, progress, today, readOnly] = await Promise.all([searchParams, getProgress(), getTodayIst(), isReadOnly()]);
-  const cards = roadmapView(trackerContent, progress, today);
+  // Published admin items (M6a) follow the code items: one cached query per request.
+  const [sp, progress, today, readOnly, added] = await Promise.all([searchParams, getProgress(), getTodayIst(), isReadOnly(), getPublishedContent()]);
+  const cards = roadmapView(trackerContent, progress, today, added);
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
       <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} />

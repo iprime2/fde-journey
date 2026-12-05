@@ -2,6 +2,7 @@
 // the tracker. Pure functions; every id comes from lib/ids.ts.
 import { COURSES } from "@/content/courses";
 import type { Course, TrackerContent } from "@/content/types";
+import { EMPTY_PUBLISHED, type PublishedContent, addedReadingIds, addedResourceIds } from "@/lib/content-items";
 import { formatRange } from "@/lib/dates";
 import {
   bookId,
@@ -64,11 +65,14 @@ export const projectsComplete = (c: TrackerContent, progress: ProgressMap): Frac
 
 export type SectionKey = "roadmap" | "reading" | "scaler" | "certs" | "courses" | "projects" | "career";
 
-/** The counts beside each navigation item (the tracker's tab counts). */
-export function navCounts(c: TrackerContent, progress: ProgressMap): Record<SectionKey, Fraction> {
+/**
+ * The counts beside each navigation item (the tracker's tab counts). Published admin papers and
+ * books (M6a, `added`) count in Reading like the code ones.
+ */
+export function navCounts(c: TrackerContent, progress: ProgressMap, added: PublishedContent = EMPTY_PUBLISHED): Record<SectionKey, Fraction> {
   return {
     roadmap: fraction(progress, learningIds(c)),
-    reading: fraction(progress, readingIds(c)),
+    reading: fraction(progress, [...readingIds(c), ...addedReadingIds(added)]),
     scaler: fraction(progress, scalerIds(c)),
     certs: certsPassed(c, progress),
     courses: fraction(progress, courseIds()),
@@ -118,7 +122,8 @@ function coursesTile(progress: ProgressMap): TileModel {
   return tile("courses", { done: f.done, total: f.total }, `Courses done · ${badges}`, "/courses");
 }
 
-export function dashboardModel(c: TrackerContent, progress: ProgressMap, todayIso: string): DashboardModel {
+/** Home's tiles and panel. Published admin resources (M6a, `added`) count in the resources tile. */
+export function dashboardModel(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): DashboardModel {
   const milestones = fraction(progress, milestoneIds(c));
   const moduleN = currentModuleNumber(c, progress);
   const mod = c.scaler.find((m) => m.n === moduleN) ?? c.scaler[c.scaler.length - 1];
@@ -132,7 +137,7 @@ export function dashboardModel(c: TrackerContent, progress: ProgressMap, todayIs
       href: "/roadmap",
     },
     tile("learning", fraction(progress, learningIds(c)), "Technical learning", "/roadmap"),
-    tile("resources", fraction(progress, resourceIds(c)), "Learning resources studied", "/roadmap"),
+    tile("resources", fraction(progress, [...resourceIds(c), ...addedResourceIds(added)]), "Learning resources studied", "/roadmap"),
     tile("scaler", fraction(progress, scalerIds(c)), `Scaler classes · now Module ${mod.n}`, "/scaler"),
     tile("certs", certsPassed(c, progress), "Certifications passed", "/certs"),
     coursesTile(progress),

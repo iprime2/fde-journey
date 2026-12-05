@@ -56,7 +56,10 @@ const isOwnerSql = (userColumn: SQL) =>
 const WEEK_START_IST = sql.raw(`(date_trunc('week', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata')`);
 /** Which section an item id belongs to (lib/ids.ts), for done counts. */
 // Courses ("cr1") come first, before any rule on a single letter, so no other rule can take them.
+// Admin-added items (M6a) count like their code twins: "xr…" resources, "xp…" and "xb…" reading.
 const SECTION_OF_ITEM = sql.raw(`case
+  when item_id ~ '^xr[0-9]' then 'resources'
+  when item_id ~ '^x[pb][0-9]' then 'reading'
   when item_id ~ '^cr[0-9]' then 'courses'
   when item_id ~ '^l[0-9]' then 'roadmap'
   when item_id ~ '^r[0-9]' then 'resources'
@@ -66,6 +69,9 @@ const SECTION_OF_ITEM = sql.raw(`case
   when item_id ~ '^p[0-9]' then 'projects'
   when item_id ~ '^k[0-9]' then 'career'
 end`);
+
+/** Code items, or admin-added items (M6a, `x…`) while published: drafts and hidden ones count nowhere. */
+const PUBLISHED_OR_CODE = sql.raw(`("item_id" !~ '^x' or "item_id" in (select "id" from "content_item" where "status" = 'published'))`);
 
 // ---- People as the admin pages show them (never an email address)
 
@@ -124,7 +130,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
         sql`select
           (select count(*)::int from "user" where "status" = 'active' and "last_active_at" >= now() - interval '7 days') as active7,
           (select count(*)::int from "user" where "status" = 'active' and "last_active_at" >= now() - interval '30 days') as active30,
-          (select count(*)::int from "progress" where "done" and "done_at" >= ${WEEK_START_IST}) as done_this_week`,
+          (select count(*)::int from "progress" where "done" and "done_at" >= ${WEEK_START_IST} and ${PUBLISHED_OR_CODE}) as done_this_week`,
       ),
       run<{ week_of: string; n: number | string }>(
         db,
@@ -207,8 +213,10 @@ export async function listAdminUsers({ q = "", filter = "all", offset = 0 }: { q
         ? []
         : await run<{ user_id: string; section: DoneSection | null; n: number | string }>(
             db,
+            // Admin-added items count only while published (drafts and hidden ones count nowhere).
             sql`select "user_id", ${SECTION_OF_ITEM} as section, count(*)::int as n
               from "progress" where "done" and "user_id" = any(string_to_array(${page.map((p) => p.id).join(",")}, ','))
+                and ${PUBLISHED_OR_CODE}
               group by 1, 2`,
           );
     const done = tallyDone(doneRows);

@@ -24,6 +24,7 @@ const FILTER_OPTIONS = [
   { value: "permissions-changed", label: "Permissions changed" },
   { value: "scaler-code", label: "Scaler access code" },
   { value: "accounts-deleted", label: "Accounts deleted" },
+  { value: "content", label: "Content" },
 ] as const;
 
 function Sentence({ parts }: { parts: SentencePart[] }) {

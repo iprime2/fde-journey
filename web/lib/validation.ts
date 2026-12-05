@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { COURSES } from "@/content/courses";
 import { trackerContent } from "@/content/tracker-data";
+import { isContentItemId } from "./content-types";
 import { JOURNAL_ID, listItems } from "./ids";
 import { LINK_ERROR, LINK_MAX, NOTE_MAX, NOTE_TOO_LONG, linkProblem } from "./notes";
 import type { SaveError, SaveField } from "./save-result";
@@ -14,10 +15,18 @@ export const ITEM_IDS: ReadonlySet<string> = new Set(listItems(trackerContent, C
 /** Ids that can hold a note: every item plus the weekly journal. */
 export const NOTE_IDS: ReadonlySet<string> = new Set([...ITEM_IDS, JOURNAL_ID]);
 
-const CANT_SAVE = "This item can't be saved.";
+export const CANT_SAVE = "This item can't be saved.";
 
+/**
+ * A code id from `ids` (checked here, in memory), or an id shaped like an admin-added item (`xp…`,
+ * `xb…`, `xr…`; M6a). The shape is all this can check: the save actions then accept an admin id
+ * only if that item is published right now (lib/content.ts isPublishedItem, one indexed lookup).
+ */
 const idIn = (ids: ReadonlySet<string>) =>
-  z.string({ error: CANT_SAVE }).max(64, { error: CANT_SAVE }).refine((id) => ids.has(id), { error: CANT_SAVE });
+  z
+    .string({ error: CANT_SAVE })
+    .max(64, { error: CANT_SAVE })
+    .refine((id) => ids.has(id) || isContentItemId(id), { error: CANT_SAVE });
 
 export const tickableIdSchema = idIn(ITEM_IDS);
 export const noteIdSchema = idIn(NOTE_IDS);

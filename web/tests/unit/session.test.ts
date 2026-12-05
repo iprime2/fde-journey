@@ -73,7 +73,7 @@ describe("getIdentity (owner-only mode, the default)", () => {
       githubLogin: null,
       status: "active",
       isSuperAdmin: true,
-      permissions: ["metrics.view", "users.view", "users.manage", "waitlist.manage", "settings.manage", "audit.view", "admins.manage"],
+      permissions: ["metrics.view", "users.view", "users.manage", "waitlist.manage", "settings.manage", "content.manage", "audit.view", "admins.manage"],
     });
     expect(await isReadOnly()).toBe(false);
   });

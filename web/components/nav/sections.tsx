@@ -3,6 +3,7 @@ import type { SectionKey } from "@/lib/summary";
 import {
   AwardIcon,
   BadgeCheckIcon,
+  BellIcon,
   BookOpenIcon,
   BriefcaseIcon,
   ChartColumnIcon,
@@ -50,22 +51,29 @@ export const isCurrentSection = (pathname: string, href: string) =>
 export const INSIGHTS_HREF = "/insights";
 export const INSIGHTS_ITEM = { label: "Insights", Icon: ChartColumnIcon } as const;
 
-/** The second group (design spec 3.5): Settings for everyone, Admin for admins only. */
+/**
+ * The second group (design spec 3.5 and 11.6): Notifications (with the unread badge) and Settings
+ * for everyone, Admin for admins only.
+ */
+export const NOTIFICATIONS_HREF = "/notifications";
+export const NOTIFICATIONS_ITEM = { label: "Notifications", Icon: BellIcon } as const;
 export const SETTINGS_ITEM = { label: "Settings", Icon: SettingsIcon } as const;
 export const ADMIN_ITEM = { label: "Admin", Icon: ShieldIcon } as const;
-/** Links that aren't sections: Insights, Settings and Admin. */
-export type ExtraItem = "insights" | "settings" | "admin";
+/** Links that aren't sections: Insights, Notifications, Settings and Admin. */
+export type ExtraItem = "insights" | "notifications" | "settings" | "admin";
 
 export const EXTRA_ITEMS: Record<ExtraItem, { label: string; Icon: Section["Icon"] }> = {
   insights: INSIGHTS_ITEM,
+  notifications: NOTIFICATIONS_ITEM,
   settings: SETTINGS_ITEM,
   admin: ADMIN_ITEM,
 };
 
 const underPath = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
-/** Whether `pathname` belongs to Insights, Settings or any admin page. */
-export const isCurrentExtra = (pathname: string, item: ExtraItem) =>
-  item === "insights" ? underPath(pathname, INSIGHTS_HREF) : item === "settings" ? underPath(pathname, "/settings") : isAdminPath(pathname);
+const EXTRA_PATHS: Record<Exclude<ExtraItem, "admin">, string> = { insights: INSIGHTS_HREF, notifications: NOTIFICATIONS_HREF, settings: "/settings" };
+
+/** Whether `pathname` belongs to Insights, Notifications, Settings or any admin page. */
+export const isCurrentExtra = (pathname: string, item: ExtraItem) => (item === "admin" ? isAdminPath(pathname) : underPath(pathname, EXTRA_PATHS[item]));
 
 export const sectionFor = (href: string) => SECTIONS.find((s) => s.href === href);

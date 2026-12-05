@@ -7,8 +7,9 @@ import { cn } from "./cn";
 import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
 import { RowShell } from "./row/RowShell";
+import { RowChips } from "./row/RowChips";
 import { CoreHint, TickBox, TickError } from "./row/TickBox";
-import { ExternalLink, StatusChip } from "./ui";
+import { ExternalLink } from "./ui";
 
 export function ItemRow({
   row,
@@ -52,14 +53,7 @@ export function ItemRow({
             {row.why}
           </span>
         )}
-        {row.chips && row.chips.length > 0 && (
-          // The row wraps between chips, never inside one; labels are short enough for 320 px.
-          <span className="mt-1 flex flex-wrap gap-2">
-            {row.chips.map((chip) => (
-              <StatusChip key={chip.label} chip={chip} />
-            ))}
-          </span>
-        )}
+        {((row.chips && row.chips.length > 0) || row.isNew) && <RowChips chips={row.chips} isNew={row.isNew} />}
         {row.resources && <CoreHint />}
         <TickError />
       </div>

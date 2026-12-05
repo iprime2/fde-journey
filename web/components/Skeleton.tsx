@@ -184,3 +184,75 @@ export function InsightsSkeleton() {
     </Wrapper>
   );
 }
+
+/** Notifications (design spec 11.6): a card with five rows, each a 20 px circle and two bars. */
+export function NotificationsSkeleton() {
+  return (
+    <Wrapper>
+      <div className={SKELETON_CARD}>
+        <HeadBlocks />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="grid grid-cols-[20px_minmax(0,1fr)] gap-3 border-t border-line px-4 py-3">
+            <Block className="size-5 rounded-full" />
+            <div className="grid gap-2">
+              <Block className="h-4 w-4/5" />
+              <Block className="h-3.5 w-1/4" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Admin Content list (design spec 11.3): the button, the toolbar and five 56 px rows (120 px cards below 1280 px). */
+export function ContentListSkeleton() {
+  return (
+    <Wrapper>
+      <Block className="h-11 w-36" />
+      <div className="flex gap-2">
+        <Block className="h-11 w-32" />
+        <Block className="h-11 w-40" />
+      </div>
+      <div className={cn(SKELETON_CARD, "hidden xl:block")}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex h-14 items-center gap-3 border-t border-line px-3 first:border-t-0">
+            <Block className="h-4 flex-1" />
+            <Block className="h-4 w-24" />
+            <Block className="h-6 w-20" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-3 xl:hidden">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className={cn(SKELETON_CARD, "grid h-[120px] content-start gap-2 px-4 py-3.5")}>
+            <Block className="h-4 w-3/4" />
+            <Block className="h-3.5 w-1/3" />
+            <Block className="mt-2 h-3.5 w-1/2" />
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Admin add and edit page (design spec 11.4): the three cards in the 640 px column. */
+export function ContentFormSkeleton() {
+  return (
+    <Wrapper>
+      {[3, 5, 2].map((rows, c) => (
+        <div key={c} className={SKELETON_CARD}>
+          <HeadBlocks />
+          <div className="grid gap-4 px-4 pb-4">
+            {Array.from({ length: rows }, (_, i) => (
+              <div key={i} className="grid gap-2">
+                <Block className="h-4 w-24" />
+                <Block className="h-11 w-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </Wrapper>
+  );
+}

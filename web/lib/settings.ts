@@ -9,12 +9,16 @@ import { cache } from "react";
 import { type Db, getDb } from "@/db/client";
 import { adminAudit, user } from "@/db/schema";
 import type { SectionChoices } from "./access-types";
+import { readPublishedItems } from "./content";
+import { type AddedItemExport, exportedItem } from "./content-items";
+import { isContentItemId } from "./content-types";
 import { istDate } from "./dates";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
 import { type SectionSettings, effectiveSections, isScalerItemId } from "./sections";
 import { requireUser } from "./session";
+import { readSeenAt } from "./notification-db";
 import { listExportKeys, readSettingsRow } from "./settings-db";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
@@ -103,25 +107,35 @@ export interface MyData {
   settings: SectionSettings & { scalerUnlockedAt: string | null };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
+  /** When the user last opened the notifications list (M6a), or null if they never have. */
+  notifications: { seenAt: string | null };
 }
 
-/** The user's saved items, by id. Scaler items only once Scaler is unlocked for them. */
-async function progressList(db: Db, userId: string, scalerUnlocked: boolean): Promise<ProgressItemExport[]> {
+/**
+ * The user's saved items, by id. Scaler items only once Scaler is unlocked for them. With
+ * `publishedIds`, admin-added items (M6a, `x…` ids) only while published, as on every page; without
+ * it, all of them.
+ */
+async function progressList(db: Db, userId: string, scalerUnlocked: boolean, publishedIds?: ReadonlySet<string>): Promise<ProgressItemExport[]> {
   const progress = await readProgress(userId, db);
   return [...progress.entries()]
     .filter(([itemId]) => scalerUnlocked || !isScalerItemId(itemId))
+    .filter(([itemId]) => !publishedIds || !isContentItemId(itemId) || publishedIds.has(itemId))
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([itemId, r]) => ({ itemId, ...r }));
 }
 
 /**
  * "Download my data" for one user. The caller takes `userId` from the session. Scaler items (and
- * their history) are left out while Scaler is locked for the user, as everywhere else.
+ * their history) are left out while Scaler is locked for the user, as everywhere else. Progress on
+ * admin-added items is included like any other, also on items hidden since: it is still the
+ * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow] = await Promise.all([
+  const [profileRows, settingsRow, seenAt] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
+    readSeenAt(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -134,6 +148,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     settings: { ...settings, scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
+    notifications: { seenAt: seenAt?.toISOString() ?? null },
   };
 }
 
@@ -141,8 +156,10 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
 export const myDataFileName = (now = new Date()) => `fde-journey-data-${istDate(now.getTime())}.json`;
 
 /**
- * What `/api/export` returns to a Claude session: the user's sections and progress, nothing else
- * (Scaler items only once Scaler is unlocked for the user).
+ * What `/api/export` returns to a Claude session: the user's sections and progress (Scaler items
+ * only once Scaler is unlocked for the user; admin-added items only while published), and
+ * `addedItems`, every published admin-added item's public fields, so a session can tell what an
+ * `x…` id in `progress` is. Nothing else.
  */
 export interface ClaudeExport {
   format: "fde-journey-export";
@@ -150,13 +167,23 @@ export interface ClaudeExport {
   exportedAt: string;
   sections: SectionChoices;
   progress: ProgressItemExport[];
+  /** Published admin-added items, in publish order. Public content only. */
+  addedItems: AddedItemExport[];
 }
 
 /** The Claude export for the key's user (the caller looked the key up; lib/export-auth.ts). */
 export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<ClaudeExport> {
-  const settings = await sectionSettingsFor(db, userId, isSuperAdmin);
-  const progress = await progressList(db, userId, settings.scalerUnlocked);
-  return { format: "fde-journey-export", version: 1, exportedAt: now.toISOString(), sections: settings.sections, progress };
+  // One read of the published items gives both the filter for progress and addedItems.
+  const [settings, published] = await Promise.all([sectionSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db)]);
+  const progress = await progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id)));
+  return {
+    format: "fde-journey-export",
+    version: 1,
+    exportedAt: now.toISOString(),
+    sections: settings.sections,
+    progress,
+    addedItems: published.filter((i) => i.status === "published").map(exportedItem),
+  };
 }
 
 // ---- Deleting an account

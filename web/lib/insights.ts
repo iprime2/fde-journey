@@ -14,7 +14,9 @@
 //   release (that morning too) have no events, and taking the larger never counts a tick twice.
 // - Kinds of hidden or locked sections are left out of everything: charts, totals, activity and
 //   this month's notes. Weekly notes (the journal) belong to no section and always count as activity.
-// - Only ids the content knows count (lib/ids.ts): the same items every other page counts.
+// - Only ids the content knows count (lib/ids.ts): the same items every other page counts. Admin-added
+//   items (M6a) count like code items while published (`addedItemIds`): `xr…` as resources, `xp…` and
+//   `xb…` as reading. Drafts and hidden items count nowhere, though their saved rows stay.
 import type { Course, TrackerContent } from "@/content/types";
 import type { DoneSection, SectionChoices } from "./access-types";
 import { addDays, daysBetween, istDate, istDayStartMs, weekStartOf } from "./dates";
@@ -84,6 +86,8 @@ export interface InsightsInput {
   settings: SectionSettings;
   content: TrackerContent;
   courses: readonly Course[];
+  /** Ids of published admin-added items (lib/content.ts). None when left out. */
+  addedItemIds?: readonly string[];
 }
 
 // ---- Output
@@ -334,12 +338,12 @@ interface Completion {
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export function computeInsights({ nowMs, progress, events, notedItems = [], settings, content, courses }: InsightsInput): Insights {
+export function computeInsights({ nowMs, progress, events, notedItems = [], settings, content, courses, addedItemIds = [] }: InsightsInput): Insights {
   const today = istDate(nowMs);
   const thisWeek = weekStartOf(today);
   const kinds = shownKinds(settings);
   const shown = new Set<InsightKind>(kinds);
-  const known = new Set(listItems(content, courses).map((i) => i.id));
+  const known = new Set([...listItems(content, courses).map((i) => i.id), ...addedItemIds]);
   /** The kind of an id the content knows, if this user sees that kind. */
   const shownKind = (itemId: string): InsightKind | null => {
     if (!known.has(itemId)) return null;
