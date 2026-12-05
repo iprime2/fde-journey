@@ -13,7 +13,8 @@
 // - Stale tabs (docs/M6-DESIGN.md, design spec 11.4): every edit sends the item's `updatedAt` as this
 //   tab last had it (loaded, or returned by its own last save, publish, hide or unhide). If someone
 //   saved since, nothing is written: the server's message shows above the buttons, the typed values
-//   stay so they can be copied, and "Load their version" refreshes the page to the saved item.
+//   stay so they can be copied (also through any other refresh), and "Load their version" refreshes
+//   the page to the saved item.
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useTransition } from "react";
 import { checkContentLink, createContentItem, hideContentItem, publishContentItem, unhideContentItem, updateContentItem } from "@/app/actions/content";
@@ -175,19 +176,36 @@ export function ContentForm({
   const [duplicates, setDuplicates] = useState<DuplicateMatch[]>(() => (item && flash?.id === item.id ? flash.duplicates : []));
   const [pending, setPending] = useState<Pending>(null);
   const [dialog, setDialog] = useState<"publish" | "hide" | null>(null);
+  // "Load their version" was pressed, so the next fresh item replaces the typed values. State, not a
+  // ref, because the reset just below reads it while rendering.
+  const [reloadAsked, setReloadAsked] = useState(false);
+  // Counts the reloads that brought the item, so an effect can show the result and move focus.
+  const [reloaded, setReloaded] = useState(0);
   if (item !== source) {
     // A fresh reading from the server (the actions refresh the page, and so does "Load their version").
     setSource(item);
     setCurrent(item);
-    if (item) {
-      setValues(toValues(item));
+    if (item && conflict && !reloadAsked) {
+      // Any other refresh while the conflict shows (the midnight refresh, say) keeps the typed values
+      // and the message. The tab keeps sending the `updatedAt` it had (see the effect below), so the
+      // next save is refused again instead of overwriting the other tab's edit. `saved` follows the
+      // server, so Publish still sends the typed values (and is refused) before publishing.
       setSaved(toValues(item));
-    }
-    if (conflict) {
-      setConflict(null);
-      setErrors({});
-      setFailed(null);
-      setDuplicates([]);
+    } else {
+      if (item) {
+        setValues(toValues(item));
+        setSaved(toValues(item));
+      }
+      if (conflict) {
+        setConflict(null);
+        setErrors({});
+        setFailed(null);
+        setDuplicates([]);
+      }
+      if (reloadAsked) {
+        setReloadAsked(false);
+        setReloaded((n) => n + 1);
+      }
     }
   }
 
@@ -205,7 +223,7 @@ export function ContentForm({
   const publishConflict = useRef(false);
   // "Load their version": a page refresh, then the result once the fresh item has arrived.
   const [reloading, startReload] = useTransition();
-  const reloadAsked = useRef(false);
+  const loadButton = useRef<HTMLButtonElement>(null);
   // Focus asked for after an action. The button it names may only appear once the new status is
   // rendered, which can come after the dialog has closed (the actions also refresh the page), so
   // it is tried on the next frame and after every render until it lands.
@@ -227,29 +245,34 @@ export function ContentForm({
     if (target && focusTarget(target)) focusNext.current = null;
   });
 
-  // After "Load their version": the fresh item has replaced the form's values (above).
+  // A fresh reading from the server carries the item's current `updatedAt`, unless the conflict
+  // still shows: then the typed values were kept (above), and so is the `updatedAt` they were based on.
+  const onFreshItem = useEffectEvent(() => {
+    if (source && !conflict) loadedAt.current = source.updatedAt;
+  });
+  useEffect(() => onFreshItem(), [source]);
+  // After "Load their version": the fresh item has replaced the values (above).
   const afterReload = useEffectEvent(() => {
-    if (!reloadAsked.current) return;
-    reloadAsked.current = false;
     notices.info(RESULT_TEXT.reloaded);
     requestFocus("h1");
   });
-  // A fresh reading from the server carries the item's current `updatedAt`.
   useEffect(() => {
-    if (source) loadedAt.current = source.updatedAt;
-    afterReload();
-  }, [source]);
-  // The refresh ended without a fresh item: say so; the edits are still on screen. Checked a frame
-  // later, in case the item lands just after the refresh ends; if it lands even later, the result
-  // banner above replaces this one.
-  const reloadEnded = useEffectEvent(() => {
-    if (!reloadAsked.current) return;
-    requestAnimationFrame(() => {
-      if (reloadAsked.current) notices.error(ACTION_FAILED.message);
-    });
+    if (reloaded > 0) afterReload();
+  }, [reloaded]);
+  // The refresh ended without a fresh item (the reset above clears `reloadAsked` when one comes):
+  // say so; the edits are still on screen, and a later refresh keeps them. Checked a frame later, in
+  // case the item lands just after the refresh ends. The button was disabled while loading, so focus
+  // goes back to it if it fell to the page.
+  const reloadFailed = useEffectEvent(() => {
+    if (!reloadAsked) return;
+    setReloadAsked(false);
+    notices.error(ACTION_FAILED.message);
+    if (!document.activeElement || document.activeElement === document.body) loadButton.current?.focus();
   });
   useEffect(() => {
-    if (!reloading) reloadEnded();
+    if (reloading) return;
+    const frame = requestAnimationFrame(() => reloadFailed());
+    return () => cancelAnimationFrame(frame);
   }, [reloading]);
 
   const status: ContentStatus | "new" = current?.status ?? "new";
@@ -476,7 +499,7 @@ export function ContentForm({
 
   function loadTheirVersion() {
     if (reloading) return;
-    reloadAsked.current = true;
+    setReloadAsked(true);
     startReload(() => router.refresh());
   }
 
@@ -750,6 +773,7 @@ export function ContentForm({
               {conflict.message}
             </p>
             <button
+              ref={loadButton}
               type="button"
               onClick={loadTheirVersion}
               disabled={!canWrite || busy}
