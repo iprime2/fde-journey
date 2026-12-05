@@ -9,6 +9,8 @@ import { cache } from "react";
 import { type Db, getDb } from "@/db/client";
 import { adminAudit, user } from "@/db/schema";
 import type { SectionChoices } from "./access-types";
+import { readPublishedIds } from "./content";
+import { isContentItemId } from "./content-types";
 import { istDate } from "./dates";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
@@ -105,18 +107,25 @@ export interface MyData {
   events: { itemId: string; kind: string; at: string }[];
 }
 
-/** The user's saved items, by id. Scaler items only once Scaler is unlocked for them. */
-async function progressList(db: Db, userId: string, scalerUnlocked: boolean): Promise<ProgressItemExport[]> {
+/**
+ * The user's saved items, by id. Scaler items only once Scaler is unlocked for them. With
+ * `publishedIds`, admin-added items (M6a, `x…` ids) only while published, as on every page; without
+ * it, all of them.
+ */
+async function progressList(db: Db, userId: string, scalerUnlocked: boolean, publishedIds?: ReadonlySet<string>): Promise<ProgressItemExport[]> {
   const progress = await readProgress(userId, db);
   return [...progress.entries()]
     .filter(([itemId]) => scalerUnlocked || !isScalerItemId(itemId))
+    .filter(([itemId]) => !publishedIds || !isContentItemId(itemId) || publishedIds.has(itemId))
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([itemId, r]) => ({ itemId, ...r }));
 }
 
 /**
  * "Download my data" for one user. The caller takes `userId` from the session. Scaler items (and
- * their history) are left out while Scaler is locked for the user, as everywhere else.
+ * their history) are left out while Scaler is locked for the user, as everywhere else. Progress on
+ * admin-added items is included like any other, also on items hidden since: it is still the
+ * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
   const [profileRows, settingsRow] = await Promise.all([
@@ -142,7 +151,7 @@ export const myDataFileName = (now = new Date()) => `fde-journey-data-${istDate(
 
 /**
  * What `/api/export` returns to a Claude session: the user's sections and progress, nothing else
- * (Scaler items only once Scaler is unlocked for the user).
+ * (Scaler items only once Scaler is unlocked for the user; admin-added items only while published).
  */
 export interface ClaudeExport {
   format: "fde-journey-export";
@@ -154,8 +163,8 @@ export interface ClaudeExport {
 
 /** The Claude export for the key's user (the caller looked the key up; lib/export-auth.ts). */
 export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<ClaudeExport> {
-  const settings = await sectionSettingsFor(db, userId, isSuperAdmin);
-  const progress = await progressList(db, userId, settings.scalerUnlocked);
+  const [settings, publishedIds] = await Promise.all([sectionSettingsFor(db, userId, isSuperAdmin), readPublishedIds(db)]);
+  const progress = await progressList(db, userId, settings.scalerUnlocked, publishedIds);
   return { format: "fde-journey-export", version: 1, exportedAt: now.toISOString(), sections: settings.sections, progress };
 }
 

@@ -7,11 +7,11 @@
 //
 //   const result = await createContentItem({ kind: "paper", week: "2026-12-07", title, url, by, why, core: true });
 //   if (!result.ok) showError(result.error);
-//   else if (result.value.warning) showWarning(result.value.warning); // a duplicate link: saved anyway
+//   else if (result.value.duplicates.length > 0) showDuplicateWarning(result.value.duplicates); // saved anyway
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import * as contentDb from "@/lib/content-db";
-import type { ContentDraftInput } from "@/lib/content-items";
+import type { ContentDraftInput, PickerData } from "@/lib/content-items";
 import { guarded } from "./guard";
 
 /** Published items show on Roadmap, Reading, Home, the navigation counts and the bell. */
@@ -27,12 +27,12 @@ export async function createContentItem(input: ContentDraftInput): Promise<Actio
   return refreshed(await guarded("Adding a content item", () => contentDb.createItem(input)));
 }
 
-/** content.manage. Edits an item (any status). The kind and the roadmap task can't change. */
+/** content.manage. Edits a draft or published item (hidden ones are read-only). The kind and the roadmap task can't change. */
 export async function updateContentItem(id: string, input: ContentDraftInput): Promise<ActionResult<contentDb.SavedContent>> {
   return refreshed(await guarded("Editing a content item", () => contentDb.updateItem(id, input)));
 }
 
-/** content.manage. Publishes a draft or hidden item. `notified` is true on the first publish only. */
+/** content.manage. Publishes a draft ("by", "why" and, for resources, length required). `notified` is true on the first publish only. */
 export async function publishContentItem(id: string): Promise<ActionResult<{ item: contentDb.AdminContentItem; notified: boolean }>> {
   return refreshed(await guarded("Publishing a content item", () => contentDb.publishItem(id)));
 }
@@ -42,7 +42,7 @@ export async function hideContentItem(id: string): Promise<ActionResult<{ item: 
   return refreshed(await guarded("Hiding a content item", () => contentDb.hideItem(id)));
 }
 
-/** content.manage. Back to published (if it ever was; no new notification) or to a draft. */
+/** content.manage. Back to a draft. Publishing it again reuses its first notification (none new). */
 export async function unhideContentItem(id: string): Promise<ActionResult<{ item: contentDb.AdminContentItem }>> {
   return refreshed(await guarded("Unhiding a content item", () => contentDb.unhideItem(id)));
 }
@@ -55,4 +55,9 @@ export async function checkContentLink(url: string, exceptId?: string): Promise<
 /** content.manage. "Show 50 more" on the Content tab, and changing its filters. */
 export async function loadContentItems(filters: contentDb.AdminContentFilters): Promise<ActionResult<contentDb.AdminContentPage>> {
   return read("Reading content items", () => contentDb.listItemsForAdmin(filters));
+}
+
+/** content.manage. Counts for the form's week and task pickers ("This one becomes number 12"). */
+export async function loadContentPickers(): Promise<ActionResult<PickerData>> {
+  return read("Reading the content pickers", () => contentDb.getPickerData());
 }

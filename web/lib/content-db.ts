@@ -36,11 +36,13 @@ import {
   codeLinks,
   contentIdNumberPattern,
   contentIdPrefix,
-  duplicateWarning,
   findDuplicates,
   itemDraft,
   notificationPrefix,
+  type PickerData,
+  pickerData,
   placeLabel,
+  publishProblem,
   roadmapTasks,
   rowToItem,
   taskTitle,
@@ -61,6 +63,7 @@ const TASK_IDS: ReadonlySet<string> = new Set(roadmapTasks(trackerContent).map((
 const CODE_LINKS = codeLinks(trackerContent, COURSES);
 
 const NOT_THERE = "That item isn't there any more. Reload the page.";
+const HIDDEN_READ_ONLY = "Hidden items can't be edited. Unhide it first.";
 
 // ---- What the admin pages get
 
@@ -72,12 +75,13 @@ export interface AdminContentItem extends ContentItem {
   place: string;
 }
 
-/** A saved item, with any other items or code content that already have its link (a warning only). */
+/**
+ * A saved item, with any code content or live admin items (draft or published) that already have
+ * its link: a warning only, the item is saved. The front end words the warning from `duplicates`.
+ */
 export interface SavedContent {
   item: AdminContentItem;
   duplicates: DuplicateMatch[];
-  /** The duplicate warning as a sentence, or null. */
-  warning: string | null;
   /** Tracking parameters taken out of the link ("utm_source"). */
   removedParams: string[];
 }
@@ -104,17 +108,22 @@ async function readAdminItem(db: Db, id: string): Promise<AdminContentItem | nul
   return row ? adminItem(row) : null;
 }
 
-/** Links of the items that aren't hidden, for the duplicate check. */
+/** Links (and places) of the items that aren't hidden, for the duplicate check. */
 async function liveLinks(db: Db) {
-  return run<{ id: string; title: string; url: string; status: ContentStatus }>(db, sql`select "id", "title", "url", "status" from "content_item" where "status" <> 'hidden'`);
+  const rows = await run<{ id: string; title: string; url: string; status: ContentStatus; kind: ContentItem["kind"]; task_id: string | null; week: string | null }>(
+    db,
+    sql`select "id", "title", "url", "status", "kind", "task_id", to_char("week", 'YYYY-MM-DD') as week from "content_item" where "status" <> 'hidden'`,
+  );
+  return rows.map((r) => ({ id: r.id, title: r.title, url: r.url, status: r.status, kind: r.kind, taskId: r.task_id, week: r.week }));
 }
+
+const duplicatesOf = async (db: Db, url: string, exceptId: string | null) => findDuplicates(url, CODE_LINKS, await liveLinks(db), trackerContent, exceptId);
 
 async function saved(db: Db, row: ContentRow | undefined, removedParams: string[]): Promise<ActionResult<SavedContent>> {
   if (!row) return fail({ code: "not-found", message: NOT_THERE });
   const item = await readAdminItem(db, row.id);
   if (!item) return fail({ code: "not-found", message: NOT_THERE });
-  const duplicates = findDuplicates(item.url, CODE_LINKS, await liveLinks(db), item.id);
-  return ok({ item, duplicates, warning: duplicateWarning(duplicates), removedParams });
+  return ok({ item, duplicates: await duplicatesOf(db, item.url, item.id), removedParams });
 }
 
 /** Audit details for a content action: public fields only. */
@@ -203,7 +212,6 @@ export interface LinkCheck {
   url: string;
   removedParams: string[];
   duplicates: DuplicateMatch[];
-  warning: string | null;
 }
 
 /**
@@ -215,8 +223,25 @@ export async function checkLink(url: unknown, exceptId: unknown = null): Promise
   const clean = cleanUrl(url);
   if (!clean.ok) return invalid(clean.message, "url");
   const except = isContentItemId(exceptId) ? exceptId : null;
-  const duplicates = findDuplicates(clean.url, CODE_LINKS, await liveLinks(await getDb()), except);
-  return ok({ url: clean.url, removedParams: clean.removed, duplicates, warning: duplicateWarning(duplicates) });
+  return ok({ url: clean.url, removedParams: clean.removed, duplicates: await duplicatesOf(await getDb(), clean.url, except) });
+}
+
+/**
+ * Counts for the form's pickers: papers per week, and per roadmap task its resources, core
+ * resources and the number the next published one gets (lib/content-items.ts pickerData).
+ */
+export async function getPickerData(): Promise<PickerData> {
+  await requirePermission("content.manage");
+  return withSafeErrors("Reading the content pickers", async () => {
+    const rows = await run<{ kind: ContentItem["kind"]; task_id: string | null; week: string | null; status: ContentStatus; core: boolean }>(
+      await getDb(),
+      sql`select "kind", "task_id", to_char("week", 'YYYY-MM-DD') as week, "status", "core" from "content_item" where "status" <> 'hidden'`,
+    );
+    return pickerData(
+      trackerContent,
+      rows.map((r) => ({ kind: r.kind, taskId: r.task_id, week: r.week, status: r.status, core: r.core === true })),
+    );
+  });
 }
 
 // =====================================================================================
@@ -273,9 +298,10 @@ export async function createItem(input: ContentDraftInput): Promise<ActionResult
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
- * Edits an item in any status. The kind and the task can't change (the id carries them): add a new
- * item instead. Saving with nothing changed writes nothing. Audited as `content_updated` with the
- * names of the fields that changed.
+ * Edits a draft or a published item (hidden items are read-only: unhide first). The kind and the
+ * task can't change (the id carries them): add a new item instead. A published item must keep
+ * what publishing needs ("by", "why", and the length for resources). Saving with nothing changed
+ * writes nothing. Audited as `content_updated` with the names of the fields that changed.
  */
 export async function updateItem(id: unknown, input: ContentDraftInput): Promise<ActionResult<SavedContent>> {
   const actor = await requirePermission("content.manage");
@@ -283,6 +309,7 @@ export async function updateItem(id: unknown, input: ContentDraftInput): Promise
   const db = await getDb();
   const current = await readAdminItem(db, id);
   if (!current) return fail({ code: "not-found", message: NOT_THERE });
+  if (current.status === "hidden") return fail({ code: "not-found", message: HIDDEN_READ_ONLY });
   if (!isRecord(input)) return invalid("Choose paper, book or learning resource.", "kind");
   if (input.kind !== current.kind) return invalid("The kind can't be changed. Add a new item instead, and hide this one.", "kind");
   if (current.kind === "resource" && input.taskId !== current.taskId) {
@@ -291,10 +318,13 @@ export async function updateItem(id: unknown, input: ContentDraftInput): Promise
   const check = validateDraft(input, TASK_IDS);
   if (!check.ok) return invalid(check.message, check.field);
   const d = check.draft;
+  if (current.status === "published") {
+    const problem = publishProblem(d);
+    if (problem) return invalid(problem.message, problem.field);
+  }
   const changes = changedFields(itemDraft(current), d);
   if (changes.length === 0) {
-    const duplicates = findDuplicates(current.url, CODE_LINKS, await liveLinks(db), current.id);
-    return ok({ item: current, duplicates, warning: duplicateWarning(duplicates), removedParams: check.removedParams });
+    return ok({ item: current, duplicates: await duplicatesOf(db, current.url, current.id), removedParams: check.removedParams });
   }
   const v = draftValues(d);
   const [row] = await run<ContentRow>(
@@ -303,7 +333,7 @@ export async function updateItem(id: unknown, input: ContentDraftInput): Promise
     with upd as (
       update "content_item" set "week" = ${v.week}, "title" = ${v.title}, "url" = ${v.url}, "by_line" = ${v.by}, "resource_type" = ${v.resourceType},
         "length" = ${v.length}, "level" = ${v.level}, "core" = ${v.core}, "why" = ${v.why}, "updated_at" = now()
-      where "id" = ${id} and "kind" = ${v.kind}
+      where "id" = ${id} and "kind" = ${v.kind} and "status" <> 'hidden'
       returning ${contentColumns()}
     ), aud as (
       insert into "admin_audit" ("actor_user_id", "action", "target_user_id", "details")
@@ -311,6 +341,7 @@ export async function updateItem(id: unknown, input: ContentDraftInput): Promise
     )
     select * from upd`,
   );
+  if (!row) return stateProblem(db, id, { hidden: HIDDEN_READ_ONLY });
   return saved(db, row, check.removedParams);
 }
 
@@ -322,10 +353,12 @@ async function stateProblem(db: Db, id: string, already: Partial<Record<ContentS
 }
 
 /**
- * Publishes a draft or a hidden item: everyone sees it from now on. The first publish also writes
- * its one notification ("New reading: …", "New resource for {task}: …"); publishing again after
- * hiding doesn't. Audited as `content_published` (with `notified`). `notified` in the result says
- * whether this publish wrote the notification.
+ * Publishes a draft: everyone sees it from now on. Publishing needs "by" and "why", and the length
+ * for resources (answered as `invalid` on that field). The first publish sets `published_at`
+ * (never reset) and writes the item's one notification ("New reading: …", "New resource for
+ * {task}: …"); publishing again after hide and unhide reuses that notification (the unique index on
+ * notification.content_item_id). Audited as `content_published` (with `notified`). `notified` in
+ * the result says whether this publish wrote the notification.
  */
 export async function publishItem(id: unknown): Promise<ActionResult<{ item: AdminContentItem; notified: boolean }>> {
   const actor = await requirePermission("content.manage");
@@ -333,6 +366,10 @@ export async function publishItem(id: unknown): Promise<ActionResult<{ item: Adm
   const db = await getDb();
   const current = await readAdminItem(db, id);
   if (!current) return fail({ code: "not-found", message: NOT_THERE });
+  if (current.status === "published") return fail({ code: "not-found", message: "It's already published. Reload the page." });
+  if (current.status === "hidden") return fail({ code: "not-found", message: "It's hidden. Unhide it first, then publish it." });
+  const problem = publishProblem(current);
+  if (problem) return invalid(problem.message, problem.field);
   const prefix = notificationPrefix(current.kind, current.taskId ? taskTitle(trackerContent, current.taskId) : null);
   const [row] = await run<ContentRow & { notified: number | string }>(
     db,
@@ -341,7 +378,8 @@ export async function publishItem(id: unknown): Promise<ActionResult<{ item: Adm
       select "status" from "content_item" where "id" = ${id}
     ), upd as (
       update "content_item" set "status" = 'published', "published_at" = coalesce("published_at", now()), "updated_at" = now()
-      where "id" = ${id} and "status" in ('draft', 'hidden')
+      where "id" = ${id} and "status" = 'draft'
+        and "by_line" <> '' and "why" <> '' and ("kind" <> 'resource' or "length" <> '')
       returning ${contentColumns()}
     ), note as (
       insert into "notification" ("content_item_id", "title")
@@ -355,7 +393,7 @@ export async function publishItem(id: unknown): Promise<ActionResult<{ item: Adm
     )
     select upd.*, (select count(*)::int from note) as notified from upd`,
   );
-  if (!row) return stateProblem(db, id, { published: "It's already published. Reload the page." });
+  if (!row) return stateProblem(db, id, { published: "It's already published. Reload the page.", hidden: "It's hidden. Unhide it first, then publish it." });
   const item = await readAdminItem(db, row.id);
   if (!item) return fail({ code: "not-found", message: NOT_THERE });
   return ok({ item, notified: Number(row.notified) > 0 });
@@ -363,7 +401,8 @@ export async function publishItem(id: unknown): Promise<ActionResult<{ item: Adm
 
 /**
  * Hides a draft or a published item: it disappears from every page, list, count, export and
- * notification, but keeps its id, and saved progress on it stays in the database. Audited as
+ * notification, but keeps its id, and saved progress on it stays in the database. Hidden items are
+ * read-only, so `updatedAt` is when it was hidden (there is no separate column). Audited as
  * `content_hidden` (with the status it had).
  */
 export async function hideItem(id: unknown): Promise<ActionResult<{ item: AdminContentItem }>> {
@@ -391,8 +430,9 @@ export async function hideItem(id: unknown): Promise<ActionResult<{ item: AdminC
 }
 
 /**
- * Unhides an item: back to published if it had ever been published (no new notification), or back
- * to a draft if not. Audited as `content_unhidden` (with the status it went back to).
+ * Unhides an item: always back to a draft, to check and publish again (design spec 11.11). Its
+ * first-publish date and its notification are kept, so publishing again sends no new notice.
+ * Audited as `content_unhidden`.
  */
 export async function unhideItem(id: unknown): Promise<ActionResult<{ item: AdminContentItem }>> {
   const actor = await requirePermission("content.manage");
@@ -402,7 +442,7 @@ export async function unhideItem(id: unknown): Promise<ActionResult<{ item: Admi
     db,
     sql`
     with upd as (
-      update "content_item" set "status" = case when "published_at" is not null then 'published' else 'draft' end, "updated_at" = now()
+      update "content_item" set "status" = 'draft', "updated_at" = now()
       where "id" = ${id} and "status" = 'hidden'
       returning ${contentColumns()}
     ), aud as (

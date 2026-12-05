@@ -348,17 +348,18 @@ describe("what admins can read: counts and dates, never notes, links or emails",
     await db.update(user).set({ lastActiveAt: new Date(Date.now() - 20 * 24 * 3600 * 1000) }).where(eq(user.id, "owner"));
     as(holder("metrics.view"));
     const overview = await adminDb.getAdminOverview();
-    expect(overview).toMatchObject({ taken: 8, cap: 100, free: 92, waiting: 2, active7: 1, active30: 2, doneThisWeek: 1 });
+    // One user per permission (8 since M6a added content.manage), plus alex.
+    expect(overview).toMatchObject({ taken: 9, cap: 100, free: 91, waiting: 2, active7: 1, active30: 2, doneThisWeek: 1 });
     expect(overview.signupsPerWeek).toHaveLength(8);
     expect(overview.signupsPerWeek[0].weekOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(new Date(`${overview.signupsPerWeek[0].weekOf}T00:00:00Z`).getUTCDay()).toBe(1);
-    expect(overview.signupsPerWeek[0].count).toBe(11);
+    expect(overview.signupsPerWeek[0].count).toBe(12);
   });
 
   it("users: search, filter, pages of 50, and done counts by section", async () => {
     as(holder("users.view"));
     const all = await adminDb.listAdminUsers();
-    expect(all.total).toBe(12);
+    expect(all.total).toBe(13);
     const alex = all.rows.find((r) => r.id === "alex");
     expect(alex).toMatchObject({ name: "Alex Example", githubLogin: "alex", status: "active", isAdmin: false, done: { roadmap: 1, total: 1 } });
     expect((await adminDb.listAdminUsers({ q: "alex ex" })).rows.map((r) => r.id)).toEqual(["alex"]);
@@ -366,13 +367,13 @@ describe("what admins can read: counts and dates, never notes, links or emails",
     expect((await adminDb.listAdminUsers({ q: "%" })).rows).toEqual([]);
     expect((await adminDb.listAdminUsers({ filter: "waitlisted" })).rows.map((r) => r.id).sort()).toEqual(["w1", "w2"]);
     expect((await adminDb.listAdminUsers({ filter: "suspended" })).rows.map((r) => r.id)).toEqual(["s1"]);
-    expect((await adminDb.listAdminUsers({ filter: "admins" })).total).toBe(8);
+    expect((await adminDb.listAdminUsers({ filter: "admins" })).total).toBe(9);
     await db.execute(sql`insert into "user" (id, name, email, created_at, updated_at) select 'bulk' || i, 'Bulk Example', 'bulk' || i || '@example.com', timestamptz '2026-10-01' + i * interval '1 minute', now() from generate_series(1, 45) i`);
     const first = await adminDb.listAdminUsers();
     expect(first.rows).toHaveLength(50);
     expect(first.nextOffset).toBe(50);
     const second = await adminDb.listAdminUsers({ offset: first.nextOffset });
-    expect(second.rows).toHaveLength(7);
+    expect(second.rows).toHaveLength(8);
     expect(second.nextOffset).toBeNull();
   });
 

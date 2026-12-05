@@ -48,6 +48,11 @@ export interface RowModel {
   chips?: ChipState[];
   /** What the page's tag filter matches (lib/filter.ts). */
   tags?: string[];
+  /**
+   * Admin-added items only (M6a): the first publish, ISO, never reset. The "New" chip shows for
+   * NEW_FOR_DAYS days after it (lib/content-items.ts isNewItem).
+   */
+  publishedAt?: string;
 }
 
 export interface ResourceGroupModel {
@@ -181,11 +186,11 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
       const id = phaseTaskId(phase.n, j);
       const group = c.resources[id];
       const extra: readonly AddedResource[] = added.resources[id] ?? [];
-      const all: { id: string; r: Resource }[] = [
+      const all: { id: string; r: Resource; publishedAt?: string }[] = [
         ...(group?.items.map((r, k) => ({ id: resourceId(id, k), r })) ?? []),
-        ...extra.map((r) => ({ id: r.id, r })),
+        ...extra.map((r) => ({ id: r.id, r, publishedAt: r.publishedAt })),
       ];
-      const resourceRows = all.map(({ id: rid, r }, k) =>
+      const resourceRows = all.map(({ id: rid, r, publishedAt }, k) =>
         row(progress, rid, {
           title: r.title,
           url: r.url,
@@ -195,6 +200,7 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
           notePlaceholder: NOTE_PLACEHOLDERS.resource,
           // The chip is searchable too, as on Courses & badges.
           ...(r.core ? { core: true, chips: [CORE_CHIP], searchExtra: CORE_CHIP.label } : {}),
+          ...(publishedAt ? { publishedAt } : {}),
         }),
       );
       return row(progress, id, {
@@ -225,8 +231,9 @@ export const BOOKS_SUB =
 
 /** Reading's cards. `added` (M6a) appends published admin papers and books after the code ones. */
 export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): CardModel[] {
-  const paperRow = (id: string, p: Paper) =>
+  const paperRow = (id: string, p: Paper & { publishedAt?: string }) =>
     row(progress, id, {
+      ...(p.publishedAt ? { publishedAt: p.publishedAt } : {}),
       title: p.title,
       url: p.url,
       index: `Week of ${formatDayMonth(p.week)}`,
@@ -235,8 +242,9 @@ export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: 
       why: p.why,
       notePlaceholder: NOTE_PLACEHOLDERS.paper,
     });
-  const bookRow = (id: string, b: Book) =>
+  const bookRow = (id: string, b: Book & { publishedAt?: string }) =>
     row(progress, id, {
+      ...(b.publishedAt ? { publishedAt: b.publishedAt } : {}),
       title: b.title,
       url: b.url,
       meta: [b.by, b.core ? "Core" : "Optional"].filter(Boolean).join(" · "),

@@ -17,6 +17,7 @@ const SKIP = new Set(["node_modules", ".next", ".data", ".git", "test-results", 
 const ALLOWED = new Set([
   "lib/progress-db.ts", // the app's data layer
   "lib/settings-db.ts", // user_settings and export_token
+  "lib/notification-db.ts", // user_notification_state (M6a)
   "scripts/lib/import-core.mjs", // npm run db:import, for the owner
   "scripts/e2e-seed.mjs", // end-to-end test data
 ]);
@@ -48,6 +49,9 @@ const ADMIN_FILES = new Map([
       "listAdminUsers", // done counts per section for the people on the page
     ],
   ],
+  // M6a: admin-added content. Reads no per-user table at all (none is reviewed), but every exported
+  // function must still check content.manage first. tests/unit/content-db.test.ts proves each refuses.
+  ["lib/content-db.ts", []],
 ]);
 
 function sourceFiles(rel: string): string[] {
@@ -130,6 +134,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(tables).not.toContain("progressEvent");
     expect(tables).not.toContain("userSettings");
     expect(tables).not.toContain("exportToken");
+    expect(tables).not.toContain("userNotificationState");
   });
 
   it("would object if a filter were removed from the settings layer, or a permission check from an admin function", () => {
@@ -227,7 +232,7 @@ describe("the checker catches", () => {
       ["note text", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select note from progress\`; }`, "admin SQL that names note, link, token_hash or email"],
       ["links", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress where link <> ''\`; }`, "admin SQL that names note, link, token_hash or email"],
       ["emails", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress p join "user" u on u.id = p.user_id where u.email like '%x'\`; }`, "admin SQL that names note, link, token_hash or email"],
-      ["settings", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select * from user_settings\`; }`, "admin SQL that names user_settings or export_token"],
+      ["settings", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select * from user_settings\`; }`, "admin SQL that names user_settings, export_token or user_notification_state"],
       ["a table object", `import { progress } from "@/db/schema";\n`, "imports the progress table: admin modules use reviewed SQL only"],
     ])("%s", (_label, source, problem) => {
       expect(problems(ADMIN, source)).toContain(problem);
@@ -242,7 +247,7 @@ describe("the checker catches", () => {
   it("any other file that imports the tables or writes SQL naming them", () => {
     const page = `import { progress } from "@/db/schema";\nconst q = "select note from progress where user_id = $1";`;
     expect(problems("app/(app)/page.tsx", page)).toEqual([
-      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
+      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
       "SQL that names a per-user table outside the allowed files",
     ]);
   });

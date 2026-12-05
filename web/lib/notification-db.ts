@@ -23,8 +23,11 @@ export interface NotificationRow {
   /** The admin-added item it announces. */
   itemId: string;
   kind: ContentKind;
-  title: string;
-  /** ISO timestamp. */
+  /** Resources: their roadmap task ("l1-2"); null for papers and books. */
+  taskId: string | null;
+  /** The item's title as it is now (an edit after publishing shows here too). */
+  itemTitle: string;
+  /** ISO timestamp: when the item was first published. */
   createdAt: string;
   /** Created after the user last opened the list. */
   unread: boolean;
@@ -33,24 +36,27 @@ export interface NotificationRow {
 export interface NotificationList {
   /** The latest NOTIFICATIONS_LIMIT (20) whose item is still published, newest first. */
   items: NotificationRow[];
-  /** Every unread one whose item is still published (it can be more than the list shows). */
+  /** How many of those are unread. */
   unread: number;
 }
 
 interface RawRow {
   id: number | string;
   content_item_id: string;
-  title: string;
   kind: ContentKind;
+  task_id: string | null;
+  item_title: string;
   created_ms: number | string;
   unread: boolean;
-  unread_count: number | string;
 }
 
 /**
  * The notifications list for the user, in one query. Unread means created after the user last
- * opened the list; before they ever have, after they signed up (what was announced before they
- * joined isn't news to them). Items hidden since are left out, from the list and the count.
+ * opened the list; before they ever have, after their account was created (what was announced
+ * before they joined isn't news to them). Items hidden since (or unhidden back to a draft) are left
+ * out. The title is the item's current one, not the text stored when it was published. Times are
+ * compared to the millisecond: the list hands out millisecond times, and marking seen up to the
+ * newest one must cover it although Postgres keeps microseconds.
  */
 export async function readNotifications(userId: string, db: Db): Promise<NotificationList> {
   checkUserId(userId);
@@ -60,35 +66,32 @@ export async function readNotifications(userId: string, db: Db): Promise<Notific
         (select "seen_at" from "user_notification_state" where "user_id" = ${userId}),
         (select "created_at" from "user" where "id" = ${userId}),
         '-infinity'::timestamptz) as at
-    ), visible as (
-      select n."id", n."content_item_id", n."title", n."created_at", c."kind"
-      from "notification" n join "content_item" c on c."id" = n."content_item_id"
-      where c."status" = 'published'
     )
-    select v."id", v."content_item_id", v."title", v."kind",
-      (extract(epoch from v."created_at") * 1000)::float8 as created_ms,
-      v."created_at" > (select at from seen) as unread,
-      (select count(*)::int from visible w where w."created_at" > (select at from seen)) as unread_count
-    from visible v order by v."created_at" desc, v."id" desc limit ${NOTIFICATIONS_LIMIT}`)) as unknown as { rows: RawRow[] };
-  const rows = result.rows;
-  return {
-    items: rows.map((r) => ({
-      id: Number(r.id),
-      itemId: r.content_item_id,
-      kind: r.kind,
-      title: r.title,
-      createdAt: new Date(Number(r.created_ms)).toISOString(),
-      unread: r.unread === true,
-    })),
-    unread: Number(rows[0]?.unread_count ?? 0),
-  };
+    select n."id", n."content_item_id", c."kind", c."task_id", c."title" as item_title,
+      (extract(epoch from n."created_at") * 1000)::float8 as created_ms,
+      date_trunc('milliseconds', n."created_at") > (select at from seen) as unread
+    from "notification" n join "content_item" c on c."id" = n."content_item_id"
+    where c."status" = 'published'
+    order by n."created_at" desc, n."id" desc limit ${NOTIFICATIONS_LIMIT}`)) as unknown as { rows: RawRow[] };
+  const items = result.rows.map((r) => ({
+    id: Number(r.id),
+    itemId: r.content_item_id,
+    kind: r.kind,
+    taskId: r.task_id,
+    itemTitle: r.item_title,
+    createdAt: new Date(Number(r.created_ms)).toISOString(),
+    unread: r.unread === true,
+  }));
+  return { items, unread: items.filter((n) => n.unread).length };
 }
 
-/** Marks everything up to `now` as seen. The time only moves forward. */
-export async function setNotificationsSeen(userId: string, db: Db, now = new Date()): Promise<void> {
+/** Marks everything up to `upTo` as seen. The time only ever moves forward. */
+export async function setNotificationsSeen(userId: string, db: Db, upTo: Date): Promise<Date> {
   checkUserId(userId);
-  await db
+  const [row] = await db
     .insert(userNotificationState)
-    .values({ userId, seenAt: now })
-    .onConflictDoUpdate({ target: userNotificationState.userId, set: { seenAt: sql`greatest(${userNotificationState.seenAt}, excluded."seen_at")` } });
+    .values({ userId, seenAt: upTo })
+    .onConflictDoUpdate({ target: userNotificationState.userId, set: { seenAt: sql`greatest(${userNotificationState.seenAt}, excluded."seen_at")` } })
+    .returning({ seenAt: userNotificationState.seenAt });
+  return row?.seenAt ?? upTo;
 }

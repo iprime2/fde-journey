@@ -56,7 +56,10 @@ const isOwnerSql = (userColumn: SQL) =>
 const WEEK_START_IST = sql.raw(`(date_trunc('week', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata')`);
 /** Which section an item id belongs to (lib/ids.ts), for done counts. */
 // Courses ("cr1") come first, before any rule on a single letter, so no other rule can take them.
+// Admin-added items (M6a) count like their code twins: "xr…" resources, "xp…" and "xb…" reading.
 const SECTION_OF_ITEM = sql.raw(`case
+  when item_id ~ '^xr[0-9]' then 'resources'
+  when item_id ~ '^x[pb][0-9]' then 'reading'
   when item_id ~ '^cr[0-9]' then 'courses'
   when item_id ~ '^l[0-9]' then 'roadmap'
   when item_id ~ '^r[0-9]' then 'resources'
@@ -207,8 +210,10 @@ export async function listAdminUsers({ q = "", filter = "all", offset = 0 }: { q
         ? []
         : await run<{ user_id: string; section: DoneSection | null; n: number | string }>(
             db,
+            // Admin-added items count only while published (drafts and hidden ones count nowhere).
             sql`select "user_id", ${SECTION_OF_ITEM} as section, count(*)::int as n
               from "progress" where "done" and "user_id" = any(string_to_array(${page.map((p) => p.id).join(",")}, ','))
+                and ("item_id" !~ '^x' or "item_id" in (select "id" from "content_item" where "status" = 'published'))
               group by 1, 2`,
           );
     const done = tallyDone(doneRows);

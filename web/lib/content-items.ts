@@ -149,12 +149,27 @@ export function linkKey(link: string): string | null {
 // =====================================================================================
 // Duplicate links
 
+/**
+ * Where something with a link sits, for the duplicate check (the front end builds the sentence):
+ * "Week of 7 Dec" (a paper), "Books", "Courses & badges", a roadmap task ("Phase 2 · {title}", with
+ * `taskId` and `taskTitle`), or "Draft" (an admin item not yet published).
+ */
+export interface ItemLocation {
+  label: string;
+  /** Papers: the reading week's Monday. */
+  week?: string;
+  /** Resources: the roadmap task. */
+  taskId?: string;
+  taskTitle?: string;
+}
+
 /** Something already in the app with the same link. */
 export interface DuplicateMatch {
-  /** "code": written in web/content; "item": another admin-added item that isn't hidden. */
+  /** "code": written in web/content; "item": another admin-added item, draft or published (never hidden). */
   source: "code" | "item";
   id: string;
   title: string;
+  location: ItemLocation;
   /** Admin items only. */
   status?: ContentStatus;
 }
@@ -163,15 +178,37 @@ export interface LinkedThing {
   id: string;
   title: string;
   url: string;
+  location: ItemLocation;
 }
 
-/** Every link in the code content: resources, papers, books and courses, with their ids. */
+const weekLocation = (week: string): ItemLocation => ({ label: `Week of ${formatDayMonth(week)}`, week });
+const BOOKS_LOCATION: ItemLocation = { label: "Books" };
+
+/** A roadmap task as a location: "Phase 2 · Embeddings and vector databases". */
+export function taskLocation(c: TrackerContent, taskId: string): ItemLocation {
+  const m = TASK_ID.exec(taskId);
+  const title = taskTitle(c, taskId);
+  return { label: m && title ? `Phase ${m[1]} · ${title}` : "Roadmap", taskId, ...(title ? { taskTitle: title } : {}) };
+}
+
+/** Where an admin item sits: "Draft" until it is published, then its place on Reading or the roadmap. */
+export function itemLocation(item: Pick<ContentItem, "kind" | "taskId" | "week" | "status">, c: TrackerContent): ItemLocation {
+  if (item.status === "draft") return { label: "Draft" };
+  if (item.kind === "paper") return item.week ? weekLocation(item.week) : { label: "Reading" };
+  if (item.kind === "book") return BOOKS_LOCATION;
+  return item.taskId ? taskLocation(c, item.taskId) : { label: "Roadmap" };
+}
+
+/** Every link in the code content: resources, papers, books and courses, with their ids and places. */
 export function codeLinks(c: TrackerContent, courses: readonly Course[]): LinkedThing[] {
   const out: LinkedThing[] = [];
-  for (const [taskId, group] of Object.entries(c.resources)) group.items.forEach((r, k) => out.push({ id: resourceId(taskId, k), title: r.title, url: r.url }));
-  c.papers.forEach((p, i) => out.push({ id: paperId(i), title: p.title, url: p.url }));
-  c.books.forEach((b, i) => out.push({ id: bookId(i), title: b.title, url: b.url }));
-  courses.forEach((x, i) => out.push({ id: courseId(i), title: x.title, url: x.url }));
+  for (const [taskId, group] of Object.entries(c.resources)) {
+    const location = taskLocation(c, taskId);
+    group.items.forEach((r, k) => out.push({ id: resourceId(taskId, k), title: r.title, url: r.url, location }));
+  }
+  c.papers.forEach((p, i) => out.push({ id: paperId(i), title: p.title, url: p.url, location: weekLocation(p.week) }));
+  c.books.forEach((b, i) => out.push({ id: bookId(i), title: b.title, url: b.url, location: BOOKS_LOCATION }));
+  courses.forEach((x, i) => out.push({ id: courseId(i), title: x.title, url: x.url, location: { label: "Courses & badges" } }));
   return out;
 }
 
@@ -182,26 +219,19 @@ export function codeLinks(c: TrackerContent, courses: readonly Course[]): Linked
 export function findDuplicates(
   url: string,
   code: readonly LinkedThing[],
-  items: readonly (LinkedThing & { status: ContentStatus })[],
+  items: readonly (Omit<LinkedThing, "location"> & Pick<ContentItem, "kind" | "taskId" | "week" | "status">)[],
+  c: TrackerContent,
   exceptId: string | null = null,
 ): DuplicateMatch[] {
   const key = linkKey(url);
   if (!key) return [];
   const out: DuplicateMatch[] = [];
-  for (const c of code) if (linkKey(c.url) === key) out.push({ source: "code", id: c.id, title: c.title });
+  for (const x of code) if (linkKey(x.url) === key) out.push({ source: "code", id: x.id, title: x.title, location: x.location });
   for (const item of items) {
     if (item.id === exceptId || item.status === "hidden") continue;
-    if (linkKey(item.url) === key) out.push({ source: "item", id: item.id, title: item.title, status: item.status });
+    if (linkKey(item.url) === key) out.push({ source: "item", id: item.id, title: item.title, location: itemLocation(item, c), status: item.status });
   }
   return out;
-}
-
-/** The form's warning: "This link is already in the app: “Title”." Null when there are none. */
-export function duplicateWarning(matches: readonly DuplicateMatch[]): string | null {
-  if (matches.length === 0) return null;
-  const titles = matches.slice(0, 3).map((m) => `“${m.title}”`);
-  const more = matches.length > 3 ? ` and ${matches.length - 3} more` : "";
-  return `This link is already in the app: ${titles.join(", ")}${more}. You can still save it.`;
 }
 
 // =====================================================================================
@@ -352,6 +382,17 @@ export function changedFields(before: ContentDraft, after: ContentDraft): (keyof
   return order.filter((f) => before[f] !== after[f]);
 }
 
+/**
+ * What publishing needs beyond a draft's checks (design spec 11.11): "by" and "why", and the length
+ * for resources. The first missing one, in form order, or null when the item can be published.
+ */
+export function publishProblem(d: Pick<ContentDraft, "kind" | "by" | "why" | "length">): { field: ContentField; message: string } | null {
+  if (d.by.trim() === "") return { field: "by", message: d.kind === "book" ? "Add the author or publisher before publishing." : "Add who it's by before publishing." };
+  if (d.kind === "resource" && d.length.trim() === "") return { field: "length", message: "Add the length before publishing (for example “20 min”)." };
+  if (d.why.trim() === "") return { field: "why", message: "Add why it's worth it before publishing." };
+  return null;
+}
+
 // =====================================================================================
 // Rows and the shapes the pages use
 
@@ -427,24 +468,37 @@ export const itemDraft = (item: ContentItem): ContentDraft => ({
   why: item.why,
 });
 
-/** A published paper, as code papers are, with its id. */
-export interface AddedPaper extends Paper {
+/**
+ * What every published admin item adds to its code shape: its id and its first publish (ISO; set
+ * once and never reset, also not by hiding and publishing again), for the "New" chip.
+ */
+export interface AddedFields {
   id: string;
+  publishedAt: string;
 }
-/** A published book, as code books are, with its id. */
-export interface AddedBook extends Book {
-  id: string;
-}
-/** A published learning resource, as code resources are, with its id and task. */
-export interface AddedResource extends Resource {
-  id: string;
+/** A published paper, as code papers are, with its id and first publish. */
+export interface AddedPaper extends Paper, AddedFields {}
+/** A published book, as code books are, with its id and first publish. */
+export interface AddedBook extends Book, AddedFields {}
+/** A published learning resource, as code resources are, with its id, first publish and task. */
+export interface AddedResource extends Resource, AddedFields {
   taskId: string;
 }
 
-export const toPaper = (item: ContentItem): AddedPaper => ({ id: item.id, week: item.week ?? "", core: item.core, title: item.title, url: item.url, by: item.by, why: item.why });
-export const toBook = (item: ContentItem): AddedBook => ({ id: item.id, core: item.core, title: item.title, by: item.by, url: item.url, why: item.why });
+/** How long an item counts as new after its first publish (the "New" chip, design spec 11). */
+export const NEW_FOR_DAYS = 14;
+
+/** True for an item first published less than NEW_FOR_DAYS days before `nowMs`. */
+export const isNewItem = (publishedAt: string | null | undefined, nowMs: number) => {
+  const at = publishedAt ? Date.parse(publishedAt) : Number.NaN;
+  return Number.isFinite(at) && at <= nowMs && nowMs - at < NEW_FOR_DAYS * 86_400_000;
+};
+
+const added = (item: ContentItem): AddedFields => ({ id: item.id, publishedAt: item.publishedAt ?? "" });
+export const toPaper = (item: ContentItem): AddedPaper => ({ ...added(item), week: item.week ?? "", core: item.core, title: item.title, url: item.url, by: item.by, why: item.why });
+export const toBook = (item: ContentItem): AddedBook => ({ ...added(item), core: item.core, title: item.title, by: item.by, url: item.url, why: item.why });
 export const toResource = (item: ContentItem): AddedResource => ({
-  id: item.id,
+  ...added(item),
   taskId: item.taskId ?? "",
   title: item.title,
   url: item.url,
@@ -510,11 +564,76 @@ export const contentItemHref = (item: { id: string; kind: ContentKind }) => (ite
 export const CONTENT_KIND_LABELS: Record<ContentKind, string> = { paper: "Paper", book: "Book", resource: "Learning resource" };
 export const CONTENT_STATUS_LABELS: Record<ContentStatus, string> = { draft: "Draft", published: "Published", hidden: "Hidden" };
 
-/** Where an item belongs, for the admin list: "Reading · Week of 7 Dec", "Reading · Books", "Phase 1 · {task}". */
+/** Where an item belongs, for the admin list (whatever its status): "Reading · Week of 7 Dec", "Reading · Books", "Phase 1 · {task}". */
 export function placeLabel(item: Pick<ContentItem, "kind" | "taskId" | "week">, c: TrackerContent): string {
-  if (item.kind === "paper") return item.week ? `Reading · Week of ${formatDayMonth(item.week)}` : "Reading";
+  if (item.kind === "paper") return item.week ? `Reading · ${weekLocation(item.week).label}` : "Reading";
   if (item.kind === "book") return "Reading · Books";
-  const m = item.taskId ? TASK_ID.exec(item.taskId) : null;
-  const title = item.taskId ? taskTitle(c, item.taskId) : null;
-  return m && title ? `Phase ${m[1]} · ${title}` : "Roadmap";
+  return item.taskId ? taskLocation(c, item.taskId).label : "Roadmap";
+}
+
+// =====================================================================================
+// The form's pickers (design spec 11.11)
+
+export interface WeekCount {
+  /** The Monday, "YYYY-MM-DD". */
+  week: string;
+  /** Papers that show that week: code papers plus published admin papers. */
+  papers: number;
+  /** Admin paper drafts for that week. */
+  drafts: number;
+}
+
+export interface TaskPick extends TaskOption {
+  /** Resources the task shows: code resources plus published admin ones. */
+  resources: number;
+  /** Of those, the core ones. */
+  core: number;
+  /** The number a resource published next would get on the task's list ("This one becomes number 12"). */
+  nextIndex: number;
+  /** Admin resource drafts for the task. */
+  drafts: number;
+}
+
+export interface PickerData {
+  /** Weeks that have at least one paper or draft, in date order. */
+  weeks: WeekCount[];
+  /** Every roadmap task, in roadmap order. */
+  tasks: TaskPick[];
+}
+
+/** Counts for the week and task pickers, from the code content and every admin item. Hidden items don't count. */
+export function pickerData(c: TrackerContent, items: readonly Pick<ContentItem, "kind" | "taskId" | "week" | "status" | "core">[]): PickerData {
+  const weeks = new Map<string, WeekCount>();
+  const week = (w: string) => weeks.get(w) ?? weeks.set(w, { week: w, papers: 0, drafts: 0 }).get(w)!;
+  for (const p of c.papers) week(p.week).papers += 1;
+  const perTask = new Map<string, { resources: number; core: number; drafts: number }>();
+  const task = (id: string) => perTask.get(id) ?? perTask.set(id, { resources: 0, core: 0, drafts: 0 }).get(id)!;
+  for (const [taskId, group] of Object.entries(c.resources)) {
+    const t = task(taskId);
+    t.resources += group.items.length;
+    t.core += group.items.filter((r) => r.core).length;
+  }
+  for (const item of items) {
+    if (item.status === "hidden") continue;
+    const draft = item.status === "draft";
+    if (item.kind === "paper" && item.week) {
+      if (draft) week(item.week).drafts += 1;
+      else week(item.week).papers += 1;
+    }
+    if (item.kind === "resource" && item.taskId) {
+      const t = task(item.taskId);
+      if (draft) t.drafts += 1;
+      else {
+        t.resources += 1;
+        if (item.core) t.core += 1;
+      }
+    }
+  }
+  return {
+    weeks: [...weeks.values()].sort((a, b) => a.week.localeCompare(b.week)),
+    tasks: roadmapTasks(c).map((t) => {
+      const n = perTask.get(t.id) ?? { resources: 0, core: 0, drafts: 0 };
+      return { ...t, resources: n.resources, core: n.core, nextIndex: n.resources + 1, drafts: n.drafts };
+    }),
+  };
 }

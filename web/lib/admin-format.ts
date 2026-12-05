@@ -149,7 +149,7 @@ export const PERMISSION_COPY: Record<Permission, { label: string; description: s
   "users.manage": { label: "Suspend and reactivate users", description: "Stop someone signing in, or let them back." },
   "waitlist.manage": { label: "Manage the waitlist", description: "Let people in or remove them from the queue." },
   "settings.manage": { label: "Change the user cap and Scaler code", description: "Set how many people can have a place, and the Scaler access code." },
-  "content.manage": { label: "Manage content", description: "Add, publish and hide reading and learning resources." },
+  "content.manage": { label: "Manage content", description: "Add, edit, publish and hide reading and learning resources." },
   "audit.view": { label: "See the audit log", description: "Every admin action and account change, newest first." },
   "admins.manage": { label: "Manage admins", description: "Make people admins and change their permissions." },
 };
@@ -256,7 +256,7 @@ export function auditSentence(entry: AuditInput): SentencePart[] {
     case "content_hidden":
       return [`Hid ${contentPhrase(d)}.`];
     case "content_unhidden":
-      return [d.status === "draft" ? `Unhid ${contentPhrase(d)}, back to a draft.` : `Unhid ${contentPhrase(d)}.`];
+      return [`Unhid ${contentPhrase(d)}, back to a draft.`];
     default:
       return ["Made a change."];
   }

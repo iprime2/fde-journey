@@ -2,24 +2,29 @@
 // In-app notifications (M6a). The user comes from the session only (requireUser, first), never from
 // the arguments. Results are typed (lib/action-result.ts); a missing session answers "signed-out".
 //
-//   // When the list opens:
-//   const result = await markNotificationsSeen();
+//   // When the list opens, with the newest notice it shows:
+//   const result = await markNotificationsSeen(view.items[0]?.createdAt);
 //   if (result.ok) setUnread(0);
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db/client";
-import { type ActionResult, ok } from "@/lib/action-result";
+import { type ActionResult, invalid, ok } from "@/lib/action-result";
 import { setNotificationsSeen } from "@/lib/notification-db";
-import { type NotificationsView, notificationsFor } from "@/lib/notifications";
+import { type NotificationsView, notificationsFor, seenTime } from "@/lib/notifications";
 import { requireUser } from "@/lib/session";
 import { guarded } from "./guard";
 
-/** Opening the list: everything published until now counts as seen. */
-export async function markNotificationsSeen(): Promise<ActionResult<{ unread: 0; seenAt: string }>> {
+/**
+ * Opening the list: everything up to `upTo` (the newest notice shown, ISO timestamp; now when left
+ * out, never later than now) counts as seen. The seen time only ever moves forward, so an older
+ * `upTo` changes nothing. Returns the seen time now stored.
+ */
+export async function markNotificationsSeen(upTo?: string): Promise<ActionResult<{ seenAt: string }>> {
   const result = await guarded("Marking notifications seen", async () => {
     const me = await requireUser({ onSignedOut: "throw" });
-    const now = new Date();
-    await setNotificationsSeen(me.userId, await getDb(), now);
-    return ok({ unread: 0 as const, seenAt: now.toISOString() });
+    const at = seenTime(upTo, Date.now());
+    if (!at) return invalid("That time can't be saved.", "upTo");
+    const stored = await setNotificationsSeen(me.userId, await getDb(), at);
+    return ok({ seenAt: stored.toISOString() });
   });
   // The bell's count is in the layout.
   if (result.ok) revalidatePath("/", "layout");
