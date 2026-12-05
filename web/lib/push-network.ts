@@ -28,6 +28,7 @@ for (const [net, prefix] of [
   ["203.0.113.0", 24], // documentation
   ["224.0.0.0", 4], // multicast
   ["240.0.0.0", 4], // reserved, and broadcast
+  ["192.88.99.0", 24], // former 6to4 relay anycast
 ] as const) {
   BLOCKED.addSubnet(net, prefix, "ipv4");
 }
@@ -40,6 +41,10 @@ for (const [net, prefix] of [
   ["ff00::", 8], // multicast
   ["2001:db8::", 32], // documentation
   ["100::", 64], // discard
+  ["2001::", 32], // Teredo (tunnels to an IPv4 address)
+  ["2002::", 16], // 6to4 (tunnels to an IPv4 address)
+  ["64:ff9b:1::", 48], // NAT64 local use
+  ["::ffff:0:0:0", 96], // SIIT (IPv4-translated)
 ] as const) {
   BLOCKED.addSubnet(net, prefix, "ipv6");
 }
