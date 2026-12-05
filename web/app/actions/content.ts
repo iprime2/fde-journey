@@ -27,9 +27,13 @@ export async function createContentItem(input: ContentDraftInput): Promise<Actio
   return refreshed(await guarded("Adding a content item", () => contentDb.createItem(input)));
 }
 
-/** content.manage. Edits a draft or published item (hidden ones are read-only). The kind and the roadmap task can't change. */
-export async function updateContentItem(id: string, input: ContentDraftInput): Promise<ActionResult<contentDb.SavedContent>> {
-  return refreshed(await guarded("Editing a content item", () => contentDb.updateItem(id, input)));
+/**
+ * content.manage. Edits a draft or published item (hidden ones are read-only). The kind and the roadmap task can't change.
+ * `loadedUpdatedAt`: the item's `updatedAt` as the form loaded it (or as the last save returned it). When given and the
+ * item has changed since, nothing is written and the answer is { code: "conflict" }. Omitted: the later save wins.
+ */
+export async function updateContentItem(id: string, input: ContentDraftInput, loadedUpdatedAt?: unknown): Promise<ActionResult<contentDb.SavedContent>> {
+  return refreshed(await guarded("Editing a content item", () => contentDb.updateItem(id, input, loadedUpdatedAt)));
 }
 
 /** content.manage. Publishes a draft ("by", "why" and, for resources, length required). `notified` is true on the first publish only. */

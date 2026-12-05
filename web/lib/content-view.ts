@@ -345,6 +345,8 @@ export const RESULT_TEXT = {
   changesSaved: "Changes saved. Everyone sees them now.",
   hidden: (title: string) => `“${title}” is hidden. Saved progress is kept.`,
   unhidden: (title: string) => `“${title}” is a draft again. Publish it when it's ready.`,
+  /** After "Load their version" (a stale tab, design spec 11.4, v0.10.2). */
+  reloaded: "Loaded their version. Your edits were discarded.",
 } as const;
 
 /** A banner text, plus the tracking-parts sentence when the save removed any. */

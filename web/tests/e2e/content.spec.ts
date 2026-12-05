@@ -14,6 +14,8 @@ import { expectNoSidewaysScroll, forProject, gotoReady, isPhone, pageHeading } f
 const NOT_FOUND = "This page doesn't exist.";
 /** The Content pages' description, instead of the admin privacy line (design spec 11.2, v0.9.1). */
 const CONTENT_LINE = "Papers, books and learning resources added in the app. Learners' own notes and links are never shown here.";
+/** The server's stale-tab message (lib/content-db.ts), shown above the buttons (design spec 11.4, v0.10.2). */
+const CONFLICT_TEXT = "Someone changed this item after you opened it, so your edits weren't saved. Copy anything you need, then load their version.";
 const PRIVACY_LINE = "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here.";
 
 /** The Publish dialog's body: the lead, then the notification on its own line (design spec 11.4, v0.9.1). */
@@ -69,6 +71,32 @@ async function publish(page: Page, title: string): Promise<string> {
   await expect(banner(page, `Published. Everyone can see “${title}” now, and it's in their notifications.`)).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/content\/x[a-z0-9-]+$/);
   return page.url().split("/").pop()!;
+}
+
+/**
+ * Type into a field of an existing draft, Save draft, then wait for the form to show the save has
+ * landed: "Save draft" is back (it reads "Saving…" meanwhile), enabled and not busy, and the field
+ * holds what was saved. The form takes a fresh item's values when one arrives, so typing before
+ * then could be overwritten.
+ */
+async function saveDraftWith(page: Page, name: string, value: string) {
+  await field(page, name).fill(value);
+  const save = page.getByRole("button", { name: "Save draft" });
+  await save.click();
+  await expect(save).toBeEnabled();
+  await expect(save).not.toHaveAttribute("aria-busy");
+  await expect(field(page, name)).toHaveValue(value);
+}
+
+/** On /admin/content/new: a book draft with everything publishing needs; returns its address. */
+async function bookDraft(page: Page, title: string, url: string): Promise<string> {
+  await gotoReady(page, "/admin/content/new");
+  await page.getByRole("radio", { name: "Book" }).check();
+  await fillDetails(page, { title, url, by: "Sam Example", why: "A made-up first reason." });
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page).toHaveURL(/\/admin\/content\/xb\d+$/);
+  await expect(banner(page, "Draft saved. Learners won't see it until you publish.")).toBeVisible();
+  return page.url();
 }
 
 /** The task's resource list button and its counts: done, total, core done, core total. */
@@ -283,9 +311,10 @@ test.describe("admin content (the owner)", () => {
   });
 
   test("a form left open in another tab: saving after the item was hidden there shows the error banner", async ({ page, context }, testInfo) => {
-    // The server refuses an edit to a row that changed state since the form was read. (An edit
-    // racing another save inside the same moment answers "That item changed meanwhile. Reload the
-    // page.", through the same banner; a test can't time that.)
+    // The server refuses an edit to a hidden row ("not-found") before its stale-tab check, so a
+    // hide in another tab shows the error banner, not the conflict line. (A guarded edit racing
+    // another save inside the same moment answers "conflict"; unit tests cover that, as a test here
+    // can't time it.)
     const tag = tagOf(testInfo);
     const title = `Example Raced Book (${tag})`;
     await gotoReady(page, "/admin/content/new");
@@ -313,6 +342,138 @@ test.describe("admin content (the owner)", () => {
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("button", { name: "Unhide" })).toBeVisible();
     await expect(field(page, "Why it's worth it")).toHaveValue("");
+  });
+
+  test("a stale tab: its save is refused with the conflict message, the typed text stays, and Load their version shows the saved item", async ({ page, context }, testInfo) => {
+    // Design spec 11.4 (v0.10.2), "Someone saved it in another tab". The form sends the item's
+    // updatedAt with every edit; page B's copy is older than page A's save.
+    const tag = tagOf(testInfo);
+    const WHY = "Why it's worth it";
+    const url = await bookDraft(page, `Example Stale Book (${tag})`, `https://example.com/m6a/${tag}/stale-book`);
+
+    // Page B opens the same item before page A saves again.
+    const other = await context.newPage();
+    await gotoReady(other, url);
+    await expect(field(other, WHY)).toHaveValue("A made-up first reason.");
+
+    // Page A saves twice in a row: its own second save must not count as stale. Each save has
+    // landed before the next step, and a refusal would show in the same update, so no message here
+    // means neither save was refused. (The reload below shows both were written.)
+    await saveDraftWith(page, WHY, "A made-up second reason from page A.");
+    await saveDraftWith(page, WHY, "A made-up reason from page A.");
+    await expect(page.getByText(CONFLICT_TEXT)).toHaveCount(0);
+    await expect(banner(page, "Draft saved. Learners won't see it until you publish.")).toBeVisible();
+
+    // Page B saves its own edit: refused, nothing saved, the typed text stays for copying.
+    await field(other, WHY).fill("A made-up reason from page B.");
+    const save = other.getByRole("button", { name: "Save draft" });
+    await save.click();
+    await expect(other.getByRole("alert").filter({ hasText: CONFLICT_TEXT })).toBeVisible();
+    await expect(field(other, WHY)).toHaveValue("A made-up reason from page B.");
+    const load = other.getByRole("button", { name: "Load their version" });
+    await expect(load).toBeVisible();
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(field(page, WHY)).toHaveValue("A made-up reason from page A.");
+
+    // Load their version: page A's text, the result banner, focus on the h1, and the message goes.
+    await load.click();
+    await expect(field(other, WHY)).toHaveValue("A made-up reason from page A.");
+    await expect(banner(other, "Loaded their version. Your edits were discarded.")).toBeVisible();
+    await expect(pageHeading(other)).toBeFocused();
+    await expect(other.getByText(CONFLICT_TEXT)).toHaveCount(0);
+    await expect(load).toHaveCount(0);
+
+    // Page B can save again now, without a conflict.
+    await field(other, WHY).fill("A made-up reason from page B, after loading.");
+    await save.click();
+    await expect(banner(other, "Draft saved. Learners won't see it until you publish.")).toBeVisible();
+    await expect(other.getByText(CONFLICT_TEXT)).toHaveCount(0);
+    await other.close();
+  });
+
+  test("a stale tab: Publish with unsaved edits is refused with the conflict message, focus back on Publish", async ({ page, context }, testInfo) => {
+    // Design spec 11.4 (v0.10.2): Publish on a draft with unsaved edits saves them first, so it is
+    // guarded too. The draft has everything publishing needs, so only the stale copy stops it.
+    const tag = tagOf(testInfo);
+    const WHY = "Why it's worth it";
+    const title = `Example Stale Publish Book (${tag})`;
+    const url = await bookDraft(page, title, `https://example.com/m6a/${tag}/stale-publish-book`);
+
+    const other = await context.newPage();
+    await gotoReady(other, url);
+    await expect(field(other, WHY)).toHaveValue("A made-up first reason.");
+    await saveDraftWith(page, WHY, "A made-up reason from page A.");
+
+    // Page B edits, presses Publish and confirms: the dialog closes, the message shows, focus is
+    // back on Publish, and page B's text stays.
+    await field(other, WHY).fill("A made-up reason from page B.");
+    const publishButton = other.getByRole("button", { name: "Publish", exact: true });
+    await publishButton.click();
+    const dialog = other.getByRole("dialog", { name: `Publish “${title}”?` });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Publish" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(other.getByRole("alert").filter({ hasText: CONFLICT_TEXT })).toBeVisible();
+    await expect(publishButton).toBeFocused();
+    await expect(field(other, WHY)).toHaveValue("A made-up reason from page B.");
+    await expect(other.getByRole("button", { name: "Load their version" })).toBeVisible();
+
+    // Nothing was saved or published: page A, reloaded, still has a draft with its own text.
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(field(page, WHY)).toHaveValue("A made-up reason from page A.");
+    await expect(page.getByRole("button", { name: "Publish", exact: true })).toBeVisible();
+    await other.close();
+  });
+
+  test("a stale tab: a refresh while the conflict message shows keeps the typed text, and the next save is refused again", async ({ page, context }, testInfo) => {
+    // Design spec 11.4 (v0.10.2): any refresh other than "Load their version" (here the midnight
+    // refresh) updates status and buttons but keeps the typed values, the message and the old copy's
+    // updatedAt, so the stale tab still can't overwrite the other tab's edit.
+    const tag = tagOf(testInfo);
+    const WHY = "Why it's worth it";
+    const title = `Example Stale Refresh Book (${tag})`;
+    const url = await bookDraft(page, title, `https://example.com/m6a/${tag}/stale-refresh-book`);
+
+    const other = await context.newPage();
+    await gotoReady(other, url);
+    await expect(field(other, WHY)).toHaveValue("A made-up first reason.");
+    await saveDraftWith(page, WHY, "A made-up reason from page A.");
+    await field(other, WHY).fill("A made-up reason from page B.");
+    await other.getByRole("button", { name: "Save draft" }).click();
+    await expect(other.getByRole("alert").filter({ hasText: CONFLICT_TEXT })).toBeVisible();
+
+    // Page A publishes (no unsaved edits, so not guarded). Then page B's day changes and the tab is
+    // shown again, which refreshes its data (components/MidnightRefresh.tsx).
+    await publish(page, title);
+    await other.clock.setFixedTime(Date.now() + 2 * 24 * 60 * 60 * 1000);
+    await other.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+    // The fresh item arrived (status and buttons are a published item's); page B's text and the
+    // message stay.
+    const saveChanges = other.getByRole("button", { name: "Save changes" });
+    await expect(saveChanges).toBeVisible();
+    await expect(other.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
+    await expect(field(other, WHY)).toHaveValue("A made-up reason from page B.");
+    await expect(other.getByRole("alert").filter({ hasText: CONFLICT_TEXT })).toBeVisible();
+
+    // Saving again is still refused: once Save changes is back from its save, page A's text is intact.
+    await expect(saveChanges).toBeEnabled();
+    await saveChanges.click();
+    await expect(saveChanges).toBeEnabled();
+    await expect(saveChanges).not.toHaveAttribute("aria-busy");
+    await expect(other.getByRole("alert").filter({ hasText: CONFLICT_TEXT })).toBeVisible();
+    await expect(banner(other, "Changes saved. Everyone sees them now.")).toHaveCount(0);
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(field(page, WHY)).toHaveValue("A made-up reason from page A.");
+
+    // Load their version still works and brings page A's text.
+    await other.getByRole("button", { name: "Load their version" }).click();
+    await expect(field(other, WHY)).toHaveValue("A made-up reason from page A.");
+    await expect(banner(other, "Loaded their version. Your edits were discarded.")).toBeVisible();
+    await other.close();
   });
 
   test("a malformed address is not found", async ({ page }) => {

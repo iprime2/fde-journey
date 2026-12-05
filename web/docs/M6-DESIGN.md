@@ -73,8 +73,9 @@ An admin can add a paper, a book or a learning resource from the app, and it app
 7. **Seven Admin tabs** wrapping onto three rows at 390 px is acceptable, because only the owner sees all seven.
 8. **"Live" for duplicate links** means a draft or published item. Hidden items are excluded.
 
-## Known limit (accepted for M6a)
-- **Stale tabs:** if two admins edit the same item in two tabs, the later save wins. The guard only catches saves that land at the same moment. To catch stale tabs, the form would send the `updatedAt` it loaded and `updateContentItem` would compare it. That's a small follow-up, worth doing once there's more than one content admin.
+## Stale tabs (was a known limit in M6a; guarded since 2026-12-05)
+- **Stale tabs:** the form sends the `updatedAt` it loaded (or that its last save returned) as `updateContentItem`'s third argument; if the item changed since, at millisecond grain, nothing is written and the answer is `{ code: "conflict" }`, also for an edit with no changes and for a save that lands between the read and the write. Without that argument the later save still wins, as before.
+- **Accepted edge cases:** a hide between the read and the write answers the hidden not-found, not conflict. If a save is written but its answer is lost on the way back, the retry answers conflict (the tab's own save is the newer one); nothing is lost, and "Load their version" shows it. Two saves in the same millisecond aren't told apart, which can't happen with people saving by hand. Publish, Hide and Unhide aren't guarded.
 
 ## M6b: browser push notifications (plan, 2026-12-05)
 The owner asked to start M6b push. Learner suggestions stay out of this milestone.
