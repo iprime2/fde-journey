@@ -407,7 +407,7 @@ export async function publishItem(id: unknown): Promise<ActionResult<{ item: Adm
   const notified = Number(row.notified) > 0;
   // M6b: the first publish (the one that wrote the notification) also goes to every subscribed
   // browser, after the response, with the in-app notice's text and link. Never throws.
-  if (notified) schedulePushToAll({ title: PUSH_TITLE, body: `${prefix}${row.title}`, url: contentItemHref({ id: row.id, kind: row.kind }) });
+  if (notified) schedulePushToAll({ title: PUSH_TITLE, body: `${prefix}${row.title}`, url: contentItemHref({ id: row.id, kind: row.kind }), tag: `item-${row.id}` });
   const item = await readAdminItem(db, row.id);
   if (!item) return fail({ code: "not-found", message: NOT_THERE });
   return ok({ item, notified });

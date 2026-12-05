@@ -15,15 +15,16 @@ export const LABEL_MAX = 60;
 const USER_AGENT_MAX = 512;
 
 /**
- * The push services browsers use, by host name. A host matches if it is one of these, or ends with
- * "." and one of the suffixes.
+ * The push services browsers use (lead decision 7, M6-DESIGN.md): a host matches if it is exactly
+ * one of PUSH_HOSTS, or ends with "." and one of PUSH_HOST_SUFFIXES. Nothing else, so a made-up
+ * endpoint can never make the server send a request to another host (an internal one, say).
  * - Chrome, Edge on Android, Opera, Samsung Internet and other Chromium browsers: Firebase Cloud Messaging.
  * - Firefox: Mozilla's push service.
  * - Safari (macOS 13+, iOS and iPadOS 16.4+ from the Home Screen): Apple's push service.
  * - Edge on Windows: Windows Push Notification Services.
  */
-const PUSH_HOSTS: readonly string[] = ["fcm.googleapis.com", "updates.push.services.mozilla.com"];
-const PUSH_HOST_SUFFIXES: readonly string[] = ["push.services.mozilla.com", "push.apple.com", "notify.windows.com"];
+export const PUSH_HOSTS: readonly string[] = ["fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com"];
+export const PUSH_HOST_SUFFIXES: readonly string[] = ["notify.windows.com", "push.apple.com"];
 
 export function isKnownPushHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
@@ -115,16 +116,34 @@ const SYSTEMS: readonly [RegExp, string][] = [
   [/\bLinux\b/, "Linux"],
 ];
 
+/** What the card tells the server about the browser, besides its user agent (design spec 11.13). */
+export interface DeviceFlags {
+  /** Opened from the Home Screen (navigator.standalone, or display-mode: standalone). */
+  standalone?: unknown;
+  /** An iPad that reports itself as a Mac ("Macintosh" with more than one touch point). */
+  isIpad?: unknown;
+}
+
+/** The flags the browser sent alongside the subscription; anything but `true` counts as false. */
+export function deviceFlags(input: unknown): { standalone: boolean; isIpad: boolean } {
+  const flags = typeof input === "object" && input !== null ? (input as DeviceFlags) : {};
+  return { standalone: flags.standalone === true, isIpad: flags.isIpad === true };
+}
+
 /**
- * A short device label from the browser's user agent, for the Settings list: "Chrome on Mac",
- * "Safari on iPhone", "Firefox" (system unknown), "Browser on Windows", or "Unknown device".
- * iPadOS Safari presents itself as a Mac, so it shows as "Safari on Mac". Never longer than
- * LABEL_MAX, never empty.
+ * A short device name for the Settings list, from the browser's user agent and the card's two
+ * flags (design spec 11.13): "{browser} on {system}" ("Chrome on Mac", "Safari on iPhone"), "A
+ * browser on Windows" for an unknown browser, just the browser when the system is unknown, "A
+ * browser" when neither is known, and "Home Screen app on iPhone" or "… on iPad" for the iOS Home
+ * Screen app. An iPad that reports a Mac (isIpad) counts as an iPad. Only this name is stored,
+ * never the user agent. Never longer than LABEL_MAX, never empty.
  */
-export function deviceLabel(userAgent: string | null | undefined): string {
+export function deviceLabel(userAgent: string | null | undefined, flags: { standalone?: boolean; isIpad?: boolean } = {}): string {
   const ua = typeof userAgent === "string" ? userAgent.slice(0, USER_AGENT_MAX) : "";
   const browser = BROWSERS.find(([pattern]) => pattern.test(ua))?.[1] ?? null;
-  const system = SYSTEMS.find(([pattern]) => pattern.test(ua))?.[1] ?? null;
-  const label = browser && system ? `${browser} on ${system}` : browser ? browser : system ? `Browser on ${system}` : "Unknown device";
+  let system = SYSTEMS.find(([pattern]) => pattern.test(ua))?.[1] ?? null;
+  if (flags.isIpad === true && (system === "Mac" || system === null)) system = "iPad";
+  const ios = system === "iPhone" || system === "iPad";
+  const label = ios && flags.standalone === true ? `Home Screen app on ${system}` : system ? `${browser ?? "A browser"} on ${system}` : (browser ?? "A browser");
   return label.slice(0, LABEL_MAX);
 }

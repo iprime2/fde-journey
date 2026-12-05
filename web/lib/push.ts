@@ -19,27 +19,33 @@ import type { RequestOptions } from "web-push";
 import { type Db, getDb } from "@/db/client";
 import { ownerGithubId } from "./owner";
 import { type PushDeviceRow, type PushTarget, deleteDevice, listDevices, markDelivered } from "./push-db";
+import { parseEndpoint } from "./push-subscription";
 import { describeError, withSafeErrors } from "./safe-log";
 import { requireUser } from "./session";
 import { signupMode } from "./signup-mode";
 
 type Env = Record<string, string | undefined>;
 
-/** What the service worker (public/sw.js) shows: the app's name, one line, and where a tap goes. */
+/**
+ * What the service worker (public/sw.js) shows (design spec 11.13, "The notification"): the app's
+ * name, one line, where a tap goes, and a tag so a repeat replaces the earlier notice.
+ */
 export interface PushPayload {
   title: "FDE Journey";
   /** "New reading: {title}", the same text as the in-app notice. At most PUSH_BODY_MAX characters. */
   body: string;
   /** A path in the app ("/reading#item-xp3"), the same link as the in-app notice. */
   url: string;
+  /** "item-xp3" for a new item, "test" for the test notice. */
+  tag: string;
 }
 
 export const PUSH_TITLE = "FDE Journey" as const;
 export const PUSH_BODY_MAX = 500;
 /** Requests to push services at once. */
 export const PUSH_CONCURRENCY = 5;
-/** A new item's notice: kept for an offline device for 6 hours. After that the in-app bell has it. */
-export const PUBLISH_TTL_SECONDS = 6 * 60 * 60;
+/** A new item's notice: kept for an offline device for 3 days (lead decision 8). The in-app list keeps it anyway. */
+export const PUBLISH_TTL_SECONDS = 3 * 24 * 60 * 60;
 /** A test notice is only useful right away. */
 export const TEST_TTL_SECONDS = 5 * 60;
 /** Each push service request gives up after this long. */
@@ -100,12 +106,12 @@ export interface SendSummary {
   /** Accepted by the push service. */
   sent: number;
   /** Gone (404 or 410): the subscription was deleted. */
-  removed: number;
-  /** Any other failure. Logged as names and codes; the subscription is kept. */
+  gone: number;
+  /** Any other failure, or an endpoint not on a known push service (not sent). Logged as names and codes; the subscription is kept. */
   failed: number;
 }
 
-const NOTHING_SENT: SendSummary = { sent: 0, removed: 0, failed: 0 };
+const NOTHING_SENT: SendSummary = { sent: 0, gone: 0, failed: 0 };
 
 /** `web-push`, loaded when first needed (a CommonJS module: its exports may sit on `default`). */
 async function loadWebPush(): Promise<typeof import("web-push")> {
@@ -125,9 +131,9 @@ function describeSendError(error: unknown): string {
   return status === null ? describeError(error) : `${describeError(error)}, status ${status}`;
 }
 
-/** The payload as sent: fixed title, body capped, path kept. */
+/** The payload as sent: fixed title, body capped, path and tag kept. */
 function payloadText(payload: PushPayload): string {
-  return JSON.stringify({ title: PUSH_TITLE, body: payload.body.slice(0, PUSH_BODY_MAX), url: payload.url });
+  return JSON.stringify({ title: PUSH_TITLE, body: payload.body.slice(0, PUSH_BODY_MAX), url: payload.url, tag: payload.tag });
 }
 
 /**
@@ -151,6 +157,13 @@ async function deliver(db: Db, targets: readonly PushTarget[], payload: PushPayl
     while (next < targets.length) {
       const target = targets[next];
       next += 1;
+      // Checked again before every request (it was checked on save): the server only ever sends
+      // to the known push services, whatever is in the table.
+      if (parseEndpoint(target.endpoint) === null) {
+        summary.failed += 1;
+        console.error("Push: skipped a subscription that isn't on a known push service");
+        continue;
+      }
       try {
         await webPush.sendNotification({ endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } }, body, options);
         summary.sent += 1;
@@ -160,7 +173,7 @@ async function deliver(db: Db, targets: readonly PushTarget[], payload: PushPayl
       } catch (error) {
         const status = statusOf(error);
         if (status === 404 || status === 410) {
-          summary.removed += 1;
+          summary.gone += 1;
           await deleteDevice(target.userId, db, target.id).catch((dbError: unknown) => {
             console.error(`Push: removing an expired subscription failed (${describeError(dbError)})`);
           });
@@ -185,7 +198,8 @@ interface TargetRow {
 
 /**
  * Every subscription that should get a new item's notice: those of active users (not suspended or
- * waitlisted), and in owner-only sign-up mode only the owner's (nobody else can use the app then).
+ * waitlisted; the publishing admin included), and in owner-only sign-up mode only the owner's
+ * (nobody else can use the app then).
  * The one query on push_subscription without a user filter: a publish goes to everyone. It is
  * listed, word for word, as a reviewed statement in tests/unit/isolation-guard.test.ts.
  */
@@ -217,7 +231,7 @@ export async function sendToAll(payload: PushPayload): Promise<SendSummary> {
 }
 
 /** The test notice ("Send a test" in Settings). */
-export const TEST_PAYLOAD: PushPayload = { title: PUSH_TITLE, body: "Test notice: notifications work on this device.", url: "/settings" };
+export const TEST_PAYLOAD: PushPayload = { title: PUSH_TITLE, body: "Test notification: notifications work on this device.", url: "/settings", tag: "test" };
 
 /**
  * Sends the test notice to `targets`: one user's own devices, as takeTestPush (lib/push-db.ts)
@@ -266,7 +280,7 @@ export interface PushState {
   available: boolean;
   /** The VAPID public key for PushManager.subscribe({ applicationServerKey }); null when unavailable. */
   publicKey: string | null;
-  /** The user's devices with notifications on, oldest first. */
+  /** The user's devices with notifications on, newest first. */
   devices: PushDevice[];
 }
 
