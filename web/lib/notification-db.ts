@@ -8,7 +8,7 @@
 // Notifications themselves are the same for everyone (one per published item, M6-DESIGN), so the
 // list isn't per-user; what is per-user is when this user last opened it, and so what is unread.
 import "server-only";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { userNotificationState } from "@/db/schema";
 import { type ContentKind, NOTIFICATIONS_LIMIT } from "./content-types";
@@ -85,13 +85,33 @@ export async function readNotifications(userId: string, db: Db): Promise<Notific
   return { items, unread: items.filter((n) => n.unread).length };
 }
 
-/** Marks everything up to `upTo` as seen. The time only ever moves forward. */
-export async function setNotificationsSeen(userId: string, db: Db, upTo: Date): Promise<Date> {
+/**
+ * Marks everything up to `upTo` as seen (now when null), capped at the database's own clock
+ * (`least(upTo, now())`), so a time from the future or a fast app server can't run ahead. The time
+ * only ever moves forward: an earlier one changes nothing. `moved` says whether it changed, so the
+ * caller only refreshes the pages when something did.
+ */
+export async function setNotificationsSeen(userId: string, db: Db, upTo: Date | null): Promise<{ seenAt: Date; moved: boolean }> {
   checkUserId(userId);
+  const wanted = upTo ? upTo.toISOString() : null;
   const [row] = await db
     .insert(userNotificationState)
-    .values({ userId, seenAt: upTo })
-    .onConflictDoUpdate({ target: userNotificationState.userId, set: { seenAt: sql`greatest(${userNotificationState.seenAt}, excluded."seen_at")` } })
+    .values({ userId, seenAt: sql`least(coalesce(${wanted}::timestamptz, now()), now())` })
+    .onConflictDoUpdate({
+      target: userNotificationState.userId,
+      set: { seenAt: sql`excluded."seen_at"` },
+      setWhere: sql`${userNotificationState.seenAt} < excluded."seen_at"`,
+    })
     .returning({ seenAt: userNotificationState.seenAt });
-  return row?.seenAt ?? upTo;
+  if (row) return { seenAt: row.seenAt, moved: true };
+  const current = await readSeenAt(userId, db);
+  if (!current) throw new Error("The seen time could not be read back.");
+  return { seenAt: current, moved: false };
+}
+
+/** When the user last opened the notifications list, or null if they never have. */
+export async function readSeenAt(userId: string, db: Db): Promise<Date | null> {
+  checkUserId(userId);
+  const [row] = await db.select({ seenAt: userNotificationState.seenAt }).from(userNotificationState).where(eq(userNotificationState.userId, userId)).limit(1);
+  return row?.seenAt ?? null;
 }

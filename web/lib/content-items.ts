@@ -387,11 +387,18 @@ export function changedFields(before: ContentDraft, after: ContentDraft): (keyof
  * for resources. The first missing one, in form order, or null when the item can be published.
  */
 export function publishProblem(d: Pick<ContentDraft, "kind" | "by" | "why" | "length">): { field: ContentField; message: string } | null {
-  if (d.by.trim() === "") return { field: "by", message: d.kind === "book" ? "Add the author or publisher before publishing." : "Add who it's by before publishing." };
-  if (d.kind === "resource" && d.length.trim() === "") return { field: "length", message: "Add the length before publishing (for example “20 min”)." };
-  if (d.why.trim() === "") return { field: "why", message: "Add why it's worth it before publishing." };
+  if (d.by.trim() === "") return { field: "by", message: PUBLISH_BY_MESSAGES[d.kind] };
+  if (d.kind === "resource" && d.length.trim() === "") return { field: "length", message: "Add the length, such as 25 min." };
+  if (d.why.trim() === "") return { field: "why", message: "Add a sentence on why it's worth it." };
   return null;
 }
+
+/** "By" left empty on Publish, by kind (design spec 11.4, validation messages). */
+const PUBLISH_BY_MESSAGES: Record<ContentKind, string> = {
+  paper: "Add the authors and year.",
+  book: "Add the author or publisher.",
+  resource: "Add who made it.",
+};
 
 // =====================================================================================
 // Rows and the shapes the pages use
@@ -488,11 +495,31 @@ export interface AddedResource extends Resource, AddedFields {
 /** How long an item counts as new after its first publish (the "New" chip, design spec 11). */
 export const NEW_FOR_DAYS = 14;
 
-/** True for an item first published less than NEW_FOR_DAYS days before `nowMs`. */
-export const isNewItem = (publishedAt: string | null | undefined, nowMs: number) => {
-  const at = publishedAt ? Date.parse(publishedAt) : Number.NaN;
-  return Number.isFinite(at) && at <= nowMs && nowMs - at < NEW_FOR_DAYS * 86_400_000;
-};
+/**
+ * A published admin item in the Claude export (`addedItems`): public fields only, never who added
+ * it, its status or its dates. `taskId` for resources, `week` for papers.
+ */
+export interface AddedItemExport {
+  id: string;
+  kind: ContentKind;
+  title: string;
+  url: string;
+  by: string;
+  core: boolean;
+  taskId?: string;
+  week?: string;
+}
+
+export const exportedItem = (item: ContentItem): AddedItemExport => ({
+  id: item.id,
+  kind: item.kind,
+  title: item.title,
+  url: item.url,
+  by: item.by,
+  core: item.core,
+  ...(item.kind === "resource" && item.taskId ? { taskId: item.taskId } : {}),
+  ...(item.kind === "paper" && item.week ? { week: item.week } : {}),
+});
 
 const added = (item: ContentItem): AddedFields => ({ id: item.id, publishedAt: item.publishedAt ?? "" });
 export const toPaper = (item: ContentItem): AddedPaper => ({ ...added(item), week: item.week ?? "", core: item.core, title: item.title, url: item.url, by: item.by, why: item.why });

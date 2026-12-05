@@ -63,11 +63,6 @@ export async function isPublishedItem(db: Db, id: string): Promise<boolean> {
   return result.rows.length > 0;
 }
 
-/** The published ids (exports and Insights). */
-export async function readPublishedIds(db: Db): Promise<Set<string>> {
-  return new Set((await readPublishedItems(db)).map((i) => i.id));
-}
-
 /**
  * The published admin items, grouped for the pages (lib/content-items.ts, PublishedContent).
  * Redirects as requireUser() does. Request-time data: call it inside a <Suspense> boundary.

@@ -9,29 +9,24 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db/client";
 import { type ActionResult, invalid, ok } from "@/lib/action-result";
 import { setNotificationsSeen } from "@/lib/notification-db";
-import { type NotificationsView, notificationsFor, seenTime } from "@/lib/notifications";
+import { parseUpTo } from "@/lib/notifications";
 import { requireUser } from "@/lib/session";
 import { guarded } from "./guard";
 
 /**
  * Opening the list: everything up to `upTo` (the newest notice shown, ISO timestamp; now when left
- * out, never later than now) counts as seen. The seen time only ever moves forward, so an older
- * `upTo` changes nothing. Returns the seen time now stored.
+ * out) counts as seen, capped at the database's clock. The seen time only ever moves forward, so an
+ * older `upTo` changes nothing. Returns the seen time now stored, and whether it `moved`; the pages
+ * (the badge is in the layout) are refreshed only when it did.
  */
-export async function markNotificationsSeen(upTo?: string): Promise<ActionResult<{ seenAt: string }>> {
+export async function markNotificationsSeen(upTo?: string): Promise<ActionResult<{ seenAt: string; moved: boolean }>> {
   const result = await guarded("Marking notifications seen", async () => {
     const me = await requireUser({ onSignedOut: "throw" });
-    const at = seenTime(upTo, Date.now());
-    if (!at) return invalid("That time can't be saved.", "upTo");
-    const stored = await setNotificationsSeen(me.userId, await getDb(), at);
-    return ok({ seenAt: stored.toISOString() });
+    const parsed = parseUpTo(upTo);
+    if (!parsed.ok) return invalid("That time can't be saved.", "upTo");
+    const { seenAt, moved } = await setNotificationsSeen(me.userId, await getDb(), parsed.at);
+    return ok({ seenAt: seenAt.toISOString(), moved });
   });
-  // The bell's count is in the layout.
-  if (result.ok) revalidatePath("/", "layout");
+  if (result.ok && result.value.moved) revalidatePath("/", "layout");
   return result;
-}
-
-/** The list again, for a client component that refreshes it (same as getNotifications()). */
-export async function loadNotifications(): Promise<ActionResult<NotificationsView>> {
-  return guarded("Reading notifications", async () => ok(await notificationsFor((await requireUser({ onSignedOut: "throw" })).userId)));
 }

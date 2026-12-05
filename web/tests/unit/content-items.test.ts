@@ -12,6 +12,7 @@ import {
   EMPTY_PUBLISHED,
   NEW_FOR_DAYS,
   changedFields,
+  exportedItem,
   cleanUrl,
   codeLinks,
   contentIdPrefix,
@@ -19,7 +20,6 @@ import {
   findDuplicates,
   groupPublished,
   isMondayIso,
-  isNewItem,
   itemDraft,
   itemLocation,
   linkKey,
@@ -197,11 +197,13 @@ describe("validateDraft", () => {
 });
 
 describe("publishProblem: what publishing needs beyond a draft", () => {
-  it("needs by and why, and the length for resources", () => {
+  it("needs by and why, and the length for resources, in the design spec's words (11.4)", () => {
     expect(publishProblem({ kind: "paper", by: "Someone", why: "Because.", length: "" })).toBeNull();
-    expect(publishProblem({ kind: "paper", by: " ", why: "Because.", length: "" })).toMatchObject({ field: "by" });
-    expect(publishProblem({ kind: "book", by: "Someone", why: "", length: "" })).toMatchObject({ field: "why" });
-    expect(publishProblem({ kind: "resource", by: "Someone", why: "Because.", length: "" })).toMatchObject({ field: "length" });
+    expect(publishProblem({ kind: "paper", by: " ", why: "Because.", length: "" })).toEqual({ field: "by", message: "Add the authors and year." });
+    expect(publishProblem({ kind: "book", by: "", why: "Because.", length: "" })).toEqual({ field: "by", message: "Add the author or publisher." });
+    expect(publishProblem({ kind: "resource", by: "", why: "Because.", length: "5 min" })).toEqual({ field: "by", message: "Add who made it." });
+    expect(publishProblem({ kind: "book", by: "Someone", why: "", length: "" })).toEqual({ field: "why", message: "Add a sentence on why it's worth it." });
+    expect(publishProblem({ kind: "resource", by: "Someone", why: "Because.", length: "" })).toEqual({ field: "length", message: "Add the length, such as 25 min." });
     expect(publishProblem({ kind: "resource", by: "Someone", why: "Because.", length: "5 min" })).toBeNull();
   });
 });
@@ -276,13 +278,15 @@ describe("what the pages get", () => {
     expect(groupPublished([])).toEqual(EMPTY_PUBLISHED);
   });
 
-  it("marks items as new for 14 days after the first publish", () => {
-    const now = Date.parse("2026-12-15T00:00:00Z");
+  it("keeps items new for 14 days (the front end's isNewOnDay counts them)", () => {
     expect(NEW_FOR_DAYS).toBe(14);
-    expect(isNewItem("2026-12-02T00:00:01Z", now)).toBe(true);
-    expect(isNewItem("2026-12-01T00:00:00Z", now)).toBe(false);
-    expect(isNewItem("2026-12-16T00:00:00Z", now)).toBe(false);
-    expect(isNewItem(null, now)).toBe(false);
+  });
+
+  it("gives the Claude export public fields only, with the task or week where they belong", () => {
+    const resource = item({ id: "xr1-1-1", kind: "resource", week: null, taskId: "l1-1", resourceType: "video", level: "beginner", length: "5 min", core: true, createdBy: "someone" });
+    expect(exportedItem(resource)).toEqual({ id: "xr1-1-1", kind: "resource", title: "A made-up paper", url: "https://example.com/paper", by: "Example Author", core: true, taskId: "l1-1" });
+    expect(exportedItem(item({}))).toEqual({ id: "xp1", kind: "paper", title: "A made-up paper", url: "https://example.com/paper", by: "Example Author", core: false, week: "2026-12-07" });
+    expect(exportedItem(item({ id: "xb1", kind: "book", week: null }))).not.toHaveProperty("week");
   });
 
   it("words notifications and links them to the item's row", () => {

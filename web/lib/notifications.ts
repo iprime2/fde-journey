@@ -54,13 +54,13 @@ export async function notificationsFor(userId: string): Promise<NotificationsVie
 export const getNotifications = cache(async (): Promise<NotificationsView> => notificationsFor((await requireUser()).userId));
 
 /**
- * The time to mark as seen: `upTo` (the newest notice the list showed, ISO) if it is a valid time,
- * never later than now; now when it is left out. Null for anything else.
+ * The `upTo` a client sent (the newest notice the list showed, an ISO time): `at` null means now
+ * (left out). The database caps it at its own clock (lib/notification-db.ts). Not ok for anything
+ * that isn't a time.
  */
-export function seenTime(upTo: unknown, nowMs: number): Date | null {
-  if (upTo === undefined || upTo === null) return new Date(nowMs);
-  if (typeof upTo !== "string" || upTo.length > 40) return null;
+export function parseUpTo(upTo: unknown): { ok: true; at: Date | null } | { ok: false } {
+  if (upTo === undefined || upTo === null) return { ok: true, at: null };
+  if (typeof upTo !== "string" || upTo.length > 40) return { ok: false };
   const ms = Date.parse(upTo);
-  if (!Number.isFinite(ms)) return null;
-  return new Date(Math.min(ms, nowMs));
+  return Number.isFinite(ms) ? { ok: true, at: new Date(ms) } : { ok: false };
 }

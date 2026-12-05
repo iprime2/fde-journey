@@ -305,6 +305,44 @@ describe("editing", () => {
     expect(await contentDb.updateItem("xp9", PAPER)).toMatchObject({ ok: false, error: { code: "not-found" } });
   });
 
+  /**
+   * Runs `between` once, right after updateItem has read the item and before it writes (its second
+   * database call), as another admin's request landing in between would.
+   */
+  function interleave(between: string) {
+    const real = db.execute.bind(db);
+    let calls = 0;
+    vi.spyOn(db, "execute").mockImplementation((async (query: Parameters<typeof db.execute>[0]) => {
+      calls += 1;
+      if (calls === 2) await real(sql.raw(between));
+      return real(query);
+    }) as typeof db.execute);
+  }
+
+  it("refuses an edit when the item was published between reading and writing, writing nothing", async () => {
+    await contentDb.createItem({ ...PAPER, why: "" });
+    interleave(`update "content_item" set "status" = 'published', "published_at" = now(), "why" = 'Filled in by someone else.', "updated_at" = now() where "id" = 'xp1'`);
+    // Valid as a draft edit (an empty why is fine for drafts), but the item is published now.
+    const result = await contentDb.updateItem("xp1", { ...PAPER, why: "", title: "Draft-only made-up edit" });
+    vi.restoreAllMocks();
+    expect(result).toEqual({ ok: false, error: { code: "not-found", message: "That item changed meanwhile. Reload the page." } });
+    expect((await items())[0]).toMatchObject({ status: "published", title: "A made-up paper", why: "Filled in by someone else." });
+    expect((await audit()).map((r) => r.action)).toEqual(["content_added"]);
+  });
+
+  it("refuses an edit when another admin saved the item in between, keeping their change", async () => {
+    await contentDb.createItem(PAPER);
+    interleave(`update "content_item" set "title" = 'The other admin''s made-up title', "updated_at" = "updated_at" + interval '1 second' where "id" = 'xp1'`);
+    const result = await contentDb.updateItem("xp1", { ...PAPER, by: "My made-up author" });
+    vi.restoreAllMocks();
+    expect(result).toMatchObject({ ok: false, error: { code: "not-found", message: "That item changed meanwhile. Reload the page." } });
+    expect((await items())[0]).toMatchObject({ title: "The other admin's made-up title", by: "Example Author, 2026" });
+    expect((await audit()).map((r) => r.action)).toEqual(["content_added"]);
+    // Reloaded, the same edit goes through, and the audit lists only what this edit changed.
+    expect(await contentDb.updateItem("xp1", { ...PAPER, title: "The other admin's made-up title", by: "My made-up author" })).toMatchObject({ ok: true });
+    expect((await audit()).at(-1)?.details).toMatchObject({ fields: ["by"] });
+  });
+
   it("leaves hidden items read-only, and keeps a published item publishable", async () => {
     await contentDb.createItem(PAPER);
     await contentDb.publishItem("xp1");

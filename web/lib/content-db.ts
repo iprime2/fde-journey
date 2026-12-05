@@ -327,13 +327,18 @@ export async function updateItem(id: unknown, input: ContentDraftInput): Promise
     return ok({ item: current, duplicates: await duplicatesOf(db, current.url, current.id), removedParams: check.removedParams });
   }
   const v = draftValues(d);
+  // Only the row as it was read: same status, and not saved by anyone since. Otherwise (a publish,
+  // a hide or another admin's edit in between) nothing is written, so the publish-time rule and the
+  // list of changed fields, both worked out from that read, can never apply to a different row.
+  // `updatedAt` came back to the millisecond; Postgres keeps microseconds, so compare at that grain.
   const [row] = await run<ContentRow>(
     db,
     sql`
     with upd as (
       update "content_item" set "week" = ${v.week}, "title" = ${v.title}, "url" = ${v.url}, "by_line" = ${v.by}, "resource_type" = ${v.resourceType},
         "length" = ${v.length}, "level" = ${v.level}, "core" = ${v.core}, "why" = ${v.why}, "updated_at" = now()
-      where "id" = ${id} and "kind" = ${v.kind} and "status" <> 'hidden'
+      where "id" = ${id} and "kind" = ${v.kind} and "status" = ${current.status}
+        and date_trunc('milliseconds', "updated_at") = ${current.updatedAt}::timestamptz
       returning ${contentColumns()}
     ), aud as (
       insert into "admin_audit" ("actor_user_id", "action", "target_user_id", "details")
@@ -341,7 +346,7 @@ export async function updateItem(id: unknown, input: ContentDraftInput): Promise
     )
     select * from upd`,
   );
-  if (!row) return stateProblem(db, id, { hidden: HIDDEN_READ_ONLY });
+  if (!row) return stateProblem(db, id, {});
   return saved(db, row, check.removedParams);
 }
 

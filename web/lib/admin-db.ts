@@ -70,6 +70,9 @@ const SECTION_OF_ITEM = sql.raw(`case
   when item_id ~ '^k[0-9]' then 'career'
 end`);
 
+/** Code items, or admin-added items (M6a, `x…`) while published: drafts and hidden ones count nowhere. */
+const PUBLISHED_OR_CODE = sql.raw(`("item_id" !~ '^x' or "item_id" in (select "id" from "content_item" where "status" = 'published'))`);
+
 // ---- People as the admin pages show them (never an email address)
 
 export interface AdminPerson {
@@ -127,7 +130,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
         sql`select
           (select count(*)::int from "user" where "status" = 'active' and "last_active_at" >= now() - interval '7 days') as active7,
           (select count(*)::int from "user" where "status" = 'active' and "last_active_at" >= now() - interval '30 days') as active30,
-          (select count(*)::int from "progress" where "done" and "done_at" >= ${WEEK_START_IST}) as done_this_week`,
+          (select count(*)::int from "progress" where "done" and "done_at" >= ${WEEK_START_IST} and ${PUBLISHED_OR_CODE}) as done_this_week`,
       ),
       run<{ week_of: string; n: number | string }>(
         db,
@@ -213,7 +216,7 @@ export async function listAdminUsers({ q = "", filter = "all", offset = 0 }: { q
             // Admin-added items count only while published (drafts and hidden ones count nowhere).
             sql`select "user_id", ${SECTION_OF_ITEM} as section, count(*)::int as n
               from "progress" where "done" and "user_id" = any(string_to_array(${page.map((p) => p.id).join(",")}, ','))
-                and ("item_id" !~ '^x' or "item_id" in (select "id" from "content_item" where "status" = 'published'))
+                and ${PUBLISHED_OR_CODE}
               group by 1, 2`,
           );
     const done = tallyDone(doneRows);

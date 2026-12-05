@@ -19,8 +19,9 @@ vi.mock("next/navigation", async (importOriginal) => ({
   },
 }));
 
-import { and, eq } from "drizzle-orm";
-import { loadNotifications, markNotificationsSeen } from "@/app/actions/notifications";
+import { and, eq, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { markNotificationsSeen } from "@/app/actions/notifications";
 import { saveLink, saveNote, toggleDone } from "@/app/actions/progress";
 import { trackerContent } from "@/content/tracker-data";
 import type { TrackerContent } from "@/content/types";
@@ -32,7 +33,7 @@ import * as contentDb from "@/lib/content-db";
 import type { ContentDraftInput } from "@/lib/content-items";
 import { taskTitle } from "@/lib/content-items";
 import { getInsights, getProgress } from "@/lib/data";
-import { getNotifications, seenTime } from "@/lib/notifications";
+import { getNotifications, parseUpTo } from "@/lib/notifications";
 import { readNotifications, setNotificationsSeen } from "@/lib/notification-db";
 import { buildClaudeExport, buildMyData } from "@/lib/settings";
 import { navCounts } from "@/lib/summary";
@@ -249,6 +250,10 @@ describe("Insights and the admin done counts", () => {
     expect(after.weekly.at(-1)!.byKind).toMatchObject({ resources: 1, reading: 0 });
 
     as("owner");
+    // The overview's "done this week" (all users) ignores the tick on the hidden item too: A's
+    // resource only. Ticks on a draft (written straight to the table) count nowhere either.
+    await db.execute(sql`insert into "progress" ("user_id", "item_id", "done", "done_at") values ('b', 'xp2', true, now())`);
+    expect((await adminDb.getAdminOverview()).doneThisWeek).toBe(1);
     const users = await adminDb.listAdminUsers({ q: "a" });
     expect(users.rows.find((r) => r.id === "a")?.done).toMatchObject({ resources: 1, reading: 0, total: 1 });
   });
@@ -266,15 +271,40 @@ describe("exports", () => {
     await saveNote("xr1-1-1", "Made-up resource note.");
     await hide("xr1-1-1");
     const claude = await buildClaudeExport(db, "a", false);
-    expect(Object.keys(claude).sort()).toEqual(["exportedAt", "format", "progress", "sections", "version"]);
+    expect(Object.keys(claude).sort()).toEqual(["addedItems", "exportedAt", "format", "progress", "sections", "version"]);
+    expect(claude).toMatchObject({ format: "fde-journey-export", version: 1 });
     expect(claude.progress.map((p) => p.itemId)).toEqual(["xb1", "xp1"]);
     expect(claude.progress[1]).toEqual({ itemId: "xp1", done: true, note: "", link: "", doneAt: expect.any(String), updatedAt: expect.any(String) });
     const mine = await buildMyData(db, "a", false);
-    expect(Object.keys(mine).sort()).toEqual(["events", "exportedAt", "format", "profile", "progress", "settings", "version"]);
+    expect(Object.keys(mine).sort()).toEqual(["events", "exportedAt", "format", "notifications", "profile", "progress", "settings", "version"]);
+    expect(mine.notifications).toEqual({ seenAt: null });
     // Download my data is everything the user saved, including the note on the item hidden since.
     expect(mine.progress.map((p) => p.itemId)).toEqual(["xb1", "xp1", "xr1-1-1"]);
     // B's exports have none of A's rows.
     expect((await buildClaudeExport(db, "b", false)).progress).toEqual([]);
+  });
+
+  it("list every published item's public fields in the Claude export, never drafts or hidden ones", async () => {
+    as("b");
+    const { addedItems } = await buildClaudeExport(db, "b", false);
+    // Published: xp1, xb1 and xr1-1-1. Draft xp2 and hidden xb2 never appear.
+    expect(addedItems).toEqual([
+      { id: "xp1", kind: "paper", title: "A made-up paper", url: "https://example.com/p1", by: "Example Author", core: true, week: "2026-12-07" },
+      { id: "xb1", kind: "book", title: "A made-up book", url: "https://example.com/b1", by: "Example Press", core: false },
+      { id: "xr1-1-1", kind: "resource", title: "A made-up video", url: "https://example.com/r1", by: "Example Channel", core: true, taskId: "l1-1" },
+    ]);
+    const text = JSON.stringify(addedItems);
+    for (const hidden of ["xp2", "xb2", "made-up draft", "hidden book", "owner", "status", "published", "created"]) expect(text).not.toContain(hidden);
+    await hide("xp1");
+    expect((await buildClaudeExport(db, "b", false)).addedItems.map((i) => i.id)).toEqual(["xb1", "xr1-1-1"]);
+  });
+
+  it("put the user's own seen time in Download my data", async () => {
+    as("a");
+    const marked = await markNotificationsSeen();
+    const seenAt = marked.ok ? marked.value.seenAt : "";
+    expect((await buildMyData(db, "a", false)).notifications).toEqual({ seenAt });
+    expect((await buildMyData(db, "b", false)).notifications).toEqual({ seenAt: null });
   });
 });
 
@@ -292,7 +322,7 @@ describe("notifications", () => {
     expect(first.items[0]).toMatchObject({ path: "/roadmap", anchor: "item-xr1-1-1", kind: "resource", taskId: "l1-1", itemTitle: "A made-up video" });
 
     // Marking seen up to the newest shown covers it (times are compared to the millisecond).
-    expect(await markNotificationsSeen(first.items[0].createdAt)).toMatchObject({ ok: true, value: { seenAt: first.items[0].createdAt } });
+    expect(await markNotificationsSeen(first.items[0].createdAt)).toEqual({ ok: true, value: { seenAt: first.items[0].createdAt, moved: true } });
     expect((await getNotifications()).unread).toBe(0);
     // B is untouched.
     as("b");
@@ -330,19 +360,47 @@ describe("notifications", () => {
     expect((await db.select().from(notification))[0].title).toBe("New reading: A made-up paper");
   });
 
-  it("only ever move the seen time forward, and refuse a time that isn't one", async () => {
+  it("only ever move the seen time forward, refreshing the pages only when it moved", async () => {
     await publish(PAPER);
     as("a");
+    const refresh = vi.mocked(revalidatePath);
+    refresh.mockClear();
+    const first = await markNotificationsSeen("2026-06-01T00:00:00.000Z");
+    expect(first).toEqual({ ok: true, value: { seenAt: "2026-06-01T00:00:00.000Z", moved: true } });
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // Earlier, or the same: nothing changes and nothing is refreshed.
+    expect(await markNotificationsSeen("2026-01-02T00:00:00.000Z")).toEqual({ ok: true, value: { seenAt: "2026-06-01T00:00:00.000Z", moved: false } });
+    expect(await markNotificationsSeen("2026-06-01T00:00:00.000Z")).toEqual({ ok: true, value: { seenAt: "2026-06-01T00:00:00.000Z", moved: false } });
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // Left out: now.
     const now = await markNotificationsSeen();
-    expect(now.ok).toBe(true);
-    const stored = now.ok ? now.value.seenAt : "";
-    expect(await markNotificationsSeen("2026-01-02T00:00:00.000Z")).toEqual({ ok: true, value: { seenAt: stored } });
+    expect(now).toMatchObject({ ok: true, value: { moved: true } });
+    expect(refresh).toHaveBeenCalledTimes(2);
     expect(await markNotificationsSeen("not a time")).toMatchObject({ ok: false, error: { code: "invalid", field: "upTo" } });
-    // A time in the future counts as now.
-    expect(seenTime("2999-01-01T00:00:00Z", Date.parse("2026-12-05T00:00:00Z"))?.toISOString()).toBe("2026-12-05T00:00:00.000Z");
-    expect(seenTime(undefined, 0)?.getTime()).toBe(0);
-    expect(seenTime(42, 0)).toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(2);
     expect((await db.select().from(userNotificationState)).map((r) => r.userId)).toEqual(["a"]);
+  });
+
+  it("cap a time from the future at the database's clock", async () => {
+    as("a");
+    const result = await markNotificationsSeen("2999-01-01T00:00:00.000Z");
+    expect(result).toMatchObject({ ok: true, value: { moved: true } });
+    const { rows } = (await db.execute(sql`select (extract(epoch from now()) * 1000)::float8 as now`)) as unknown as { rows: { now: number }[] };
+    const now = rows[0].now;
+    const stored = Date.parse(result.ok ? result.value.seenAt : "");
+    expect(stored).toBeLessThanOrEqual(Number(now));
+    expect(Number(now) - stored).toBeLessThan(60_000);
+    // A later notice is still news.
+    await publish(BOOK);
+    as("a");
+    expect((await getNotifications()).unread).toBe(1);
+  });
+
+  it("read upTo: a time, or now when left out", () => {
+    expect(parseUpTo(undefined)).toEqual({ ok: true, at: null });
+    expect(parseUpTo(null)).toEqual({ ok: true, at: null });
+    expect(parseUpTo("2026-12-05T00:00:00Z")).toEqual({ ok: true, at: new Date("2026-12-05T00:00:00Z") });
+    for (const bad of [42, "soon", "", "2026-12-05T00:00:00Z".padEnd(41, " ")]) expect(parseUpTo(bad)).toEqual({ ok: false });
   });
 
   it("count nothing as new for an account created after the notices", async () => {
@@ -366,10 +424,10 @@ describe("notifications", () => {
   it("refuse visitors without a session", async () => {
     as(null);
     expect(await markNotificationsSeen()).toMatchObject({ ok: false, error: { code: "signed-out" } });
-    expect(await loadNotifications()).toMatchObject({ ok: false, error: { code: "signed-out" } });
     await expect(getNotifications()).rejects.toThrow(/REDIRECT \/login/);
+    expect(await db.select().from(userNotificationState)).toEqual([]);
     as("a");
-    expect(await loadNotifications()).toEqual({ ok: true, value: { items: [], unread: 0 } });
+    expect(await getNotifications()).toEqual({ items: [], unread: 0 });
   });
 
   it("refuse to run without a user id", async () => {
@@ -387,7 +445,7 @@ describe("notifications", () => {
       as(who);
       await getNotifications();
       await markNotificationsSeen();
-      await loadNotifications();
+      await markNotificationsSeen("2026-01-01T00:00:00.000Z");
     }
     const touching = statements.filter((s) => /\b(from|into|update|join)\s+"?user_notification_state"?(?![\w."])/i.test(s));
     expect(touching.length).toBeGreaterThanOrEqual(6);
