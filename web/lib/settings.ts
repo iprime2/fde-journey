@@ -19,6 +19,7 @@ import { withSafeErrors } from "./safe-log";
 import { type SectionSettings, effectiveSections, isScalerItemId } from "./sections";
 import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
+import { listDevices } from "./push-db";
 import { listExportKeys, readSettingsRow } from "./settings-db";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
@@ -109,6 +110,8 @@ export interface MyData {
   events: { itemId: string; kind: string; at: string }[];
   /** When the user last opened the notifications list (M6a), or null if they never have. */
   notifications: { seenAt: string | null };
+  /** Browsers with push notifications on (M6b): the label and when, never the address or keys. */
+  pushDevices: { label: string; createdAt: string }[];
 }
 
 /**
@@ -132,10 +135,11 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
+    listDevices(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -149,6 +153,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
     notifications: { seenAt: seenAt?.toISOString() ?? null },
+    pushDevices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })),
   };
 }
 
@@ -190,8 +195,8 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
 
 /**
  * Deletes the user and, through the foreign keys, everything that is theirs: sessions, GitHub
- * account link, progress, events, settings, export keys and permissions. The audit log keeps its
- * rows with the person shown as "a deleted account" (user ids set to null), and gets one more:
+ * account link, progress, events, settings, export keys, permissions and push devices. The audit
+ * log keeps its rows with the person shown as "a deleted account" (user ids set to null), and gets one more:
  * `account_deleted`, with no user on it at all. One statement, so both happen or neither does.
  * `onlyStatus` limits it to a user with that status (leaving the waitlist). Returns whether a user
  * was deleted. Never call it for the owner; the callers check.

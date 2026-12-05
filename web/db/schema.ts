@@ -395,5 +395,47 @@ export const userNotificationState = pgTable("user_notification_state", {
   seenAt: timestamp("seen_at", tz).notNull(),
 });
 
+// ---- M6b: browser push (docs/M6-DESIGN.md)
+
+/**
+ * One row per browser that turned notifications on (lib/push-db.ts). The endpoint and keys are
+ * personal device data: used only to send notices, never shown to anyone (not even the owner of
+ * the row: the Settings list shows the label), never logged, deleted on "Turn off", when the push
+ * service says the subscription is gone (404 or 410), and with the account (cascade).
+ * Per-user: every query filters on user_id, except the two reviewed statements (sending to
+ * everyone, lib/push.ts; moving a browser to the account now using it, lib/push-db.ts).
+ */
+export const pushSubscription = pgTable(
+  "push_subscription",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The push service's address for this browser: https, from a known push service (lib/push-subscription.ts). */
+    endpoint: text("endpoint").notNull(),
+    /** The browser's P-256 public key, base64url (65 bytes). */
+    p256dh: text("p256dh").notNull(),
+    /** The browser's auth secret, base64url (16 bytes). */
+    auth: text("auth").notNull(),
+    /** "Chrome on Mac": worked out on the server from the user agent when it subscribed. */
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    /** The last notice the push service accepted for this browser. */
+    lastSuccessAt: timestamp("last_success_at", tz),
+    /** The last test notice ("Send a test"): one a minute per user, across their devices. */
+    testSentAt: timestamp("test_sent_at", tz),
+  },
+  (t) => [
+    uniqueIndex("push_subscription_endpoint_idx").on(t.endpoint),
+    index("push_subscription_user_idx").on(t.userId),
+    check("push_subscription_endpoint_https", sql`${t.endpoint} ~ '^https://[^[:space:]]+$'`),
+    check("push_subscription_endpoint_length", sql`char_length(${t.endpoint}) <= 2048`),
+    check("push_subscription_p256dh_format", sql`${t.p256dh} ~ '^[A-Za-z0-9_-]{87}$'`),
+    check("push_subscription_auth_format", sql`${t.auth} ~ '^[A-Za-z0-9_-]{22}$'`),
+    check("push_subscription_label_length", sql`char_length(${t.label}) BETWEEN 1 AND 60`),
+  ],
+);
+
 /** The tables Better Auth's Drizzle adapter needs, keyed by its model names. */
 export const authSchema = { user, session, account, verification };
