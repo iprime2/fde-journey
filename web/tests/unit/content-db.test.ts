@@ -477,6 +477,18 @@ describe("editing", () => {
       expect((await items())[0]).toMatchObject({ title: "The other admin's made-up title", by: "Example Author, 2026" });
       expect((await audit()).map((r) => r.action)).toEqual(["content_added"]);
     });
+
+    it("answers the hidden not-found, not conflict, when a hide lands between reading and writing", async () => {
+      await contentDb.createItem(PAPER);
+      await age("xp1");
+      const loaded = await loadedAt("xp1");
+      interleave(`update "content_item" set "status" = 'hidden', "updated_at" = now() where "id" = 'xp1'`);
+      const raced = await contentDb.updateItem("xp1", { ...PAPER, title: "Made-up edit after a hide" }, loaded);
+      vi.restoreAllMocks();
+      expect(raced).toEqual({ ok: false, error: { code: "not-found", message: "Hidden items can't be edited. Unhide it first." } });
+      expect((await items())[0]).toMatchObject({ status: "hidden", title: "A made-up paper" });
+      expect((await audit()).map((r) => r.action)).toEqual(["content_added"]);
+    });
   });
 });
 
