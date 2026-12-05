@@ -72,3 +72,6 @@ An admin can add a paper, a book or a learning resource from the app, and it app
 6. **The "New" chip** shows for 14 days after the first publish, or until the person ticks the item, whichever comes first.
 7. **Seven Admin tabs** wrapping onto three rows at 390 px is acceptable, because only the owner sees all seven.
 8. **"Live" for duplicate links** means a draft or published item. Hidden items are excluded.
+
+## Known limit (accepted for M6a)
+- **Stale tabs:** if two admins edit the same item in two tabs, the later save wins. The guard only catches saves that land at the same moment. To catch stale tabs, the form would send the `updatedAt` it loaded and `updateContentItem` would compare it. That's a small follow-up, worth doing once there's more than one content admin.

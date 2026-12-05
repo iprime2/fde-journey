@@ -3,7 +3,7 @@
 // rows (lib/views.ts). Made-up titles and links only.
 import { describe, expect, it } from "vitest";
 import { trackerContent as c } from "@/content/tracker-data";
-import type { DuplicateMatch, PublishedContent } from "@/lib/content-items";
+import { type DuplicateMatch, type PublishedContent, publishProblem } from "@/lib/content-items";
 import {
   EMPTY_FORM,
   type ContentFormValues,
@@ -30,6 +30,7 @@ import {
   sameValues,
   taskContextLine,
   taskNumber,
+  weekLabel,
   weekOptions,
   withRemoved,
 } from "@/lib/content-view";
@@ -198,6 +199,18 @@ describe("the add and edit form (design spec 11.4)", () => {
     expect(formProblems(resource, "draft")).toEqual({});
   });
 
+  it("says the same as the server when publishing finds something missing", () => {
+    for (const kind of ["paper", "book", "resource"] as const) {
+      const empty = { ...EMPTY_FORM, kind };
+      const server = (d: { by: string; why: string; length: string }) => publishProblem({ kind, ...d })?.message;
+      expect(fieldProblem("by", empty, { required: true, publish: true })).toBe(server({ by: "", why: "x", length: "x" }));
+      expect(fieldProblem("why", empty, { required: true, publish: true })).toBe(server({ by: "x", why: "", length: "x" }));
+    }
+    expect(fieldProblem("length", { ...EMPTY_FORM, kind: "resource" }, { required: true, publish: true })).toBe(
+      publishProblem({ kind: "resource", by: "x", why: "x", length: "" })?.message,
+    );
+  });
+
   it("publishing also needs By, the length (resources) and Why, in the words for the kind", () => {
     expect(formProblems(resource, "publish")).toEqual({
       by: "Add who made it.",
@@ -308,12 +321,22 @@ describe("the add and edit form (design spec 11.4)", () => {
     expect(previewSub("paper", null, null)).toBe("How it will look in Research papers, on Reading.");
     expect(previewSub("book", null, null)).toBe("How it will look in Books, on Reading.");
     expect(previewSub("resource", "Embeddings and vector databases", 12)).toBe("How it will look under “Embeddings and vector databases”, as learning resource 12.");
-    expect(publishBody("paper", "Example Paper", null, true)).toBe("Everyone sees it on Reading and gets a notification: “New reading: Example Paper”.");
-    expect(publishBody("resource", "Example Guide", "Embeddings and vector databases", true)).toBe(
-      "Everyone sees it under “Embeddings and vector databases” on the Roadmap and gets a notification: “New resource for Embeddings and vector databases: Example Guide”. It's core, so it counts in that task's core resources.",
-    );
+    // v0.9.1: the notification on a line of its own.
+    expect(publishBody("paper", "Example Paper", null, true)).toEqual({
+      lead: "Everyone sees it on Reading and gets this notification:",
+      notification: "New reading: Example Paper",
+      core: null,
+    });
+    expect(publishBody("resource", "Example Guide", "Embeddings and vector databases", true)).toEqual({
+      lead: "Everyone sees it under “Embeddings and vector databases” on the Roadmap and gets this notification:",
+      notification: "New resource for Embeddings and vector databases: Example Guide",
+      core: "It's core, so it counts in that task's core resources.",
+    });
+    expect(publishBody("resource", "Example Guide", "Embeddings and vector databases", false).core).toBeNull();
     expect(hideBody("published")).toBe("It disappears for everyone. Saved progress is kept.");
-    expect(hideBody("draft")).toBe("Nobody else has seen it. You can unhide it later.");
+    expect(hideBody("draft")).toBe("Learners can't see drafts, so nothing changes for them. You can unhide it later.");
+    expect(hideBody("hidden")).toBe("Learners can't see drafts, so nothing changes for them. You can unhide it later.");
+    expect(weekLabel("2026-12-07")).toBe("Mon 7 Dec 2026");
     expect(hiddenLine("2026-12-06T05:00:00.000Z")).toBe("Hidden on 6 Dec 2026. Unhide it to make it a draft again, then publish it when it's ready.");
     expect(removedSentence(["utm_source", "utm_medium", "utm_source"])).toBe("Removed tracking parts from the link: utm_source, utm_medium.");
     expect(removedSentence([])).toBeNull();

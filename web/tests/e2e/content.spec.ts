@@ -12,6 +12,18 @@ import { expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, forProject, gotoReady, isPhone, pageHeading } from "./helpers";
 
 const NOT_FOUND = "This page doesn't exist.";
+/** The Content pages' description, instead of the admin privacy line (design spec 11.2, v0.9.1). */
+const CONTENT_LINE = "Papers, books and learning resources added in the app. Learners' own notes and links are never shown here.";
+const PRIVACY_LINE = "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here.";
+
+/** The Publish dialog's body: the lead, then the notification on its own line (design spec 11.4, v0.9.1). */
+async function expectPublishBody(dialog: Locator, lead: string, notification: string, core: boolean) {
+  const parts = dialog.locator("p");
+  await expect(parts.nth(0)).toHaveText(lead);
+  await expect(parts.nth(1)).toHaveText(notification);
+  if (core) await expect(parts.nth(2)).toHaveText("It's core, so it counts in that task's core resources.");
+  else await expect(parts).toHaveCount(2);
+}
 
 /** "desktop-0": this run's project and attempt, for unique titles and links. */
 const tagOf = (testInfo: TestInfo) => `${screenOf(testInfo.project.name)}-${testInfo.retry}`;
@@ -87,10 +99,13 @@ test.describe("admin content (the owner)", () => {
     // The Content tab, then "Add content".
     await gotoReady(page, "/admin/content");
     await expect(page).toHaveTitle("Content · Admin · FDE Journey");
+    await expect(page.getByText(CONTENT_LINE).filter({ visible: true })).toBeVisible();
+    await expect(page.getByText(PRIVACY_LINE).filter({ visible: true })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Admin pages" }).getByRole("link", { name: "Content" })).toHaveAttribute("aria-current", "page");
     await page.getByRole("link", { name: "Add content" }).click();
     await expect(pageHeading(page)).toHaveText("Add content");
     await expect(page).toHaveTitle("Add content · Admin · FDE Journey");
+    await expect(page.getByText(CONTENT_LINE).filter({ visible: true })).toBeVisible();
     await expect(page.getByText("Choose a kind first.")).toBeVisible();
     await expect(page.getByText("Choose a kind to see a preview.")).toBeVisible();
 
@@ -104,6 +119,7 @@ test.describe("admin content (the owner)", () => {
     await expect(banner(page, "Draft saved. Learners won't see it until you publish. Removed tracking parts from the link: utm_source.")).toBeVisible();
     await expect(pageHeading(page)).toHaveText("Edit content");
     await expect(pageHeading(page)).toBeFocused();
+    await expect(page.getByText(CONTENT_LINE).filter({ visible: true })).toBeVisible();
     await expect(field(page, "Link")).toHaveValue(`https://example.com/m6a/${tag}/guide`);
     await expect(page.getByText("Kind and task can't change after the first save. To move it, hide it and add a new one.")).toBeVisible();
     const id = page.url().split("/").pop()!;
@@ -111,8 +127,11 @@ test.describe("admin content (the owner)", () => {
     // Publish asks first, with the exact notification text.
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: `Publish “${title}”?` });
-    await expect(dialog).toContainText(
-      `Everyone sees it under “${taskTitle(taskId)}” on the Roadmap and gets a notification: “New resource for ${taskTitle(taskId)}: ${title}”. It's core, so it counts in that task's core resources.`,
+    await expectPublishBody(
+      dialog,
+      `Everyone sees it under “${taskTitle(taskId)}” on the Roadmap and gets this notification:`,
+      `New resource for ${taskTitle(taskId)}: ${title}`,
+      true,
     );
     await expect(dialog.getByRole("button", { name: "Publish" })).toBeFocused();
     await dialog.getByRole("button", { name: "Publish" }).click();
@@ -167,7 +186,7 @@ test.describe("admin content (the owner)", () => {
 
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: `Publish “${title}”?` });
-    await expect(dialog).toContainText(`Everyone sees it on Reading and gets a notification: “New reading: ${title}”.`);
+    await expectPublishBody(dialog, "Everyone sees it on Reading and gets this notification:", `New reading: ${title}`, false);
     await dialog.getByRole("button", { name: "Publish" }).click();
     await expect(page).toHaveURL(/\/admin\/content\/xp\d+$/);
     await expect(banner(page, `Published. Everyone can see “${title}” now, and it's in their notifications.`)).toBeVisible();
@@ -234,6 +253,71 @@ test.describe("admin content (the owner)", () => {
     // Leave nothing ticked for a retry.
     await page.locator(`#item-${id}`).getByRole("checkbox").click();
     await page.waitForLoadState("networkidle");
+  });
+
+  test("hiding a draft: the draft wording, then the read-only page with its line first", async ({ page }, testInfo) => {
+    const tag = tagOf(testInfo);
+    const title = `Example Draft Paper (${tag})`;
+    await gotoReady(page, "/admin/content/new");
+    await page.getByRole("radio", { name: "Paper" }).check();
+    await page.getByRole("combobox", { name: "Week" }).selectOption("2026-12-21");
+    await field(page, "Title").fill(title);
+    await field(page, "Link").fill(`https://example.com/m6a/${tag}/draft-paper`);
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page).toHaveURL(/\/admin\/content\/xp\d+$/);
+
+    await page.getByRole("button", { name: "Hide" }).click();
+    const dialog = page.getByRole("dialog", { name: `Hide “${title}”?` });
+    await expect(dialog).toContainText("Learners can't see drafts, so nothing changes for them. You can unhide it later.");
+    await dialog.getByRole("button", { name: "Hide" }).click();
+    await expect(banner(page, `“${title}” is hidden. Saved progress is kept.`)).toBeVisible();
+
+    // The hidden line comes before the cards; the week is just the date; no character counter.
+    const line = page.getByText(/^Hidden on \d{1,2} [A-Z][a-z]{2} \d{4}\. Unhide it to make it a draft again/);
+    await expect(line).toBeVisible();
+    const whatItIs = page.getByRole("heading", { name: "What it is" });
+    expect((await line.boundingBox())!.y).toBeLessThan((await whatItIs.boundingBox())!.y);
+    await expect(field(page, "Week")).toHaveValue("Mon 21 Dec 2026");
+    await expect(field(page, "Week")).toHaveAttribute("readonly", "");
+    await expect(page.getByText(/ of 600 characters$/).filter({ visible: true })).toHaveCount(0);
+  });
+
+  test("a form left open in another tab: saving after the item was hidden there shows the error banner", async ({ page, context }, testInfo) => {
+    // The server refuses an edit to a row that changed state since the form was read. (An edit
+    // racing another save inside the same moment answers "That item changed meanwhile. Reload the
+    // page.", through the same banner; a test can't time that.)
+    const tag = tagOf(testInfo);
+    const title = `Example Raced Book (${tag})`;
+    await gotoReady(page, "/admin/content/new");
+    await page.getByRole("radio", { name: "Book" }).check();
+    await field(page, "Title").fill(title);
+    await field(page, "Link").fill(`https://example.com/m6a/${tag}/raced-book`);
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page).toHaveURL(/\/admin\/content\/xb\d+$/);
+    const url = page.url();
+
+    // Tab B hides it.
+    const other = await context.newPage();
+    await gotoReady(other, url);
+    await other.getByRole("button", { name: "Hide" }).click();
+    await other.getByRole("dialog").getByRole("button", { name: "Hide" }).click();
+    await expect(banner(other, `“${title}” is hidden. Saved progress is kept.`)).toBeVisible();
+    await other.close();
+
+    // Tab A still shows the draft: its save is refused, in the error banner, and the typed text stays.
+    await field(page, "Why it's worth it").fill("A made-up reason from the first tab.");
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Hidden items can't be edited. Unhide it first." })).toBeVisible();
+    await expect(field(page, "Why it's worth it")).toHaveValue("A made-up reason from the first tab.");
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("button", { name: "Unhide" })).toBeVisible();
+    await expect(field(page, "Why it's worth it")).toHaveValue("");
+  });
+
+  test("a malformed address is not found", async ({ page }) => {
+    await gotoReady(page, "/admin/content/%25");
+    await expect(page.getByRole("heading", { name: NOT_FOUND })).toBeVisible();
   });
 
   test("a link already in the roadmap shows the duplicate warning, not an error", async ({ page }) => {
@@ -381,7 +465,22 @@ for (const screen of ["desktop", "phone"] as const) {
       await expect(control).toHaveAccessibleName(screen === "desktop" ? "Notifications" : "More");
       await expect(control.locator("[data-unread-badge]")).toHaveCount(0);
 
-      await item.getByRole("link").click();
+      // A visit with nothing unread makes no request (it has nothing to mark).
+      await page.waitForLoadState("networkidle");
+      await gotoReady(page, "/");
+      const posts: string[] = [];
+      page.on("request", (r) => {
+        if (r.method() === "POST" && r.headers()["next-action"]) posts.push(r.url());
+      });
+      await gotoReady(page, "/notifications");
+      await page.waitForTimeout(500);
+      // Another screen size may publish meanwhile; then that one notice is new and marked.
+      const fresh = await page.getByRole("main").getByText("New", { exact: true }).count();
+      expect(posts, "Server Action requests on a visit with nothing unread").toHaveLength(fresh > 0 ? 1 : 0);
+      const again = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: `New reading: ${title}` }) });
+      await expect(newChip(again)).toHaveCount(0);
+
+      await again.getByRole("link").click();
       await expect(page).toHaveURL(`/reading#item-${id}`);
       await expect(page.locator(`#item-${id}`)).toBeInViewport();
       await expectNoSidewaysScroll(page);
