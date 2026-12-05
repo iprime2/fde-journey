@@ -4,12 +4,12 @@
 // button with the avatar and name, opening a panel above it with the full name and Sign out.
 // A disclosure, not an ARIA menu: with one action, the menu role's arrow keys add nothing.
 import { useEffect, useId, useRef, useState } from "react";
-import { signOut } from "@/app/actions/auth";
 import type { AccountView } from "@/lib/account";
 import { cn } from "../cn";
 import { ChevronUpIcon } from "../icons";
 import { Avatar } from "./Avatar";
 import { SignOutButton } from "./SignOutButton";
+import { SignOutForm } from "./SignOutForm";
 
 export function AccountMenu({ account }: { account: AccountView }) {
   const [open, setOpen] = useState(false);
@@ -75,9 +75,9 @@ export function AccountMenu({ account }: { account: AccountView }) {
         <p className="type-small mb-1 border-b border-line px-2.5 pt-1.5 pb-2 text-muted">
           Signed in with GitHub as <span className="block font-medium text-ink [overflow-wrap:anywhere]">{account.name}</span>
         </p>
-        <form action={signOut}>
+        <SignOutForm>
           <SignOutButton look="row" buttonRef={signOutButton} />
-        </form>
+        </SignOutForm>
       </div>
     </div>
   );

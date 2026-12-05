@@ -1,14 +1,20 @@
-# FDE Journey web app: design spec (v0.10)
+# FDE Journey web app: design spec (v0.10.1)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+
+**Changes in v0.10.1** (M6b build, 2026-12-05; the lead's M6b decisions in `M6-DESIGN.md`; no new tokens)
+- **Signing out removes this device** (lead decision 4): the browser asks the server to delete this device, then unsubscribes, then the usual sign-out runs. If that step fails, the sign-out still happens. This replaces open question 4's "keep on sign-out" (11.13, "Signing out").
+- **Icons** (lead decision 5): the notification icon is `/apple-icon.png`. No new PNGs in `public/brand/` and no Android badge (11.13, "The notification").
+- **Names match the code:** Download my data lists each device as `{ label, createdAt }` (not `addedAt`); the actions are `getPushState`, `subscribePush`, `isThisDevice`, `unsubscribePush`, `removeDevice` and `sendTestPush` (11.13, "What the back end provides").
+- **Web app manifest** (lead decision 2): in M6b, `app/manifest.ts`. Open questions 1 to 6 are settled (11.13).
 
 **Changes in v0.10** (M6b push notifications, 2026-12-05; designed from the scope and the code, no screens yet; no new colour tokens)
 - New subsection 11.13: the Settings card **"Notifications on this device"** with its states (not available yet, Home Screen only, this browser can't, off, blocked, on, checking, working), exact copy, results and focus; the **"Your devices"** list; the notification itself; the privacy paragraph; devices in Download my data; responsive rules, contrast, accessibility, what the back end must provide, and open questions.
 - **Settings:** the new card goes second, after Sections (and Unlock Scaler course while it shows), before Your data. PageHeader description, Your data text and Delete account text updated to mention notifications and devices (section 5, `/settings`).
 - **Buttons** "Turn on notifications" and "Turn off notifications" (the `PLAN.md` wording), no confirm for Turn off or Remove, and a **"Send a test notification"** button in the On state, because publishing is rare and a silent failure would go unnoticed.
 - **Results show in the card** (a status line and an error line), not in the page banners, which are off screen at 390 px.
-- **Notification icon:** new PNGs `public/brand/notification-icon.png` (192 px, from `app/icon.svg`) and `public/brand/notification-badge.png` (96 px, mono, for Android); fallback `/apple-icon.png` (11.13, section 9).
+- **Notification icon:** new PNGs `public/brand/notification-icon.png` (192 px, from `app/icon.svg`) and `public/brand/notification-badge.png` (96 px, mono, for Android); fallback `/apple-icon.png` (11.13, section 9). Superseded in v0.10.1: `/apple-icon.png`, no badge.
 - **Privacy page:** a new section "Notifications on your devices" between "Where it's stored" and "Who can see it", and the Download and Delete bullets name devices (section 5, `/privacy`; section 8).
 - **Open for the lead:** per-kind on/off (left out), a web app manifest for iPhone Home Screen notifications, sign-in inside the iPhone Home Screen app, sign-out keeping devices, the icon files, and the proposed limits (11.13).
 
@@ -2226,6 +2232,8 @@ and under it, `type-small text-muted`: "The steps can differ a little between br
 
 **Turn off:** delete this device's row on the server first, then `subscription.unsubscribe()`. If the server call fails, nothing changes locally, so the device never looks off while it still gets notifications. The service worker can stay registered: it has no `fetch` handler, so it changes nothing about loading or offline.
 
+**Signing out** (v0.10.1, lead decision 4): every Sign out button in the app (the sidebar's account panel, the More sheet, and their fallbacks; not the waitlist page's, since waitlisted people can't turn notifications on) first removes this device, if this browser has a subscription: `unsubscribePush(endpoint)` on the server, then `subscription.unsubscribe()`, then the existing sign-out. The button shows "Signing out…" for the whole time. Each step gives up after a few seconds, and a failure never stops the sign-out. The service worker is never registered for this: the check uses `getRegistration()`. Other devices stay in the list.
+
 **Results and focus**
 
 | Action | Status line (`role="status"`) or error line (`role="alert"`) | State after | Focus after |
@@ -2269,14 +2277,14 @@ Under the state part, inside the same card: a divider (`w-full border-t border-l
 |---|---|
 | Title | "FDE Journey" |
 | Body | "New reading: {title}" for papers and books; "New resource for {task title}: {title}" for learning resources. The same sentence as the in-app list (`notificationPrefix` plus the title), at publish time. Not cut short by the app: the system does that |
-| Icon | **`/brand/notification-icon.png`** (new file `web/public/brand/notification-icon.png`): 192 by 192 PNG rendered from `app/icon.svg`, the teal tile with the white mark. `public/` holds only SVG marks today, and not every system draws SVG in notifications. If the lead doesn't want a new file, use `/apple-icon.png` (Next serves `app/apple-icon.png` there, 180 px, and the proxy's matcher already skips `.png`) |
-| Badge (Android's status bar) | **`/brand/notification-badge.png`** (new file): 96 by 96 PNG, the mark from `logo-mark-mono.svg` in white on transparent, about 80% of the square. Android draws it as a one-colour shape. Without it Android shows a generic bell |
+| Icon | **`/apple-icon.png`** (v0.10.1, lead decision 5): Next serves `app/apple-icon.png` there, 180 px, and the proxy's matcher already skips `.png`. No new icon files |
+| Badge (Android's status bar) | **None** in M6b (lead decision 5): Android shows its generic bell |
 | Tag | `item-{id}`, so a repeat replaces the earlier one instead of stacking |
 | Data | `{ url: "/reading#item-xp3" }`: the same `href` as the in-app row (`contentItemHref`) |
 | Timestamp | The item's `published_at` |
-| Not used | Action buttons, `requireInteraction`, `renotify`, images, vibration patterns. One plain notice per item |
+| Not used | Action buttons, `requireInteraction`, images, vibration patterns, a badge. `renotify` is set to `false`. One plain notice per item |
 
-- **Payload** (JSON, sent by the server): `{ "title": "FDE Journey", "body": "…", "url": "/reading#item-xp3", "tag": "item-xp3" }`. The service worker adds the icon and badge. If the payload is missing or not valid JSON, it still shows a notice (browsers require one for every push): "FDE Journey" / "Something new was added." with the url `/notifications`.
+- **Payload** (JSON, sent by the server): `{ "title": "FDE Journey", "body": "…", "url": "/reading#item-xp3", "tag": "item-xp3" }`. The service worker adds the icon. If the payload is missing or not valid JSON, it still shows a notice (browsers require one for every push): "FDE Journey" / "Something new was added." with the url `/notifications`.
 - **Tapping it:** close the notice. Take `data.url` only if it starts with `/` and not `//`, otherwise use `/notifications`. Look for an open window of the app (`clients.matchAll({ type: "window", includeUncontrolled: true })`). If there is one, focus it and navigate it to the url; if navigating fails (the page isn't controlled by the worker yet), or there's no window, `clients.openWindow(url)`.
 - **What opens:** the page and row as in 11.5 ("Arriving from a notification"): `/reading` scrolls to the row; `/roadmap` opens the task's resource list, then scrolls to the row. The "New" chip marks it.
 - **Known limits** (accepted):
@@ -2304,7 +2312,7 @@ Change `LAST_UPDATED` in the same commit (the v0.6 rule). The content order in s
   "notifications": {
     "seenAt": "2026-12-05T09:12:00.000Z",
     "devices": [
-      { "label": "Chrome on Mac", "addedAt": "2026-12-05T08:35:00.000Z" }
+      { "label": "Chrome on Mac", "createdAt": "2026-12-05T08:35:00.000Z" }
     ]
   }
   ```
@@ -2349,22 +2357,24 @@ No sideways scrolling: device names use `[overflow-wrap:anywhere]`, buttons wrap
 - **Reduced motion:** only the existing spinner (`motion-safe`).
 - **The notice itself** is drawn by the system, which reads the title and body aloud with its own screen reader. The body is a plain sentence that starts with what happened ("New reading: …").
 
-#### What the back end needs to provide
+#### What the back end provides (v0.10.1: the names as built, in `app/actions/push.ts` and `lib/push.ts`)
 
 1. **Config for the page:** `available` (all three VAPID variables set) and the **public** key, passed to the card as props. The private key never leaves the server.
-2. **`savePushSubscription({ endpoint, keys: { p256dh, auth }, standalone, isIpad })`:** session and active-user check; endpoint must be `https`, at most 2,048 characters (the draft schema's check), and on a known push service host (Google, Mozilla, Apple, Microsoft), because the server will send requests to it. Upsert by endpoint: an endpoint already stored for another user moves to this user (the same browser, a different person signed in). Device name worked out on the server (list above). **Limit: 10 devices per person** (proposal), with the error code the card maps to the device-limit message. Returns the new row (`id`, `label`, `createdAt`).
-3. **`checkThisDevice(endpoint)`:** returns `{ id } | null` for the caller's own rows only, so the card can tell On from Off and mark "This device". The endpoint goes up from the browser; it's never sent down.
-4. **`removePushDevice({ id })`** and **turn off by endpoint** (or by the id from `checkThisDevice`): only the caller's own rows.
-5. **`listMyPushDevices()`** for the server render: `id`, `label`, `createdAt`, newest first. Nothing else.
-6. **`sendTestPush({ id })`:** the caller's own device only; **one a minute** per person, across their devices (as in the back end's draft schema, `test_sent_at`); results the card can tell apart: sent, failed, gone (404 or 410, row deleted), too soon.
+2. **`subscribePush({ ...subscription.toJSON(), standalone, isIpad })`:** session and active-user check; endpoint must be `https`, at most 2,048 characters (the draft schema's check), and on a known push service host (Google, Mozilla, Apple, Microsoft), because the server will send requests to it. Upsert by endpoint: an endpoint already stored for another user moves to this user (the same browser, a different person signed in). Device name worked out on the server (list above). **Limit: 10 devices per person** (proposal), with the error code the card maps to the device-limit message. Returns the new row (`id`, `label`, `createdAt`).
+3. **`isThisDevice(endpoint)`:** returns `{ id }`, with `id: null` when it isn't one of the caller's rows, so the card can tell On from Off and mark "This device". The endpoint goes up from the browser; it's never sent down.
+4. **`removeDevice(id)`** and **turn off by endpoint**, `unsubscribePush(endpoint)` (Turn off and sign-out): only the caller's own rows.
+5. **`getMyPushState()`** for the server render (and the `getPushState()` action): `available`, the public key, and the devices (`id`, `label`, `createdAt`, newest first). Nothing else.
+6. **`sendTestPush(id)`:** the caller's own device only; **one a minute** per person, across their devices (as in the back end's draft schema, `test_sent_at`); results the card can tell apart: sent, failed, gone (404 or 410, row deleted), too soon.
 7. **Sending on publish:** the payload in "The notification"; to **active users only** (not waitlisted or suspended); the publishing admin too, as in 11.11; people who hid Reading too, as in-app. A TTL of about 3 days is suggested, since the in-app list keeps everything anyway. 404 and 410 delete the row; other errors log names and codes only. `last_success_at` set on success.
 8. **Download my data:** `notifications.devices` as above.
 9. **Account deletion:** rows go with the account (the planned cascade).
 10. **Files and serving:**
-    - `public/sw.js`, plus the two PNGs in `public/brand/`. The proxy matcher already skips `.js` and `.png`, so `/sw.js` and the icons are served without the sign-in gate; a test should prove it.
+    - `public/sw.js` (and `/apple-icon.png` for the icon). The proxy matcher already skips `.js` and `.png`, so both are served without the sign-in gate; an end-to-end test proves it.
     - **A web app manifest** (`app/manifest.ts`: name "FDE Journey", `start_url` "/", `display` "standalone", icons at 192 and 512 px). The iPhone steps only lead to working notifications if the Home Screen app opens as an app. This is open question 2.
 
 #### Open questions (for the lead)
+
+Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 yes, the manifest is in M6b; 3 a known risk, checked on a real iPhone after release; 4 replaced: signing out removes this device; 5 reuse `/apple-icon.png`, no badge; 6 ten devices, one test a minute. The original questions, for the record:
 
 1. **Per-kind on/off.** `PLAN.md` section 14 says "A user can turn each kind off"; the M6b plan doesn't include it, and there are only two kinds today. Left out (Later). Confirm.
 2. **The web app manifest.** iPhone and iPad need FDE Journey on the Home Screen as an app for notifications. That needs a manifest with `display: standalone`, which is the first piece of the "installable phone app" from the plan's list of later sections. It's the minimum to make the plan's iPhone line true. Confirm it's in M6b.

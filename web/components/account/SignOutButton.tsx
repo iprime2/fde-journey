@@ -1,11 +1,12 @@
 "use client";
 
-// The submit button inside a <form action={signOut}>: "Signing out…" while it is on its way
-// (design spec 4, AccountMenu).
+// The submit button inside a SignOutForm: "Signing out…" while it is on its way, including the
+// moment this device's notifications are removed first (design spec 4, AccountMenu; M6b).
 import { useFormStatus } from "react-dom";
 import { cn } from "../cn";
 import { LogOutIcon } from "../icons";
 import { Spinner, buttonStyles } from "../ui";
+import { useSigningOut } from "./SignOutForm";
 
 const LOOKS = {
   /** A row in the desktop account panel: 44 px, 20 px icon. */
@@ -23,7 +24,8 @@ export function SignOutButton({
   look: keyof typeof LOOKS;
   buttonRef?: React.Ref<HTMLButtonElement>;
 }) {
-  const { pending } = useFormStatus();
+  const { pending: posting } = useFormStatus();
+  const pending = useSigningOut() || posting;
   const iconSize = look === "secondary" ? 18 : 20;
   return (
     <button ref={buttonRef} type="submit" disabled={pending} aria-busy={pending || undefined} className={LOOKS[look]}>

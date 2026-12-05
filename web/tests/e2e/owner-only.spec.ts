@@ -18,6 +18,19 @@ test.describe("owner-only mode: the owner", () => {
     await expect(pageHeading(page)).toHaveText("Settings");
   });
 
+  // M6b: this server has no VAPID keys (playwright.config.ts), so push isn't available.
+  test("sees that notifications on this device aren't available yet", async ({ page }) => {
+    await gotoReady(page, "/settings");
+    const card = page.getByRole("region", { name: "Notifications on this device" });
+    await expect(card.getByText("Not available", { exact: true })).toBeVisible();
+    await expect(card.getByText("Notifications on this device aren't available yet.")).toBeVisible();
+    await expect(card.getByRole("link", { name: "Notifications page" })).toBeVisible();
+    await expect(card.getByRole("button")).toHaveCount(0);
+    // No devices, so no list.
+    await expect(card.getByRole("heading", { name: "Your devices" })).toHaveCount(0);
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+  });
+
   test("lands on the page they wanted after sign-in, with no extra hop", async ({ page }) => {
     const landed = await page.request.get("/auth/continue?next=%2Froadmap", { maxRedirects: 0 });
     expect(landed.status()).toBe(303);

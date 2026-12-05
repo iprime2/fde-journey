@@ -10,6 +10,7 @@ import {
   spareSessionTokens,
   userSessionTokens,
 } from "./tests/e2e/auth";
+import { E2E_VAPID_SUBJECT, e2eVapidKeys } from "./tests/e2e/vapid";
 
 // End-to-end tests run against a production build: `npm run build` first.
 // The server uses a fresh local test database (web/.data/pglite-e2e) seeded with a made-up owner,
@@ -19,7 +20,11 @@ import {
 // suspension, admin and settings flows); a second one, port 3200 with its own test database,
 // runs owner-only (SIGNUP_MODE unset, as production does until the owner switches) for the
 // "owner-only" project, which runs tests/e2e/owner-only.spec.ts and nothing else.
+//
+// M6b: the main server has push turned on with a throwaway VAPID key pair made for this run
+// (tests/e2e/vapid.ts); the owner-only server has none, so it shows "not available yet".
 const { secret, token } = e2eRunSecrets();
+const vapid = e2eVapidKeys();
 
 const DESKTOP = { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } };
 const PHONE = { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -52,12 +57,15 @@ export default defineConfig({
     trace: "off",
   },
   projects,
-  webServer: [server(E2E_PORT, ".data/pglite-e2e", "capped"), server(E2E_OWNER_ONLY_PORT, ".data/pglite-e2e-owner-only", "")],
+  webServer: [server(E2E_PORT, ".data/pglite-e2e", "capped", vapid), server(E2E_OWNER_ONLY_PORT, ".data/pglite-e2e-owner-only", "", null)],
 });
 
-/** A test server: seed its own fresh test database, then `next start` on `port` with this SIGNUP_MODE. */
+/**
+ * A test server: seed its own fresh test database, then `next start` on `port` with this
+ * SIGNUP_MODE, and push on with `vapidKeys` (or off with null).
+ */
 type WebServer = Exclude<NonNullable<PlaywrightTestConfig["webServer"]>, unknown[]>;
-function server(port: number, pgliteDir: string, signupMode: string): WebServer {
+function server(port: number, pgliteDir: string, signupMode: string, vapidKeys: { publicKey: string; privateKey: string } | null): WebServer {
   return {
     command: `node scripts/e2e-seed.mjs && npx next start -p ${port}`,
     port,
@@ -84,6 +92,10 @@ function server(port: number, pgliteDir: string, signupMode: string): WebServer 
       VERCEL: "",
       GITHUB_CLIENT_ID: "",
       GITHUB_CLIENT_SECRET: "",
+      // Never real VAPID keys from the developer's shell or .env files either.
+      VAPID_PUBLIC_KEY: vapidKeys?.publicKey ?? "",
+      VAPID_PRIVATE_KEY: vapidKeys?.privateKey ?? "",
+      VAPID_SUBJECT: vapidKeys ? E2E_VAPID_SUBJECT : "",
     },
   };
 }

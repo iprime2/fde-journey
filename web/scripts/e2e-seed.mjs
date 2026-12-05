@@ -35,6 +35,7 @@ import {
   E2E_OTHER_LINK,
   E2E_OTHER_NOTE,
   E2E_OTHER_USER,
+  E2E_PUSH_DEVICE_LABELS,
   E2E_SCALER_CODE,
   E2E_SHARED_LOGIN_PEOPLE,
   E2E_TARGETS,
@@ -124,6 +125,19 @@ try {
     await db.query(`insert into progress (user_id, item_id, done, updated_at) values ($1, 'l1-5', false, now())`, [u.id]);
     for (const { itemId, kind } of E2E_INSIGHTS_EVENTS_NOW) {
       await db.query(`insert into progress_event (user_id, item_id, kind, at) values ($1, $2, $3, now())`, [u.id, itemId, kind]);
+    }
+  }
+
+  // M6b: every spare "pushfull" user starts with the most devices allowed (E2E_PUSH_DEVICE_LABELS).
+  // Made-up endpoints and keys in the stored format (p256dh 65 bytes starting 0x04, auth 16 bytes).
+  const fakeP256dh = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString("base64url");
+  const fakeAuth = Buffer.alloc(16, 9).toString("base64url");
+  for (const u of Object.values(E2E_USERS).filter((x) => x.id.startsWith("e2e-pushfull-"))) {
+    for (const [i, label] of E2E_PUSH_DEVICE_LABELS.entries()) {
+      await db.query(
+        `insert into push_subscription (user_id, endpoint, p256dh, auth, label, created_at) values ($1, $2, $3, $4, $5, now() - make_interval(days => $6))`,
+        [u.id, `https://fcm.googleapis.com/fcm/send/e2e-seed-${u.id}-${i + 1}`, fakeP256dh, fakeAuth, label, i + 1],
+      );
     }
   }
 

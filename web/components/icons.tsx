@@ -206,6 +206,26 @@ export const BellIcon = (p: IconProps) => (
   </Line>
 );
 
+/** Lucide "bell-off" (checked against lucide-static 1.88.0): "Turn off notifications" (design spec 11.13). */
+export const BellOffIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+    <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" />
+    <path d="m2 2 20 20" />
+    <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" />
+  </Line>
+);
+
+/** Lucide "monitor-smartphone" (checked against lucide-static 1.88.0): a row in "Your devices" (design spec 11.13). */
+export const MonitorSmartphoneIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M10 14v4" />
+    <path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7" />
+    <path d="M7 18h4" />
+    <rect x="15" y="9" width="7" height="12" rx="2" />
+  </Line>
+);
+
 /** Lucide "plus" (checked against lucide-static 1.87.0): "Add content" (design spec 11.3). */
 export const PlusIcon = (p: IconProps) => (
   <Line {...p}>
