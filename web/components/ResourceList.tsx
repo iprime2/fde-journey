@@ -27,6 +27,8 @@ export function ResourceList({ taskId, children }: { taskId: string; children: R
     member: taskId,
     defaults: NO_DEFAULTS,
     matchInside: f.visibility.openParents.has(taskId),
+    // A notification links straight to one of its rows (design spec 11.5).
+    revealable: true,
   });
   const row = useRow();
   if (!row.resources) throw new Error("ResourceList must be inside a task row given its resources");

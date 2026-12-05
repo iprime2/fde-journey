@@ -124,7 +124,11 @@ describe("Roadmap and Reading", () => {
     const papers = reading.find((c) => c.key === "papers")!.rows;
     const books = reading.find((c) => c.key === "books")!.rows;
     expect(papers).toHaveLength(trackerContent.papers.length + 1);
-    expect(papers.at(-1)).toMatchObject({ id: "xp1", title: "A made-up paper", url: "https://example.com/p1", index: "Week of 7 Dec", meta: "Example Author · Core", publishedAt: expect.any(String) });
+    // In its week (design spec 11.5): after the week's code papers, before the next week's.
+    const at = papers.findIndex((r) => r.id === "xp1");
+    expect(papers[at]).toMatchObject({ id: "xp1", title: "A made-up paper", url: "https://example.com/p1", index: "Week of 7 Dec", meta: "Example Author · Core", publishedAt: expect.any(String) });
+    expect(papers[at - 1].index).toBe("Week of 7 Dec");
+    expect(papers[at + 1].index).not.toBe("Week of 7 Dec");
     expect(books.map((r) => r.id)).toEqual([...trackerContent.books.map((_, i) => `bk${i + 1}`), "xb1"]);
 
     const roadmap = roadmapView(trackerContent, await getProgress(), today, added);

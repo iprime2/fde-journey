@@ -330,6 +330,35 @@
     }
   }
 
+  /* Radio (design spec 11.4, radio rows): a real radio drawn with tokens, a 20 px circle with a
+     10 px dot when checked. The shared focus ring follows the circle. In forced-colours mode the
+     dot is drawn in CanvasText and the border kept. */
+  .radio {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    border: 2px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .radio:checked {
+    border-color: var(--accent);
+    background: radial-gradient(circle at center, var(--accent) 4.5px, transparent 5.5px);
+  }
+  @media (forced-colors: active) {
+    .radio {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+    }
+    .radio:checked {
+      background: radial-gradient(circle at center, CanvasText 4.5px, Canvas 5.5px);
+    }
+  }
+
   /* A done row: the title turns muted with a line-through as soon as its own box is ticked
      (optimistic), before the save returns. Links keep their underline. */
   .item-row:has(> .tick-cell > .tick:checked) > .item-text > .item-title {

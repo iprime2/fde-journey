@@ -83,7 +83,7 @@ describe("audit log filters (design spec 5, v0.6)", () => {
 
 describe("admin tabs (design spec 5)", () => {
   it("shows only the tabs the user may open, in order", () => {
-    expect(visibleAdminTabs([...PERMISSIONS]).map((t) => t.label)).toEqual(["Overview", "Users", "Waitlist", "Sign-up", "Admins", "Audit log"]);
+    expect(visibleAdminTabs([...PERMISSIONS]).map((t) => t.label)).toEqual(["Overview", "Users", "Waitlist", "Sign-up", "Content", "Admins", "Audit log"]);
     expect(visibleAdminTabs(["audit.view", "users.view", "metrics.view"]).map((t) => t.label)).toEqual(["Overview", "Users", "Audit log"]);
     expect(visibleAdminTabs([])).toEqual([]);
   });
@@ -93,12 +93,15 @@ describe("admin tabs (design spec 5)", () => {
     expect(firstAdminHref(["audit.view", "waitlist.manage"])).toBe("/admin/waitlist");
     expect(firstAdminHref(["users.manage"])).toBeNull();
     expect(firstAdminHref([])).toBeNull();
+    // M6a (design spec 11.2): only content.manage, so the Admin link goes to Content.
+    expect(firstAdminHref(["content.manage"])).toBe("/admin/content");
   });
 
   it("knows which tab a path is on", () => {
     expect(currentAdminTab("/admin")?.key).toBe("overview");
     expect(currentAdminTab("/admin/users")?.key).toBe("users");
     expect(currentAdminTab("/admin/audit")?.key).toBe("audit");
+    for (const path of ["/admin/content", "/admin/content/new", "/admin/content/xp1"]) expect(currentAdminTab(path)?.key).toBe("content");
     expect(currentAdminTab("/settings")).toBeNull();
     expect(isAdminPath("/admin/sign-up")).toBe(true);
     expect(isAdminPath("/administrator")).toBe(false);

@@ -2,15 +2,24 @@
 
 // Scrolls to the address's #target once a page's streamed content is on screen. Next scrolls to
 // a hash when a client navigation commits, but a page whose content streams in under Suspense
-// (Roadmap) has only its skeleton then, so "Up next" on Home (/roadmap#item-l2-1) left the
-// roadmap at the top whenever the task sat below the fold. A full page load already scrolls (the
-// browser keeps looking for the target while the page streams); this does the same after a
+// (Roadmap, Reading) has only its skeleton then, so "Up next" on Home (/roadmap#item-l2-1) left
+// the roadmap at the top whenever the task sat below the fold. A full page load already scrolls
+// (the browser keeps looking for the target while the page streams); this does the same after a
 // client navigation. Render it after the content it may point into.
+//
+// A target inside a closed resource list (a learning resource, `item-r…` or `item-xr…`, linked
+// from the notifications page; design spec 11.5) first opens that task's list and stores it as
+// open, as a click would, then scrolls once the row is shown. Focus doesn't move.
 //
 // It acts once per address: when Cache Components shows a kept page again, its effects run again,
 // and the person must not be pulled back to the target they already left. (Back and Forward to a
 // #target address are Next's own: it scrolls to the target itself, with or without this.)
 import { useEffect, useRef } from "react";
+import { resourceTaskOf } from "@/lib/content-view";
+import { revealResources } from "./useRememberedOpen";
+
+/** Frames to wait for an opened list to show its row (about a second). */
+const MAX_FRAMES = 60;
 
 export function ScrollToHash({ path }: { path: string }) {
   const handled = useRef<string | null>(null);
@@ -27,7 +36,25 @@ export function ScrollToHash({ path }: { path: string }) {
       return;
     }
     // Same behaviour as following an in-page link: no smooth scrolling, `scroll-padding` respected.
-    document.getElementById(id)?.scrollIntoView({ block: "start" });
+    const scroll = () => document.getElementById(id)?.scrollIntoView({ block: "start" });
+    const task = resourceTaskOf(id);
+    if (!task) {
+      scroll();
+      return;
+    }
+    revealResources(task);
+    let frame = 0;
+    let handle = 0;
+    const waitForRow = () => {
+      const el = document.getElementById(id);
+      if (el && el.getClientRects().length > 0) {
+        scroll();
+        return;
+      }
+      if (++frame < MAX_FRAMES) handle = requestAnimationFrame(waitForRow);
+    };
+    handle = requestAnimationFrame(waitForRow);
+    return () => cancelAnimationFrame(handle);
   }, [path]);
   return null;
 }

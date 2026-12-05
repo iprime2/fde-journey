@@ -4,6 +4,7 @@
 import type { CourseGroup } from "@/content/courses";
 import type { Book, Course, Paper, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
+import { isNewOnDay } from "@/lib/content-view";
 import { formatDayMonth, formatRange, isInWeek } from "@/lib/dates";
 import type { FilterEntry, TagOption } from "@/lib/filter";
 import {
@@ -50,9 +51,14 @@ export interface RowModel {
   tags?: string[];
   /**
    * Admin-added items only (M6a): the first publish, ISO, never reset. The "New" chip shows for
-   * NEW_FOR_DAYS days after it (lib/content-items.ts isNewItem).
+   * NEW_FOR_DAYS IST days from it (isNew, lib/content-view.ts isNewOnDay).
    */
   publishedAt?: string;
+  /**
+   * Admin-added items only: first published within the last 14 IST days (design spec 11.5). The row
+   * shows the "New" chip while this is true and the person hasn't ticked the item.
+   */
+  isNew?: boolean;
 }
 
 export interface ResourceGroupModel {
@@ -200,7 +206,7 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
           notePlaceholder: NOTE_PLACEHOLDERS.resource,
           // The chip is searchable too, as on Courses & badges.
           ...(r.core ? { core: true, chips: [CORE_CHIP], searchExtra: CORE_CHIP.label } : {}),
-          ...(publishedAt ? { publishedAt } : {}),
+          ...(publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso) } : {}),
         }),
       );
       return row(progress, id, {
@@ -229,29 +235,56 @@ export const PAPERS_SUB =
 export const BOOKS_SUB =
   "Core books first, in this order. Books are paid, so check a library or an O'Reilly subscription first.";
 
-/** Reading's cards. `added` (M6a) appends published admin papers and books after the code ones. */
+/** A paper's meta line: "{by} · Core" or "· Optional", plus " · This week" during its week. Admin items may leave "by" empty. */
+export const paperMeta = (p: Pick<Paper, "by" | "core" | "week">, todayIso: string) =>
+  [p.by, p.core ? "Core" : "Optional", isInWeek(todayIso, p.week) ? "This week" : ""].filter(Boolean).join(" · ");
+
+/** A book's meta line: "{by} · Core" or "· Optional". */
+export const bookMeta = (b: Pick<Book, "by" | "core">) => [b.by, b.core ? "Core" : "Optional"].filter(Boolean).join(" · ");
+
+/**
+ * Admin papers go into their week (design spec 11.5): each one right before the first code paper
+ * of a later week, so it follows the code papers of its own week; after them all when no code paper
+ * is later. Code papers keep their list order (their ids come from it); `added` is in week order,
+ * then first publish (lib/content-items.ts groupPublished).
+ */
+export function mergeByWeek<R>(code: readonly { week: string; row: R }[], added: readonly { week: string; row: R }[]): R[] {
+  const out: R[] = [];
+  let next = 0;
+  for (const c of code) {
+    while (next < added.length && added[next].week < c.week) out.push(added[next++].row);
+    out.push(c.row);
+  }
+  while (next < added.length) out.push(added[next++].row);
+  return out;
+}
+
+/** Reading's cards. `added` (M6a) puts published admin papers into their week, and books after the code ones. */
 export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): CardModel[] {
+  const addedFields = (publishedAt?: string) => (publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso) } : {});
   const paperRow = (id: string, p: Paper & { publishedAt?: string }) =>
     row(progress, id, {
-      ...(p.publishedAt ? { publishedAt: p.publishedAt } : {}),
+      ...addedFields(p.publishedAt),
       title: p.title,
       url: p.url,
       index: `Week of ${formatDayMonth(p.week)}`,
-      // Admin items may leave "by" empty: skip it rather than start with " · ".
-      meta: [p.by, p.core ? "Core" : "Optional", isInWeek(todayIso, p.week) ? "This week" : ""].filter(Boolean).join(" · "),
+      meta: paperMeta(p, todayIso),
       why: p.why,
       notePlaceholder: NOTE_PLACEHOLDERS.paper,
     });
   const bookRow = (id: string, b: Book & { publishedAt?: string }) =>
     row(progress, id, {
-      ...(b.publishedAt ? { publishedAt: b.publishedAt } : {}),
+      ...addedFields(b.publishedAt),
       title: b.title,
       url: b.url,
-      meta: [b.by, b.core ? "Core" : "Optional"].filter(Boolean).join(" · "),
+      meta: bookMeta(b),
       why: b.why,
       notePlaceholder: NOTE_PLACEHOLDERS.book,
     });
-  const papers = [...c.papers.map((p, i) => paperRow(paperId(i), p)), ...added.papers.map((p) => paperRow(p.id, p))];
+  const papers = mergeByWeek(
+    c.papers.map((p, i) => ({ week: p.week, row: paperRow(paperId(i), p) })),
+    added.papers.map((p) => ({ week: p.week, row: paperRow(p.id, p) })),
+  );
   const books = [...c.books.map((b, i) => bookRow(bookId(i), b)), ...added.books.map((b) => bookRow(b.id, b))];
   return [
     { key: "papers", title: "Research papers", sub: PAPERS_SUB, done: doneIn(papers), rows: papers },

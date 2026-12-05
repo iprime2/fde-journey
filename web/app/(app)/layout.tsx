@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AccountSkeleton, SheetAccount } from "@/components/account/Account";
 import { MidnightRefresh } from "@/components/MidnightRefresh";
 import { BottomBar } from "@/components/nav/BottomBar";
-import { getNavData } from "@/components/nav/navData";
+import { getNavData, getUnread } from "@/components/nav/navData";
 import { RouteFocus } from "@/components/nav/RouteFocus";
 import { Sidebar } from "@/components/nav/Sidebar";
 import { SaveStatusProvider } from "@/components/save/SaveStatusProvider";
@@ -47,6 +47,7 @@ function SheetAccountSlot() {
 }
 
 async function UserBottomBar() {
-  const { sections, adminHref } = await getNavData();
-  return <BottomBar nav={{ ...phoneSplit(sections), adminHref }} account={<SheetAccountSlot />} />;
+  // The unread badge on More (design spec 11.6) comes with the sections: one cached query each.
+  const [{ sections, adminHref }, unread] = await Promise.all([getNavData(), getUnread()]);
+  return <BottomBar nav={{ ...phoneSplit(sections), adminHref, unread }} account={<SheetAccountSlot />} />;
 }

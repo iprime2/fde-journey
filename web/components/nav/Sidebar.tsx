@@ -8,8 +8,9 @@ import { BrandLockup } from "../Brand";
 import { DaysLeft } from "../clock";
 import { NavCount } from "./NavCount";
 import { NavLink } from "./NavLink";
-import { getNavData } from "./navData";
-import { INSIGHTS_HREF, sectionFor } from "./sections";
+import { getNavData, getUnread } from "./navData";
+import { INSIGHTS_HREF, NOTIFICATIONS_HREF, NOTIFICATIONS_ITEM, sectionFor } from "./sections";
+import { UnreadBadge, UnreadLabel } from "./Unread";
 
 /** Home, Insights (always, right after Home; design spec 10.7), then the visible sections. */
 function SectionLinks({ hrefs }: { hrefs: readonly string[] }) {
@@ -50,6 +51,23 @@ async function UserLinks() {
       <SectionLinks hrefs={visibleHrefs(sections)} />
       <ul className="mt-2 grid gap-1 border-t border-line pt-2">
         <li>
+          {/* Design spec 11.6: the badge sits where section counts sit; the name is "Notifications, 3 new". */}
+          <NavLink
+            href={NOTIFICATIONS_HREF}
+            item="notifications"
+            label={
+              <Suspense fallback={NOTIFICATIONS_ITEM.label}>
+                <UnreadPart part="label" />
+              </Suspense>
+            }
+            count={
+              <Suspense fallback={null}>
+                <UnreadPart part="badge" />
+              </Suspense>
+            }
+          />
+        </li>
+        <li>
           <NavLink href="/settings" item="settings" />
         </li>
         {adminHref && (
@@ -60,6 +78,12 @@ async function UserLinks() {
       </ul>
     </>
   );
+}
+
+/** The unread count streams in on its own, so a slow read never holds up the links. */
+async function UnreadPart({ part }: { part: "label" | "badge" }) {
+  const state = await getUnread();
+  return part === "label" ? <UnreadLabel label={NOTIFICATIONS_ITEM.label} state={state} /> : <UnreadBadge state={state} />;
 }
 
 export function Sidebar() {

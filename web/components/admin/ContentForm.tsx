@@ -1,0 +1,962 @@
+"use client";
+
+// Admin add and edit page for content (design spec 11.4): "What it is" (kind, then the week or the
+// roadmap task), "Details", a static "Preview", then the buttons for the item's status. Fields are
+// checked here first with the server's rules and words (lib/content-view.ts), so the server's
+// answer is a fallback; a duplicate link is a warning, never an error.
+//
+// - Enter in a text field saves (Save draft, or Save changes on a published item: the form's only
+//   submit button). Publish is a plain button that opens a Dialog with the exact notification text.
+// - Saving a new item moves to its edit page with router.replace, so Back goes to the list; the
+//   result banner is handed over (takeFlash) because the edit page is another page.
+// - Next keeps visited pages mounted but hidden, so the add page clears itself after a save.
+import { useRouter } from "next/navigation";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { checkContentLink, createContentItem, hideContentItem, publishContentItem, unhideContentItem, updateContentItem } from "@/app/actions/content";
+import type { ActionError } from "@/lib/action-result";
+import { formatIstDate } from "@/lib/admin-format";
+import type { AdminContentItem } from "@/lib/content-db";
+import { CONTENT_KIND_LABELS, type DuplicateMatch, cleanUrl } from "@/lib/content-items";
+import type { TaskChoice, TaskGroup } from "@/lib/content-tasks";
+import { CONTENT_LIMITS, type ContentKind, type ContentLevel, type ContentResourceType, type ContentStatus } from "@/lib/content-types";
+import {
+  type ContentFormField,
+  type ContentFormValues,
+  EMPTY_FORM,
+  FORM_FIELDS,
+  type FormProblems,
+  RESULT_TEXT,
+  type TaskRef,
+  type WeekOption,
+  characterCount,
+  duplicateSentence,
+  fieldProblem,
+  firstProblem,
+  fixedTaskLabel,
+  formInput,
+  formProblems,
+  hiddenLine,
+  hideBody,
+  oneLine,
+  problemsLine,
+  publishBody,
+  sameValues,
+  withRemoved,
+} from "@/lib/content-view";
+import { CARD_STYLES, CardHead } from "../Card";
+import { cn } from "../cn";
+import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
+import { NoticeBanners, callAction, useNotices } from "../notices";
+import { Facts } from "../PageHeader";
+import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
+import { Spinner, StatusChip, buttonStyles } from "../ui";
+import { CONTENT_STATUS_CHIPS } from "./ContentListView";
+import { ContentPreview } from "./ContentPreview";
+
+// ---- A result banner handed from the add page to the edit page it moves to.
+
+let flash: { id: string; text: string; duplicates: DuplicateMatch[] } | null = null;
+
+function takeFlash(id: string): { text: string; duplicates: DuplicateMatch[] } | null {
+  if (flash?.id !== id) return null;
+  const taken = flash;
+  flash = null;
+  return taken;
+}
+
+// ---- Shared looks (design spec 11.4, "Fields, shared look")
+
+const INPUT = "type-input h-11 w-full max-w-full rounded-md border bg-surface px-3 text-ink read-only:bg-sunk";
+const SELECT = "type-input h-11 w-full max-w-full rounded-md border bg-surface px-3 text-ink";
+const border = (problem: unknown) => (problem ? "border-danger" : "border-line-strong");
+
+const TYPE_OPTIONS: { value: ContentResourceType; label: string }[] = [
+  { value: "video", label: "Video" },
+  { value: "article", label: "Article" },
+  { value: "docs", label: "Docs" },
+  { value: "course", label: "Course" },
+  { value: "interactive", label: "Interactive" },
+];
+const LEVEL_OPTIONS: { value: ContentLevel; label: string }[] = [
+  { value: "beginner", label: "Beginner" },
+  { value: "intermediate", label: "Intermediate" },
+];
+
+const KIND_OPTIONS: { value: ContentKind; label: string; description: string }[] = [
+  { value: "paper", label: "Paper", description: "A research paper, shown on Reading in its week." },
+  { value: "book", label: "Book", description: "Shown on Reading, after the other books." },
+  { value: "resource", label: "Learning resource", description: "Shown under a roadmap task, after its other resources." },
+];
+
+const BY_HINT: Record<ContentKind, string> = {
+  paper: "Authors and year, for example “Example and Sample, 2024”.",
+  book: "Author or publisher, for example “Sam Example”.",
+  resource: "Who made it, for example “Example Labs”.",
+};
+
+function coreOptions(kind: ContentKind | "") {
+  const resource = kind === "resource";
+  return [
+    { value: "optional", label: "Optional", description: resource ? "Useful, but not needed to finish the task." : "Worth reading if there's time." },
+    {
+      value: "core",
+      label: "Core",
+      description: resource
+        ? "Essential for its task. It counts in the task's core resources, so learners are asked to finish it before ticking the task."
+        : "One of the main readings. Shows “Core” after the author.",
+    },
+  ];
+}
+
+const toValues = (item: AdminContentItem): ContentFormValues => ({
+  kind: item.kind,
+  taskId: item.taskId ?? "",
+  week: item.week ?? "",
+  title: item.title,
+  url: item.url,
+  by: item.by,
+  resourceType: item.resourceType ?? "",
+  length: item.length,
+  level: item.level ?? "",
+  core: item.core,
+  why: item.why,
+});
+
+/** The first rendered `main h1` (Next keeps hidden pages in the document). */
+const visibleHeading = () => [...document.querySelectorAll<HTMLElement>("main h1")].find((h) => h.getClientRects().length > 0) ?? null;
+
+/** Where focus goes after an action (design spec 11.4, "Results and focus"). */
+type FocusTarget = "h1" | "publish" | "unhide";
+
+type Pending = "save" | "publish" | "hide" | "unhide" | null;
+
+export function ContentForm({
+  item,
+  weeks,
+  groups,
+  fixedTask,
+  previewIndex,
+  todayIso,
+}: {
+  /** Null on the add page. */
+  item: AdminContentItem | null;
+  weeks: WeekOption[];
+  groups: TaskGroup[];
+  /** An existing resource's task (kind and task can't change after the first save). */
+  fixedTask: TaskRef | null;
+  /** An existing resource's number in its task's list ("12."). */
+  previewIndex: number | null;
+  todayIso: string;
+}) {
+  const router = useRouter();
+  const notices = useNotices();
+  const save = useSaveStatus();
+  const canWrite = useCanWrite(false);
+  const baseId = useId();
+  const id = (f: string) => `${baseId}-${f}`;
+
+  // The item as the server last returned it (null until the first save).
+  const [current, setCurrent] = useState<AdminContentItem | null>(item);
+  const [source, setSource] = useState(item);
+  const [values, setValues] = useState<ContentFormValues>(item ? toValues(item) : EMPTY_FORM);
+  const [saved, setSaved] = useState<ContentFormValues>(item ? toValues(item) : EMPTY_FORM);
+  if (item !== source) {
+    // A fresh reading from the server (the actions refresh the page).
+    setSource(item);
+    setCurrent(item);
+    if (item) {
+      setValues(toValues(item));
+      setSaved(toValues(item));
+    }
+  }
+  const [errors, setErrors] = useState<FormProblems>({});
+  // After a failed submit: which one, for "… then publish again." / "… then save again."
+  const [failed, setFailed] = useState<"publish" | "save" | null>(null);
+  // The add page's save hands over its duplicate-link warning too.
+  const [duplicates, setDuplicates] = useState<DuplicateMatch[]>(() => (item && flash?.id === item.id ? flash.duplicates : []));
+  const [pending, setPending] = useState<Pending>(null);
+  const [dialog, setDialog] = useState<"publish" | "hide" | null>(null);
+
+  const fieldRefs = useRef<Partial<Record<ContentFormField, HTMLElement | null>>>({});
+  const publishButton = useRef<HTMLButtonElement>(null);
+  const unhideButton = useRef<HTMLButtonElement>(null);
+  const linkCheck = useRef(0);
+  // Set when Publish on the add page saved a draft but publishing failed.
+  const createdId = useRef<string | null>(null);
+  // Focus asked for after an action. The button it names may only appear once the new status is
+  // rendered, which can come after the dialog has closed (the actions also refresh the page), so
+  // it is tried on the next frame and after every render until it lands.
+  const focusNext = useRef<FocusTarget | null>(null);
+  const focusTarget = (target: FocusTarget) => {
+    const el = target === "h1" ? visibleHeading() : target === "publish" ? publishButton.current : unhideButton.current;
+    if (!el || !el.isConnected || el.getClientRects().length === 0) return false;
+    el.focus();
+    return true;
+  };
+  const requestFocus = (target: FocusTarget) => {
+    focusNext.current = target;
+    requestAnimationFrame(() => {
+      if (focusNext.current === target && focusTarget(target)) focusNext.current = null;
+    });
+  };
+  useEffect(() => {
+    const target = focusNext.current;
+    if (target && focusTarget(target)) focusNext.current = null;
+  });
+
+  const status: ContentStatus | "new" = current?.status ?? "new";
+  const itemId = current?.id ?? null;
+  const hidden = status === "hidden";
+  const kind = values.kind;
+  const changed = !sameValues(values, saved);
+  const allTasks: TaskChoice[] = groups.flatMap((g) => g.tasks);
+  const chosenTask = allTasks.find((t) => t.id === values.taskId) ?? null;
+  const taskTitle = fixedTask?.title ?? chosenTask?.title ?? null;
+  const resourceIndex = fixedTask ? previewIndex : (chosenTask?.nextIndex ?? null);
+  // Published items must keep what publishing needs; the server checks the same.
+  const saveMode = status === "published" ? "publish" : "draft";
+
+  // The edit page shows the banner the add page handed over.
+  const showFlash = useEffectEvent(() => {
+    if (!itemId) return;
+    const handed = takeFlash(itemId);
+    if (!handed) return;
+    notices.info(handed.text);
+  });
+  useEffect(() => showFlash(), []);
+
+  function focusField(field: ContentFormField) {
+    requestAnimationFrame(() => fieldRefs.current[field]?.focus());
+  }
+
+  function set<K extends keyof ContentFormValues>(field: K, value: ContentFormValues[K]) {
+    const next = { ...values, [field]: value };
+    setValues(next);
+    if (field === "url") {
+      linkCheck.current += 1;
+      setDuplicates([]);
+    }
+    // A field with a problem is checked again as it changes, so the message goes once it's fixed.
+    const f = field as ContentFormField;
+    if (errors[f]) {
+      const problem = fieldProblem(f, next, { required: true, publish: failed === "publish" || saveMode === "publish" });
+      setErrors((e) => withProblem(e, f, problem));
+    }
+  }
+
+  function withProblem(e: FormProblems, field: ContentFormField, problem: string | null): FormProblems {
+    const next = { ...e };
+    if (problem) next[field] = problem;
+    else delete next[field];
+    return next;
+  }
+
+  /** Format and length rules on blur, when the field isn't empty. "Required" shows only on submit. */
+  function blurCheck(field: ContentFormField) {
+    const problem = fieldProblem(field, values, { required: false, publish: false });
+    setErrors((e) => (problem ? { ...e, [field]: problem } : e[field] && fieldProblem(field, values, { required: true, publish: true }) ? e : withProblem(e, field, null)));
+    if (field === "url" && !problem) void checkLink();
+  }
+
+  async function checkLink() {
+    const url = values.url.trim();
+    if (url === "" || !cleanUrl(url).ok) return;
+    const check = ++linkCheck.current;
+    const result = await callAction(() => checkContentLink(url, itemId ?? undefined));
+    if (check !== linkCheck.current) return; // the link changed meanwhile
+    if (result.ok) setDuplicates(result.value.duplicates);
+  }
+
+  /** Shows the form's problems; false when there are none. */
+  function showProblems(problems: FormProblems, action: "publish" | "save"): boolean {
+    const first = firstProblem(problems);
+    setErrors(problems);
+    if (!first) {
+      setFailed(null);
+      return false;
+    }
+    setFailed(action);
+    focusField(first);
+    return true;
+  }
+
+  /** A refused action outside a dialog: signed out, permission gone, a field, or the error banner. */
+  function failure(error: ActionError, action: "publish" | "save") {
+    if (error.code === "signed-out") return save.markSignedOut();
+    if (error.code === "invalid" && error.field && (FORM_FIELDS as readonly string[]).includes(error.field)) {
+      const field = error.field as ContentFormField;
+      setErrors((e) => ({ ...e, [field]: error.message }));
+      setFailed(action);
+      focusField(field);
+      return;
+    }
+    notices.error(error.message);
+  }
+
+  function applyItem(next: AdminContentItem) {
+    setCurrent(next);
+    setValues(toValues(next));
+    setSaved(toValues(next));
+    setErrors({});
+    setFailed(null);
+  }
+
+  /** Clears the add page (Next keeps it mounted) and moves to the new item's edit page. */
+  function goToItem(newId: string, text: string, found: DuplicateMatch[] = []) {
+    flash = { id: newId, text, duplicates: found };
+    createdId.current = null;
+    setValues(EMPTY_FORM);
+    setSaved(EMPTY_FORM);
+    setErrors({});
+    setFailed(null);
+    setDuplicates([]);
+    router.replace(`/admin/content/${newId}`);
+  }
+
+  async function saveDraft() {
+    if (pending || !canWrite) return;
+    if (showProblems(formProblems(values, saveMode), "save")) return;
+    setPending("save");
+    const input = formInput(values);
+    const result = await callAction(() => (itemId ? updateContentItem(itemId, input) : createContentItem(input)));
+    setPending(null);
+    if (!result.ok) return failure(result.error, "save");
+    const { item: next, duplicates: found, removedParams } = result.value;
+    if (!itemId) return goToItem(next.id, withRemoved(RESULT_TEXT.draftSaved, removedParams), found);
+    applyItem(next);
+    setDuplicates(found);
+    if (next.status === "published") {
+      notices.info(withRemoved(RESULT_TEXT.changesSaved, removedParams));
+      requestFocus("h1");
+    } else notices.info(withRemoved(RESULT_TEXT.draftSaved, removedParams));
+  }
+
+  function askPublish() {
+    if (pending || !canWrite) return;
+    // Field problems never open the dialog: the form shows them first.
+    if (showProblems(formProblems(values, "publish"), "publish")) return;
+    setDialog("publish");
+  }
+
+  /** A refused action inside a dialog: closes it (null) for signed out, permission and field problems. */
+  function dialogFailure(error: ActionError): ConfirmOutcome {
+    if (error.code === "signed-out" || error.code === "forbidden" || (error.code === "invalid" && error.field)) {
+      failure(error, "publish");
+      return null;
+    }
+    return { error: error.message };
+  }
+
+  async function publish(): Promise<ConfirmOutcome> {
+    let target = itemId ?? createdId.current;
+    let removed: string[] = [];
+    const input = formInput(values);
+    if (!target) {
+      const created = await callAction(() => createContentItem(input));
+      if (!created.ok) return dialogFailure(created.error);
+      target = created.value.item.id;
+      createdId.current = target;
+      removed = created.value.removedParams;
+    } else if (changed || createdId.current) {
+      // Publish on a draft with unsaved edits saves them and publishes in one step.
+      const updated = await callAction(() => updateContentItem(target!, input));
+      if (!updated.ok) return dialogFailure(updated.error);
+      removed = updated.value.removedParams;
+    }
+    const result = await callAction(() => publishContentItem(target!));
+    if (!result.ok) return dialogFailure(result.error);
+    const next = result.value.item;
+    const text = withRemoved(RESULT_TEXT.published(next.title), removed);
+    if (!itemId) {
+      goToItem(next.id, text);
+      return null;
+    }
+    applyItem(next);
+    notices.info(text);
+    return null;
+  }
+
+  async function hide(): Promise<ConfirmOutcome> {
+    if (!itemId) return null;
+    const result = await callAction(() => hideContentItem(itemId));
+    if (!result.ok) return dialogFailure(result.error);
+    applyItem(result.value.item);
+    setDuplicates([]);
+    notices.info(RESULT_TEXT.hidden(result.value.item.title));
+    return null;
+  }
+
+  async function unhide() {
+    if (!itemId || pending || !canWrite) return;
+    setPending("unhide");
+    const result = await callAction(() => unhideContentItem(itemId));
+    setPending(null);
+    if (!result.ok) return failure(result.error, "save");
+    applyItem(result.value.item);
+    notices.info(RESULT_TEXT.unhidden(result.value.item.title));
+    requestFocus("publish");
+  }
+
+  const problemCount = Object.keys(errors).length;
+  const describe = (...ids: (string | false | null | undefined)[]) => ids.filter(Boolean).join(" ") || undefined;
+  const errorLine = (field: ContentFormField) =>
+    errors[field] ? (
+      <p id={id(`${field}-error`)} className="type-small text-danger">
+        {errors[field]}
+      </p>
+    ) : null;
+  const ref = (field: ContentFormField) => (el: HTMLElement | null) => {
+    fieldRefs.current[field] = el;
+  };
+  const duplicateText = duplicateSentence(duplicates);
+  const busy = pending !== null;
+
+  return (
+    <>
+      {current && (
+        <Facts
+          facts={[
+            { label: "Status", value: <StatusChip chip={CONTENT_STATUS_CHIPS[current.status]} /> },
+            { label: "Added", value: `${formatIstDate(current.createdAt)} · ${current.addedBy?.name ?? "a deleted account"}` },
+            { label: "Published", value: current.publishedAt ? formatIstDate(current.publishedAt) : "Not yet" },
+            ...(hidden ? [{ label: "Hidden", value: formatIstDate(current.updatedAt) }] : []),
+          ]}
+        />
+      )}
+      <NoticeBanners />
+      <form
+        noValidate
+        className="grid gap-5 lg:gap-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!hidden) void saveDraft();
+        }}
+      >
+        {/* ---- What it is */}
+        <section aria-labelledby={id("what")} className={CARD_STYLES}>
+          <CardHead title="What it is" titleId={id("what")} />
+          <div className="grid gap-5 px-4 pb-4">
+            {status === "new" ? (
+              <RadioGroup
+                name={id("kind")}
+                legend="Kind"
+                options={KIND_OPTIONS}
+                value={kind}
+                error={errors.kind}
+                errorId={id("kind-error")}
+                firstRef={ref("kind")}
+                onChange={(v) => set("kind", v as ContentKind)}
+              />
+            ) : (
+              <dl className="grid gap-1">
+                <dt className="type-body-strong">Kind</dt>
+                <dd className="type-body">{kind ? CONTENT_KIND_LABELS[kind] : ""}</dd>
+              </dl>
+            )}
+
+            {kind === "" && <p className="type-small text-muted">Choose a kind first.</p>}
+
+            {kind === "paper" && (
+              <div className="grid gap-1.5">
+                <label htmlFor={id("week")} className="type-body-strong w-fit">
+                  Week
+                </label>
+                <p id={id("week-hint")} className="type-small text-muted">
+                  The Monday its reading week starts. Papers show in week order.
+                </p>
+                {hidden ? (
+                  <input id={id("week")} readOnly value={weeks.find((w) => w.value === values.week)?.label ?? values.week} className={cn(INPUT, "border-line-strong")} aria-describedby={id("week-hint")} />
+                ) : (
+                  <select
+                    ref={ref("week")}
+                    id={id("week")}
+                    value={values.week}
+                    onChange={(e) => set("week", e.target.value)}
+                    aria-invalid={errors.week ? true : undefined}
+                    aria-describedby={describe(id("week-hint"), errors.week && id("week-error"))}
+                    className={cn(SELECT, border(errors.week))}
+                  >
+                    <option value="">Choose a week</option>
+                    {weeks.map((w) => (
+                      <option key={w.value} value={w.value}>
+                        {w.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {errorLine("week")}
+              </div>
+            )}
+
+            {kind === "book" && <p className="type-small text-muted">Books show on Reading, after the existing books.</p>}
+
+            {kind === "resource" && fixedTask && (
+              <>
+                <dl className="grid gap-1">
+                  <dt className="type-body-strong">Roadmap task</dt>
+                  <dd className="type-body [overflow-wrap:anywhere]">{fixedTaskLabel(fixedTask)}</dd>
+                </dl>
+                <p className="type-small text-muted">Kind and task can&apos;t change after the first save. To move it, hide it and add a new one.</p>
+              </>
+            )}
+
+            {kind === "resource" && !fixedTask && (
+              <div className="grid gap-1.5">
+                <label htmlFor={id("task")} className="type-body-strong w-fit">
+                  Roadmap task
+                </label>
+                <select
+                  ref={ref("taskId")}
+                  id={id("task")}
+                  value={values.taskId}
+                  onChange={(e) => set("taskId", e.target.value)}
+                  aria-invalid={errors.taskId ? true : undefined}
+                  aria-describedby={describe(chosenTask && id("task-context"), errors.taskId && id("taskId-error"))}
+                  className={cn(SELECT, border(errors.taskId))}
+                >
+                  <option value="">Choose a task</option>
+                  {groups.map((g) => (
+                    <optgroup key={g.label} label={g.label}>
+                      {g.tasks.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                {chosenTask && (
+                  <p id={id("task-context")} className="type-small text-muted">
+                    {chosenTask.context}
+                  </p>
+                )}
+                {errorLine("taskId")}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ---- Details */}
+        <section aria-labelledby={id("details")} className={CARD_STYLES}>
+          <CardHead title="Details" titleId={id("details")} />
+          <div className="grid gap-5 px-4 pb-4">
+            <TextField
+              id={id("title")}
+              label="Title"
+              hint="Up to 200 characters."
+              value={values.title}
+              error={errors.title}
+              readOnly={hidden}
+              inputRef={ref("title")}
+              onChange={(v) => set("title", v)}
+              onBlur={() => blurCheck("title")}
+            />
+            <TextField
+              id={id("url")}
+              label="Link"
+              hint="Starts with https://. Tracking parts such as utm_source are removed when you save."
+              value={values.url}
+              error={errors.url}
+              warning={duplicateText}
+              readOnly={hidden}
+              inputRef={ref("url")}
+              type="url"
+              placeholder="https://…"
+              onChange={(v) => set("url", v)}
+              onBlur={() => blurCheck("url")}
+            />
+            <TextField
+              id={id("by")}
+              label="By"
+              hint={kind ? BY_HINT[kind] : "Who made it."}
+              value={values.by}
+              error={errors.by}
+              readOnly={hidden}
+              inputRef={ref("by")}
+              onChange={(v) => set("by", v)}
+              onBlur={() => blurCheck("by")}
+            />
+            {kind === "resource" && (
+              // From md, one row of three whose labels, hint and fields line up (a subgrid: only
+              // Length has a hint).
+              <div className="grid gap-5 md:grid-cols-3 md:gap-x-4 md:gap-y-1.5 [&>*]:md:row-span-4 [&>*]:md:grid-rows-subgrid">
+                <SelectField
+                  id={id("type")}
+                  label="Type"
+                  placeholder="Choose a type"
+                  options={TYPE_OPTIONS}
+                  value={values.resourceType}
+                  error={errors.resourceType}
+                  errorId={id("resourceType-error")}
+                  readOnly={hidden}
+                  selectRef={ref("resourceType")}
+                  onChange={(v) => set("resourceType", v as ContentResourceType | "")}
+                />
+                <TextField
+                  id={id("length")}
+                  label="Length"
+                  hint="For example 25 min, 2 h or 12 lessons."
+                  value={values.length}
+                  error={errors.length}
+                  readOnly={hidden}
+                  inputRef={ref("length")}
+                  onChange={(v) => set("length", v)}
+                  onBlur={() => blurCheck("length")}
+                />
+                <SelectField
+                  id={id("level")}
+                  label="Level"
+                  placeholder="Choose a level"
+                  options={LEVEL_OPTIONS}
+                  value={values.level}
+                  error={errors.level}
+                  errorId={id("level-error")}
+                  readOnly={hidden}
+                  selectRef={ref("level")}
+                  onChange={(v) => set("level", v as ContentLevel | "")}
+                />
+              </div>
+            )}
+            {hidden ? (
+              <div className="grid gap-1.5">
+                <label htmlFor={id("core")} className="type-body-strong w-fit">
+                  Core or optional
+                </label>
+                <input id={id("core")} readOnly value={values.core ? "Core" : "Optional"} className={cn(INPUT, "border-line-strong")} />
+              </div>
+            ) : (
+              <RadioGroup
+                name={id("core")}
+                legend="Core or optional"
+                options={coreOptions(kind)}
+                value={values.core ? "core" : "optional"}
+                onChange={(v) => set("core", v === "core")}
+              />
+            )}
+            <div className="grid gap-1.5">
+              <label htmlFor={id("why")} className="type-body-strong w-fit">
+                Why it&apos;s worth it
+              </label>
+              <p id={id("why-hint")} className="type-small text-muted">
+                One or two sentences, shown under the title.
+              </p>
+              <textarea
+                ref={ref("why")}
+                id={id("why")}
+                value={values.why}
+                readOnly={hidden}
+                onChange={(e) => set("why", e.target.value)}
+                onBlur={() => blurCheck("why")}
+                aria-invalid={errors.why ? true : undefined}
+                aria-describedby={describe(id("why-hint"), id("why-count"), errors.why && id("why-error"))}
+                className={cn("type-input min-h-[120px] w-full max-w-full resize-y rounded-md border bg-surface px-3 py-2.5 text-ink read-only:bg-sunk", border(errors.why))}
+              />
+              {/* Not a live region: it would be read on every keystroke. */}
+              <p id={id("why-count")} className={cn("type-num", oneLine(values.why).length > CONTENT_LIMITS.why ? "text-danger" : "text-muted")}>
+                {characterCount(values.why, CONTENT_LIMITS.why)}
+              </p>
+              {errorLine("why")}
+            </div>
+          </div>
+        </section>
+
+        {/* ---- Preview */}
+        <ContentPreview values={values} taskTitle={taskTitle} resourceIndex={resourceIndex} todayIso={todayIso} />
+
+        {hidden && current && <p className="type-small text-muted">{hiddenLine(current.updatedAt)}</p>}
+
+        {failed && problemCount > 0 && (
+          <p role="alert" className="type-small text-danger">
+            {problemsLine(problemCount, failed)}
+          </p>
+        )}
+
+        {/* Stacked and full width below md, Hide 8 px further down; one row from md, Hide on the right. */}
+        <div className="grid gap-2 md:flex md:flex-wrap md:items-center">
+          {(status === "new" || status === "draft") && (
+            <>
+              <button
+                ref={publishButton}
+                type="button"
+                onClick={askPublish}
+                disabled={!canWrite || busy}
+                aria-busy={pending === "publish" || undefined}
+                className={cn(buttonStyles.primary, "w-full md:w-auto")}
+              >
+                Publish
+              </button>
+              <button type="submit" disabled={!canWrite || busy} aria-busy={pending === "save" || undefined} className={cn(buttonStyles.secondary, "w-full md:w-auto")}>
+                {pending === "save" && <Spinner />}
+                {pending === "save" ? "Saving…" : "Save draft"}
+              </button>
+            </>
+          )}
+          {status === "published" && (
+            <button
+              type="submit"
+              disabled={!canWrite || busy || !changed}
+              aria-busy={pending === "save" || undefined}
+              className={cn(buttonStyles.primary, "w-full md:w-auto")}
+            >
+              {pending === "save" && <Spinner />}
+              {pending === "save" ? "Saving…" : "Save changes"}
+            </button>
+          )}
+          {(status === "draft" || status === "published") && (
+            <button
+              type="button"
+              onClick={() => setDialog("hide")}
+              disabled={!canWrite || busy}
+              className={cn(buttonStyles.dangerSecondary, "mt-2 w-full md:mt-0 md:ml-auto md:w-auto")}
+            >
+              Hide
+            </button>
+          )}
+          {hidden && (
+            <button
+              ref={unhideButton}
+              type="button"
+              onClick={() => void unhide()}
+              disabled={!canWrite || busy}
+              aria-busy={pending === "unhide" || undefined}
+              className={cn(buttonStyles.secondary, "w-full md:w-auto")}
+            >
+              {pending === "unhide" && <Spinner />}
+              {pending === "unhide" ? "Unhiding…" : "Unhide"}
+            </button>
+          )}
+        </div>
+      </form>
+
+      {dialog === "publish" && kind && (
+        <ConfirmDialog
+          tone="primary"
+          title={`Publish “${oneLine(values.title)}”?`}
+          body={publishBody(kind, oneLine(values.title), taskTitle, values.core)}
+          confirmLabel="Publish"
+          pendingLabel="Publishing…"
+          onConfirm={publish}
+          onClose={(reason) => {
+            setDialog(null);
+            // Publish on the add page saved a draft, then publishing failed: go to the draft.
+            if (!itemId && createdId.current) return goToItem(createdId.current, RESULT_TEXT.draftSaved);
+            if (reason === "done" && itemId) requestFocus("h1");
+          }}
+        />
+      )}
+      {dialog === "hide" && current && (
+        <ConfirmDialog
+          tone="danger"
+          title={`Hide “${current.title}”?`}
+          body={hideBody(current.status)}
+          confirmLabel="Hide"
+          pendingLabel="Hiding…"
+          onConfirm={hide}
+          onClose={(reason) => {
+            setDialog(null);
+            if (reason === "done") requestFocus("unhide");
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+// ---- Fields
+
+function TextField({
+  id,
+  label,
+  hint,
+  value,
+  error,
+  warning,
+  readOnly,
+  inputRef,
+  type = "text",
+  placeholder,
+  onChange,
+  onBlur,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  value: string;
+  error?: string;
+  /** The duplicate-link warning: `warn`, no red border, announced once (role="status"). */
+  warning?: string | null;
+  readOnly: boolean;
+  inputRef: (el: HTMLInputElement | null) => void;
+  type?: "text" | "url";
+  placeholder?: string;
+  onChange(value: string): void;
+  onBlur(): void;
+}) {
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const warningId = `${id}-warning`;
+  return (
+    <div className="grid min-w-0 content-start gap-1.5">
+      <label htmlFor={id} className="type-body-strong w-fit">
+        {label}
+      </label>
+      <p id={hintId} className="type-small text-muted">
+        {hint}
+      </p>
+      <input
+        ref={inputRef}
+        id={id}
+        type={type}
+        value={value}
+        readOnly={readOnly}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        autoComplete="off"
+        {...(type === "url" ? { inputMode: "url" as const, spellCheck: false } : {})}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={[hintId, error && errorId, warning && warningId].filter(Boolean).join(" ")}
+        className={cn(INPUT, border(error))}
+      />
+      {error && (
+        <p id={errorId} className="type-small text-danger">
+          {error}
+        </p>
+      )}
+      {/* Present from the start, so the warning is announced once when it appears. */}
+      {type === "url" && (
+        <div role="status" className={cn(!warning && "sr-only")}>
+          {warning && (
+            <p id={warningId} className="type-small text-warn [overflow-wrap:anywhere]">
+              {warning}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SelectField({
+  id,
+  label,
+  placeholder,
+  options,
+  value,
+  error,
+  errorId,
+  readOnly,
+  selectRef,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  options: { value: string; label: string }[];
+  value: string;
+  error?: string;
+  errorId: string;
+  readOnly: boolean;
+  selectRef: (el: HTMLSelectElement | null) => void;
+  onChange(value: string): void;
+}) {
+  return (
+    <div className="grid min-w-0 content-start gap-1.5">
+      <label htmlFor={id} className="type-body-strong w-fit">
+        {label}
+      </label>
+      {/* Takes the hint's row beside Length, so the fields line up. */}
+      <span aria-hidden="true" className="hidden md:block" />
+      {readOnly ? (
+        <input id={id} readOnly value={options.find((o) => o.value === value)?.label ?? ""} className={cn(INPUT, "border-line-strong")} />
+      ) : (
+        <select
+          ref={selectRef}
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={cn(SELECT, border(error))}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
+      {error && (
+        <p id={errorId} className="type-small text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Radio rows (design spec 11.4): a fieldset and legend; each option a 44 px cell with a real radio
+ * drawn as a 20 px circle, then its label and description. The whole label is clickable; arrow
+ * keys move between options (native).
+ */
+function RadioGroup({
+  name,
+  legend,
+  options,
+  value,
+  error,
+  errorId,
+  firstRef,
+  onChange,
+}: {
+  name: string;
+  legend: string;
+  options: { value: string; label: string; description: string }[];
+  value: string;
+  error?: string;
+  errorId?: string;
+  firstRef?: (el: HTMLInputElement | null) => void;
+  onChange(value: string): void;
+}) {
+  return (
+    <fieldset className="grid min-w-0 gap-1" aria-describedby={error ? errorId : undefined}>
+      <legend className="type-body-strong mb-1">{legend}</legend>
+      {options.map((o, i) => {
+        const optionId = `${name}-${o.value}`;
+        return (
+          <label key={o.value} htmlFor={optionId} className="grid cursor-pointer grid-cols-[44px_minmax(0,1fr)] items-start">
+            <span className="grid size-11 place-items-center">
+              <input
+                ref={i === 0 ? firstRef : undefined}
+                id={optionId}
+                type="radio"
+                name={name}
+                value={o.value}
+                checked={value === o.value}
+                onChange={() => onChange(o.value)}
+                aria-labelledby={`${optionId}-l`}
+                aria-describedby={[`${optionId}-d`, error && errorId].filter(Boolean).join(" ")}
+                className="radio"
+              />
+            </span>
+            <span className="grid py-2.5">
+              <span id={`${optionId}-l`} className="type-body-strong">
+                {o.label}
+              </span>
+              <span id={`${optionId}-d`} className="type-small text-muted">
+                {o.description}
+              </span>
+            </span>
+          </label>
+        );
+      })}
+      {error && (
+        <p id={errorId} className="type-small text-danger">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}

@@ -8,6 +8,8 @@ export const ADMIN_TABS = [
   { key: "users", label: "Users", href: "/admin/users", permission: "users.view" },
   { key: "waitlist", label: "Waitlist", href: "/admin/waitlist", permission: "waitlist.manage" },
   { key: "sign-up", label: "Sign-up", href: "/admin/sign-up", permission: "settings.manage" },
+  // M6a (design spec 11.2): current on /admin/content, /admin/content/new and /admin/content/{id}.
+  { key: "content", label: "Content", href: "/admin/content", permission: "content.manage" },
   { key: "admins", label: "Admins", href: "/admin/admins", permission: "admins.manage" },
   { key: "audit", label: "Audit log", href: "/admin/audit", permission: "audit.view" },
 ] as const satisfies readonly { key: string; label: string; href: string; permission: Permission }[];
