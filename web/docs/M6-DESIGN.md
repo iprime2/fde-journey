@@ -105,3 +105,13 @@ The owner asked to start M6b push. Learner suggestions stay out of this mileston
 - **Proxy:** `/sw.js` must be served without the sign-in gate. It's a static `.js` file, so the matcher already skips it; this needs checking.
 
 **Owner action before push works in production:** generate a VAPID key pair on their own computer and add the three variables in Vercel. Secrets never go in chat; the lead gives the exact steps.
+
+### M6b decisions on the design questions (lead, 2026-12-05)
+1. **Per-kind switches:** later, not in M6b.
+2. **Web app manifest:** added in M6b (`app/manifest.ts`, `display: "standalone"`). The iPhone Home Screen app needs it to receive push.
+3. **GitHub sign-in inside the iPhone Home Screen app:** a known risk. The owner checks it on a real iPhone after release, and the copy stays as specified.
+4. **Signing out removes this device:** the browser unsubscribes and the server row is deleted, so a shared computer stops getting notices after sign-out. This replaces the spec's "keep on sign-out".
+5. **Icons:** reuse `/apple-icon.png` for the notification icon, with no separate Android badge in M6b.
+6. **Device limit:** 10 per person, with an error the card can recognise.
+7. **Server-side request safety:** the server only sends to endpoints on known push services: `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`, `web.push.apple.com` and `*.push.apple.com`, over https only. Any other endpoint is refused on save.
+8. **Delivery:** publish sends to active users' devices only, including the publishing admin's. Time to live is 3 days.
