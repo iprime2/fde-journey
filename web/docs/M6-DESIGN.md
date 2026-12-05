@@ -62,3 +62,13 @@ An admin can add a paper, a book or a learning resource from the app, and it app
 ## Release
 - Migration `0004`: new tables, `content.manage` added to the permission check constraint, and new audit actions added to the audit check constraint.
 - The same release process as M4: rehearse on a Neon branch copied from production, compare the data fingerprint, then (with the owner's OK) migrate production, then merge.
+
+## Decisions on the design questions (lead, 2026-12-05)
+1. **Type, length and level** apply to learning resources only, matching the schema. Papers and books keep their own fields.
+2. **Levels** stay Beginner and Intermediate, as in all existing content. Adding Advanced would need a schema change later.
+3. **To publish,** "By" and "Why it's worth it" are required, and so is length for learning resources. Drafts may be incomplete, within the table's own checks.
+4. **What a draft needs:** kind, week or task, title, an https link, plus type and level for resources.
+5. **Unhide** returns the item to Draft. Re-publishing reuses the first notification and never sends a second one.
+6. **The "New" chip** shows for 14 days after the first publish, or until the person ticks the item, whichever comes first.
+7. **Seven Admin tabs** wrapping onto three rows at 390 px is acceptable, because only the owner sees all seven.
+8. **"Live" for duplicate links** means a draft or published item. Hidden items are excluded.
