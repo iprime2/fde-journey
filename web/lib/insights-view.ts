@@ -487,10 +487,11 @@ export const passedCount = (certs: readonly CertInsight[]) => certs.filter((c) =
 /**
  * This week's numbers for Home's Insights link, from the progress rows Home already reads, through
  * the same function as the Insights page (computeInsights; no events, which only feed activity).
+ * `addedItemIds`: the published admin items (getPublishedContent().ids), as on the Insights page.
  */
-export function weekGlance(progress: ProgressMap, settings: SectionSettings, nowMs: number): Insights["thisWeek"] {
+export function weekGlance(progress: ProgressMap, settings: SectionSettings, nowMs: number, addedItemIds: readonly string[] = []): Insights["thisWeek"] {
   const rows = [...progress].filter(([, r]) => r.done).map(([itemId, r]) => ({ itemId, done: true, doneAt: r.doneAt }));
-  return computeInsights({ nowMs, progress: rows, events: [], settings, content: trackerContent, courses: COURSES }).thisWeek;
+  return computeInsights({ nowMs, progress: rows, events: [], settings, content: trackerContent, courses: COURSES, addedItemIds }).thisWeek;
 }
 
 /** "3-week streak", "1-week streak" or "no streak yet". */

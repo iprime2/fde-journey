@@ -1,9 +1,10 @@
 // Database schema (Drizzle, Postgres). Migrations are generated from this file with
 // `npm run db:generate` and committed in db/migrations/. Never edit a merged migration.
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 // Relative, not "@/": drizzle-kit reads this file too.
 import { AUDIT_ACTIONS, PERMISSIONS, USER_STATUSES } from "../lib/access-types";
+import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES } from "../lib/content-types";
 
 const tz = { withTimezone: true, mode: "date" } as const;
 
@@ -178,7 +179,7 @@ export const userPermission = pgTable(
     primaryKey({ columns: [t.userId, t.permission] }),
     check(
       "user_permission_permission",
-      sql`${t.permission} IN ('metrics.view', 'users.view', 'users.manage', 'waitlist.manage', 'settings.manage', 'admins.manage', 'audit.view')`,
+      sql`${t.permission} IN ('metrics.view', 'users.view', 'users.manage', 'waitlist.manage', 'settings.manage', 'admins.manage', 'audit.view', 'content.manage')`,
     ),
   ],
 );
@@ -227,7 +228,7 @@ export const adminAudit = pgTable(
     index("admin_audit_action_at_idx").on(t.action, t.at),
     check(
       "admin_audit_action",
-      sql`${t.action} IN ('let_in', 'let_in_many', 'waitlist_removed', 'suspended', 'reactivated', 'reactivated_to_waitlist', 'cap_changed', 'admin_added', 'permissions_changed', 'admin_removed', 'scaler_code_set', 'scaler_code_failed', 'account_deleted')`,
+      sql`${t.action} IN ('let_in', 'let_in_many', 'waitlist_removed', 'suspended', 'reactivated', 'reactivated_to_waitlist', 'cap_changed', 'admin_added', 'permissions_changed', 'admin_removed', 'scaler_code_set', 'scaler_code_failed', 'account_deleted', 'content_added', 'content_updated', 'content_published', 'content_hidden', 'content_unhidden')`,
     ),
     check("admin_audit_details_object", sql`jsonb_typeof(${t.details}) = 'object'`),
   ],
@@ -286,6 +287,113 @@ export const exportToken = pgTable(
     check("export_token_hash_format", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
   ],
 );
+
+// ---- M6a: admin-added content and in-app notifications (docs/M6-DESIGN.md)
+
+/**
+ * Papers, books and learning resources added by admins (lib/content-db.ts), merged into Reading and
+ * the roadmap at read time (lib/content.ts). Public learning content, not per-user data. Rows are
+ * never deleted: hiding keeps the id (and everyone's saved progress on it) forever.
+ * Ids: `xp{n}` papers, `xb{n}` books, `xr{phase}-{task}-{n}` resources of roadmap task
+ * `l{phase}-{task}` (lib/content-items.ts). The next number is taken under an advisory lock.
+ */
+export const contentItem = pgTable(
+  "content_item",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind", { enum: CONTENT_KINDS }).notNull(),
+    /** The roadmap task (`l{phase}-{task}`), for resources only. */
+    taskId: text("task_id"),
+    /** The reading week's Monday, for papers only. */
+    week: date("week", { mode: "string" }),
+    title: text("title").notNull(),
+    /** https only, tracking parameters removed (lib/content-items.ts cleanUrl). */
+    url: text("url").notNull(),
+    /** Author and year, or publisher. ("by" is an SQL keyword, hence the column name.) */
+    by: text("by_line").notNull().default(""),
+    /** Resources only. */
+    resourceType: text("resource_type", { enum: CONTENT_RESOURCE_TYPES }),
+    /** Resources only: "20 min", "6 lessons · 2 h". */
+    length: text("length").notNull().default(""),
+    /** Resources only. */
+    level: text("level", { enum: CONTENT_LEVELS }),
+    core: boolean("core").notNull().default(false),
+    why: text("why").notNull().default(""),
+    status: text("status", { enum: CONTENT_STATUSES }).notNull().default("draft"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+    /** The first publish. Set once, never cleared: it also says whether the notification was sent. */
+    publishedAt: timestamp("published_at", tz),
+  },
+  (t) => [
+    index("content_item_status_kind_idx").on(t.status, t.kind),
+    index("content_item_task_idx").on(t.taskId),
+    check("content_item_id_format", sql`${t.id} ~ '^(x[pb][1-9][0-9]*|xr[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*)$'`),
+    check("content_item_kind", sql`${t.kind} IN ('paper', 'book', 'resource')`),
+    check("content_item_status", sql`${t.status} IN ('draft', 'published', 'hidden')`),
+    // The id's prefix matches the kind.
+    check("content_item_id_kind", sql`CASE ${t.kind} WHEN 'paper' THEN ${t.id} ~ '^xp' WHEN 'book' THEN ${t.id} ~ '^xb' ELSE ${t.id} ~ '^xr' END`),
+    // A resource has a task and nothing else does; its id carries that task (xr1-2-… for l1-2).
+    check("content_item_task", sql`(${t.kind} = 'resource') = (${t.taskId} IS NOT NULL)`),
+    check(
+      "content_item_task_format",
+      sql`${t.taskId} IS NULL OR (${t.taskId} ~ '^l[1-9][0-9]*-[1-9][0-9]*$' AND ${t.id} ~ ('^xr' || substr(${t.taskId}, 2) || '-[1-9][0-9]*$'))`,
+    ),
+    // A paper has a week (a Monday) and nothing else does.
+    check("content_item_week", sql`(${t.kind} = 'paper') = (${t.week} IS NOT NULL)`),
+    check("content_item_week_monday", sql`${t.week} IS NULL OR extract(isodow from ${t.week}) = 1`),
+    check("content_item_url_https", sql`${t.url} ~ '^https://[^[:space:]]+$'`),
+    check("content_item_url_length", sql`char_length(${t.url}) <= 2000`),
+    check("content_item_title_length", sql`char_length(${t.title}) BETWEEN 1 AND 200`),
+    check("content_item_by_length", sql`char_length(${t.by}) <= 120`),
+    check("content_item_why_length", sql`char_length(${t.why}) <= 600`),
+    check("content_item_length_length", sql`char_length(${t.length}) <= 40`),
+    check("content_item_resource_type", sql`${t.resourceType} IS NULL OR ${t.resourceType} IN ('video', 'article', 'docs', 'course', 'interactive')`),
+    check("content_item_level", sql`${t.level} IS NULL OR ${t.level} IN ('beginner', 'intermediate')`),
+    // Type and level are required for resources, and only resources have type, level or length.
+    check(
+      "content_item_resource_fields",
+      sql`CASE WHEN ${t.kind} = 'resource' THEN ${t.resourceType} IS NOT NULL AND ${t.level} IS NOT NULL ELSE ${t.resourceType} IS NULL AND ${t.level} IS NULL AND ${t.length} = '' END`,
+    ),
+    check("content_item_published_at", sql`${t.status} <> 'published' OR ${t.publishedAt} IS NOT NULL`),
+  ],
+);
+
+/**
+ * One in-app notice per published item, the same for every user (so no per-user rows). Written in
+ * the statement that first publishes the item; the unique index makes a second one impossible.
+ */
+export const notification = pgTable(
+  "notification",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    contentItemId: text("content_item_id")
+      .notNull()
+      .references(() => contentItem.id, { onDelete: "cascade" }),
+    /** "New reading: {title}" or "New resource for {task}: {title}". */
+    title: text("title").notNull(),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("notification_created_at_idx").on(t.createdAt),
+    uniqueIndex("notification_content_item_idx").on(t.contentItemId),
+    check("notification_title_length", sql`char_length(${t.title}) BETWEEN 1 AND 500`),
+  ],
+);
+
+/**
+ * When each user last opened the notifications list. Unread means created after it. A table of its
+ * own rather than a user_settings column: a user_settings row freezes that user's section choices
+ * (users without one get the defaults, lib/sections.ts), so opening the bell must not create one.
+ * Per-user: every query filters on user_id (lib/notification-db.ts).
+ */
+export const userNotificationState = pgTable("user_notification_state", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  seenAt: timestamp("seen_at", tz).notNull(),
+});
 
 /** The tables Better Auth's Drizzle adapter needs, keyed by its model names. */
 export const authSchema = { user, session, account, verification };

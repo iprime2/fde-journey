@@ -12,6 +12,7 @@ import { pageBanners } from "@/lib/banners";
 import { formatDate, istDate } from "@/lib/dates";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
+import { getPublishedContent } from "@/lib/content";
 import { dashboardModel } from "@/lib/summary";
 import { offSectionsPrompt } from "@/lib/nav";
 import { weekGlance } from "@/lib/insights-view";
@@ -72,12 +73,12 @@ const ALWAYS_TILES = new Set(["milestones", "learning", "resources", "courses"])
 
 async function HomeContent() {
   // One clock reading per request (getNowMs), so the phase and this week's line agree across midnight IST.
-  const [progress, readOnly, settings, nowMs] = await Promise.all([getProgress(), isReadOnly(), mySettings(), getNowMs()]);
+  const [progress, readOnly, settings, nowMs, added] = await Promise.all([getProgress(), isReadOnly(), mySettings(), getNowMs(), getPublishedContent()]);
   const today = istDate(nowMs);
   const { sections } = settings;
-  const model = dashboardModel(trackerContent, progress, today);
+  const model = dashboardModel(trackerContent, progress, today, added);
   // This week's line: the Insights page's numbers, from the same progress rows and hidden-section rule.
-  const week = weekGlance(progress, settings, nowMs);
+  const week = weekGlance(progress, settings, nowMs, added.ids);
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);
   return (
     <>

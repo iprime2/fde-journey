@@ -2,7 +2,8 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { CourseGroup } from "@/content/courses";
-import type { Course, Resource, TrackerContent } from "@/content/types";
+import type { Book, Course, Paper, Resource, TrackerContent } from "@/content/types";
+import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
 import { formatDayMonth, formatRange, isInWeek } from "@/lib/dates";
 import type { FilterEntry, TagOption } from "@/lib/filter";
 import {
@@ -169,13 +170,23 @@ export function resourceMeta(r: Resource): string {
 /** A learning resource that is essential for its task: an attribute, so an outlined tag (v0.8.2). */
 export const CORE_CHIP: ChipState = { label: "Core", variant: "tag" };
 
-export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string): CardModel[] {
+/**
+ * The roadmap's cards. `added` (M6a: published admin items, lib/content.ts getPublishedContent) puts
+ * admin resources under their task after the code resources, numbered on from them; they count in
+ * the task's bar and core count like the code ones, so the soft lock includes them.
+ */
+export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): CardModel[] {
   return c.phases.map((phase) => {
     const rows = phase.tasks.map(([title, tag], j) => {
       const id = phaseTaskId(phase.n, j);
       const group = c.resources[id];
-      const resourceRows = group?.items.map((r, k) =>
-        row(progress, resourceId(id, k), {
+      const extra: readonly AddedResource[] = added.resources[id] ?? [];
+      const all: { id: string; r: Resource }[] = [
+        ...(group?.items.map((r, k) => ({ id: resourceId(id, k), r })) ?? []),
+        ...extra.map((r) => ({ id: r.id, r })),
+      ];
+      const resourceRows = all.map(({ id: rid, r }, k) =>
+        row(progress, rid, {
           title: r.title,
           url: r.url,
           index: `${k + 1}.`,
@@ -189,9 +200,9 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
       return row(progress, id, {
         title,
         meta: tag,
-        searchExtra: group?.items.map((r) => `${r.title} ${r.by}`).join(" "),
-        resources:
-          group && resourceRows ? { taskId: id, start: group.start, rows: resourceRows, done: doneIn(resourceRows) } : undefined,
+        searchExtra: all.length > 0 ? all.map(({ r }) => `${r.title} ${r.by}`).join(" ") : undefined,
+        // A task with only admin resources has no "start here" advice: `start` is "".
+        resources: all.length > 0 ? { taskId: id, start: group?.start ?? "", rows: resourceRows, done: doneIn(resourceRows) } : undefined,
       });
     });
     const done = doneIn(rows);
@@ -212,26 +223,28 @@ export const PAPERS_SUB =
 export const BOOKS_SUB =
   "Core books first, in this order. Books are paid, so check a library or an O'Reilly subscription first.";
 
-export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: string): CardModel[] {
-  const papers = c.papers.map((p, i) =>
-    row(progress, paperId(i), {
+/** Reading's cards. `added` (M6a) appends published admin papers and books after the code ones. */
+export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): CardModel[] {
+  const paperRow = (id: string, p: Paper) =>
+    row(progress, id, {
       title: p.title,
       url: p.url,
       index: `Week of ${formatDayMonth(p.week)}`,
-      meta: `${p.by} · ${p.core ? "Core" : "Optional"}${isInWeek(todayIso, p.week) ? " · This week" : ""}`,
+      // Admin items may leave "by" empty: skip it rather than start with " · ".
+      meta: [p.by, p.core ? "Core" : "Optional", isInWeek(todayIso, p.week) ? "This week" : ""].filter(Boolean).join(" · "),
       why: p.why,
       notePlaceholder: NOTE_PLACEHOLDERS.paper,
-    }),
-  );
-  const books = c.books.map((b, i) =>
-    row(progress, bookId(i), {
+    });
+  const bookRow = (id: string, b: Book) =>
+    row(progress, id, {
       title: b.title,
       url: b.url,
-      meta: `${b.by} · ${b.core ? "Core" : "Optional"}`,
+      meta: [b.by, b.core ? "Core" : "Optional"].filter(Boolean).join(" · "),
       why: b.why,
       notePlaceholder: NOTE_PLACEHOLDERS.book,
-    }),
-  );
+    });
+  const papers = [...c.papers.map((p, i) => paperRow(paperId(i), p)), ...added.papers.map((p) => paperRow(p.id, p))];
+  const books = [...c.books.map((b, i) => bookRow(bookId(i), b)), ...added.books.map((b) => bookRow(b.id, b))];
   return [
     { key: "papers", title: "Research papers", sub: PAPERS_SUB, done: doneIn(papers), rows: papers },
     { key: "books", title: "Books", sub: BOOKS_SUB, done: doneIn(books), rows: books },

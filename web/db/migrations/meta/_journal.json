@@ -29,6 +29,13 @@
       "when": 1795680699243,
       "tag": "0003_m4b_signup_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796442670479,
+      "tag": "0004_m6a_content_notifications",
+      "breakpoints": true
     }
   ]
 }

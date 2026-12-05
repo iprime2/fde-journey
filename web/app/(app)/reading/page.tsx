@@ -10,6 +10,7 @@ import { ListSkeleton } from "@/components/Skeleton";
 import { READING_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
+import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getTodayIst } from "@/lib/today";
@@ -34,8 +35,9 @@ export default function ReadingPage({ searchParams }: PageProps<"/reading">) {
 async function ReadingContent({ searchParams }: Pick<PageProps<"/reading">, "searchParams">) {
   // Hidden by the user: an info banner; a locked Scaler: not found (design spec 5, v0.6).
   const hidden = await hiddenSectionBanner("reading");
-  const [sp, progress, today, readOnly] = await Promise.all([searchParams, getProgress(), getTodayIst(), isReadOnly()]);
-  const cards = readingView(trackerContent, progress, today);
+  // Published admin items (M6a) follow the code items: one cached query per request.
+  const [sp, progress, today, readOnly, added] = await Promise.all([searchParams, getProgress(), getTodayIst(), isReadOnly(), getPublishedContent()]);
+  const cards = readingView(trackerContent, progress, today, added);
   return (
     <FilterProvider path="/reading" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
       {hidden && (

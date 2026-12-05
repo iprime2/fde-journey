@@ -10,7 +10,7 @@ export type UserStatus = (typeof USER_STATUSES)[number];
  * Admin permissions (M4-DESIGN 6), in the order the Admins page lists them. The super admin (the
  * GitHub account OWNER_GITHUB_ID) holds all of them in code, never as rows, and can't lose them.
  */
-export const PERMISSIONS = ["metrics.view", "users.view", "users.manage", "waitlist.manage", "settings.manage", "audit.view", "admins.manage"] as const;
+export const PERMISSIONS = ["metrics.view", "users.view", "users.manage", "waitlist.manage", "settings.manage", "content.manage", "audit.view", "admins.manage"] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 export function isPermission(value: unknown): value is Permission {
@@ -51,6 +51,12 @@ export const AUDIT_ACTIONS = [
   "scaler_code_set",
   "scaler_code_failed",
   "account_deleted",
+  // M6a: admin-added reading and learning resources (lib/content-db.ts). No person is named.
+  "content_added",
+  "content_updated",
+  "content_published",
+  "content_hidden",
+  "content_unhidden",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -76,6 +82,7 @@ export const AUDIT_FILTERS = {
   "permissions-changed": ["admin_added", "permissions_changed", "admin_removed"],
   "scaler-code": ["scaler_code_set", "scaler_code_failed"],
   "accounts-deleted": ["account_deleted"],
+  content: ["content_added", "content_updated", "content_published", "content_hidden", "content_unhidden"],
 } as const satisfies Record<string, readonly AuditAction[]>;
 export type AuditFilter = keyof typeof AUDIT_FILTERS;
 

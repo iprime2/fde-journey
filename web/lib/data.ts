@@ -5,6 +5,7 @@ import { cache } from "react";
 import { COURSES } from "@/content/courses";
 import { trackerContent } from "@/content/tracker-data";
 import { getDb } from "@/db/client";
+import { getPublishedContent } from "./content";
 import { type Insights, activityWindowStart, computeInsights, monthStart } from "./insights";
 import type { ProgressMap } from "./progress";
 import { readInsightRows, readProgress } from "./progress-db";
@@ -33,7 +34,8 @@ export const getProgress = cache(async (): Promise<ProgressMap> => progressFor((
  * does: signed out to /login, waitlisted to /waitlist. One round of queries, all scoped to the
  * session user: their done items, their saves in the 26-week window counted per item and IST day,
  * the items they noted this month (ids, times and counts only, never note or link text), and their
- * section settings through getMySettings(), the per-request read the navigation shares. The time is
+ * section settings through getMySettings(), the per-request read the navigation shares; plus the
+ * published admin items (getPublishedContent, shared with the page), which count like code items. The time is
  * the request's one clock reading (getNowMs). `settings` in the result is what the numbers used.
  * Request-time data: call it inside a <Suspense> boundary. Memoised per request.
  */
@@ -41,9 +43,19 @@ export const getInsights = cache(async (): Promise<Insights> => {
   const me = await requireUser();
   const nowMs = await getNowMs();
   const window = { since: activityWindowStart(nowMs), notesSince: monthStart(nowMs) };
-  const [rows, settings] = await Promise.all([
+  const [rows, settings, added] = await Promise.all([
     withSafeErrors("Reading insights", async () => readInsightRows(me.userId, await getDb(), window)),
     getMySettings(),
+    getPublishedContent(),
   ]);
-  return computeInsights({ nowMs, progress: rows.done, events: rows.events, notedItems: rows.notedItems, settings, content: trackerContent, courses: COURSES });
+  return computeInsights({
+    nowMs,
+    progress: rows.done,
+    events: rows.events,
+    notedItems: rows.notedItems,
+    settings,
+    content: trackerContent,
+    courses: COURSES,
+    addedItemIds: added.ids,
+  });
 });
