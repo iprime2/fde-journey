@@ -1596,6 +1596,33 @@ export const trackerContent = {
      "length": "~20 min",
      "level": "intermediate",
      "why": "Lets Claude save and read files in a memory directory that persists between sessions; your application runs the file operations, so you control storage. It covers the tool commands, security points such as path traversal, and how to combine memory with context editing and compaction."
+    },
+    {
+     "title": "Context Engineering for AI Agents: Lessons from Building Manus",
+     "url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus",
+     "by": "Manus (Yichao 'Peak' Ji, 2025)",
+     "type": "article",
+     "length": "~12 min",
+     "level": "intermediate",
+     "why": "Extra: production lessons from an agent company. Keep the prompt prefix stable so the KV cache (reused computation) keeps hitting, use the file system as unlimited memory, rewrite a to-do list to keep the goal in view, and leave errors in the context so the agent learns from them."
+    },
+    {
+     "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+     "url": "https://www.trychroma.com/research/context-rot",
+     "by": "Chroma (Hong, Troynikov and Huber, 2025)",
+     "type": "article",
+     "length": "~30 min (findings ~10 min)",
+     "level": "intermediate",
+     "why": "Extra: research report testing 18 models. Accuracy drops as the input grows, even on simple tasks, and how information is presented matters as much as whether it is there. The evidence for keeping contexts small; skim the findings and charts."
+    },
+    {
+     "title": "context_engineering (notebooks)",
+     "url": "https://github.com/langchain-ai/context_engineering",
+     "by": "LangChain (GitHub)",
+     "type": "interactive",
+     "length": "~2 h hands-on",
+     "level": "intermediate",
+     "why": "Extra, hands-on: four notebooks, one per move (write, select, compress, isolate), built with LangGraph. Needs Python, uv and an OpenAI or Anthropic API key; do it after the LangGraph task."
     }
    ]
   },
@@ -2429,6 +2456,33 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Treats context as a limited budget: the smallest set of high-signal tokens; compaction, note-taking, retrieving on demand."
+    },
+    {
+     "title": "Context Engineering for Agents",
+     "url": "https://www.langchain.com/blog/context-engineering-for-agents",
+     "by": "LangChain (Lance Martin, 2025)",
+     "type": "article",
+     "length": "~14 min",
+     "level": "intermediate",
+     "why": "Extra, read first after the two core picks: sorts every technique into four moves. Write (save context outside the window), Select (pull the right bits back in), Compress (summarise or trim) and Isolate (split work across sub-agents). A map you can reuse for any agent design."
+    },
+    {
+     "title": "How Long Contexts Fail",
+     "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html",
+     "by": "Drew Breunig (2025)",
+     "type": "article",
+     "length": "~8 min",
+     "level": "beginner",
+     "why": "Extra: names four ways a long context goes wrong, with real examples. Poisoning (a mistake gets into the context and keeps being reused), distraction, confusion (irrelevant content steers the answer) and clash (parts of the context disagree)."
+    },
+    {
+     "title": "How to Fix Your Context",
+     "url": "https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html",
+     "by": "Drew Breunig (2025)",
+     "type": "article",
+     "length": "~10 min",
+     "level": "beginner",
+     "why": "Extra, the follow-up: six fixes for those failures. RAG, tool loadout (only the tools the task needs), quarantine (separate threads), pruning, summarisation and offloading (storing information outside the context)."
     }
    ]
   },
@@ -2664,6 +2718,15 @@ export const trackerContent = {
      "length": "",
      "level": "beginner",
      "why": "Extra: a conversation with Andrej Karpathy about moving from vibe coding, where you accept whatever the model writes, to agentic engineering with coding agents. Good context before you set up Claude Code and Codex."
+    },
+    {
+     "title": "Context Engineering for Coding Agents",
+     "url": "https://martinfowler.com/articles/exploring-gen-ai/context-engineering-coding-agents.html",
+     "by": "Birgitta Böckeler, martinfowler.com (2026)",
+     "type": "article",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Extra: the ways to give a coding agent context (instruction files such as CLAUDE.md, rules, skills, subagents, MCP) and when each one is worth it. Useful before you write your own CLAUDE.md and skills."
     }
    ]
   },
