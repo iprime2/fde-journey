@@ -2487,7 +2487,7 @@ export const trackerContent = {
    ]
   },
   "l1-4": {
-   "start": "This one needs the Python basics from the first task. Then do the Anthropic 'Get started' quickstart and make a real API call before reading the rest. It needs only an API key and a few lines of Python.",
+   "start": "This one needs the Python basics from the first task. Then do the Anthropic 'Get started' quickstart and make a real API call before reading the rest. It needs only an API key and a few lines of Python. If you like a guided path, take Claude Platform 101 next. Then read the three core docs, and finish with errors and stop reasons: those are what break first in production.",
    "items": [
     {
      "title": "Get started with Claude",
@@ -2530,12 +2530,57 @@ export const trackerContent = {
     {
      "core": true,
      "title": "Streaming messages",
-     "url": "https://docs.anthropic.com/en/api/messages-streaming",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
      "by": "Anthropic (Claude docs)",
      "type": "docs",
      "length": "",
      "level": "intermediate",
      "why": "How stream:true sends replies in pieces (server-sent events) and how the SDK helpers stitch them into a final message."
+    },
+    {
+     "title": "Claude Platform 101",
+     "url": "https://academy.claude.com/courses/claude-platform-101",
+     "by": "Anthropic Academy",
+     "type": "course",
+     "length": "~1.5 h, 13 lessons",
+     "level": "beginner",
+     "why": "A guided version of this task: your first messages.create call, choosing a model by cost and speed, then tool use and the agent loop written by hand before the SDK does it for you. Has a quiz and a completion badge."
+    },
+    {
+     "title": "Structured outputs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "by": "Anthropic (Claude docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "The Claude side of the core OpenAI page: output_config.format makes the reply match your JSON Schema, and client.messages.parse takes a Pydantic model and returns a typed object. Also explains when to use strict tool use instead, and that the schema costs some extra input tokens."
+    },
+    {
+     "title": "Streaming API responses",
+     "url": "https://developers.openai.com/api/docs/guides/streaming-responses",
+     "by": "OpenAI (API docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Streaming on OpenAI: typed events such as response.output_text.delta instead of Claude's event names. Compare the two before the multi-provider playground, which has to handle both. It also notes that half-finished text is harder to moderate."
+    },
+    {
+     "title": "Claude API errors",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "by": "Anthropic (Claude docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "What each error code means and which ones to retry: 429 (rate limit), 529 (overloaded) and 500. The SDK already retries twice with backoff; max_retries changes that. Every customer deployment hits these."
+    },
+    {
+     "title": "Stop reasons and fallback",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+     "by": "Anthropic (Claude docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "A table of why a reply ended and what your code should do: end_turn (use it), max_tokens (cut off: raise the limit or continue), tool_use, pause_turn and refusal. Checking stop_reason is the difference between a demo and a reliable app."
     }
    ]
   },
