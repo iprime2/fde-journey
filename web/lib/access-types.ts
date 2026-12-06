@@ -57,6 +57,10 @@ export const AUDIT_ACTIONS = [
   "content_published",
   "content_hidden",
   "content_unhidden",
+  // M6c: learner suggestions (lib/suggestions-admin.ts, lib/content-db.ts). Details hold the
+  // suggestion's id (and the new item's id when accepted): never its text, link or the learner.
+  "suggestion_accepted",
+  "suggestion_declined",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -82,7 +86,8 @@ export const AUDIT_FILTERS = {
   "permissions-changed": ["admin_added", "permissions_changed", "admin_removed"],
   "scaler-code": ["scaler_code_set", "scaler_code_failed"],
   "accounts-deleted": ["account_deleted"],
-  content: ["content_added", "content_updated", "content_published", "content_hidden", "content_unhidden"],
+  // Suggestions (M6c) belong to the Content tab, so they show under its filter.
+  content: ["content_added", "content_updated", "content_published", "content_hidden", "content_unhidden", "suggestion_accepted", "suggestion_declined"],
 } as const satisfies Record<string, readonly AuditAction[]>;
 export type AuditFilter = keyof typeof AUDIT_FILTERS;
 

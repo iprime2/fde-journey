@@ -257,6 +257,11 @@ export function auditSentence(entry: AuditInput): SentencePart[] {
       return [`Hid ${contentPhrase(d)}.`];
     case "content_unhidden":
       return [`Unhid ${contentPhrase(d)}, back to a draft.`];
+    // M6c: details hold ids only, never the suggestion's text or who suggested it.
+    case "suggestion_accepted":
+      return [typeof d.itemId === "string" && d.itemId !== "" ? `Used a learner's suggestion as a draft (${d.itemId}).` : "Used a learner's suggestion as a draft."];
+    case "suggestion_declined":
+      return ["Declined a learner's suggestion."];
     default:
       return ["Made a change."];
   }

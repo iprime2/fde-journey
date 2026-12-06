@@ -301,7 +301,7 @@ export interface ContentDraft {
 export type DraftCheck = { ok: true; draft: ContentDraft; removedParams: string[] } | { ok: false; field: ContentField; message: string };
 
 /** One line of plain text: control characters removed, runs of spaces made one, trimmed. */
-const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+export const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
 
 const fail = (field: ContentField, message: string): DraftCheck => ({ ok: false, field, message });
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

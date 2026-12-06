@@ -3,7 +3,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { type Db, getDb } from "@/db/client";
 import { sql } from "drizzle-orm";
-import { account, adminAudit, appSetting, contentItem, notification, progress, progressEvent, session, user, userPermission, verification } from "@/db/schema";
+import { account, adminAudit, appSetting, contentItem, contentSuggestion, notification, progress, progressEvent, session, user, userPermission, verification } from "@/db/schema";
 import type { Permission, UserStatus } from "@/lib/access-types";
 
 /** Values for a test run. The secret is random per run; the GitHub ids are made up. */
@@ -33,6 +33,8 @@ export async function emptyDb(): Promise<Db> {
   const db = await getDb();
   await db.delete(progressEvent);
   await db.delete(progress);
+  // Learner suggestions (M6c) first: an accepted one points at a content item.
+  await db.delete(contentSuggestion);
   // Admin-added content (M6a) and its notifications.
   await db.delete(notification);
   await db.delete(contentItem);

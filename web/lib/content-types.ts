@@ -42,3 +42,15 @@ export const CONTENT_ID_PATTERN = /^(?:x[pb][1-9][0-9]*|xr[1-9][0-9]*-[1-9][0-9]
 
 /** True for an id in the shape of an admin-added item (whether or not such an item exists). */
 export const isContentItemId = (id: unknown): id is string => typeof id === "string" && id.length <= 64 && CONTENT_ID_PATTERN.test(id);
+
+// ---- M6c: learner suggestions (docs/M6-DESIGN.md, "M6c: learner suggestions")
+
+/**
+ * A learner's suggestion: waiting for an admin; accepted (an admin saved a draft from it); declined
+ * (shown to the learner as "Not added"); or withdrawn by the learner while it was waiting.
+ */
+export const SUGGESTION_STATUSES = ["waiting", "accepted", "declined", "withdrawn"] as const;
+export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
+
+/** How many suggestions one person may have waiting at a time. A sixth is refused. */
+export const SUGGESTIONS_WAITING_MAX = 5;

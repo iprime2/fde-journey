@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 // Relative, not "@/": drizzle-kit reads this file too.
 import { AUDIT_ACTIONS, PERMISSIONS, USER_STATUSES } from "../lib/access-types";
-import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES } from "../lib/content-types";
+import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES, SUGGESTION_STATUSES } from "../lib/content-types";
 
 const tz = { withTimezone: true, mode: "date" } as const;
 
@@ -228,7 +228,7 @@ export const adminAudit = pgTable(
     index("admin_audit_action_at_idx").on(t.action, t.at),
     check(
       "admin_audit_action",
-      sql`${t.action} IN ('let_in', 'let_in_many', 'waitlist_removed', 'suspended', 'reactivated', 'reactivated_to_waitlist', 'cap_changed', 'admin_added', 'permissions_changed', 'admin_removed', 'scaler_code_set', 'scaler_code_failed', 'account_deleted', 'content_added', 'content_updated', 'content_published', 'content_hidden', 'content_unhidden')`,
+      sql`${t.action} IN ('let_in', 'let_in_many', 'waitlist_removed', 'suspended', 'reactivated', 'reactivated_to_waitlist', 'cap_changed', 'admin_added', 'permissions_changed', 'admin_removed', 'scaler_code_set', 'scaler_code_failed', 'account_deleted', 'content_added', 'content_updated', 'content_published', 'content_hidden', 'content_unhidden', 'suggestion_accepted', 'suggestion_declined')`,
     ),
     check("admin_audit_details_object", sql`jsonb_typeof(${t.details}) = 'object'`),
   ],
@@ -445,6 +445,62 @@ export const pushSubscription = pgTable(
     check("push_subscription_p256dh_format", sql`${t.p256dh} ~ '^[A-Za-z0-9_-]{87}$'`),
     check("push_subscription_auth_format", sql`${t.auth} ~ '^[A-Za-z0-9_-]{22}$'`),
     check("push_subscription_label_length", sql`char_length(${t.label}) BETWEEN 1 AND 60`),
+  ],
+);
+
+// ---- M6c: learner suggestions (docs/M6-DESIGN.md, "M6c: learner suggestions")
+
+/**
+ * A paper, book or learning resource a learner suggests for admins to add (lib/suggestions-db.ts for
+ * the learner's own rows, lib/suggestions-admin.ts for the admin queue). Per-user data: a learner
+ * reads and changes only their own rows (every query filters on user_id; the isolation guard
+ * checks it); admins read the queue through content.manage. Deleted with the account (cascade).
+ * The shared fields have the same checks as content_item's; "why" is required here.
+ * An accepted suggestion points at the draft made from it. content_item rows are never deleted, so
+ * the set-null on content_item_id can't fire in practice: if one ever were deleted, the
+ * suggestion_item check (an item exactly when accepted) refuses it while a suggestion points at it.
+ */
+export const contentSuggestion = pgTable(
+  "content_suggestion",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: CONTENT_KINDS }).notNull(),
+    /** The roadmap task (`l{phase}-{task}`), for resources only. */
+    taskId: text("task_id"),
+    title: text("title").notNull(),
+    /** https only, tracking parameters removed (lib/content-items.ts cleanUrl). */
+    url: text("url").notNull(),
+    /** Author and year, or publisher; optional. ("by" is an SQL keyword, as in content_item.) */
+    by: text("by_line").notNull().default(""),
+    why: text("why").notNull(),
+    status: text("status", { enum: SUGGESTION_STATUSES }).notNull().default("waiting"),
+    /** The draft an admin saved from it: set exactly when accepted. */
+    contentItemId: text("content_item_id").references(() => contentItem.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    /** When an admin accepted or declined it: set exactly then (withdrawing is the learner's own act and leaves it null). */
+    decidedAt: timestamp("decided_at", tz),
+    /** The admin who decided; null once that account is deleted. Never shown to the learner. */
+    decidedBy: text("decided_by").references(() => user.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("content_suggestion_user_status_idx").on(t.userId, t.status),
+    index("content_suggestion_status_created_idx").on(t.status, t.createdAt),
+    check("content_suggestion_kind", sql`${t.kind} IN ('paper', 'book', 'resource')`),
+    check("content_suggestion_status", sql`${t.status} IN ('waiting', 'accepted', 'declined', 'withdrawn')`),
+    // A resource has a task and nothing else does.
+    check("content_suggestion_task", sql`(${t.kind} = 'resource') = (${t.taskId} IS NOT NULL)`),
+    check("content_suggestion_task_format", sql`${t.taskId} IS NULL OR ${t.taskId} ~ '^l[1-9][0-9]*-[1-9][0-9]*$'`),
+    check("content_suggestion_url_https", sql`${t.url} ~ '^https://[^[:space:]]+$'`),
+    check("content_suggestion_url_length", sql`char_length(${t.url}) <= 2000`),
+    check("content_suggestion_title_length", sql`char_length(${t.title}) BETWEEN 1 AND 200`),
+    check("content_suggestion_by_length", sql`char_length(${t.by}) <= 120`),
+    check("content_suggestion_why_length", sql`char_length(${t.why}) BETWEEN 1 AND 600`),
+    check("content_suggestion_item", sql`(${t.status} = 'accepted') = (${t.contentItemId} IS NOT NULL)`),
+    check("content_suggestion_decided_at", sql`(${t.status} IN ('accepted', 'declined')) = (${t.decidedAt} IS NOT NULL)`),
+    check("content_suggestion_decided_by", sql`${t.decidedBy} IS NULL OR ${t.status} IN ('accepted', 'declined')`),
   ],
 );
 

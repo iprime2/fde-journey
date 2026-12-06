@@ -21,6 +21,8 @@ import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
 import { listDevices } from "./push-db";
 import { listExportKeys, readSettingsRow } from "./settings-db";
+import type { SuggestionExport } from "./suggestions";
+import { readSuggestionsForExport } from "./suggestions-db";
 import { type TimeZone, zoneOrDefault } from "./time-zone";
 import { type WeeklyGoal, validGoalOrNull } from "./weekly-goal";
 
@@ -135,6 +137,11 @@ export interface MyData {
     /** Browsers with push notifications on (M6b), oldest first: the name and when, never the id, address or keys. */
     devices: { label: string; createdAt: string }[];
   };
+  /**
+   * The person's suggestions (M6c), oldest first: kind, task (learning resources), title, link,
+   * "by", "why", status and dates. Never which admin decided.
+   */
+  suggestions: SuggestionExport[];
 }
 
 /**
@@ -158,11 +165,12 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt, devices] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices, suggestions] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
     listDevices(userId, db, "oldest"),
+    readSuggestionsForExport(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -181,6 +189,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
     notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
+    suggestions,
   };
 }
 
@@ -228,7 +237,9 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
 
 /**
  * Deletes the user and, through the foreign keys, everything that is theirs: sessions, GitHub
- * account link, progress, events, settings, export keys, permissions and push devices. The audit
+ * account link, progress, events, settings, export keys, permissions, push devices and suggestions
+ * (M6c; an item an admin made from one stays: it is public content and doesn't record who
+ * suggested it; a suggestion an admin decided keeps its row with the admin set to null). The audit
  * log keeps its rows with the person shown as "a deleted account" (user ids set to null), and gets one more:
  * `account_deleted`, with no user on it at all. One statement, so both happen or neither does.
  * `onlyStatus` limits it to a user with that status (leaving the waitlist). Returns whether a user

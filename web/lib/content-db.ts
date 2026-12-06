@@ -4,7 +4,9 @@
 //   the caller's status and permissions from the database (the super admin holds every permission).
 //   tests/unit/isolation-guard.test.ts fails if one doesn't; tests/unit/content-db.test.ts proves
 //   each one refuses without the permission and changes nothing then.
-// - Only public learning content lives here: no per-user table is read or written.
+// - Only public learning content lives here. The one per-user table touched is content_suggestion
+//   (M6c), by createItem only: saving a draft from a learner's suggestion marks it accepted in the
+//   same statement (a reviewed admin function in tests/unit/isolation-guard.test.ts).
 // - Every change is ONE statement that also writes its audit row (item id, kind, title and which
 //   fields changed; never anything about a learner), so the change and its record land together.
 // - Ids are never reused. A new item's number is taken under its own advisory lock (runLocked,
@@ -25,7 +27,7 @@ import { ADMIN_PAGE_SIZE } from "./access-types";
 import { type ActionResult, fail, invalid, ok } from "./action-result";
 import { accountView } from "./account";
 import type { AdminPerson } from "./admin-db";
-import { contentColumns } from "./content";
+import { contentColumns, readLiveLinks } from "./content";
 import {
   type ContentDraft,
   type ContentDraftInput,
@@ -55,6 +57,7 @@ import { runLocked } from "./places";
 import { PUSH_TITLE, schedulePushToAll } from "./push";
 import { withSafeErrors } from "./safe-log";
 import { requirePermission } from "./session";
+import { SUGGESTION_STALE_MESSAGE, isSuggestionId } from "./suggestions";
 
 type Rows<T> = { rows: T[] };
 const run = async <T,>(db: Db, query: SQL) => ((await db.execute(query)) as unknown as Rows<T>).rows;
@@ -132,16 +135,7 @@ async function readAdminItem(db: Db, id: string): Promise<AdminContentItem | nul
   return row ? adminItem(row) : null;
 }
 
-/** Links (and places) of the items that aren't hidden, for the duplicate check. */
-async function liveLinks(db: Db) {
-  const rows = await run<{ id: string; title: string; url: string; status: ContentStatus; kind: ContentItem["kind"]; task_id: string | null; week: string | null }>(
-    db,
-    sql`select "id", "title", "url", "status", "kind", "task_id", to_char("week", 'YYYY-MM-DD') as week from "content_item" where "status" <> 'hidden'`,
-  );
-  return rows.map((r) => ({ id: r.id, title: r.title, url: r.url, status: r.status, kind: r.kind, taskId: r.task_id, week: r.week }));
-}
-
-const duplicatesOf = async (db: Db, url: string, exceptId: string | null) => findDuplicates(url, CODE_LINKS, await liveLinks(db), trackerContent, exceptId);
+const duplicatesOf = async (db: Db, url: string, exceptId: string | null) => findDuplicates(url, CODE_LINKS, await readLiveLinks(db), trackerContent, exceptId);
 
 async function saved(db: Db, row: ContentRow | undefined, removedParams: string[]): Promise<ActionResult<SavedContent>> {
   if (!row) return fail({ code: "not-found", message: NOT_THERE });
@@ -289,11 +283,21 @@ const draftValues = (d: ContentDraft) => ({
 /**
  * Adds an item as a draft. Its id is the next number for its kind (and task, for resources), taken
  * under the content lock. Audited as `content_added`. A duplicate link is reported, not refused.
+ *
+ * From a learner's suggestion (M6c "Use as draft"), with `suggestionId`: in the same statement, the
+ * suggestion must still be waiting; it is then marked accepted, linked to the new item, with when
+ * and by whom, and audited as `suggestion_accepted` (the suggestion's and the item's ids only).
+ * When it is no longer waiting (declined, withdrawn or accepted meanwhile, or no such suggestion),
+ * nothing is inserted and the answer is `not-found` with SUGGESTION_STALE_MESSAGE. The admin may
+ * have changed any field, the kind and the task included: the suggestion is only a starting point.
  */
-export async function createItem(input: ContentDraftInput): Promise<ActionResult<SavedContent>> {
+export async function createItem(input: ContentDraftInput, suggestionId: unknown = null): Promise<ActionResult<SavedContent>> {
   const actor = await requirePermission("content.manage");
   const check = validateDraft(input, TASK_IDS);
   if (!check.ok) return invalid(check.message, check.field);
+  const fromSuggestion = suggestionId !== null && suggestionId !== undefined;
+  if (fromSuggestion && !isSuggestionId(suggestionId)) return fail({ code: "not-found", message: SUGGESTION_STALE_MESSAGE });
+  const sid = fromSuggestion ? (suggestionId as string) : null;
   const d = check.draft;
   const v = draftValues(d);
   const prefix = contentIdPrefix(d.kind, d.taskId);
@@ -304,18 +308,34 @@ export async function createItem(input: ContentDraftInput): Promise<ActionResult
     with next as (
       select ${prefix}::text || (coalesce(max(substring("id" from ${contentIdNumberPattern(prefix)}::text)::int), 0) + 1)::text as id
       from "content_item" where "id" like ${`${prefix}%`}::text
-    ), ins as (
+    )${
+      sid
+        ? sql`, sug as (
+      update "content_suggestion" set "status" = 'accepted', "content_item_id" = (select next.id from next), "decided_at" = now(), "decided_by" = ${actor.userId}::text
+      where "id" = ${sid}::uuid and "status" = 'waiting'
+      returning "id"
+    )`
+        : sql``
+    }, ins as (
       insert into "content_item" ("id", "kind", "task_id", "week", "title", "url", "by_line", "resource_type", "length", "level", "core", "why", "status", "created_by")
       select next.id, ${v.kind}, ${v.taskId}, ${v.week}, ${v.title}, ${v.url}, ${v.by}, ${v.resourceType}, ${v.length}, ${v.level}, ${v.core}, ${v.why}, 'draft', ${actor.userId}::text
-      from next
+      from next${sid ? sql` where exists (select 1 from sug)` : sql``}
       returning ${contentColumns()}
     ), aud as (
       insert into "admin_audit" ("actor_user_id", "action", "target_user_id", "details")
       select ${actor.userId}, 'content_added', null, ${auditDetails("ins")} from ins
-    )
+    )${
+      sid
+        ? sql`, accepted as (
+      insert into "admin_audit" ("actor_user_id", "action", "target_user_id", "details")
+      select ${actor.userId}, 'suggestion_accepted', null, jsonb_build_object('suggestionId', sug."id", 'itemId', ins."id") from sug cross join ins
+    )`
+        : sql``
+    }
     select * from ins`,
     CONTENT_LOCK,
   );
+  if (!row && sid) return fail({ code: "not-found", message: SUGGESTION_STALE_MESSAGE });
   return saved(db, row, check.removedParams);
 }
 

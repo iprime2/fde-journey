@@ -19,6 +19,18 @@ export type ActionError =
   | { code: "device-limit"; message: string }
   /** Someone changed the item after this form loaded it (stale tab); nothing was written. */
   | { code: "conflict"; message: string }
+  /** Suggestions (M6c): the person already has the most suggestions waiting that are allowed (5). */
+  | { code: "limit"; message: string }
+  /**
+   * Suggestions (M6c): the link is already in the app (the message says where), or the person is
+   * already waiting on a suggestion with it. Always about the link field.
+   */
+  | { code: "duplicate"; field: "url"; message: string }
+  /**
+   * Suggestions (M6c): the suggestion exists but is no longer waiting (an admin or the learner
+   * already acted). Nothing changed; the answer is to refresh, not to retry.
+   */
+  | { code: "not-waiting"; message: string }
   /** Anything else (database unreachable and so on). Nothing was changed; safe to retry. */
   | { code: "failed"; message: string };
 
