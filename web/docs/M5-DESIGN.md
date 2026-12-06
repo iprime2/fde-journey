@@ -25,7 +25,7 @@ New page `/insights`, signed-in and active users only, behind the same gate as e
 6. **This month.** Notes saved and learning resources finished since the 1st.
 
 ## Rules
-- **Weeks** start on Monday, in IST (Asia/Kolkata), the same as Admin's "this week" (M4-DESIGN 10). Personal time zones come later (M5b).
+- **Weeks** start on Monday, in IST (Asia/Kolkata), the same as Admin's "this week" (M4-DESIGN 10). Personal time zones come later (M5c; see "M5b: weekly goal" below).
 - **Completions** count items that are done now, by the week of their `done_at`. An item ticked and then unticked doesn't count, so the charts always agree with the done counts on every other page.
 - **Activity** (the heatmap and active days) reads `progress_event`. Every save writes one row, kept since the M4a release on 2026-11-26. Earlier days use `done_at` only, as a best effort, and the page says so in one line.
 - **Hidden or locked sections** never appear: their kinds are left out of the charts and totals. A hidden section's data stays saved.
@@ -45,7 +45,7 @@ New page `/insights`, signed-in and active users only, behind the same gate as e
 Insights is always shown, with no Settings switch. In the sidebar it goes right after Home. On phones it goes in More, so nobody's bottom bar changes. Home gets a small "This week: N done · streak N" link to `/insights`; the designer decides where.
 
 ## Out of scope for M5a
-- **M5b (needs a migration and the owner's yes):** a personal weekly target and time zone in Settings ("Weekly goal" card, DESIGN-SPEC Later).
+- **M5b (needs a migration and the owner's yes):** a personal weekly target in Settings ("Weekly goal" card); built 2026-12-06, see "M5b: weekly goal" below. The personal time zone moved to M5c.
 - **Usage telemetry** (Vercel Web Analytics or Speed Insights): needs a privacy page update and the owner's yes.
 - **Phase burn-up line over time:** add later if the 12-week chart isn't enough.
 - **Admin-wide insights:** Admin Overview stays as it is.

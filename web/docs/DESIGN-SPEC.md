@@ -1,7 +1,12 @@
-# FDE Journey web app: design spec (v0.10.2)
+# FDE Journey web app: design spec (v0.11)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs".
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+
+**Changes in v0.11** (M5b weekly goal, 2026-12-06; designed from the scope and the code, no screens yet; no new tokens or icons)
+- New subsection 10.10: a **"Weekly goal" card** on Settings (third, before Notifications on this device; anchor `#weekly-goal`), the **"This week" tile** with "5 of 8", a bar and "3 to go" / "Goal met" (or a "Set a weekly goal" link), a **dashed goal line** labelled "Goal 8" on the weekly chart with a "Goal met" table column, and the **Home link** "This week: 5 of 8 done · 3-week streak". Exact copy in 10.10.9.
+- The weekly goal leaves Later; the personal time zone stays there as **M5c** (Later; 10.9, question 4).
+- Settings description, Your data and Claude export key texts, and three privacy page bullets name the weekly goal (10.10.2).
 
 **Changes in v0.10.2** (stale-tab guard, 2026-12-05; no new tokens)
 - **Someone saved it in another tab:** a save from a page whose copy of the item is out of date is refused, and nothing is saved. The server's message shows above the buttons with a **"Load their version"** button; the typed values stay until it's pressed, so they can be copied. Replaces M6a's "the last save wins" (11.4, "Someone saved it in another tab"; results table; 11.10).
@@ -772,7 +777,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 1. PageHeader: eyebrow "AI Engineering & FDE · 24 Nov 2026 – 15 Feb 2027"; `h1` "FDE Journey"; facts "Scaler classes: Mon · Wed · Fri, 09:00–11:30 IST", "Next class: {value}", "Readiness review: 15 Feb 2027 · N days left". At 1280 px the facts sit on one line.
 2. Banners.
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/27", label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
-3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7).
+3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
 5. Footer note (`small`, `muted`): "15 Feb 2027 is a portfolio and job-readiness milestone, not a deadline to pass every certification."
 
@@ -947,7 +952,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 **Suspended** (no page of its own). A suspended account can't sign in, and its sessions end at once (`M4-DESIGN.md` section 2), so the person only ever sees `/login` with an error banner above the button: "This account is suspended, so it can't sign in. If you think this is a mistake, open an issue on GitHub." The banner's action is a link "Open an issue" to the public repo's new-issue page (opens a new tab, "↗"). The same banner shows after any later sign-in attempt. If a suspension lands while they are using the app, their next save fails with the existing "signed out while using" banner (section 6), and its Sign in link leads to this message.
 
 **`/settings`** (every active user; `<title>` "Settings · FDE Journey"). The usual app frame (sidebar or bottom bar). The content column is capped at **640 px**, left-aligned in the 960 px column: switch rows across 960 px would put each label far from its switch.
-1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account.")
+1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account."; v0.11: "Choose your sections, weekly goal and notifications, download your data or delete your account.")
 2. Banners (offline, save failed, action results).
 3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change.
 3a. Card **Unlock Scaler course** (v0.6, as built, `M4-DESIGN.md` 10.2; shown only until Scaler is unlocked, never to the owner). `h2` "Unlock Scaler course" (the build says "Scaler course", the same words as the switch row just above it, so the two read as duplicates). Text (`small`, `muted`, `max-w-[34em]`, also the field's description): "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." A label "Access code" (`body-strong`), a 16 px text field (`autocomplete="off"`, `autocapitalize="characters"`, `spellcheck="false"`, max 64 characters) and a secondary Button "Unlock" (loading "Checking…") on one row that wraps. Enter in the field presses Unlock.
@@ -968,8 +973,8 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 5. Card **Delete account**: `h2` "Delete account"; text "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It can't be undone, so download your data first if you want a copy."; a `danger-secondary` Button "Delete my account".
    - It opens a typed-confirm Dialog: title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; the typed field (Dialog); buttons "Cancel" and "Delete my account" (`danger`, loading "Deleting…"). On success the person is signed out and lands on `/login?status=deleted`.
    - **The owner** (super admin) sees the card with the text "The owner's account can't be deleted here." and no button (`M4-DESIGN.md` section 2: the owner can't be deleted from the app).
-- **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
-- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
+- **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. v0.11: the weekly goal is specified in 10.10 (M5b); the time zone is still Later (M5c). (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
+- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). v0.11: **Weekly goal** goes after Unlock Scaler course, before Notifications on this device, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Notifications on this device, Your data, Claude export keys, Delete account (10.10.2). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
 - 390 px: cards full width, switch rows as specified (the description wraps under the label, the switch stays top-right, aligned with the label's first line). 1280 px: the 640 px column beside the sidebar.
 
 **`/privacy`** (public, no sign-in; `<title>` "Privacy · FDE Journey"). Same page for everyone, with no sidebar or bottom bar, because signed-out visitors and waitlisted users read it too.
@@ -1247,11 +1252,12 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Settings: Scaler row while locked (v0.6) | Right column "Locked" (lock icon); line under the description "Enter your access code below to unlock it." The build's "Needs the Scaler access code first (below)." is rewritten: it starts with what to do, and drops the bracket |
 | Settings: Unlock Scaler course card (v0.6) | `h2` "Unlock Scaler course" (build: "Scaler course"); text "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." (build: "The Scaler section is for people taking the Scaler course. Enter the access code you were given to unlock it. You only need to do this once."; rewritten so it doesn't assume everyone reading has a code); label "Access code"; button "Unlock", loading "Checking…" (approved) |
 | Settings: Scaler code messages (v0.6, approved as built) | Empty "Enter the access code." / wrong "That code isn't right. 4 tries left this hour." ("1 try left this hour.") / last wrong "That code isn't right. Try again in an hour." / limited "Too many tries. Try again in an hour." / no code set "There's no Scaler access code yet. Ask the owner for one." / connection "Couldn't check the code. Check your connection and try again." / success banner "Scaler course is unlocked and on." |
-| Settings: Claude export keys card (v0.6) | `h2` "Claude export keys" (approved). Text, rewritten: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links and section choices. It can't change anything. Give Claude the key and the export address below. Each key is shown once, so copy it when you create it, and revoke any key you no longer use." (build: "A key lets a Claude session read your progress (ticks, notes, links and section choices) from the export address, and nothing else. Each key is shown once, so copy it when you create it. Revoke a key you no longer use."; it named an address it never showed, and "Claude session" is undefined for people who don't use Claude Code). Address: label "Export address", button "Copy" ("Copied"; failed "Couldn't copy. The address is selected: copy it yourself.") |
+| Settings: Claude export keys card (v0.6) | (v0.11: the first sentence adds "and weekly goal", 10.10.9.) `h2` "Claude export keys" (approved). Text, rewritten: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links and section choices. It can't change anything. Give Claude the key and the export address below. Each key is shown once, so copy it when you create it, and revoke any key you no longer use." (build: "A key lets a Claude session read your progress (ticks, notes, links and section choices) from the export address, and nothing else. Each key is shown once, so copy it when you create it. Revoke a key you no longer use."; it named an address it never showed, and "Claude session" is undefined for people who don't use Claude Code). Address: label "Export address", button "Copy" ("Copied"; failed "Couldn't copy. The address is selected: copy it yourself.") |
 | Settings: export key rows (v0.6) | "Key created 26 Nov 2026, 14:05 IST" (build drops the time; add it); "Last used today" / "Last used yesterday" / "Last used on 3 Dec" / "Never used" (approved); button "Revoke" (accessible "Revoke the key created 26 Nov 2026, 14:05 IST"); none "No keys yet."; button "Create a key", loading "Creating…"; limit "You already have 5 keys. Revoke one first." (approved) |
 | Settings: new export key (v0.6, approved as built) | Label "Your new key"; line "Copy it now and keep it somewhere safe. It won't be shown again."; buttons "Copy" ("Copied") and "Done"; status "Copied to the clipboard." / "Couldn't copy. The key is selected: copy it yourself." |
 | Settings: revoke a key (v0.6) | Title "Revoke this key?"; body "The key created 26 Nov 2026, 14:05 IST stops working at once, so any Claude session using it can't read your data any more. This can't be undone." (approved, with the time added); buttons "Cancel" / "Revoke"; loading "Revoking…"; result "Key revoked. Anything using it can't read your data any more." (approved) |
-| Settings: Your data card | `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; button "Download my data", loading "Preparing…"; failed "Couldn't prepare your download. Try again."; line "Read what's stored and who can see it on the privacy page." |
+| Settings: Weekly goal card (v0.11) | All copy in 10.10.9 |
+| Settings: Your data card | (v0.11 text in 10.10.9.) `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; button "Download my data", loading "Preparing…"; failed "Couldn't prepare your download. Try again."; line "Read what's stored and who can see it on the privacy page." |
 | Settings: Delete card | `h2` "Delete account"; text "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It can't be undone, so download your data first if you want a copy."; button "Delete my account". Owner: "The owner's account can't be deleted here." |
 | Settings: delete dialog | Title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; label "To confirm, type your GitHub username: sam-example"; mismatch "That doesn't match your username. Type sam-example."; empty "Type your GitHub username to confirm."; buttons "Cancel" / "Delete my account"; loading "Deleting…"; failed "Couldn't delete your account. Nothing was deleted. Try again." |
 | Admin: header (every tab) | Eyebrow "Admin"; `h1` the tab name; description "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here." |
@@ -1439,16 +1445,16 @@ Cards use Card and CardHead (section 4): `h2` in `title`, sub line `small` `mute
 
 **A. At a glance** (`<section>` with a visually hidden `h2` "This week at a glance").
 - Three **plain StatTiles** (StatTile, plain variant, v0.5: a `<div>`, no bar, no hover). The admin Overview's local `Tile` already draws exactly this; move it to `components/` and reuse it. Grid: `grid grid-cols-2 gap-3 md:grid-cols-3`, first tile `col-span-2 md:col-span-1` (the odd-count rule of 5, Home).
-  1. **This week**: value "5"; label "done this week · 7 last week". Hidden full reading "5 items done this week, 7 last week".
+  1. **This week**: value "5"; label "done this week · 7 last week". Hidden full reading "5 items done this week, 7 last week". v0.11: with a weekly goal, "5 of 8", a bar and "3 to go" / "Goal met"; without one, a "Set a weekly goal" link (10.10.3).
   2. **Current streak**: value "3"; label "weeks in your current streak" ("week" for 1). Under it, a second `small` `muted` line only when it applies: this week has nothing yet but the streak is alive: "Mark something done this week to keep it going."; streak 0: "Mark something done this week to start one."
   3. **Longest streak**: value "6"; label "weeks in your longest streak" ("week" for 1).
 - Under the tiles (`small`, `muted`, `max-w-[34em]`), the **streak definition**, the only place it is defined: "A streak counts the weeks in a row, Monday to Sunday, in which you marked at least one item done. This week joins your streak as soon as you do."
 - Then, only when the person has switched sections off (never for a locked Scaler, which they never had): "Hidden sections aren't counted here: Scaler course and Projects." plus the link "Show them in Settings" (`/settings`). List the nav labels, joined with commas and "and". The link is `whitespace-nowrap`, so it moves to the next line whole instead of splitting ("Show them / in Settings" at 1280 px in the build).
 - Empty: zeros are fine here (they are numbers, not a chart); the hint lines say what to do.
-- Skeleton: three tiles in the same grid, each a 28 by 48 px block and a 14 px line at 75%; then one 14 px line at 80% for the definition.
+- Skeleton: three tiles in the same grid, each a 28 by 48 px block and a 14 px line at 75%; then one 14 px line at 80% for the definition. v0.11: the first tile gets a third block, a 14 px line at 60% (10.10.3).
 
 **B. Done per week** (card).
-- Head: `h2` "Done per week"; sub "Last 12 weeks. An item counts in the week you marked it done; if you untick it, it leaves the chart."
+- Head: `h2` "Done per week"; sub "Last 12 weeks. An item counts in the week you marked it done; if you untick it, it leaves the chart." (v0.11: a longer sub line with a weekly goal, 10.10.4.)
 - Body: the bar chart (10.4), its key, the summary sentence and "Show as table" (10.5).
 - Empty (no completions of any shown kind in the 12 weeks): no chart, no key, no table. A paragraph (`small`, `muted`): "Nothing marked done in the last 12 weeks. Tick your first item to start your weekly chart." and a link "Go to the Roadmap" (`accent`, underlined, `/roadmap`).
 - Skeleton: head blocks (20 px at 33%, 14 px at 66%), then a 160 px (200 px from `md`) area holding 12 bottom-aligned `sunk` bars, 60% of their column wide, at fixed heights (35, 55, 45, 70, 60, 85, 50, 65, 90, 60, 75, 40 % of the area), then a 14 px line at 50% for the key.
@@ -1559,7 +1565,7 @@ Plain SVG made in a Server Component, no library. **Marks are SVG; every piece o
 - **Plot:** a `relative` box 160 px tall below `md`, 200 px from `md` (`H`), full width of the card's inner column. Inside it, `<svg viewBox="0 0 1200 {H}" preserveAspectRatio="none" width="100%" height="{H}" aria-hidden="true" focusable="false" class="absolute inset-0 block">`. Each week owns a 100-unit column; x stretches with the card and y is in real pixels, so gaps and the baseline stay exact. No `rx` (it would stretch).
 - **Current week:** a `fill-sunk` rect behind its column (`x = i×100 + 4`, width 92, full height), its total in `font-semibold`, and its day label in `ink` `font-semibold`. No "now" text in the plot (it doesn't fit 21 px columns); the summary sentence and the table say "this week".
 - **Bars:** `x = i×100 + 20`, width 60 (60% of the column: 13 px at 320, 46 px at 1280). Segments from the baseline up in kind order, each `fill="var(--kind-…)"` with `shape-rendering="crispEdges"`, 2 px apart (the background shows through). A segment is at least 3 px tall so one item stays visible.
-- **Scale:** top = `max(largest weekly total, 5)`, so a quiet week doesn't look full. Usable height `H − 22` (room for the totals). No y-axis labels and **no gridlines**: every bar has its total, and gridlines would only add lines (principle 5, calm and dense).
+- **Scale:** top = `max(largest weekly total, 5)`, so a quiet week doesn't look full (v0.11: `max(largest weekly total, goal, 5)` with a weekly goal, plus the dashed goal line and its label gutter, 10.10.4). Usable height `H − 22` (room for the totals). No y-axis labels and **no gridlines**: every bar has its total, and gridlines would only add lines (principle 5, calm and dense).
 - **Baseline:** `<line>` across the full width at `y = H − 0.5`, `stroke="var(--line-strong)"`, 1 px, `vector-effect="non-scaling-stroke"`.
 - **Totals above each bar:** an `aria-hidden` overlay `absolute inset-0 grid grid-cols-12`; in each column a `relative` box with the total as `type-num text-ink`, `absolute inset-x-0 text-center`, `bottom: {bar height + 4}px`. A week with nothing shows "0" in `muted` just above the baseline.
 - **Week labels** under the plot: `grid grid-cols-12 pt-1.5 text-center type-num text-muted`, two lines per column: the day of month of that week's Monday ("23"), then the month ("Nov") only on the first column and on each column whose Monday starts a new month (`&nbsp;` otherwise, so the rows line up). Drop the first column's month when column 2 already has one, so the two don't touch at 320 px.
@@ -1605,7 +1611,7 @@ Each chart block has this structure:
 - **"Show as table"**: a native `<details>` (no heading inside it, so the v0.2 concern about `<summary>` doesn't apply, and its state needn't be stored). Closed on every load.
   - `<summary>`: `group flex min-h-11 w-fit items-center gap-1.5 rounded-sm type-small font-semibold text-accent`, the Caret (section 4) turning with `group-open:rotate-90` (`motion-safe` transition, as elsewhere), and two spans that swap with `group-open:hidden` / `hidden group-open:inline`: "Show as table" and "Hide table". The hidden span is `display: none`, so the accessible name follows the visible text; the browser announces expanded or collapsed. Shared focus ring.
   - Table: the admin "Sign-ups per week" style (5, Overview): `w-full table-fixed border-collapse`, `<caption class="sr-only">`, `<th scope="col">` in `label` `muted` with a 1 px `line` bottom border, the week as `<th scope="row">` (`type-num font-medium`; its second line "this week" is `type-small font-sans font-normal text-muted`, because inside the mono row header it otherwise inherits JetBrains Mono, as built), rows at least 44 px with 8 px vertical padding when a cell wraps, 1 px `line` dividers, cell padding 8 px (`px-2`; the admin table's `px-3` doesn't fit 320 px), numbers right-aligned in `num`. **Newest week first**, like the admin table.
-  - **Done per week table.** Caption "Items done per week, last 12 weeks, newest first". Columns: **"Week of"** (72 px below `md`, 96 px from `md`: `w-[72px] md:w-24`, so "WEEK OF" and "this week" stay on one line where there's room; below `md` both may wrap to two lines), **"Done"** (56 px, right-aligned), **"By kind"** (the rest, `small`): the non-zero kinds in stack order, "Roadmap tasks 2 · Learning resources 3", or "Nothing done" in `muted`. Each entry is one `inline` span that carries its own trailing separator ("Roadmap tasks 2 ·" then a normal space), so when the column wraps a line never starts with "·".
+  - **Done per week table.** (v0.11: with a weekly goal, a "Goal met" column and a longer caption, 10.10.4.) Caption "Items done per week, last 12 weeks, newest first". Columns: **"Week of"** (72 px below `md`, 96 px from `md`: `w-[72px] md:w-24`, so "WEEK OF" and "this week" stay on one line where there's room; below `md` both may wrap to two lines), **"Done"** (56 px, right-aligned), **"By kind"** (the rest, `small`): the non-zero kinds in stack order, "Roadmap tasks 2 · Learning resources 3", or "Nothing done" in `muted`. Each entry is one `inline` span that carries its own trailing separator ("Roadmap tasks 2 ·" then a normal space), so when the column wraps a line never starts with "·".
   - **Active days table.** Caption "Active days per week, last 26 weeks, newest first". Columns: **"Week of"** (as above), **"Active days"** (72 px, right-aligned; its header wraps to two lines), **"Saves by day"** (the rest, `small`): "Mon 3 · Wed 1 · Sat 5", or "No activity" in `muted`. The estimate line (10.2 C) above the summary covers the older rows.
   - At 320 px the free column gets about 110 px and wraps to two or three lines; nothing scrolls sideways.
 - **No hover, no tooltips, no focusable marks.** The table gives exact numbers to everyone, so the charts stay pictures. Tab order inside a chart card: "Show as table", then the table's content (no controls).
@@ -1627,7 +1633,7 @@ Each chart block has this structure:
   [chart icon]  This week: 5 done · 3-week streak   Insights →
   ```
   - One link to `/insights`: `flex min-h-11 w-fit max-w-full flex-wrap items-center gap-x-2 rounded-sm type-small` (wraps under itself at 320 px; the whole line is the target). Content: `ChartColumnIcon` 18 px in `accent` (decorative); the text in `ink`, `font-medium`, numbers in `type-num`; then "Insights" in `accent`, underlined, followed by an `aria-hidden` "→". Hover: the text turns `accent`, as the NowPanel links do.
-  - Copy: "This week: 5 done · 3-week streak"; "1-week streak"; no streak: "This week: 0 done · no streak yet". Accessible name is the visible text ("This week: 5 done · 3-week streak Insights"), which says where it goes.
+  - Copy: "This week: 5 done · 3-week streak"; "1-week streak"; no streak: "This week: 0 done · no streak yet". v0.11, with a weekly goal: "This week: 5 of 8 done · 3-week streak" (10.10.5). Accessible name is the visible text ("This week: 5 done · 3-week streak Insights"), which says where it goes.
   - Same numbers as the Insights tiles: computed by the same functions in `lib/insights.ts` from the progress rows Home already reads, with the same hidden-section rule. Inside Home's existing Suspense boundary; the Home skeleton gets a 44 px row with a 14 px line at 40% between the tiles and the panel.
   - Why there: the tiles say where you stand overall, this line says how this week is going, and the NowPanel says what's next; it reads in that order, it's a real 44 px target (a link inside the facts row would be 13 px text), and it is above the fold on a 390×844 phone.
 
@@ -1654,6 +1660,7 @@ Each chart block has this structure:
 | This month | `h2` "This month"; sub "Since 1 Nov"; "items with a note saved" ("item with a note saved"; never "or link": links aren't counted), "learning resources finished" ("learning resource finished"); November 2026 only "Notes are counted from 26 Nov 2026, when the app started recording them."; both zero "Notes you save and learning resources you finish this month will show here." |
 | Certifications | `h2` "Certifications"; sub "Prep steps done, in the order to take them."; head count hidden text "1 of 7 passed"; row line: the `/certs` date text; with a target date later: " · 35 days left" / " · today" / " · date passed"; passed: the "Passed" chip and the date text alone (no "Passed on {date}") |
 | Home link | "This week: 5 done · 3-week streak" / "1-week streak" / "This week: 0 done · no streak yet"; then "Insights →" |
+| Weekly goal (v0.11) | Tile, chart, table, Home link and Settings card: 10.10.9 |
 
 Numbers as digits; "1 item", "1 week", "1 day" in the singular. "Saves" is the plain word for activity events: every tick, untick, or note or link save is one save.
 
@@ -1662,8 +1669,284 @@ Questions 1 to 3 were settled by the lead on 2026-11-26, during the M5a build:
 1. **Certification days left: settled.** The back end parses the free-text date into `targetDate` (the last day it names: "December 2026" is 31 Dec 2026, "February–March 2027" is 31 Mar 2027) and `daysLeft` (`M5-DESIGN.md`, rule 9). A row shows " · N days left" when `daysLeft` isn't null, the date text alone when it is ("After joining…"), and "Passed" once the last step is done. The original concern stands as a known limit: a month-only date counts down to the month's last day.
 2. **Pace for the projection: settled.** Roadmap tasks of the current phase only, as above.
 3. **"Notes saved" counts items, not saves: settled.** Each item counts once a month, from its note-saved events (`M5-DESIGN.md`, rule 6); already built.
-4. **Week labels** use the IST Monday's date; with M5b's personal time zones they'd follow the person's zone. Nothing to do now.
+4. **Week labels** use the IST Monday's date; with personal time zones (M5c, Later; moved out of M5b on 2026-12-06) they'd follow the person's zone. Nothing to do now.
 5. **"Days left" for an open-ended date (new, build review).** The rule in 1 also counts down to dates that are a floor or a maybe, not a target: "April 2027 or later, when practice exams say ready · 155 days left" reads as a deadline the text itself says isn't one. Suggestion: no days left when the date text contains "or later" (the row shows the text alone, as for "After joining…"). "February–March 2027, after Phase 7, if time allows · 125 days left" is a softer case and can keep its count. The parse rule is the back end's (`M5-DESIGN.md`, rule 9), so this is the lead's call.
+
+### 10.10 Weekly goal (M5b, v0.11)
+
+Scope and rules: the section "M5b: weekly goal" at the end of `M5-DESIGN.md`. In short: an optional whole number of items per week, 1 to 50, off by default, stored as `user_settings.weekly_goal` (null = off). It counts **exactly what the "This week" tile already counts**: items done now whose `done_at` falls in this IST week (Monday start), shown kinds only; unticking an item takes it off. **Streaks don't change**: a streak still counts weeks with at least one completion. The app keeps no goal history, so past weeks are compared with today's goal. Written on 2026-12-06 from the scope and the code; no screens yet. **No new tokens and no new icons**: every colour pair is already in section 2.2 or 10.3, and `CheckIcon` exists.
+
+**Words.** People see "weekly goal", "goal" and "items". Never "target", "quota" or "KPI". The goal is a number of **items**, the same word the tiles and the chart already use.
+
+#### 10.10.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where the card goes | **Third on Settings**: after Sections (and Unlock Scaler course while that shows), **before** Notifications on this device. So the order is Sections, Unlock Scaler course, **Weekly goal**, Notifications on this device, Your data, Claude export keys, Delete account | `M5-DESIGN.md` puts it between Sections and Your data. Both learning preferences (what shows, how much to aim for) then sit together; notifications are per device, and the last three cards are about data |
+| Field type | `type="text"` with `inputMode="numeric"`, **not** `type="number"` | A number field changes its value when the mouse wheel scrolls over it, accepts "e", "-" and "1.5", and hands the app an empty value for text it can't read, so the error can't tell "empty" from "not a number". `inputMode="numeric"` still opens the number keypad on phones |
+| Button labels | **"Save goal"** and **"Turn off goal"**, not bare "Save" and "Turn off" | The same reason as "Turn off notifications" (11.13): in a screen reader's list of buttons, a bare "Turn off" doesn't say what it turns off, and the page has two cards with on/off actions |
+| Turn off asks first | **No** | Nothing is lost: the progress stays and the goal can be set again in a second |
+| State shown how | **A chip in the card head**: "On" (`ok`) or "Off" (`neutral`) | The same pattern as the notifications card (11.13). The chip has words, so it isn't colour alone |
+| Where results show | **A status line inside the card** (and an error line under the field) | As 11.13: at 390 px the page banners are a screen or more above this card |
+| Tile progress bar | The existing **ProgressBar** (6 px, `aria-hidden`), with the tile's **hidden sentence as the text equivalent** | Every bar in the app is drawn this way, with the numbers in text beside it (10.4, "Progress: bars, not rings"). A `role="progressbar"` here would be read as well as the sentence, so a screen reader would hear the same numbers twice. The visible "5 of 8" and "3 to go" carry the meaning, so it is never colour alone |
+| Goal line colour | **`muted`, dashed, 2 px, behind the bars** | Behind the bars, it only ever sits on `surface` or `sunk`, so one token passes 3:1 in both schemes (10.10.7). In front, it would cross seven kind colours and need a halo to stay visible. `muted` keeps it a reference line, not a second set of data (principle 5, calm) |
+| Goal label | **"Goal 8" in a 56 px gutter at the right of the plot**, only when a goal is set | Inside the plot, any label position can sit on a bar or a total. The gutter costs 2 to 3 px of bar width at 390 px and nothing for people without a goal |
+| Home link wording | "This week: 5 of 8 done · 3-week streak", **keeping the built "3-week streak"** rather than the scope's "streak 3" | The no-goal line already says "3-week streak" (10.7). Changing it only when a goal is set would make one line read two ways, and "streak 3" alone doesn't say 3 of what |
+| Table, this week | **"Not yet"** instead of "No" while this week is under the goal | The week isn't over; "No" would read as a miss on a Tuesday |
+
+#### 10.10.2 Settings: the "Weekly goal" card
+
+Built like the other Settings cards (`ScalerCodeCard` in `components/settings/SectionSettings.tsx` for the form, `DataCards.tsx` for the body): a `<section id="weekly-goal" aria-labelledby>` with `CARD_STYLES` and `scroll-mt-4` (a fixed id is safe here, unlike the `useId` rule for repeated parts: only Settings renders this card, once), `CardHead` with `title` "Weekly goal" and `chip`, then a `<form noValidate class="grid justify-items-start gap-3 px-4 pb-4">`. The `h2` gets `tabindex="-1"`: it's a focus target (below). The card shows for every active user, the owner included, and renders on the server with the saved goal, so it has no loading state of its own (the page's `CardsSkeleton` covers it).
+
+```
+390 px, no goal                           390 px, goal set
++------------------------------------+    +------------------------------------+
+| Weekly goal                   OFF  |    | Weekly goal                    ON  |
+| Pick how many items you want to    |    | Pick how many items you want to    |
+| mark done each week, Monday to     |    | ... (same text)                    |
+| Sunday. Every item you tick in a   |    |                                    |
+| section you show counts. Missing   |    |                                    |
+| the goal never breaks your streak. |    |                                    |
+| Items per week               (lbl) |    | Items per week                     |
+| A whole number from 1 to 50. (hint)|    | A whole number from 1 to 50.       |
+| [      ] [ Save goal ]             |    | [ 8    ] [ Save goal ]             |
+| (status line, empty)               |    | [ Turn off goal ]   (wraps at 390) |
++------------------------------------+    | (status line, empty)               |
+                                          +------------------------------------+
+1280 px: the same card in the 640 px column; field, Save goal and Turn off goal on one row.
+```
+
+**Parts, in DOM order:**
+1. **Head:** `CardHead`, title "Weekly goal", chip "On" (`ok`) when a goal is saved, "Off" (`neutral`) when not. The chip follows the **saved** value, not what's typed.
+2. **Text** (`type-small max-w-[34em] text-muted`, `id` used as the field's first description): "Pick how many items you want to mark done each week, Monday to Sunday. Every item you tick in a section you show counts. Missing the goal never breaks your streak."
+3. **Field group** (`grid gap-1.5`, as the Scaler code card):
+   - Label "Items per week" (`type-body-strong w-fit`, `htmlFor` the field).
+   - Hint "A whole number from 1 to 50." (`type-small text-muted`, its own `id`).
+   - A row `flex flex-wrap items-start gap-2`:
+     - The field: `<input type="text" inputMode="numeric" autoComplete="off" enterKeyHint="done">`, `type-input h-11 w-24 rounded-md border border-line-strong bg-surface px-3 text-ink` (96 px: a two-digit field shouldn't look like it wants a sentence). `aria-describedby` = text, hint and, when shown, the error. Holds the saved goal, or is empty. No placeholder (it would look like a value, and fails contrast). No `maxLength`: a third digit is answered by the error, not silently dropped.
+     - **"Save goal"**: `type="submit"`, `buttonStyles.secondary`. Enter in the field presses it.
+     - **"Turn off goal"**: `type="button"`, `buttonStyles.ghost`, **only while a goal is saved**.
+   - The error line, when there is one (below).
+4. **Status line:** `<p role="status" class="type-small text-ink empty:hidden">`, **in the DOM from the first render and empty**, filled only after Save or Turn off succeeds.
+
+**States**
+
+| State | Chip | Field | Buttons |
+|---|---|---|---|
+| No goal (default) | "Off" | Empty | "Save goal" |
+| Goal set | "On" | The saved number | "Save goal", "Turn off goal" |
+| Saving | Unchanged | Disabled | "Save goal" shows `Spinner` and "Saving…", `aria-busy`, full opacity; "Turn off goal" disabled |
+| Turning off | Unchanged | Disabled | "Turn off goal" shows `Spinner` and "Turning off…", `aria-busy`; "Save goal" disabled |
+| Field error | Unchanged | `aria-invalid="true"`, `border-danger` | Enabled |
+| Offline | Unchanged | Enabled (typing does no harm) | Both disabled (`useCanWrite`, the shared rule); the page's offline banner explains |
+| Signed out mid-visit | | | A failed action goes through `save.markSignedOut()`, as on the other Settings cards |
+
+**Checks before sending** (the client trims spaces first; the server checks again and has the last word):
+- Empty: "Enter a number from 1 to 50."
+- Anything that isn't only digits, or is below 1 or above 50 ("0", "51", "8.5", "-3", "eight"): "Enter a whole number from 1 to 50."
+- Leading zeros are fine: "08" saves as 8, and the field then shows "8". The card sends the number, not the text (10.10.10).
+- Saving the same number again is allowed: it saves and confirms. No special case.
+
+The error shows under the field row: `<p role="alert" class="type-small text-danger">`, referenced by the field's `aria-describedby`. Focus goes to (or stays in) the field. The error clears on the next Save or Turn off, not on every keystroke.
+
+**Results and focus**
+
+| Action | Status line, or error | After | Focus |
+|---|---|---|---|
+| Save, OK | Status "Saved. Your goal is 8 items a week." ("1 item a week") | Chip "On"; "Turn off goal" appears if it wasn't there | Back on "Save goal" once it's enabled again (after React re-renders, as the Scaler card does for its field) |
+| Save, invalid (client or server) | Error "Enter a number from 1 to 50." / "Enter a whole number from 1 to 50." | Unchanged | The field |
+| Save, failed | Error "Couldn't save your goal. Check your connection and try again." | Unchanged; the typed value stays | The field |
+| Turn off, OK | Status "Weekly goal turned off." | Field emptied; chip "Off"; "Turn off goal" goes | The card's `h2` (the pressed button is gone; focusing the field would open the phone keyboard for nothing) |
+| Turn off, failed | Error "Couldn't turn off your goal. It's still 8 items a week. Try again." | Unchanged | Stays on "Turn off goal" |
+
+Both actions refresh Home and Insights (the back end revalidates them), so the next visit shows the new goal; the Settings card itself updates from the action's answer.
+
+**Arriving from Insights** (`/settings#weekly-goal`, 10.10.3): the card must end up in view with its `h2` focused, also when Settings was visited before (Cache Components can keep the page mounted, so a mount effect alone may not run) and when the cards stream in after the navigation (the hash target doesn't exist yet when the browser looks for it). Suggested: in the card, an effect that runs on mount and on `hashchange`, and when the page becomes visible again, checks `location.hash === "#weekly-goal"`, then `scrollIntoView({ block: "start" })` and focuses the `h2` with `preventScroll`. Not the field: arriving with the phone keyboard open would hide the explanation. An end-to-end test covers both arrivals (first visit and a return visit).
+
+**Page changes elsewhere on Settings**
+- PageHeader description: "Choose your sections, weekly goal and notifications, download your data or delete your account."
+- Your data card text: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)."
+- Claude export keys card text, first sentence: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices and weekly goal." (The Claude export includes `weeklyGoal`, `M5-DESIGN.md`.)
+- Delete account: unchanged ("settings" covers it).
+- `CardsSkeleton` on Settings: unchanged (it is a stand-in, not a card-for-card copy).
+
+**Privacy page** (change `LAST_UPDATED` in the same commit, the v0.6 rule):
+- "What's stored", the "What you add" bullet: "What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you show, and your weekly goal if you set one."
+- "Who can see it", the export key bullet: "… your ticks, notes, links, section choices and weekly goal, until you revoke the key in Settings."
+- "Download or delete your data", Download: "… ticks, notes, links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on …" (the rest unchanged).
+
+#### 10.10.3 Insights: the "This week" tile
+
+The first tile of At a glance (10.2 A). Same `Tile` (plain variant), same place and grid; it gains one row at the bottom, so the skeleton's first tile gets a third block (below).
+
+```
+390 px, goal set, under it               goal met                          no goal
++--------------------------------+       +---------------------------+      +---------------------------+
+| 5 of 8                (num-lg) |       | 9 of 8                    |      | 5                         |
+| done this week · 7 last week   |       | done this week · 7 last…  |      | done this week · 7 last…  |
+| ▓▓▓▓▓▓▓▓▓▓▓░░░░░░░   3 to go   |       | ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ✓ Goal met|      | Set a weekly goal  (link) |
++--------------------------------+       +---------------------------+      +---------------------------+
+```
+
+**With a goal:**
+1. **Value** (`type-num-lg`): "5" in `ink`, then " of 8" in `muted`, same size, one line (`whitespace-nowrap`). Longest: "50 of 50", about 125 px, inside the 3-across tile from `md` (about 200 px inside at 768, 280 px at 1280). The done number can exceed the goal: "9 of 8".
+2. **Label** (`type-small text-muted`), unchanged: "done this week · 7 last week".
+3. **Goal row**, 8 px below the label (`mt-1` on top of the tile's 4 px gap): `grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3`:
+   - the existing **ProgressBar** (6 px, `accent` on `sunk`, `aria-hidden`), `percent = min(100, done / goal × 100)`;
+   - under the goal: "3 to go" ("1 to go"), `type-small font-medium text-ink`, `whitespace-nowrap`;
+   - at or over the goal: `CheckIcon` 16 px (`aria-hidden`, `text-accent`, `flex-none`) and "Goal met", `type-small font-semibold text-accent`, `inline-flex items-center gap-1 whitespace-nowrap`. The bar is full. No other colour change: the words say it.
+4. **Hidden sentence** (the tile's `srOnly`, which replaces the number and the label for screen readers): under the goal "5 items done this week, out of your goal of 8: 3 to go. 7 last week."; at or over it "9 items done this week: your goal of 8 is met. 7 last week." ("1 item"). The goal row's visible words are `aria-hidden` too, because the sentence already says them.
+
+**Without a goal** (as today, plus one line):
+- Value "5", label "done this week · 7 last week", hidden sentence "5 items done this week, 7 last week" (unchanged).
+- Under the label, the link **"Set a weekly goal"** to **`/settings#weekly-goal`**: `type-small font-semibold text-accent underline underline-offset-2`, in a `-my-2.5 flex min-h-11 w-fit items-center` box, so the target is 44 px tall but the tile grows by only about 24 px. Quiet: a text link, no button, no icon, no "New". It shows to everyone without a goal, including someone with nothing done yet.
+
+**Other tiles and lines:** the streak tiles, their hints and the streak definition don't change (streaks don't count the goal). The hidden-sections line doesn't change; it already says hidden sections aren't counted, which covers the goal too.
+
+**Skeleton** (`InsightsSkeleton`): the first tile gets a third block, a 14 px line at 60% (`h-3.5 w-3/5`), under its two blocks. Both states add a row of about 20 to 24 px, so the page doesn't jump when the data arrives. The other two tiles stay as they are.
+
+**Tile heights:** from `md` the three tiles sit in a row and stretch to the tallest (the grid's default), so the streak tiles get some empty space at the bottom. That's fine: their content stays at the top (`content-start`).
+
+#### 10.10.4 Insights: the goal line on "Done per week"
+
+Only when a goal is set **and** the chart shows (at least one completion in the 12 weeks). The empty state (10.2 B) doesn't change.
+
+```
+1280 px                                                                    gutter (56 px)
+      5     3     0     8     6    11     4     7     6     9     4    5
+     ▆▆    ▆▆          ▆▆    ▆▆    ▆▆    ▆▆    ▆▆    ▆▆    ▆▆    ▆▆   │▆▆│
+ ─ ─ ▆▆ ─ ─▆▆─ ─ ─ ─ ─ ▆▆ ─ ─▆▆─ ─ ▆▆─ ─ ─▆▆─ ─ ─▆▆─ ─ ▆▆ ─ ─▆▆─ ─ ─▆▆─ ─│▆▆│─ ─  Goal 8
+     ▆▆    ▆▆          ▆▆    ▆▆    ▆▆    ▆▆    ▆▆    ▆▆    ▆▆    ▆▆   │▆▆│
+ ────────────────────────────────────────────────────────────────────┴──┴──
+      7    14    21    28     5    12    19    26     2     9    16   23
+     Sep                     Oct                    Nov
+```
+(The dashes run behind the bars: a bar taller than the goal hides the line in its own column.)
+
+- **Scale:** top = `max(largest weekly total, goal, 5)` (was `max(largest weekly total, 5)`). So the line is always inside the plot, and a goal far above every week makes the bars short. That's the honest picture: the bars are measured against the goal.
+- **Line position:** `goalY = round(H − goal / top × (H − 22))`, the same formula as a bar's top (usable height `H − 22`, 10.4), so a week that exactly met the goal reaches the line. Rounded to a whole pixel, so the 2 px line stays sharp. Lowest line: 22 px from the top, when the goal is the top of the scale.
+- **Drawing order in the SVG:** this week's `sunk` band, then **the goal line**, then the bar segments, then the baseline. The bars cover the line; the line runs across the `sunk` band and the gaps between bars.
+- **The line:** `<line x1="0" x2="1200" y1={goalY} y2={goalY} stroke="var(--muted)" stroke-width="2" stroke-dasharray="…" shape-rendering="crispEdges">`, **without** `vector-effect`. With `preserveAspectRatio="none"` only x stretches, so the 2 px width stays exact and the dashes stretch with the card. Dash pattern in viewBox units, per plot: phone plot (below `md`) `30 20`, about 6 by 4 px at 320 px and 11 by 7 px at 600 px; wide plot (from `md`) `15 10`, about 8.5 by 5.5 px at 1024 px and 11.5 by 7.5 px at 1280 px. Both patterns repeat every column (50 and 25 units into 100).
+- **Label, in a gutter:** while the line shows, the plot box **and** the week-label row both get `mr-14` (56 px), so the columns stay lined up with their labels. Inside each plot box (the phone one and the wide one; each has its own `goalY`), an `aria-hidden` span: `absolute left-full ml-1.5 -translate-y-1/2 whitespace-nowrap type-small font-semibold text-muted`, `top: {goalY}px`, text **"Goal 8"**. "Goal 50" is about 49 px, so it fits the 50 px left after the 6 px gap. The label may hang a little below the plot when the goal is near the baseline; the gutter's cell in the label row is empty, so nothing collides.
+- **Totals over the line:** a total that sits on the line would have dashes through its digits. Wrap each total's number in `<span class="rounded-sm bg-surface px-0.5">` (`bg-sunk` in this week's column), so the line passes behind it. Keep the outer span as it is (`absolute inset-x-0 text-center`).
+- **Column sizes with the gutter:**
+
+| Width | Inner card | Plot | Column | Bar |
+|---|---|---|---|---|
+| 320 | 254 px | 198 px | 16.5 px | 9.9 px |
+| 390 | 324 px | 268 px | 22.3 px | 13.4 px (was 16) |
+| 768 | 686 px | 630 px | 52.5 px | 31.5 px |
+| 1280 | 926 px | 870 px | 72.5 px | 43.5 px (was 46) |
+
+  At 320 px two-digit totals ("12", about 16 px) nearly fill a 16.5 px column. That's accepted: 320 px is the edge case, and two-digit weekly totals were already close to the limit there. Without a goal nothing changes.
+- **Sub line** (with a goal): "Last 12 weeks. An item counts in the week you marked it done; if you untick it, it leaves the chart. The dashed line is your weekly goal; earlier weeks are compared with today's goal." Without a goal it stays as it is.
+- **Key:** unchanged. The line has its own label, and the key is a colour key.
+- **Chart name** (`aria-label` on the `role="img"` box), with a goal: "Bar chart of items done per week, last 12 weeks, with a dashed line at your weekly goal of 8".
+- **Summary sentence** (hidden), with a goal: a new sentence after "This week so far…": "Your weekly goal is 8: you met it in 4 of these 12 weeks." ("in 1 of these 12 weeks"; none: "you haven't met it in these 12 weeks yet."). This week counts as met once its total reaches the goal. Full example: "Over the last 12 weeks you marked 38 items done. This week so far: 5; last week: 7. Your weekly goal is 8: you met it in 4 of these 12 weeks. Busiest week: week of Mon 2 Nov, with 9. Most were roadmap tasks (15)."
+
+**The table** ("Show as table"), with a goal:
+- **Caption:** "Items done per week, last 12 weeks, newest first, with your weekly goal of 8".
+- **Columns:** "Week of" | "Done" | **"Goal met"** | "By kind". "Goal met": `w-14 md:w-24` (56 px below `md`, where its header wraps to "GOAL / MET"; 96 px from `md`, where "GOAL MET", about 65 px, fits on one line), left-aligned, `type-small`.
+- **Cells:** "Yes" (`ink`, `font-medium`) when the week's total is at least the goal; "No" (`muted`) for a past week under it; **"Not yet"** (`muted`) for this week while it's under the goal. Words, never a colour or an icon alone.
+- **Width at 320 px:** "By kind" drops from about 126 px to about 70 px and wraps to more lines. Nothing scrolls sideways; rows just get taller. At 390 it keeps about 140 px.
+- Without a goal the table is as today (three columns).
+
+#### 10.10.5 Home: the Insights link
+
+The line from 10.7, with the goal folded in. Same link, same styles; the numbers in `type-num`.
+
+| Case | Text before "Insights →" |
+|---|---|
+| No goal (unchanged) | "This week: 5 done · 3-week streak" |
+| Goal, under it | "This week: 5 of 8 done · 3-week streak" |
+| Goal, met or over | "This week: 9 of 8 done · goal met · 3-week streak" |
+| Goal, no streak | "This week: 0 of 8 done · no streak yet" ("1-week streak" for one) |
+
+The accessible name is the visible text, as today. The same numbers as the tile: computed from the same functions, with the goal read from the settings Home already loads. At 390 px the "goal met" line wraps "Insights →" to a second line; that's allowed (10.7). The Home skeleton doesn't change.
+
+#### 10.10.6 Responsive (390 and 1280; light and dark)
+
+| Width | Settings card | This week tile | Chart and table | Home link |
+|---|---|---|---|---|
+| 320 | 288 px card; field and "Save goal" on one row, "Turn off goal" on the next | Full width (2 columns); bar about 165 to 200 px | Bars 9.9 px; "By kind" about 70 px | Wraps to two or three lines |
+| 390 | 358 px card; as 320 (the three controls need about 336 of 326 px) | Full width; bar about 235 to 270 px | Bars 13.4 px; "Goal met" 56 px, "By kind" about 140 px | One line without "goal met", two with it |
+| 768 | 640 px column; all three controls on one row | One of three (about 200 px inside); bar about 110 to 145 px | Bars 31.5 px | One line |
+| 1280 | As 768, beside the sidebar | One of three (about 280 px inside); bar about 190 to 225 px | Bars 43.5 px; "Goal met" 96 px | One line |
+
+No sideways scrolling anywhere. Light and dark use existing tokens only.
+
+#### 10.10.7 Contrast (pairs from sections 2.2 and 10.3; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| UI | `muted` | `surface` | Goal line on the card | 5.71 | 6.52 |
+| UI | `muted` | `sunk` | Goal line across this week's band | 4.91 | 5.98 |
+| Text | `muted` | `surface` | "Goal 8" label, card text, hint, "No", "Not yet" | 5.71 | 6.52 |
+| Text | `ink` | `surface` | Tile value, "3 to go", "Yes", status line | 16.76 | 14.29 |
+| Text | `ink` / `muted` | `sunk` | A total masked in this week's column | 14.42 / 4.91 | 13.11 / 5.98 |
+| Text | `accent` | `surface` | "Goal met", "Set a weekly goal" link | 5.25 | 8.82 |
+| UI | `accent` | `sunk` | Tile bar fill on its track | 4.52 | 8.09 |
+| UI | `accent` | `surface` | Tile bar fill next to the tile | 5.25 | 8.82 |
+| Text | `accent` | `accent-soft` | "On" chip | 4.61 | 6.42 |
+| Text | `muted` | `sunk` | "Off" chip | 4.91 | 5.98 |
+| UI | `line-strong` | `surface` | Field border | 3.93 | 3.68 |
+| Text | `danger` | `surface` | Field error; `danger` field border (UI) | 6.57 | 8.11 |
+
+The goal line never needs to stand out against a kind colour: it runs behind the bars. The masks behind totals (`surface`, `sunk`) are the backgrounds they sit on, so they add no pair.
+
+#### 10.10.8 Accessibility (the checklist, applied)
+
+- **Labels:** the field has a visible label ("Items per week") and is described by the card text, the hint and any error. Buttons say what they do ("Save goal", "Turn off goal"). No icon-only controls; `CheckIcon` is `aria-hidden`.
+- **Errors:** in words, under the field, `role="alert"`, `aria-invalid` on the field for check errors (not for a connection failure, which isn't the field's fault). Focus goes to the field.
+- **Live regions:** one `role="status"` line, present and empty from the first render, filled only after the person acts.
+- **Focus:** never falls to the page body. Turn off goes to the `h2` (`tabindex="-1"`); after Save, focus returns to "Save goal". Arriving from `/settings#weekly-goal` focuses the `h2`.
+- **Keyboard:** a native form; Enter saves; Tab order is field, "Save goal", "Turn off goal". On Insights the "Set a weekly goal" link sits in the tile's reading order; the chart adds no focusable parts.
+- **Targets:** field and buttons 44 px; the tile link has a 44 px box (10.10.3).
+- **Not colour alone:** the chip has words; the tile says "3 to go" or "Goal met"; the table says "Yes", "No" or "Not yet"; the line is dashed (a shape) and labelled "Goal 8"; the chart's name, summary and table give the goal in words.
+- **Screen readers:** the tile's hidden sentence carries the goal, the bar is `aria-hidden` (10.10.1). The chart's goal label is inside the `aria-hidden` plot; the chart's name and summary sentence say the goal instead.
+- **Zoom and text size:** the label and totals are HTML, so they follow text-only zoom (10.4). At 200% zoom the settings controls wrap.
+- **Reduced motion:** only the existing spinner and the ProgressBar width transition, both `motion-safe`. The line never animates.
+
+#### 10.10.9 Copy
+
+| Where | Copy |
+|---|---|
+| Settings: PageHeader description | "Choose your sections, weekly goal and notifications, download your data or delete your account." |
+| Settings: card | `h2` "Weekly goal"; chip "On" / "Off"; text "Pick how many items you want to mark done each week, Monday to Sunday. Every item you tick in a section you show counts. Missing the goal never breaks your streak." |
+| Settings: field | Label "Items per week"; hint "A whole number from 1 to 50." |
+| Settings: buttons | "Save goal" (loading "Saving…"); "Turn off goal" (loading "Turning off…"), only while a goal is saved |
+| Settings: results | "Saved. Your goal is 8 items a week." ("1 item a week"); "Weekly goal turned off." |
+| Settings: errors | Empty "Enter a number from 1 to 50."; invalid (client and server) "Enter a whole number from 1 to 50."; save failed "Couldn't save your goal. Check your connection and try again."; turn off failed "Couldn't turn off your goal. It's still 8 items a week. Try again." |
+| Settings: Your data card | "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)." |
+| Settings: Claude export keys card | First sentence: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices and weekly goal." |
+| Privacy page | See 10.10.2, "Privacy page" |
+| Insights tile, goal | Value "5 of 8"; label "done this week · 7 last week"; "3 to go" ("1 to go") / "Goal met"; hidden "5 items done this week, out of your goal of 8: 3 to go. 7 last week." / "9 items done this week: your goal of 8 is met. 7 last week." |
+| Insights tile, no goal | Link "Set a weekly goal" (to `/settings#weekly-goal`) |
+| Chart sub line, goal | "Last 12 weeks. An item counts in the week you marked it done; if you untick it, it leaves the chart. The dashed line is your weekly goal; earlier weeks are compared with today's goal." |
+| Chart label | "Goal 8" |
+| Chart name, goal | "Bar chart of items done per week, last 12 weeks, with a dashed line at your weekly goal of 8" |
+| Chart summary, goal (added sentence) | "Your weekly goal is 8: you met it in 4 of these 12 weeks." / "… in 1 of these 12 weeks." / "Your weekly goal is 8: you haven't met it in these 12 weeks yet." |
+| Table, goal | Caption "Items done per week, last 12 weeks, newest first, with your weekly goal of 8"; column "Goal met"; cells "Yes" / "No" / "Not yet" |
+| Home link | "This week: 5 of 8 done · 3-week streak" / "This week: 9 of 8 done · goal met · 3-week streak" / "This week: 0 of 8 done · no streak yet"; then "Insights →". No goal: unchanged |
+
+Numbers as digits; "1 item", "1 to go" in the singular. "Items" everywhere, as on the tiles and the chart.
+
+#### 10.10.10 What the back end provides (names from the build in progress, 2026-12-06)
+
+1. **Read:** `getMySettings()` adds `weeklyGoal` (`WeeklyGoal`, a number or `null`, from `lib/weekly-goal.ts`). The Settings page, Insights and Home read it from there (Home and Insights already load the person's settings).
+2. **Save:** one Server Action for both buttons, **`setWeeklyGoal(goal)`** in `app/actions/settings.ts`: a whole number from 1 to 50, or `null` to turn it off. It takes a **number**, not text (it refuses even the string "8"), so the card trims the field, checks it with the rules in 10.10.2 and sends `Number(text)`; Turn off sends `null`. Session and active-user checks as every Settings action; upsert of the settings row; no audit row. Returns `{ weeklyGoal }`. Revalidates the whole app (`revalidatePath("/", "layout")`), so Home and Insights pick up the new goal. Error codes the card tells apart: `invalid` (show its message under the field), `signed-out`, `failed`.
+3. **Server messages:** the card checks first, so the server's `invalid` messages only show if the two checks ever disagree. As built they are three ("Enter the weekly goal as a number from 1 to 50.", "The weekly goal must be a whole number from 1 to 50.", "The weekly goal must be from 1 to 50 items a week."). **Suggested:** one message, the card's own, "Enter a whole number from 1 to 50." (`WEEKLY_GOAL_MIN` and `WEEKLY_GOAL_MAX` still fill in the numbers), so a person never sees two wordings for the same mistake. The card's "Enter a number from 1 to 50." for an empty field never reaches the server.
+4. **Insights numbers** (`lib/insights.ts`): `thisWeek` carries `goal`, `toGo` and `met` (`GoalProgress`), and each week has `metGoal` (`boolean | null`, against today's goal). The table's cell is "Yes" when `metGoal` is true, "Not yet" when it is false for the current week, "No" when it is false for a past week, and the column is left out when it is null.
+5. **Insights view** (`lib/insights-view.ts`, pure and unit-tested): `scaleMax` takes the goal; the goal line's `y` per plot height; the tile texts (value, "to go" or "Goal met", hidden sentence, link); the sub line, chart name, summary and table caption with the goal.
+6. **Home:** `weekGlance` already passes the goal through (`settings.weeklyGoal`); `InsightsLink` takes the goal (or `null`) beside `done` and `streak`.
+7. **Exports:** Download my data and the Claude export include `weeklyGoal` (a number or `null`), as `M5-DESIGN.md` says.
+
+#### 10.10.11 Open questions (for the lead)
+
+1. **Wording changes from the scope:** "Save goal" and "Turn off goal" for "Save" and "Turn off"; "3-week streak" for "streak 3" on Home; "Not yet" for this week in the table. Reasons in 10.10.1. Confirm or revert.
+2. **Tile bar semantics:** an `aria-hidden` ProgressBar with the hidden sentence, not `role="progressbar"` (10.10.1). The brief allowed either a native `<progress>` or `role="progressbar"`; this follows the rest of the app and avoids reading the numbers twice.
+3. **"Goal met" on Home** is an addition to the scope's example line. It's one short phrase and matches the tile; drop it if Home should stay a pure count.
+4. **One server message for a bad goal** instead of the three as built (10.10.10, item 3). The back end decides; the card works either way.
 
 ## 11. Admin content and notifications (M6a, v0.9)
 
@@ -2419,7 +2702,7 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 - A favicon that switches colour with the browser theme.
 
 **From M4b (v0.5), not in M4:**
-- Settings: the weekly target and the time zone (M5). A card "Weekly goal" between Sections and Your data, when M5 needs it.
+- Settings: the personal time zone (M5c). v0.11: the weekly goal is specified as M5b (10.10). The time zone waits because every date in the app (Home, Roadmap's "This phase" and "This week" chips, the midnight refresh, Insights, Admin) is worked out in IST, so a per-person zone has to change all of them together (`M5-DESIGN.md`, "M5b: weekly goal"). When it comes, it gets its own card or a row under Weekly goal, and the Insights description and week labels follow the zone (10.9, question 4).
 - Google sign-in (after M4, owner decision 2026-11-26): a second full-width secondary button "Continue with Google" under the GitHub button on `/login`, with the fine print rewritten per provider; the delete confirmation would then need something other than the GitHub username (for example typing "delete").
 - Email notices (for example "You're in" when someone is let in from the waitlist). Until then the waitlist page says to check back.
 - A one-time "You're in" banner on Home for someone just let in from the waitlist.
@@ -2449,7 +2732,8 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 - v0.9.1 idea from the build review: lead resource notifications with the item, "New resource: {title}", with "For {task title}" on the date line. A long task title currently pushes the item's title to the end of a two- or three-line link at 390 px. It needs the back end's sentence builder and the Publish dialog to change together, so it waits for the owner.
 
 **From Insights (v0.8), not in M5a:**
-- M5b (needs the owner's yes, `M5-DESIGN.md`): a weekly target, shown as a dashed target line across the weekly chart and as "5 of 8" on the This week tile; the "Weekly goal" card in Settings (above).
+- M5c: a personal time zone (above, "From M4b"). The weekly goal (formerly here as M5b) is specified in 10.10.
+- A goal history, so past weeks are compared with the goal that applied then, not today's (10.10.4, sub line). Needs a table of goal changes.
 - Hover or tap details on a heatmap day or a bar (a small popover with the date and counts). Left out because the tables already give every number and a popover needs client code and its own focus rules.
 - A phase burn-up line, if the weekly chart isn't enough (`M5-DESIGN.md`, out of scope).
 - A key that filters the chart to one kind.
