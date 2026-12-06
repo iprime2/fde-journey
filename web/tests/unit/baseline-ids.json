@@ -13,7 +13,7 @@
   "l2-3": "Semantic, keyword and hybrid search",
   "l2-4": "Reranking and RAG evaluation",
   "l2-5": "Build the NexusRAG retrieval prototype",
-  "l2-6": "Write the NexusRAG one-page design doc: customer scenario, FAA dataset, success metrics. Rehearse it as a mock discovery call",
+  "l2-6": "Write the NexusRAG one-page design doc: customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
   "l2-7": "Build a 50+ question evaluation set on the FAA dataset before tuning retrieval",
   "l2-8": "Add Langfuse tracing and a first RAGAS run to the retrieval prototype",
   "l3-1": "FastAPI architecture and ingestion API",

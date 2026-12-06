@@ -41,18 +41,20 @@ Recheck badges and lengths before relying on them; providers change their catalo
 | cr25 | Anthropic | [Claude with Amazon Bedrock](https://academy.claude.com/courses/claude-with-amazon-bedrock) | 65 lessons · 8 h | ✓ | 6 AWS cloud and deployment |
 | cr26 | Anthropic | [Introduction to evals](https://academy.claude.com/courses/introduction-to-evals) | 4 lessons · 1 h | ✓ | 7 Evaluation |
 | cr27 | Anthropic | [Deploying Claude Enterprise with confidence](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence) | 14 lessons · 2.5 h | ✓ | 8 Portfolio and career |
+| cr28 | Anthropic | [AI Fluency for builders](https://academy.claude.com/courses/ai-fluency-for-builders) | 9 lessons · 3 h | ✓ | 1 Foundations |
 
 **Mentor's top picks for the FDE role** (reasons as the app shows them after "Top pick for the FDE role:", reworded in design spec v0.7; a unit test checks this list against `web/content/courses.ts`):
 - cr4: scoping a customer's problem into a solution plan.
 - cr27: rolling Claude out at a customer.
 - cr5 and cr26: evals, the tests that show whether an AI app's answers are good enough.
 - cr25: it pairs with the AWS certifications.
+- cr28: breaking a customer problem into parts and writing acceptance tests before any code.
 
 **Left out on purpose:**
 - the product tours for Claude Cowork and Claude Tag
 - Claude on Google Cloud
 - Claude 101
-- the audience-specific AI Fluency variants (educators, nonprofits and others)
+- the audience-specific AI Fluency variants (educators, nonprofits and others), except AI Fluency for builders, added as cr28 on 2026-12-06 at the owner's request because it covers customer problem decomposition and acceptance tests
 
 **Build notes** (after M4b):
 - Typed content in `web/content/`, plus the ids in `lib/ids.ts` and the id baseline test.

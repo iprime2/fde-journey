@@ -67,7 +67,7 @@ export const trackerContent = {
      "Hands-on"
     ],
     [
-     "Write the NexusRAG one-page design doc: customer scenario, FAA dataset, success metrics. Rehearse it as a mock discovery call",
+     "Write the NexusRAG one-page design doc: customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
      "FDE craft"
     ],
     [
@@ -457,6 +457,11 @@ export const trackerContent = {
    "title": "February readiness review",
    "date": "February 10–15, 2027",
    "desc": "Review portfolio quality, interview readiness, applications and remaining certification gaps."
+  },
+  {
+   "title": "Job-post gap review",
+   "date": "December 2026",
+   "desc": "Before applying, collect 10 real FDE and Applied AI Engineer job posts. List the skills and experience they ask for, mark what your portfolio already shows, and turn the gaps into roadmap or project tasks."
   }
  ],
  "scaler": [
