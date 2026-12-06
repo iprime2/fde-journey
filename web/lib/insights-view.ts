@@ -11,6 +11,7 @@ import { type ActivityDay, type CertInsight, EVENT_HISTORY_START, type InsightKi
 import { SECTION_LABELS } from "./nav";
 import type { ProgressMap } from "./progress";
 import type { SectionSettings } from "./sections";
+import type { WeeklyGoal } from "./weekly-goal";
 
 // ---- Words
 
@@ -234,6 +235,8 @@ export interface WeeklyRow {
   total: number;
   /** ["Roadmap tasks 2", "Learning resources 3"] (shown joined by " · "), or null for "Nothing done". */
   byKind: string[] | null;
+  /** The "Goal met" column (M5b): the week reached today's goal; null without a goal. */
+  metGoal: boolean | null;
 }
 
 /** The "Show as table" rows for the bar chart, newest week first. */
@@ -241,7 +244,7 @@ export function weeklyRows(weekly: readonly WeekCompletions[], kinds: readonly K
   return [...weekly].reverse().map((w) => {
     const counts = chartCounts(w.byKind);
     const parts = kinds.filter((k) => counts[k.key] > 0).map((k) => `${k.label} ${counts[k.key]}`);
-    return { weekStart: w.weekStart, label: formatDayMonth(w.weekStart), current: w.weekStart === thisWeek, total: w.total, byKind: parts.length ? parts : null };
+    return { weekStart: w.weekStart, label: formatDayMonth(w.weekStart), current: w.weekStart === thisWeek, total: w.total, byKind: parts.length ? parts : null, metGoal: w.metGoal };
   });
 }
 
@@ -488,10 +491,18 @@ export const passedCount = (certs: readonly CertInsight[]) => certs.filter((c) =
  * This week's numbers for Home's Insights link, from the progress rows Home already reads, through
  * the same function as the Insights page (computeInsights; no events, which only feed activity).
  * `addedItemIds`: the published admin items (getPublishedContent().ids), as on the Insights page.
+ * `settings.weeklyGoal` (M5b; getMySettings() has it): the goal's numbers in the result, as on the
+ * Insights page; none when left out.
  */
-export function weekGlance(progress: ProgressMap, settings: SectionSettings, nowMs: number, addedItemIds: readonly string[] = []): Insights["thisWeek"] {
+export function weekGlance(
+  progress: ProgressMap,
+  settings: SectionSettings & { weeklyGoal?: WeeklyGoal },
+  nowMs: number,
+  addedItemIds: readonly string[] = [],
+): Insights["thisWeek"] {
   const rows = [...progress].filter(([, r]) => r.done).map(([itemId, r]) => ({ itemId, done: true, doneAt: r.doneAt }));
-  return computeInsights({ nowMs, progress: rows, events: [], settings, content: trackerContent, courses: COURSES, addedItemIds }).thisWeek;
+  const sections: SectionSettings = { sections: settings.sections, scalerUnlocked: settings.scalerUnlocked };
+  return computeInsights({ nowMs, progress: rows, events: [], settings: sections, content: trackerContent, courses: COURSES, addedItemIds, weeklyGoal: settings.weeklyGoal ?? null }).thisWeek;
 }
 
 /** "3-week streak", "1-week streak" or "no streak yet". */

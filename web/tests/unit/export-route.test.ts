@@ -9,7 +9,7 @@ import { exportToken, user, userSettings } from "@/db/schema";
 import { EXPORT_REQUESTS_PER_HOUR } from "@/lib/export-auth";
 import { hashExportKey, newExportKey } from "@/lib/export-token";
 import { setDone, setLink, setNote } from "@/lib/progress-db";
-import { addExportKey, revokeExportKey, setSection } from "@/lib/settings-db";
+import { addExportKey, revokeExportKey, setSection, setWeeklyGoal } from "@/lib/settings-db";
 import { OWNER_ID, emptyDb, seedUser, setTestEnv } from "./support/db";
 
 setTestEnv();
@@ -71,6 +71,19 @@ describe("GET /api/export", () => {
     await db.insert(userSettings).values({ userId: "a", scalerUnlockedAt: new Date() }).onConflictDoUpdate({ target: userSettings.userId, set: { scalerUnlockedAt: new Date() } });
     const unlocked = (await (await withKey("a")).json()) as { progress: { itemId: string }[] };
     expect(unlocked.progress.map((p) => p.itemId)).toEqual(["l1-1", "s1-1"]);
+  });
+
+  it("includes the key's user's weekly goal (M5b) and nobody else's: null without one", async () => {
+    await setWeeklyGoal("a", db, 6);
+    await setWeeklyGoal("b", db, 20);
+    const a = (await (await withKey("a")).json()) as { weeklyGoal: number | null };
+    expect(a.weeklyGoal).toBe(6);
+    const b = (await (await withKey("b")).json()) as { weeklyGoal: number | null };
+    expect(b.weeklyGoal).toBe(20);
+    await setWeeklyGoal("a", db, null);
+    expect(((await (await withKey("a")).json()) as { weeklyGoal: number | null }).weeklyGoal).toBeNull();
+    // The owner has no settings row at all.
+    expect(((await (await withKey("owner")).json()) as { weeklyGoal: number | null }).weeklyGoal).toBeNull();
   });
 
   it("B's key returns B's data, and the owner's key the owner's (with every section)", async () => {

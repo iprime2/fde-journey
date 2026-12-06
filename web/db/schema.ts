@@ -1,7 +1,7 @@
 // Database schema (Drizzle, Postgres). Migrations are generated from this file with
 // `npm run db:generate` and committed in db/migrations/. Never edit a merged migration.
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 // Relative, not "@/": drizzle-kit reads this file too.
 import { AUDIT_ACTIONS, PERMISSIONS, USER_STATUSES } from "../lib/access-types";
 import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES } from "../lib/content-types";
@@ -254,11 +254,14 @@ export const userSettings = pgTable(
     /** Access-code tries in the current hour-long window (rate limit, lib/settings-db.ts). */
     scalerAttempts: integer("scaler_attempts").notNull().default(0),
     scalerAttemptsSince: timestamp("scaler_attempts_since", tz),
+    /** Items to complete per IST week (M5b, docs/M5-DESIGN.md); null means no goal. Added by migration 0006. */
+    weeklyGoal: smallint("weekly_goal"),
     updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
   },
   (t) => [
     check("user_settings_scaler_unlocked", sql`NOT ${t.showScaler} OR ${t.scalerUnlockedAt} IS NOT NULL`),
     check("user_settings_scaler_attempts", sql`${t.scalerAttempts} >= 0`),
+    check("user_settings_weekly_goal", sql`${t.weeklyGoal} IS NULL OR ${t.weeklyGoal} BETWEEN 1 AND 50`),
   ],
 );
 

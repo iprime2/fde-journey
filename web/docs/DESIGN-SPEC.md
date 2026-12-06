@@ -1935,7 +1935,7 @@ Numbers as digits; "1 item", "1 to go" in the singular. "Items" everywhere, as o
 
 1. **Read:** `getMySettings()` adds `weeklyGoal` (`WeeklyGoal`, a number or `null`, from `lib/weekly-goal.ts`). The Settings page, Insights and Home read it from there (Home and Insights already load the person's settings).
 2. **Save:** one Server Action for both buttons, **`setWeeklyGoal(goal)`** in `app/actions/settings.ts`: a whole number from 1 to 50, or `null` to turn it off. It takes a **number**, not text (it refuses even the string "8"), so the card trims the field, checks it with the rules in 10.10.2 and sends `Number(text)`; Turn off sends `null`. Session and active-user checks as every Settings action; upsert of the settings row; no audit row. Returns `{ weeklyGoal }`. Revalidates the whole app (`revalidatePath("/", "layout")`), so Home and Insights pick up the new goal. Error codes the card tells apart: `invalid` (show its message under the field), `signed-out`, `failed`.
-3. **Server messages:** the card checks first, so the server's `invalid` messages only show if the two checks ever disagree. As built they are three ("Enter the weekly goal as a number from 1 to 50.", "The weekly goal must be a whole number from 1 to 50.", "The weekly goal must be from 1 to 50 items a week."). **Suggested:** one message, the card's own, "Enter a whole number from 1 to 50." (`WEEKLY_GOAL_MIN` and `WEEKLY_GOAL_MAX` still fill in the numbers), so a person never sees two wordings for the same mistake. The card's "Enter a number from 1 to 50." for an empty field never reaches the server.
+3. **Server messages:** the card checks first, so the server's `invalid` message only shows if the two checks ever disagree. There is one message for every bad value: "Enter a whole number from 1 to 50." (`WEEKLY_GOAL_INVALID` in `lib/weekly-goal.ts`).
 4. **Insights numbers** (`lib/insights.ts`): `thisWeek` carries `goal`, `toGo` and `met` (`GoalProgress`), and each week has `metGoal` (`boolean | null`, against today's goal). The table's cell is "Yes" when `metGoal` is true, "Not yet" when it is false for the current week, "No" when it is false for a past week, and the column is left out when it is null.
 5. **Insights view** (`lib/insights-view.ts`, pure and unit-tested): `scaleMax` takes the goal; the goal line's `y` per plot height; the tile texts (value, "to go" or "Goal met", hidden sentence, link); the sub line, chart name, summary and table caption with the goal.
 6. **Home:** `weekGlance` already passes the goal through (`settings.weeklyGoal`); `InsightsLink` takes the goal (or `null`) beside `done` and `streak`.
@@ -1943,10 +1943,10 @@ Numbers as digits; "1 item", "1 to go" in the singular. "Items" everywhere, as o
 
 #### 10.10.11 Open questions (for the lead)
 
-1. **Wording changes from the scope:** "Save goal" and "Turn off goal" for "Save" and "Turn off"; "3-week streak" for "streak 3" on Home; "Not yet" for this week in the table. Reasons in 10.10.1. Confirm or revert.
-2. **Tile bar semantics:** an `aria-hidden` ProgressBar with the hidden sentence, not `role="progressbar"` (10.10.1). The brief allowed either a native `<progress>` or `role="progressbar"`; this follows the rest of the app and avoids reading the numbers twice.
-3. **"Goal met" on Home** is an addition to the scope's example line. It's one short phrase and matches the tile; drop it if Home should stay a pure count.
-4. **One server message for a bad goal** instead of the three as built (10.10.10, item 3). The back end decides; the card works either way.
+1. **Wording changes from the scope:** "Save goal" and "Turn off goal" for "Save" and "Turn off"; "3-week streak" for "streak 3" on Home; "Not yet" for this week in the table. Reasons in 10.10.1. Confirmed by the lead (2026-12-06).
+2. **Tile bar semantics:** an `aria-hidden` ProgressBar with the hidden sentence, not `role="progressbar"` (10.10.1). The brief allowed either a native `<progress>` or `role="progressbar"`; this follows the rest of the app and avoids reading the numbers twice. Confirmed by the lead (2026-12-06).
+3. **"Goal met" on Home** is an addition to the scope's example line. It's one short phrase and matches the tile; drop it if Home should stay a pure count. Kept (lead, 2026-12-06).
+4. ~~One server message for a bad goal~~ Settled by the lead (2026-12-06): one message, as built (10.10.10, item 3).
 
 ## 11. Admin content and notifications (M6a, v0.9)
 

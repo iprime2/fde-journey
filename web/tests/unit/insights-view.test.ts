@@ -47,8 +47,10 @@ import type { SectionSettings } from "@/lib/sections";
 const zero = (): KindCounts => ({ roadmap: 0, resources: 0, reading: 0, scaler: 0, certs: 0, courses: 0, projects: 0, career: 0 });
 const week = (weekStart: string, counts: Partial<KindCounts> = {}): WeekCompletions => {
   const byKind = { ...zero(), ...counts };
-  return { weekStart, total: Object.values(byKind).reduce((a, b) => a + b, 0), byKind };
+  return { weekStart, total: Object.values(byKind).reduce((a, b) => a + b, 0), byKind, metGoal: null };
 };
+/** This week's goal fields without a goal (M5b). */
+const NO_GOAL = { goal: null, toGo: null, met: null };
 /** 12 Mondays ending with THIS_WEEK. */
 const THIS_WEEK = "2026-11-23";
 const MONDAYS = Array.from({ length: 12 }, (_, i) => addDays(THIS_WEEK, -7 * (11 - i)));
@@ -209,7 +211,7 @@ describe("the weekly bar chart (spec 10.4)", () => {
   it("gives table rows newest first, with the kinds that week in stack order", () => {
     const rows = weeklyRows(weeks({ 11: { resources: 3, roadmap: 2 }, 10: {} }), ALL_KINDS, THIS_WEEK);
     expect(rows).toHaveLength(12);
-    expect(rows[0]).toEqual({ weekStart: THIS_WEEK, label: "23 Nov", current: true, total: 5, byKind: ["Roadmap tasks 2", "Learning resources 3"] });
+    expect(rows[0]).toEqual({ weekStart: THIS_WEEK, label: "23 Nov", current: true, total: 5, byKind: ["Roadmap tasks 2", "Learning resources 3"], metGoal: null });
     expect(rows[1]).toMatchObject({ label: "16 Nov", current: false, total: 0, byKind: null });
     expect(rows.at(-1)?.weekStart).toBe(MONDAYS[0]);
   });
@@ -268,17 +270,17 @@ describe("the activity calendar (spec 10.4)", () => {
 
 describe("at a glance (spec 10.2 A)", () => {
   it("reads the week, the streaks and their hints", () => {
-    const [w, current, longest] = glanceTiles({ weekStart: THIS_WEEK, done: 5, lastWeek: 7, currentStreak: 3, longestStreak: 1 });
+    const [w, current, longest] = glanceTiles({ ...NO_GOAL, weekStart: THIS_WEEK, done: 5, lastWeek: 7, currentStreak: 3, longestStreak: 1 });
     expect(w).toEqual({ value: "5", label: "done this week · 7 last week", sr: "5 items done this week, 7 last week" });
     expect(current).toEqual({ value: "3", label: "weeks in your current streak", hint: undefined });
     expect(longest).toEqual({ value: "1", label: "week in your longest streak" });
-    expect(glanceTiles({ weekStart: THIS_WEEK, done: 0, lastWeek: 2, currentStreak: 1, longestStreak: 4 })[1]).toEqual({
+    expect(glanceTiles({ ...NO_GOAL, weekStart: THIS_WEEK, done: 0, lastWeek: 2, currentStreak: 1, longestStreak: 4 })[1]).toEqual({
       value: "1",
       label: "week in your current streak",
       hint: "Mark something done this week to keep it going.",
     });
-    expect(glanceTiles({ weekStart: THIS_WEEK, done: 0, lastWeek: 0, currentStreak: 0, longestStreak: 0 })[1].hint).toBe("Mark something done this week to start one.");
-    expect(glanceTiles({ weekStart: THIS_WEEK, done: 1, lastWeek: 0, currentStreak: 1, longestStreak: 1 })[0].sr).toBe("1 item done this week, 0 last week");
+    expect(glanceTiles({ ...NO_GOAL, weekStart: THIS_WEEK, done: 0, lastWeek: 0, currentStreak: 0, longestStreak: 0 })[1].hint).toBe("Mark something done this week to start one.");
+    expect(glanceTiles({ ...NO_GOAL, weekStart: THIS_WEEK, done: 1, lastWeek: 0, currentStreak: 1, longestStreak: 1 })[0].sr).toBe("1 item done this week, 0 last week");
   });
 
   it("lists the sections a person switched off, never a locked Scaler", () => {
@@ -400,7 +402,7 @@ describe("Home's line uses the Insights page's numbers", () => {
     const rows = [...progress].map(([itemId, r]) => ({ itemId, done: r.done, doneAt: r.doneAt }));
     const page = computeInsights({ nowMs: NOW, progress: rows, events: [], settings, content: trackerContent, courses: [] });
     expect(glance).toEqual(page.thisWeek);
-    expect(glance).toEqual({ weekStart: "2026-11-23", done: 2, lastWeek: 1, currentStreak: 3, longestStreak: 3 });
+    expect(glance).toEqual({ weekStart: "2026-11-23", done: 2, lastWeek: 1, currentStreak: 3, longestStreak: 3, ...NO_GOAL });
   });
 
   it("counts a section's items once it is shown", () => {

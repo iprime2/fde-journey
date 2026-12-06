@@ -34,7 +34,7 @@ export const getProgress = cache(async (): Promise<ProgressMap> => progressFor((
  * does: signed out to /login, waitlisted to /waitlist. One round of queries, all scoped to the
  * session user: their done items, their saves in the 26-week window counted per item and IST day,
  * the items they noted this month (ids, times and counts only, never note or link text), and their
- * section settings through getMySettings(), the per-request read the navigation shares; plus the
+ * section settings and weekly goal through getMySettings(), the per-request read the navigation shares; plus the
  * published admin items (getPublishedContent, shared with the page), which count like code items. The time is
  * the request's one clock reading (getNowMs). `settings` in the result is what the numbers used.
  * Request-time data: call it inside a <Suspense> boundary. Memoised per request.
@@ -57,5 +57,6 @@ export const getInsights = cache(async (): Promise<Insights> => {
     content: trackerContent,
     courses: COURSES,
     addedItemIds: added.ids,
+    weeklyGoal: settings.weeklyGoal,
   });
 });
