@@ -316,7 +316,7 @@ test.describe("notifications: states that need nothing saved", () => {
 
   test("the card sits after Sections and before Your data, and the header says so", async ({ page }) => {
     await gotoReady(page, "/settings");
-    await expect(page.getByText("Choose your sections, weekly goal and notifications, download your data or delete your account.")).toBeVisible();
+    await expect(page.getByText("Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.")).toBeVisible();
     const titles = await page.locator("main h2").allTextContents();
     const at = titles.indexOf(CARD);
     expect(at).toBeGreaterThan(titles.indexOf("Sections"));

@@ -254,7 +254,7 @@ export const userSettings = pgTable(
     /** Access-code tries in the current hour-long window (rate limit, lib/settings-db.ts). */
     scalerAttempts: integer("scaler_attempts").notNull().default(0),
     scalerAttemptsSince: timestamp("scaler_attempts_since", tz),
-    /** Items to complete per IST week (M5b, docs/M5-DESIGN.md); null means no goal. Added by migration 0006. */
+    /** Items to complete per week, Monday to Sunday in the person's time zone (M5b, docs/M5-DESIGN.md); null means no goal. Added by migration 0006. */
     weeklyGoal: smallint("weekly_goal"),
     /**
      * The person's time zone (M5c, docs/M5-DESIGN.md), an IANA name by today's name ("Europe/London");

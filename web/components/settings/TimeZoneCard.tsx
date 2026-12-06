@@ -29,6 +29,7 @@ import { CARD_STYLES } from "../Card";
 import { cn } from "../cn";
 import { callAction } from "../notices";
 import { InlineButton } from "../save/SaveLines";
+import { setUserTimeZone } from "../UserTimeZone";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 
@@ -121,6 +122,8 @@ export function TimeZoneCard({ initial, options }: { initial: TimeZone; options:
       const zone = result.value.timeZone;
       setSaved(zone);
       setSelected(zone);
+      // The sidebar's days left and the midnight refresh follow it now, not after the next page load.
+      setUserTimeZone(zone);
       setStatus(zoneSavedLine(zone));
       pendingFocus.current = "save";
     } else if (result.error.code === "signed-out") {
@@ -150,7 +153,8 @@ export function TimeZoneCard({ initial, options }: { initial: TimeZone; options:
       </div>
       <form
         noValidate
-        className="grid justify-items-start gap-3 px-4 pb-4"
+        // One column no wider than the card: otherwise the select's longest option would size it.
+        className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-3 px-4 pb-4"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -162,7 +166,7 @@ export function TimeZoneCard({ initial, options }: { initial: TimeZone; options:
         <p id={historyId} className="type-small max-w-[34em] text-muted">
           {ZONE_COPY.history}
         </p>
-        <div className="grid w-full max-w-full gap-1.5">
+        <div className="grid w-full max-w-full grid-cols-[minmax(0,1fr)] gap-1.5">
           <label htmlFor={fieldId} className="type-body-strong w-fit">
             {ZONE_COPY.label}
           </label>

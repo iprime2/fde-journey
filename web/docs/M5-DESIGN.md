@@ -94,9 +94,9 @@ The owner asked to carry on with the next app item; M5b was the lead's recommend
 The owner chose M5c as the next item on 2026-12-06. Today every date in the app is worked out in IST with a fixed +05:30 offset. M5c lets each person pick their time zone, and every date that is about **their own** journey follows it, all together, so "today" and "this week" mean one thing on every page.
 
 **What the person sees**
-- **Settings, card "Time zone"** (after Weekly goal, before Notifications on this device; anchor `#time-zone`): a list of time zones, India (Asia/Kolkata) by default. "Save time zone" saves the choice. When this device's time zone differs from the saved one, a button offers it ("Use this device's time zone: Europe/London"). Nothing changes until the person saves: the app never switches zones on its own, because a phone abroad on holiday shouldn't move someone's weeks.
+- **Settings, card "Time zone"** (after Weekly goal, before Notifications on this device; anchor `#time-zone`): a list of time zones, India (Asia/Kolkata) by default. "Save time zone" saves the choice. When this device's time zone differs from the saved one, a line names it ("This device is set to London (Europe/London).") with a button, "Use this device's time zone", that selects it without saving (design spec 10.11.2). Nothing changes until the person saves: the app never switches zones on its own, because a phone abroad on holiday shouldn't move someone's weeks.
 - **Everywhere their days count**, in their zone: Home (current phase, "This week" line, readiness countdown), the sidebar's "days left", Roadmap's "This phase" and "This week" chips, the "New" chip on Roadmap and Reading, Notifications' "Today" and "Yesterday", Insights (weeks, days, the month, pace, the weekly goal), the midnight refresh, and the date in the Download my data file name.
-- **Insights** says which zone its weeks use: "Weeks run Monday to Sunday in your time zone (India, Asia/Kolkata)."
+- **Insights** says which zone its weeks use: "Weeks run Monday to Sunday in your time zone, India (Asia/Kolkata)." (design spec 10.11.3)
 
 **What stays in IST**
 - **Scaler class times:** the classes are held in India, so "Next class" still works in IST and keeps the "IST" in its label.
@@ -113,10 +113,13 @@ The owner chose M5c as the next item on 2026-12-06. Today every date in the app 
 **Storage and checks**
 - **Migration `0007`** adds `time_zone text` (null = Asia/Kolkata) to `user_settings`, with a length check (1 to 64 characters). A user without a settings row gets one on first save (upsert), as for the weekly goal.
 - **Server validation:** a name that the server's own time-zone data accepts and that is on the offered list, after aliases are mapped. Anything else answers a validation error. Session and active-user checks as for every Settings action. Choosing Asia/Kolkata stores it like any other choice.
-- **Database:** the one query that groups saves per day (`readInsightRows`) uses the person's zone in SQL (`at time zone`). Postgres knows every zone the app offers (checked against PGlite on 2026-12-06: all 418 of Node's zones).
+- **Database:** the one query that groups saves per day (`readInsightRows`) uses the person's zone in SQL (`at time zone`). Postgres must know every zone the app offers, at the same offsets: `tests/unit/time-zone.test.ts` checks this on PGlite (all of Node's zones, 2026-12-06), and the release checks Neon (below). A zone Neon didn't know would make the Insights page fail for anyone who chose it.
 - **Exports:** Download my data and the Claude export include `timeZone` (a name; Asia/Kolkata when never set).
 - **No audit row:** it is the person's own setting.
 
-**Release:** an additive, nullable column, so old code keeps working against the migrated database. Rehearse on a Neon branch, compare the fingerprint, migrate production, then merge.
+**Release:** an additive, nullable column, so old code keeps working against the migrated database. Rehearse on a Neon branch, compare the fingerprint, migrate production, then merge. On the Neon branch, also check that its Postgres knows every offered zone:
+
+1. In `web/`, print the list: `npx tsx -e 'import("./lib/time-zone.ts").then((m) => console.log(JSON.stringify(m.offeredZones())))'`
+2. On the branch, paste it into `select z from json_array_elements_text('<the list>'::json) as z where z not in (select name from pg_timezone_names);`. It must return no rows. Any zone it returns would need to come off the offered list before release.
 
 **Out of scope:** time-zone detection on sign-up, showing class times in the person's own zone, a per-person week start (Sunday), and time zones on Admin pages.

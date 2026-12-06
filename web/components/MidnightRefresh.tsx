@@ -1,26 +1,34 @@
 "use client";
 
 // "This phase", "This week", the current phase on Home, Insights and the "New" chips depend on
-// today's date in the person's time zone (M5c). When a tab stays open past midnight there, refresh
-// the page data so they move on. Timers can sleep with the tab, so also check whenever the tab
-// becomes visible again. Until the person's zone has arrived, India's midnight (the default).
+// today's date in the person's time zone (M5c); Admin pages ("Today", sign-ups this week) still
+// count days in IST. When a tab stays open past either midnight, refresh the page data so they move
+// on. Timers can sleep with the tab, so also check whenever the tab becomes visible again. Until the
+// person's zone has arrived, it is India's (the default), so there is one midnight to wait for.
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { dateIn, msUntilNextMidnightIn } from "@/lib/dates";
+import type { TimeZone } from "@/lib/time-zone";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 import { useUserTimeZone } from "./UserTimeZone";
 
 /** A second after midnight, so the server is sure to see the new date. */
 const MARGIN_MS = 1_000;
 
+/** The zones whose midnights refresh the page: the person's, and IST for Admin pages. */
+const zonesFor = (zone: TimeZone): TimeZone[] => (zone === DEFAULT_TIME_ZONE ? [zone] : [zone, DEFAULT_TIME_ZONE]);
+/** Today in each of the zones, as one string to compare. */
+const todayKey = (zones: TimeZone[], ms: number) => zones.map((z) => dateIn(ms, z)).join(" ");
+
 export function MidnightRefresh() {
   const router = useRouter();
   const zone = useUserTimeZone() ?? DEFAULT_TIME_ZONE;
   useEffect(() => {
-    let today = dateIn(Date.now(), zone);
+    const zones = zonesFor(zone);
+    let today = todayKey(zones, Date.now());
     let timer: number | undefined;
     const checkDate = () => {
-      const now = dateIn(Date.now(), zone);
+      const now = todayKey(zones, Date.now());
       if (now === today) return;
       today = now;
       router.refresh();
@@ -29,7 +37,7 @@ export function MidnightRefresh() {
       timer = window.setTimeout(() => {
         checkDate();
         schedule();
-      }, msUntilNextMidnightIn(Date.now(), zone) + MARGIN_MS);
+      }, Math.min(...zones.map((z) => msUntilNextMidnightIn(Date.now(), z))) + MARGIN_MS);
     };
     const onVisible = () => {
       if (document.visibilityState === "visible") checkDate();

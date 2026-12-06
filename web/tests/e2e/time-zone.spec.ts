@@ -84,15 +84,17 @@ test.describe("the time zone", () => {
     await saveButton(page).click();
     await expect(status(page)).toHaveText(`Saved. Your time zone is ${far.place} (${far.id}).`);
     await expect(saveButton(page)).toBeFocused();
+    // The sidebar's days left follow at once, without a reload (one more or one fewer than India's).
+    const left = daysLeftIn(far.id);
+    expect(left).not.toBe(daysLeftIn("Asia/Kolkata"));
+    if (!isPhone(test.info())) await expect(page.getByText(`Readiness review · ${left} days left`)).toBeVisible();
     // London is offered again: it's neither the saved nor the selected zone.
     await expect(deviceButton(page)).toBeVisible();
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(select(page)).toHaveValue(far.id);
 
-    // Home and the sidebar count the days left in the saved zone (one more or one fewer than India's).
-    const left = daysLeftIn(far.id);
-    expect(left).not.toBe(daysLeftIn("Asia/Kolkata"));
+    // Home and the sidebar count the days left in the saved zone.
     await gotoReady(page, "/");
     await expect(page.getByText(`15 Feb 2027 · ${left} days left`)).toBeVisible();
     if (!isPhone(test.info())) await expect(page.getByText(`Readiness review · ${left} days left`)).toBeVisible();
@@ -100,7 +102,20 @@ test.describe("the time zone", () => {
     // Insights names the zone and counts this week in it.
     await gotoReady(page, "/insights");
     await expect(page.getByText(`How your learning is going, week by week. Weeks run Monday to Sunday in your time zone, ${far.place} (${far.id}).`)).toBeVisible();
-    await expect(page.locator("main header dd").first()).toHaveText(weekIn(far.id));
+    const thisWeek = page.getByRole("main").getByRole("term").filter({ hasText: "This week" }).filter({ visible: true });
+    await expect(thisWeek.locator("xpath=following-sibling::dd")).toHaveText(weekIn(far.id));
+  });
+
+  test("the card never makes Settings scroll sideways, from 320 to 1280 px", async ({ page }) => {
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, "/settings");
+      await expect(select(page)).toBeVisible();
+      await expectNoSidewaysScroll(page);
+      // The select fits inside the card.
+      const [box, cardBox] = [await select(page).boundingBox(), await card(page).boundingBox()];
+      expect(box!.x + box!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width);
+    }
   });
 
   test.describe("when saving fails", () => {

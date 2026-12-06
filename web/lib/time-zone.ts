@@ -20,7 +20,8 @@ export const TIME_ZONE_MAX_LENGTH = 64;
 
 /**
  * Old names (still used by some runtimes' lists, ICU's among them) and the name the zone has today.
- * A runtime that knows only the old name still accepts the new one, as Intl resolves both.
+ * Node 22's ICU knows both names of each pair (tests/unit/time-zone.test.ts); a runtime with older
+ * time-zone data that doesn't know a new name would leave that zone off its list.
  */
 const ALIASES: Readonly<Record<string, string>> = {
   "Africa/Asmera": "Africa/Asmara",
@@ -137,7 +138,8 @@ export type ZoneOptions = { utc: ZoneOption; groups: { label: string; options: Z
  * The Settings list (design spec 10.11.2): "UTC" first, then one group per region, each option
  * "{place} ({offset at nowMs})", sorted by place. Built on the server, so the labels match after
  * hydration. A region not in GROUP_LABELS (a future runtime's) gets a group of its own, at the end.
- * `saved`, the person's zone, is always in the list, even if this runtime doesn't offer it.
+ * `saved`, the person's zone, is always in the list, even if this runtime doesn't offer it (after a
+ * runtime update, say), so the select shows it; saving it again would then be refused as not offered.
  */
 export function timeZoneOptions(nowMs: number, saved?: TimeZone): ZoneOptions {
   const byRegion = new Map<string, ZoneOption[]>();

@@ -53,7 +53,7 @@ export const addDays = (iso: string, days: number) => toIso(new Date(parseIso(is
 // ---- Weeks and months (insights, M5-DESIGN "Rules"). Weeks start on Monday at 00:00 in the
 // person's zone (in IST: Sunday 18:30 UTC).
 
-/** The Monday that starts the week holding the IST date `dayIso` ("YYYY-MM-DD"). */
+/** The Monday that starts the week holding the date `dayIso` ("YYYY-MM-DD"), in whatever zone it was read. */
 export function weekStartOf(dayIso: string): string {
   const weekday = parseIso(dayIso).getUTCDay();
   return addDays(dayIso, -((weekday + 6) % 7));

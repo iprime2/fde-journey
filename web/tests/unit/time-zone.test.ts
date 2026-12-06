@@ -9,6 +9,7 @@ import {
   zoneCity,
   zoneOffsetLabel,
   zoneOrDefault,
+  zoneOffsetMs,
   zoneRegion,
 } from "@/lib/time-zone";
 
@@ -121,5 +122,29 @@ describe("zone-aware dates", () => {
     expect(msUntilNextMidnightIn(at("2026-11-30T03:30:00Z"), "America/New_York")).toBe(90 * 60_000);
     // Exactly at the start of a day: that whole day.
     expect(msUntilNextMidnightIn(at("2026-12-01T00:00:00Z"), "UTC")).toBe(24 * HOUR);
+  });
+});
+
+// The Insights query groups days in SQL with `at time zone` (lib/progress-db.ts), so the database
+// must know every zone the app offers, with the same offsets. Checked here on PGlite; the release
+// steps check Neon the same way (docs/M5-DESIGN.md, "Release").
+describe("the database's time-zone data", () => {
+  it("knows every offered zone, at the same offset as the app", async () => {
+    const { PGlite } = await import("@electric-sql/pglite");
+    const pg = new PGlite();
+    try {
+      const zones = [...offeredZones()];
+      const known = new Set((await pg.query<{ name: string }>("select name from pg_timezone_names")).rows.map((r) => r.name));
+      expect(zones.filter((z) => !known.has(z))).toEqual([]);
+      const instant = "2026-07-01T00:00:00Z";
+      const { rows } = await pg.query<{ zone: string; wall: string }>(
+        "select z as zone, to_char($1::timestamptz at time zone z, 'YYYY-MM-DD\"T\"HH24:MI:SS') as wall from unnest($2::text[]) as z",
+        [instant, zones],
+      );
+      const differ = rows.filter((r) => Date.parse(`${r.wall}Z`) - Date.parse(instant) !== zoneOffsetMs(Date.parse(instant), r.zone)).map((r) => r.zone);
+      expect(differ).toEqual([]);
+    } finally {
+      await pg.close();
+    }
   });
 });
