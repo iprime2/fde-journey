@@ -3,7 +3,10 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-/** Frames after a navigation to a #target address in which the browser may still clear focus (about a second). */
+/**
+ * Frames after a navigation to a #target address in which a cleared focus is put back (about a
+ * second at 60 Hz; the browser clears it in the first).
+ */
 const HOLD_FRAMES = 60;
 
 /**
@@ -15,10 +18,10 @@ const HOLD_FRAMES = 60;
  * browser handles the target itself, just after this has focused the h1. It scrolls to the target
  * and, the target not being focusable, clears focus to the body. So for a short while after any
  * navigation to a #target address, focus cleared from the h1 to the body is put back on it
- * (`holdFocus`). Not only on Back and Forward: Next renders those inside its own popstate listener,
- * before this could tell them apart. On first arrival at such an address (a link) the browser
- * doesn't clear focus, so the hold does nothing there: ScrollToHash scrolls, and the Weekly goal
- * card moving focus to its own heading ends the hold.
+ * (`holdFocus`). Not only on Back and Forward: Next renders those inside its own popstate
+ * listener, so a popstate listener here runs too late to tell them apart. On first arrival at such
+ * an address (a link) the browser doesn't clear focus, so the hold does nothing there: ScrollToHash
+ * scrolls, and the Weekly goal card moving focus to its own heading ends the hold.
  */
 export function RouteFocus() {
   const pathname = usePathname();

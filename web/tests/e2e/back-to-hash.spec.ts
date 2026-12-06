@@ -81,3 +81,29 @@ test("Back and Forward to /settings#weekly-goal focus the Settings heading, not 
   await expect(page).toHaveURL("/settings#weekly-goal");
   await expectHeadingKeepsFocus(page, "Settings");
 });
+
+test("after Back to a #target address, a click or Tab right away isn't undone", async ({ page }) => {
+  const card = page.getByRole("region", { name: "Weekly goal" });
+  const intro = card.getByText(/^Pick how many items you want to mark done each week/);
+  await gotoReady(page, "/insights");
+  await page.getByRole("region", { name: "This week at a glance" }).getByRole("link", { name: "Set a weekly goal" }).click();
+  await expect(page).toHaveURL("/settings#weekly-goal");
+
+  // A click on text (nothing focusable) right after Back: focus goes to the body and stays there.
+  await navigateToInsights(page);
+  await page.goBack();
+  await expect(page).toHaveURL("/settings#weekly-goal");
+  await intro.click();
+  await page.waitForTimeout(500);
+  await expect(pageHeading(page)).not.toBeFocused();
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+
+  // Tab right after Back: focus moves on and stays where Tab put it.
+  await navigateToInsights(page);
+  await page.goBack();
+  await expect(page).toHaveURL("/settings#weekly-goal");
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(500);
+  await expect(pageHeading(page)).not.toBeFocused();
+  expect(await page.evaluate(() => document.activeElement !== null && document.activeElement !== document.body)).toBe(true);
+});
