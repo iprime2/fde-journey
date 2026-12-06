@@ -57,7 +57,7 @@ import { runLocked } from "./places";
 import { PUSH_TITLE, schedulePushToAll } from "./push";
 import { withSafeErrors } from "./safe-log";
 import { requirePermission } from "./session";
-import { SUGGESTION_STALE_MESSAGE, isSuggestionId } from "./suggestions";
+import { SUGGESTION_NOT_FOUND_MESSAGE, SUGGESTION_STALE_MESSAGE, isSuggestionId } from "./suggestions";
 
 type Rows<T> = { rows: T[] };
 const run = async <T,>(db: Db, query: SQL) => ((await db.execute(query)) as unknown as Rows<T>).rows;
@@ -287,8 +287,8 @@ const draftValues = (d: ContentDraft) => ({
  * From a learner's suggestion (M6c "Use as draft"), with `suggestionId`: in the same statement, the
  * suggestion must still be waiting; it is then marked accepted, linked to the new item, with when
  * and by whom, and audited as `suggestion_accepted` (the suggestion's and the item's ids only).
- * When it is no longer waiting (declined, withdrawn or accepted meanwhile, or no such suggestion),
- * nothing is inserted and the answer is `not-found` with SUGGESTION_STALE_MESSAGE. The admin may
+ * When it is no longer waiting (declined, withdrawn or accepted meanwhile), nothing is inserted and
+ * the answer is `not-waiting` (SUGGESTION_STALE_MESSAGE); no such suggestion: `not-found`. The admin may
  * have changed any field, the kind and the task included: the suggestion is only a starting point.
  */
 export async function createItem(input: ContentDraftInput, suggestionId: unknown = null): Promise<ActionResult<SavedContent>> {
@@ -296,7 +296,7 @@ export async function createItem(input: ContentDraftInput, suggestionId: unknown
   const check = validateDraft(input, TASK_IDS);
   if (!check.ok) return invalid(check.message, check.field);
   const fromSuggestion = suggestionId !== null && suggestionId !== undefined;
-  if (fromSuggestion && !isSuggestionId(suggestionId)) return fail({ code: "not-found", message: SUGGESTION_STALE_MESSAGE });
+  if (fromSuggestion && !isSuggestionId(suggestionId)) return fail({ code: "not-found", message: SUGGESTION_NOT_FOUND_MESSAGE });
   const sid = fromSuggestion ? (suggestionId as string) : null;
   const d = check.draft;
   const v = draftValues(d);
@@ -335,7 +335,11 @@ export async function createItem(input: ContentDraftInput, suggestionId: unknown
     select * from ins`,
     CONTENT_LOCK,
   );
-  if (!row && sid) return fail({ code: "not-found", message: SUGGESTION_STALE_MESSAGE });
+  if (!row && sid) {
+    // Nothing was inserted: the suggestion stopped waiting (or never existed). Which one, for the answer.
+    const [exists] = await run<{ status: string }>(db, sql`select "status" from "content_suggestion" where "id" = ${sid}::uuid`);
+    return exists ? fail({ code: "not-waiting", message: SUGGESTION_STALE_MESSAGE }) : fail({ code: "not-found", message: SUGGESTION_NOT_FOUND_MESSAGE });
+  }
   return saved(db, row, check.removedParams);
 }
 

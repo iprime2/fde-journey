@@ -625,6 +625,14 @@ export interface AuditPage {
   nextOffset: number | null;
 }
 
+/**
+ * `suggestion_accepted` stores ids only (M6c); its sentence names the item made from it, so its
+ * kind and current title (public content) are added here, read from the item at read time.
+ */
+function withItem(action: AuditAction, details: Record<string, unknown>, kind: string | null, title: string | null): Record<string, unknown> {
+  return action === "suggestion_accepted" && kind && title ? { ...details, kind, title } : details;
+}
+
 /** Admin actions, newest first, 50 at a time, optionally one kind (the "Show" filter). */
 export async function listAuditLog({ filter = "all", offset = 0 }: { filter?: unknown; offset?: unknown } = {}): Promise<AuditPage> {
   await requirePermission("audit.view");
@@ -646,14 +654,18 @@ export async function listAuditLog({ filter = "all", offset = 0 }: { filter?: un
       target_name: string | null;
       target_login: string | null;
       target_image: string | null;
+      item_kind: string | null;
+      item_title: string | null;
     }>(
       db,
       sql`select a."id", (extract(epoch from a."at") * 1000)::float8 as at_ms, a."action", a."details",
           actor."id" as actor_id, actor."name" as actor_name, actor."github_login" as actor_login, actor."image" as actor_image,
-          target."id" as target_id, target."name" as target_name, target."github_login" as target_login, target."image" as target_image
+          target."id" as target_id, target."name" as target_name, target."github_login" as target_login, target."image" as target_image,
+          ci."kind" as item_kind, ci."title" as item_title
         from "admin_audit" a
         left join "user" actor on actor."id" = a."actor_user_id"
         left join "user" target on target."id" = a."target_user_id"
+        left join "content_item" ci on a."action" = 'suggestion_accepted' and ci."id" = a."details"->>'itemId'
         ${actions ? sql`where a."action" = any(string_to_array(${actions.join(",")}, ','))` : sql``}
         order by a."at" desc, a."id" desc
         limit ${ADMIN_PAGE_SIZE + 1} offset ${start}`,
@@ -666,7 +678,7 @@ export async function listAuditLog({ filter = "all", offset = 0 }: { filter?: un
         actor: r.actor_id ? person({ id: r.actor_id, name: r.actor_name, github_login: r.actor_login, image: r.actor_image }) : null,
         target: r.target_id ? person({ id: r.target_id, name: r.target_name, github_login: r.target_login, image: r.target_image }) : null,
         targetDeleted: !r.target_id && TARGETED_AUDIT_ACTIONS.has(r.action),
-        details: typeof r.details === "string" ? (JSON.parse(r.details) as Record<string, unknown>) : (r.details ?? {}),
+        details: withItem(r.action, typeof r.details === "string" ? (JSON.parse(r.details) as Record<string, unknown>) : (r.details ?? {}), r.item_kind, r.item_title),
       })),
       nextOffset: rows.length > ADMIN_PAGE_SIZE ? start + ADMIN_PAGE_SIZE : null,
     };

@@ -20,16 +20,18 @@ import { type DuplicateMatch, codeLinks, findDuplicates, linkKey, roadmapTasks }
 import { requireUser } from "@/lib/session";
 import {
   type AdminSuggestion,
+  type AdminSuggestionList,
   type MySuggestion,
   type SuggestionInput,
   SUGGESTION_ALREADY_WAITING_MESSAGE,
   SUGGESTION_LIMIT_MESSAGE,
-  SUGGESTION_NOT_WAITING_MESSAGE,
+  SUGGESTION_NOT_FOUND_MESSAGE,
+  SUGGESTION_WITHDRAW_NOT_WAITING_MESSAGE,
   duplicateMessage,
   isSuggestionId,
   validateSuggestion,
 } from "@/lib/suggestions";
-import { declineWaitingSuggestion } from "@/lib/suggestions-admin";
+import { declineWaitingSuggestion, getSuggestionsForAdmin } from "@/lib/suggestions-admin";
 import { insertSuggestion, readMyWaitingUrls, withdrawMySuggestion } from "@/lib/suggestions-db";
 import { guarded } from "./guard";
 
@@ -42,16 +44,17 @@ function refresh() {
   revalidatePath("/admin", "layout");
 }
 
-/** The match to name: something learners can see (code content, a published item) before a draft. */
+/** The match to name: something learners can see (code content, a published item) before a draft (named by no title or place). */
 const firstShown = (found: DuplicateMatch[]) => found.find((m) => m.source === "code" || m.status === "published") ?? found[0];
 
 /**
  * Sends a suggestion (any active user, admins too). Answers:
  * - `ok({ suggestion, removedParams })`: saved as waiting; `removedParams` names tracking parameters taken out of the link.
  * - `invalid` with `field` ("kind" | "taskId" | "title" | "url" | "by" | "why"): a field broke a rule.
- * - `duplicate` (field "url"): the link is already in the app (code content, or an admin's draft or
- *   published item; the message says where, "Already on Reading, week of 30 Nov."), or the person
- *   already has a waiting suggestion with it.
+ * - `duplicate` (field "url"): the link is already in the app: code content or a published item
+ *   ("This is already in the app: “{title}”, on Reading, week of 30 Nov."), an admin's draft ("An
+ *   admin is already adding this link.", never the draft's title or place), or the person already
+ *   has a waiting suggestion with it.
  * - `limit`: the person already has 5 waiting.
  * No audit row: it is the person's own action.
  */
@@ -82,22 +85,29 @@ export async function suggestContent(input: SuggestionInput): Promise<ActionResu
 }
 
 /**
- * Withdraws one of the person's own waiting suggestions. Anything else (someone else's, already
- * decided or withdrawn, not a suggestion id) is `not-found`. No audit row: it is their own action.
+ * Withdraws one of the person's own waiting suggestions; returns it as now saved (status
+ * "withdrawn"). Their own but already decided (or withdrawn): `not-waiting`. Someone else's, or not
+ * there: `not-found` (the two look the same). No audit row: it is their own action.
  */
-export async function withdrawSuggestion(id: string): Promise<ActionResult<{ id: string; status: "withdrawn" }>> {
+export async function withdrawSuggestion(id: string): Promise<ActionResult<{ suggestion: MySuggestion }>> {
   return guarded("Withdrawing a suggestion", async () => {
     const me = await requireUser({ onSignedOut: "throw" });
-    if (!isSuggestionId(id)) return fail({ code: "not-found", message: SUGGESTION_NOT_WAITING_MESSAGE });
-    if (!(await withdrawMySuggestion(me.userId, await getDb(), id))) return fail({ code: "not-found", message: SUGGESTION_NOT_WAITING_MESSAGE });
+    if (!isSuggestionId(id)) return fail({ code: "not-found", message: SUGGESTION_NOT_FOUND_MESSAGE });
+    const result = await withdrawMySuggestion(me.userId, await getDb(), id);
+    if (!result.ok) {
+      return result.reason === "not-waiting"
+        ? fail({ code: "not-waiting", message: SUGGESTION_WITHDRAW_NOT_WAITING_MESSAGE })
+        : fail({ code: "not-found", message: SUGGESTION_NOT_FOUND_MESSAGE });
+    }
     refresh();
-    return ok({ id, status: "withdrawn" as const });
+    return ok({ suggestion: result.suggestion });
   });
 }
 
 /**
  * content.manage. "Decline": marks a waiting suggestion as not added; it can't be undone. Audited
- * as `suggestion_declined` (the suggestion's id only). Not waiting any more: `not-found`.
+ * as `suggestion_declined` (the suggestion's id only). Already decided or withdrawn: `not-waiting`;
+ * no such suggestion: `not-found`.
  */
 export async function declineSuggestion(id: string): Promise<ActionResult<{ suggestion: AdminSuggestion }>> {
   return guarded("Declining a suggestion", async () => {
@@ -105,4 +115,9 @@ export async function declineSuggestion(id: string): Promise<ActionResult<{ sugg
     if (result.ok) refresh();
     return result;
   });
+}
+
+/** content.manage. "Show 50 more" under Decided: the queue again, with decided ones from `offset`. */
+export async function loadSuggestionsForAdmin(offset: number): Promise<ActionResult<AdminSuggestionList>> {
+  return guarded("Reading suggestions", async () => ok(await getSuggestionsForAdmin({ offset })));
 }

@@ -28,7 +28,8 @@ import {
   type SuggestionForDraft,
   SUGGESTIONS_ADMIN_DECIDED_LIMIT,
   SUGGESTIONS_ADMIN_WAITING_LIMIT,
-  SUGGESTION_NOT_WAITING_MESSAGE,
+  SUGGESTION_DECLINE_NOT_WAITING_MESSAGE,
+  SUGGESTION_NOT_FOUND_MESSAGE,
   isSuggestionId,
 } from "./suggestions";
 
@@ -99,12 +100,16 @@ function toAdmin(r: QueueRow): AdminSuggestion {
   };
 }
 
+const isOffset = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 1_000_000;
+
 /**
- * The Suggestions view: waiting suggestions oldest first (up to 200, with the total), then
- * accepted and declined ones, newest decision first (up to 50). Withdrawn ones aren't listed.
+ * The Suggestions view: every waiting suggestion, oldest first (at most 500, with the total), then
+ * accepted and declined ones, newest decision first, 50 from `offset` ("Show 50 more" passes the
+ * last answer's `nextOffset`). Withdrawn ones aren't listed: they are the learner's own business.
  */
-export async function getSuggestionsForAdmin(): Promise<AdminSuggestionList> {
+export async function getSuggestionsForAdmin({ offset = 0 }: { offset?: unknown } = {}): Promise<AdminSuggestionList> {
   await requirePermission("content.manage");
+  const start = isOffset(offset) ? offset : 0;
   return withSafeErrors("Reading suggestions", async () => {
     const db = await getDb();
     const [waiting, decided, [count]] = await Promise.all([
@@ -122,17 +127,23 @@ export async function getSuggestionsForAdmin(): Promise<AdminSuggestionList> {
           from "content_suggestion" s join "user" u on u."id" = s."user_id"
           left join "user" d on d."id" = s."decided_by" left join "content_item" c on c."id" = s."content_item_id"
           where s."status" in ('accepted', 'declined')
-          order by s."decided_at" desc, s."id" desc limit ${SUGGESTIONS_ADMIN_DECIDED_LIMIT}`,
+          order by s."decided_at" desc, s."id" desc limit ${SUGGESTIONS_ADMIN_DECIDED_LIMIT + 1} offset ${start}`,
       ),
       run<{ n: number | string }>(db, sql`select count(*)::int as n from "content_suggestion" where "status" = 'waiting'`),
     ]);
-    return { waiting: waiting.map(toAdmin), waitingTotal: Number(count?.n ?? 0), decided: decided.map(toAdmin) };
+    return {
+      waiting: waiting.map(toAdmin),
+      waitingTotal: Number(count?.n ?? 0),
+      decided: decided.slice(0, SUGGESTIONS_ADMIN_DECIDED_LIMIT).map(toAdmin),
+      nextOffset: decided.length > SUGGESTIONS_ADMIN_DECIDED_LIMIT ? start + SUGGESTIONS_ADMIN_DECIDED_LIMIT : null,
+    };
   });
 }
 
 /**
- * "Use as draft": one suggestion, any status (the form says when it is no longer waiting), to
- * prefill the add form. Null when there is no such suggestion, or it was withdrawn.
+ * "Use as draft": one waiting suggestion, to prefill the add form, with who suggested it and when.
+ * Null when there is no such suggestion or it isn't waiting any more (the page then says "That
+ * suggestion isn't waiting any more, so nothing was filled in.").
  */
 export async function getSuggestionForDraft(id: unknown): Promise<SuggestionForDraft | null> {
   await requirePermission("content.manage");
@@ -143,11 +154,11 @@ export async function getSuggestionForDraft(id: unknown): Promise<SuggestionForD
       sql`select ${QUEUE_COLUMNS}
         from "content_suggestion" s join "user" u on u."id" = s."user_id"
         left join "user" d on d."id" = s."decided_by" left join "content_item" c on c."id" = s."content_item_id"
-        where s."id" = ${id}::uuid and s."status" <> 'withdrawn'`,
+        where s."id" = ${id}::uuid and s."status" = 'waiting'`,
     );
     if (!row) return null;
     const s = toAdmin(row);
-    return { id: s.id, kind: s.kind, taskId: s.taskId, title: s.title, url: s.url, by: s.by, why: s.why, status: row.status, suggestedBy: s.suggestedBy, createdAt: s.createdAt };
+    return { id: s.id, kind: s.kind, taskId: s.taskId, title: s.title, url: s.url, by: s.by, why: s.why, suggestedBy: s.suggestedBy, createdAt: s.createdAt };
   });
 }
 
@@ -162,12 +173,12 @@ export async function getWaitingSuggestionCount(): Promise<number> {
 
 /**
  * "Decline": marks a waiting suggestion as not added (the learner sees "Not added"). It can't be
- * undone. Audited as `suggestion_declined` with the suggestion's id only. Anything not waiting
- * (already decided, withdrawn, not there) is `not-found`.
+ * undone. Audited as `suggestion_declined` with the suggestion's id only. Already decided or
+ * withdrawn: `not-waiting`; no such suggestion: `not-found`. Nothing changes then.
  */
 export async function declineWaitingSuggestion(id: unknown): Promise<ActionResult<{ suggestion: AdminSuggestion }>> {
   const actor = await requirePermission("content.manage");
-  if (!isSuggestionId(id)) return fail({ code: "not-found", message: SUGGESTION_NOT_WAITING_MESSAGE });
+  if (!isSuggestionId(id)) return fail({ code: "not-found", message: SUGGESTION_NOT_FOUND_MESSAGE });
   const db = await getDb();
   const [row] = await run<QueueRow>(
     db,
@@ -184,6 +195,7 @@ export async function declineWaitingSuggestion(id: unknown): Promise<ActionResul
     from upd s join "user" u on u."id" = s."user_id"
     left join "user" d on d."id" = s."decided_by" left join "content_item" c on c."id" = s."content_item_id"`,
   );
-  if (!row) return fail({ code: "not-found", message: SUGGESTION_NOT_WAITING_MESSAGE });
-  return ok({ suggestion: toAdmin(row) });
+  if (row) return ok({ suggestion: toAdmin(row) });
+  const [exists] = await run<{ status: SuggestionStatus }>(db, sql`select "status" from "content_suggestion" where "id" = ${id}::uuid`);
+  return exists ? fail({ code: "not-waiting", message: SUGGESTION_DECLINE_NOT_WAITING_MESSAGE }) : fail({ code: "not-found", message: SUGGESTION_NOT_FOUND_MESSAGE });
 }

@@ -8,8 +8,9 @@
 // happens in lib/content-db.ts (createItem), both reviewed admin functions.
 import "server-only";
 import { sql } from "drizzle-orm";
+import { trackerContent } from "@/content/tracker-data";
 import type { Db } from "@/db/client";
-import { contentItemHref } from "./content-items";
+import { contentItemHref, taskTitle } from "./content-items";
 import type { ContentKind, ContentStatus, SuggestionStatus } from "./content-types";
 import { runLocked } from "./places";
 import { type MySuggestion, type SuggestionDraft, type SuggestionExport, MY_SUGGESTIONS_LIMIT, SUGGESTIONS_WAITING_MAX, isSuggestionId } from "./suggestions";
@@ -47,11 +48,15 @@ interface SuggestionRow {
 const iso = (ms: number | string | null) => (ms === null || ms === undefined ? null : new Date(Number(ms)).toISOString());
 
 function toMine(r: SuggestionRow): MySuggestion {
-  const item = r.status === "accepted" && r.item_id && r.item_kind && r.item_status ? { id: r.item_id, kind: r.item_kind, status: r.item_status } : null;
+  const item =
+    r.status === "accepted" && r.item_id && r.item_kind && r.item_status
+      ? { id: r.item_id, kind: r.item_kind, status: r.item_status, href: r.item_status === "published" ? contentItemHref({ id: r.item_id, kind: r.item_kind }) : null }
+      : null;
   return {
     id: r.id,
     kind: r.kind,
     taskId: r.task_id,
+    taskTitle: r.task_id ? taskTitle(trackerContent, r.task_id) : null,
     title: r.title,
     url: r.url,
     by: r.by_line,
@@ -60,7 +65,6 @@ function toMine(r: SuggestionRow): MySuggestion {
     createdAt: iso(r.created_ms) ?? "",
     decidedAt: iso(r.decided_ms),
     item,
-    href: item && item.status === "published" ? contentItemHref(item) : null,
   };
 }
 
@@ -124,15 +128,26 @@ export async function insertSuggestion(userId: string, db: Db, s: SuggestionDraf
   return { ok: false, reason: row?.same ? "duplicate" : "limit" };
 }
 
-/** Withdraws one of the user's own waiting suggestions. False when it isn't theirs, isn't there or isn't waiting. */
-export async function withdrawMySuggestion(userId: string, db: Db, id: string): Promise<boolean> {
+export type WithdrawResult = { ok: true; suggestion: MySuggestion } | { ok: false; reason: "not-found" | "not-waiting" };
+
+/**
+ * Withdraws one of the user's own waiting suggestions, returning it as now saved. "not-found" when
+ * it isn't theirs or isn't there (someone else's looks exactly like a missing one); "not-waiting"
+ * when it is theirs but already decided or withdrawn.
+ */
+export async function withdrawMySuggestion(userId: string, db: Db, id: string): Promise<WithdrawResult> {
   checkUserId(userId);
-  if (!isSuggestionId(id)) return false;
+  if (!isSuggestionId(id)) return { ok: false, reason: "not-found" };
   const result = (await db.execute(sql`
     update "content_suggestion" set "status" = 'withdrawn'
     where "user_id" = ${userId} and "id" = ${id}::uuid and "status" = 'waiting'
-    returning "id"`)) as unknown as Rows<{ id: string }>;
-  return result.rows.length > 0;
+    returning "id", "kind", "task_id", "title", "url", "by_line", "why", "status",
+      (extract(epoch from "created_at") * 1000)::float8 as created_ms,
+      null::float8 as decided_ms, null::text as item_id, null::text as item_kind, null::text as item_status`)) as unknown as Rows<SuggestionRow>;
+  if (result.rows[0]) return { ok: true, suggestion: toMine(result.rows[0]) };
+  const still = (await db.execute(sql`
+    select "status" from "content_suggestion" where "user_id" = ${userId} and "id" = ${id}::uuid`)) as unknown as Rows<{ status: SuggestionStatus }>;
+  return { ok: false, reason: still.rows.length > 0 ? "not-waiting" : "not-found" };
 }
 
 /** Every suggestion of the user, oldest first, for Download my data: their own words and what happened, never who decided. */

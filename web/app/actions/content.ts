@@ -26,7 +26,8 @@ const read = <T,>(what: string, work: () => Promise<T>) => guarded(what, async (
  * content.manage. Adds a draft; returns it with its new id, and any duplicate-link warning.
  * `suggestionId` (M6c "Use as draft", from `/admin/content/new?suggestion={id}`): the suggestion is
  * marked accepted and linked to the new item in the same statement. If it is no longer waiting,
- * nothing is saved and the answer is { code: "not-found", message: SUGGESTION_STALE_MESSAGE }.
+ * nothing is saved and the answer is { code: "not-waiting", message: SUGGESTION_STALE_MESSAGE }
+ * (`not-found` for an id that isn't a suggestion).
  */
 export async function createContentItem(input: ContentDraftInput, suggestionId?: string | null): Promise<ActionResult<contentDb.SavedContent>> {
   // Revalidating the "/" layout also refreshes the learner's /suggest list and the admin queue.
