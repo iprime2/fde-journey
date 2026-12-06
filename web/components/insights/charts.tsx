@@ -9,6 +9,7 @@ import {
   CALENDAR_WEEKS,
   CELL_PITCH,
   type ChartKind,
+  GOAL_DASH,
   HEAT_KEY,
   type HeatCell,
   type HeatStep,
@@ -18,6 +19,7 @@ import {
   WEEK_UNITS,
   type WeekLabel,
   type WeeklyRow,
+  goalMetCell,
 } from "@/lib/insights-view";
 import { cn } from "../cn";
 
@@ -37,22 +39,40 @@ const SWATCH = "size-3 flex-none rounded-[3px]";
 
 // ---- Weekly bar chart
 
-function Plot({ bars, height, className }: { bars: readonly Bar[]; height: number; className: string }) {
+/** The weekly goal's line in one plot (M5b, spec 10.10.4): its y in px, dash pattern and label. */
+interface GoalLine {
+  y: number;
+  dash: string;
+  label: string;
+}
+
+function Plot({ bars, height, goal, className }: { bars: readonly Bar[]; height: number; goal: GoalLine | null; className: string }) {
+  const width = bars.length * WEEK_UNITS;
   return (
-    <div className={cn("relative", className)} style={{ height }}>
-      <svg
-        viewBox={`0 0 ${bars.length * WEEK_UNITS} ${height}`}
-        preserveAspectRatio="none"
-        width="100%"
-        height={height}
-        aria-hidden="true"
-        focusable="false"
-        className="absolute inset-0 block"
-      >
+    // With a goal, a 56 px gutter on the right holds its label ("Goal 8").
+    <div className={cn("relative", goal && "mr-14", className)} style={{ height }}>
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" width="100%" height={height} aria-hidden="true" focusable="false" className="absolute inset-0 block">
+        {/* Drawing order: this week's band, the goal line, the bars, the baseline. The bars cover the
+            line; it runs across the band and the gaps between bars. */}
+        {bars.map((bar, i) =>
+          bar.current ? <rect key={bar.weekStart} x={i * WEEK_UNITS + 4} y={0} width={WEEK_UNITS - 8} height={height} className="fill-sunk" /> : null,
+        )}
+        {goal && (
+          // No vector-effect: only x stretches, so the 2 px width stays exact and the dashes stretch with the card.
+          <line
+            data-goal-line=""
+            x1={0}
+            x2={width}
+            y1={goal.y}
+            y2={goal.y}
+            stroke="var(--muted)"
+            strokeWidth={2}
+            strokeDasharray={goal.dash}
+            shapeRendering="crispEdges"
+          />
+        )}
         {bars.map((bar, i) => (
           <g key={bar.weekStart}>
-            {/* This week: a band behind its column (the bold labels carry it too). */}
-            {bar.current && <rect x={i * WEEK_UNITS + 4} y={0} width={WEEK_UNITS - 8} height={height} className="fill-sunk" />}
             {bar.segments.map((s) => (
               <rect
                 key={s.kind}
@@ -66,9 +86,9 @@ function Plot({ bars, height, className }: { bars: readonly Bar[]; height: numbe
             ))}
           </g>
         ))}
-        <line x1={0} x2={bars.length * WEEK_UNITS} y1={height - 0.5} y2={height - 0.5} stroke="var(--line-strong)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <line x1={0} x2={width} y1={height - 0.5} y2={height - 0.5} stroke="var(--line-strong)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
       </svg>
-      {/* Totals over each bar. */}
+      {/* Totals over each bar. With a goal, each number sits on its background, so the line passes behind it. */}
       <div aria-hidden="true" className="absolute inset-0 grid grid-cols-12">
         {bars.map((bar) => (
           <div key={bar.weekStart} className="relative">
@@ -77,44 +97,74 @@ function Plot({ bars, height, className }: { bars: readonly Bar[]; height: numbe
               className={cn("type-num absolute inset-x-0 text-center", bar.total === 0 ? "text-muted" : "text-ink", bar.current && "font-semibold")}
               style={{ bottom: bar.height + 4 }}
             >
-              {bar.total}
+              {goal ? (
+                // Below 375 px the padding would make the mask wider than its column (spec 10.10.4).
+                <span className={cn("rounded-sm px-0.5 max-[375px]:px-0", bar.current ? "bg-sunk" : "bg-surface")}>{bar.total}</span>
+              ) : (
+                bar.total
+              )}
             </span>
           </div>
         ))}
       </div>
+      {goal && (
+        <span
+          aria-hidden="true"
+          data-goal-label=""
+          className="type-small absolute left-full ml-1.5 -translate-y-1/2 whitespace-nowrap font-semibold text-muted"
+          style={{ top: goal.y }}
+        >
+          {goal.label}
+        </span>
+      )}
     </div>
   );
 }
 
 /**
  * The stacked weekly bar chart. Drawn twice from the same bars, at the phone height (below `md`) and
- * the wide height, so gaps and the baseline stay whole pixels at both; CSS shows one.
+ * the wide height, so gaps and the baseline stay whole pixels at both; CSS shows one. With a weekly
+ * goal, each plot draws its dashed line at its own y, and the label row keeps the same gutter so the
+ * columns stay lined up with their labels.
  */
 export function WeeklyChart({
+  name,
   phoneBars,
   wideBars,
+  goal,
   labels,
   keys,
   summary,
 }: {
+  name: string;
   phoneBars: readonly Bar[];
   wideBars: readonly Bar[];
+  goal: { label: string; phoneY: number; wideY: number } | null;
   labels: readonly WeekLabel[];
   keys: readonly KindInfo[];
   summary: string;
 }) {
   return (
     <>
-      <div role="img" aria-label="Bar chart of items done per week, last 12 weeks">
-        <Plot bars={phoneBars} height={PLOT_HEIGHTS.phone} className="md:hidden" />
-        <Plot bars={wideBars} height={PLOT_HEIGHTS.wide} className="hidden md:block" />
-        <div aria-hidden="true" className="type-num grid grid-cols-12 pt-1.5 text-center text-muted">
+      <div role="img" aria-label={name}>
+        <Plot bars={phoneBars} height={PLOT_HEIGHTS.phone} goal={goal && { y: goal.phoneY, dash: GOAL_DASH.phone, label: goal.label }} className="md:hidden" />
+        <Plot bars={wideBars} height={PLOT_HEIGHTS.wide} goal={goal && { y: goal.wideY, dash: GOAL_DASH.wide, label: goal.label }} className="hidden md:block" />
+        <div aria-hidden="true" className={cn("type-num grid grid-cols-12 pt-1.5 text-center text-muted", goal && "mr-14")}>
           {labels.map((l, i) => {
             const current = wideBars[i]?.current;
             return (
               <div key={wideBars[i]?.weekStart ?? i} className={cn("grid", current && "font-semibold text-ink")}>
-                <span>{l.day}</span>
-                <span>{l.month ?? " "}</span>
+                {/* Below 375 px with a goal the columns are too narrow for every two-digit day
+                    (spec 10.10.4): hidden days keep their place, so the month row stays lined up. */}
+                <span className={cn(goal && !l.narrowDay && "max-[375px]:invisible")}>{l.day}</span>
+                {goal && l.narrowMonth !== l.month ? (
+                  <span>
+                    <span className="max-[375px]:hidden">{l.month ?? " "}</span>
+                    <span className="hidden max-[375px]:inline">{l.narrowMonth ?? " "}</span>
+                  </span>
+                ) : (
+                  <span>{l.month ?? " "}</span>
+                )}
               </div>
             );
           })}
@@ -266,10 +316,11 @@ function Entries({ items }: { items: readonly string[] }) {
   ));
 }
 
-export function WeeklyTable({ rows }: { rows: readonly WeeklyRow[] }) {
+/** With a weekly goal (M5b, spec 10.10.4), a "Goal met" column after "Done": "Yes", "No" or "Not yet". */
+export function WeeklyTable({ caption, rows, withGoal }: { caption: string; rows: readonly WeeklyRow[]; withGoal: boolean }) {
   return (
     <table className="mt-1 w-full table-fixed border-collapse">
-      <caption className="sr-only">Items done per week, last 12 weeks, newest first</caption>
+      <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
           <th scope="col" className={cn(TH, "w-[72px] text-left md:w-24")}>
@@ -278,6 +329,11 @@ export function WeeklyTable({ rows }: { rows: readonly WeeklyRow[] }) {
           <th scope="col" className={cn(TH, "w-14 text-right")}>
             Done
           </th>
+          {withGoal && (
+            <th scope="col" className={cn(TH, "w-14 text-left md:w-24")}>
+              Goal met
+            </th>
+          )}
           <th scope="col" className={cn(TH, "text-left")}>
             By kind
           </th>
@@ -290,6 +346,7 @@ export function WeeklyTable({ rows }: { rows: readonly WeeklyRow[] }) {
               <WeekOf label={r.label} current={r.current} />
             </th>
             <td className={cn(CELL, "type-num text-right")}>{r.total}</td>
+            {withGoal && <GoalMetCell row={r} />}
             <td className={cn(CELL, "type-small [overflow-wrap:anywhere]", !r.byKind && "text-muted")}>
               {r.byKind ? <Entries items={r.byKind} /> : "Nothing done"}
             </td>
@@ -298,6 +355,11 @@ export function WeeklyTable({ rows }: { rows: readonly WeeklyRow[] }) {
       </tbody>
     </table>
   );
+}
+
+function GoalMetCell({ row }: { row: WeeklyRow }) {
+  const text = goalMetCell(row);
+  return <td className={cn(CELL, "type-small", text === "Yes" ? "font-medium text-ink" : "text-muted")}>{text}</td>;
 }
 
 export function ActivityTable({ rows }: { rows: readonly ActivityRow[] }) {

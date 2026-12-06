@@ -110,10 +110,11 @@ try {
       [E2E_USERS.active.id, itemId, E2E_ACTIVE_NOTE],
     );
   }
-  // M5a: every spare "insights" user gets the same made-up history (E2E_INSIGHTS_DONE). A completion
-  // gets its "done" event only from the first day of save history on, as the app would have written it.
+  // M5a: every spare "insights" user, and M5b's "goal" users, get the same made-up history
+  // (E2E_INSIGHTS_DONE). A completion gets its "done" event only from the first day of save history
+  // on, as the app would have written it. None of them has a weekly goal to start with.
   const seedNow = Date.now();
-  for (const u of Object.values(E2E_USERS).filter((x) => x.id.startsWith("e2e-insights-"))) {
+  for (const u of Object.values(E2E_USERS).filter((x) => x.id.startsWith("e2e-insights-") || x.id.startsWith("e2e-goal-"))) {
     for (const { itemId, weeksAgo } of E2E_INSIGHTS_DONE) {
       const at = e2eIstMonday(seedNow, weeksAgo);
       await db.query(`insert into progress (user_id, item_id, done, done_at, updated_at) values ($1, $2, true, $3, $3)`, [u.id, itemId, at]);

@@ -84,7 +84,7 @@ async function HomeContent() {
     <>
       <BannerArea banners={pageBanners({ readOnly, isHome: true, hasProgress: model.hasProgress, offPrompt: offSectionsPrompt(sections) })} />
       <StatTiles tiles={tiles} />
-      <InsightsLink done={week.done} streak={week.currentStreak} />
+      <InsightsLink done={week.done} streak={week.currentStreak} goal={week.goal} />
       <NowPanel now={model.now} showScaler={sections.scaler} />
     </>
   );

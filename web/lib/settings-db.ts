@@ -24,6 +24,8 @@ export interface SettingsRow {
   projects: boolean;
   career: boolean;
   scalerUnlockedAt: Date | null;
+  /** Items per week to aim for (M5b), or null for no goal. */
+  weeklyGoal: number | null;
 }
 
 /** The user's stored choices, or null when they have never changed one (the defaults apply). */
@@ -37,6 +39,7 @@ export async function readSettingsRow(userId: string, db: Db): Promise<SettingsR
       projects: userSettings.showProjects,
       career: userSettings.showCareer,
       scalerUnlockedAt: userSettings.scalerUnlockedAt,
+      weeklyGoal: userSettings.weeklyGoal,
     })
     .from(userSettings)
     .where(eq(userSettings.userId, userId))
@@ -83,6 +86,27 @@ export async function setScaler(userId: string, db: Db, on: boolean, now = new D
     .where(and(eq(userSettings.userId, userId), sql`${userSettings.scalerUnlockedAt} is not null`))
     .returning({ on: userSettings.showScaler });
   return rows.length > 0;
+}
+
+/**
+ * Saves the weekly goal (M5b): a number creates the row on first save (the defaults for everything
+ * else, like the section switches); null turns it off and never creates a row, so turning off a goal
+ * that was never set leaves the user on the default sections. The caller has validated `goal`
+ * (lib/weekly-goal.ts); the database refuses anything else (user_settings_weekly_goal). Returns the
+ * goal as now stored.
+ */
+export async function setWeeklyGoal(userId: string, db: Db, goal: number | null, now = new Date()): Promise<number | null> {
+  checkUserId(userId);
+  if (goal === null) {
+    await db.update(userSettings).set({ weeklyGoal: null, updatedAt: now }).where(eq(userSettings.userId, userId));
+    return null;
+  }
+  const rows = await db
+    .insert(userSettings)
+    .values({ userId, weeklyGoal: goal, updatedAt: now })
+    .onConflictDoUpdate({ target: userSettings.userId, set: { weeklyGoal: goal, updatedAt: now } })
+    .returning({ weeklyGoal: userSettings.weeklyGoal });
+  return rows[0]?.weeklyGoal ?? null;
 }
 
 /** The owner's row: every section on and Scaler unlocked. Keeps any choices already made. */

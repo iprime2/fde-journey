@@ -22,13 +22,14 @@ vi.mock("next/navigation", async (importOriginal) => ({
 import { asc, eq } from "drizzle-orm";
 import { deleteMyAccount, leaveWaitlist } from "@/app/actions/account";
 import { saveLink, saveNote, toggleDone } from "@/app/actions/progress";
-import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, unlockScalerSection } from "@/app/actions/settings";
+import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, setWeeklyGoal, unlockScalerSection } from "@/app/actions/settings";
 import { setScalerAccessCode } from "@/lib/admin-db";
 import type { Db } from "@/db/client";
 import { account, adminAudit, exportToken, progress, progressEvent, session, user, userSettings } from "@/db/schema";
 import { DEFAULT_SECTIONS, OWNER_SECTIONS } from "@/lib/access-types";
 import { setDone, setLink, setNote } from "@/lib/progress-db";
-import { getMyExportKeys, getMySettings, getMyWaitlistPlace } from "@/lib/settings";
+import { buildClaudeExport, buildMyData, getMyExportKeys, getMySettings, getMyWaitlistPlace } from "@/lib/settings";
+import { WEEKLY_GOAL_INVALID } from "@/lib/weekly-goal";
 import { OWNER_ID, emptyDb, recordStatements, seedUser, setTestEnv } from "./support/db";
 
 setTestEnv();
@@ -66,6 +67,8 @@ const settingsOf = async (userId: string) => (await db.select().from(userSetting
 describe("who may use Settings", () => {
   const calls = {
     setSectionVisible: () => setSectionVisible("projects", true),
+    setWeeklyGoal: () => setWeeklyGoal(8),
+    setWeeklyGoalOff: () => setWeeklyGoal(null),
     unlockScalerSection: () => unlockScalerSection(CODE),
     createExportKey: () => createExportKey(),
     revokeExportKey: () => revokeExportKey("00000000-0000-4000-8000-000000000000"),
@@ -94,7 +97,7 @@ describe("who may use Settings", () => {
 describe("sections", () => {
   it("new users start with the defaults; the owner with everything", async () => {
     as("a");
-    expect(await getMySettings()).toEqual({ sections: DEFAULT_SECTIONS, scalerUnlocked: false, githubLogin: "a-login", canDeleteAccount: true });
+    expect(await getMySettings()).toEqual({ sections: DEFAULT_SECTIONS, scalerUnlocked: false, weeklyGoal: null, githubLogin: "a-login", canDeleteAccount: true });
     as("owner");
     expect(await getMySettings()).toMatchObject({ sections: OWNER_SECTIONS, scalerUnlocked: true, canDeleteAccount: false });
   });
@@ -129,6 +132,94 @@ describe("sections", () => {
     as("owner");
     expect(await setSectionVisible("scaler", false)).toMatchObject({ ok: true, value: { scaler: false } });
     expect(await setSectionVisible("scaler", true)).toMatchObject({ ok: true, value: { scaler: true } });
+  });
+});
+
+describe("the weekly goal (M5b)", () => {
+  it("no goal until one is set; set, change and turn off, read back through getMySettings()", async () => {
+    as("a");
+    expect((await getMySettings()).weeklyGoal).toBeNull();
+    expect(await setWeeklyGoal(8)).toEqual({ ok: true, value: { weeklyGoal: 8 } });
+    expect(await getMySettings()).toMatchObject({ weeklyGoal: 8, sections: DEFAULT_SECTIONS });
+    expect(await setWeeklyGoal(50)).toEqual({ ok: true, value: { weeklyGoal: 50 } });
+    expect(await setWeeklyGoal(1)).toEqual({ ok: true, value: { weeklyGoal: 1 } });
+    expect((await getMySettings()).weeklyGoal).toBe(1);
+    expect(await setWeeklyGoal(null)).toEqual({ ok: true, value: { weeklyGoal: null } });
+    expect((await getMySettings()).weeklyGoal).toBeNull();
+    expect(await settingsOf("a")).toMatchObject({ weeklyGoal: null });
+  });
+
+  it.each([
+    ["a numeric string", "8", WEEKLY_GOAL_INVALID],
+    ["an empty string", "", WEEKLY_GOAL_INVALID],
+    ["undefined", undefined, WEEKLY_GOAL_INVALID],
+    ["NaN", Number.NaN, WEEKLY_GOAL_INVALID],
+    ["a boolean", true, WEEKLY_GOAL_INVALID],
+    ["an object", { goal: 8 }, WEEKLY_GOAL_INVALID],
+    ["a fraction", 7.5, WEEKLY_GOAL_INVALID],
+    ["zero", 0, WEEKLY_GOAL_INVALID],
+    ["a negative number", -5, WEEKLY_GOAL_INVALID],
+    ["51", 51, WEEKLY_GOAL_INVALID],
+    ["Infinity", Number.POSITIVE_INFINITY, WEEKLY_GOAL_INVALID],
+  ])("refuses %s as 'invalid' with a plain message, changing nothing", async (_label, value, message) => {
+    expect(message).toBe("Enter a whole number from 1 to 50.");
+    as("a");
+    await setWeeklyGoal(6);
+    expect(await setWeeklyGoal(value)).toEqual({ ok: false, error: { code: "invalid", field: "goal", message } });
+    expect((await getMySettings()).weeklyGoal).toBe(6);
+    // A user with no settings row doesn't get one from a refused goal.
+    as("b");
+    expect((await setWeeklyGoal(value)).ok).toBe(false);
+    expect(await settingsOf("b")).toBeUndefined();
+  });
+
+  it("a first goal creates the row with the default sections; turning off a goal never set creates none", async () => {
+    as("a");
+    expect(await setWeeklyGoal(null)).toEqual({ ok: true, value: { weeklyGoal: null } });
+    expect(await settingsOf("a")).toBeUndefined();
+    expect((await setWeeklyGoal(4)).ok).toBe(true);
+    expect(await settingsOf("a")).toMatchObject({ weeklyGoal: 4, showReading: true, showScaler: false, showCerts: true, showProjects: false, showCareer: false, scalerUnlockedAt: null });
+    expect((await getMySettings()).sections).toEqual(DEFAULT_SECTIONS);
+    // Keeps section choices made before, and they keep the goal.
+    await setSectionVisible("career", true);
+    expect(await getMySettings()).toMatchObject({ weeklyGoal: 4, sections: { ...DEFAULT_SECTIONS, career: true } });
+  });
+
+  it("the owner's first goal keeps every section on (their row starts all on, not with the defaults)", async () => {
+    as("owner");
+    expect(await settingsOf("owner")).toBeUndefined();
+    expect(await setWeeklyGoal(10)).toEqual({ ok: true, value: { weeklyGoal: 10 } });
+    expect(await settingsOf("owner")).toMatchObject({ weeklyGoal: 10, showScaler: true, showProjects: true, showCareer: true, scalerUnlockedAt: expect.any(Date) });
+    expect(await getMySettings()).toMatchObject({ sections: OWNER_SECTIONS, scalerUnlocked: true, weeklyGoal: 10 });
+  });
+
+  it("each user sets and reads only their own goal", async () => {
+    as("a");
+    await setWeeklyGoal(12);
+    as("b");
+    expect((await getMySettings()).weeklyGoal).toBeNull();
+    expect(await settingsOf("b")).toBeUndefined();
+    await setWeeklyGoal(3);
+    await setWeeklyGoal(null);
+    as("a");
+    expect((await getMySettings()).weeklyGoal).toBe(12);
+    // The action has no user parameter: whatever is sent, it saves for the session's user.
+    expect(await setWeeklyGoal({ userId: "b", goal: 40 } as never)).toMatchObject({ ok: false, error: { code: "invalid" } });
+    expect((await settingsOf("b"))?.weeklyGoal).toBeNull();
+    expect((await settingsOf("a"))?.weeklyGoal).toBe(12);
+  });
+
+  it("is in Download my data and the Claude export, for that user only", async () => {
+    as("a");
+    await setWeeklyGoal(7);
+    const download = await downloadMyData();
+    if (!download.ok) throw new Error("expected data");
+    expect(JSON.parse(download.value.json).settings).toMatchObject({ weeklyGoal: 7 });
+    expect((await buildMyData(db, "a", false)).settings.weeklyGoal).toBe(7);
+    expect((await buildClaudeExport(db, "a", false)).weeklyGoal).toBe(7);
+    // B has no goal, and no row: null in both.
+    expect((await buildMyData(db, "b", false)).settings.weeklyGoal).toBeNull();
+    expect((await buildClaudeExport(db, "b", false)).weeklyGoal).toBeNull();
   });
 });
 

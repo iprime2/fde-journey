@@ -15,7 +15,7 @@ vi.mock("next/headers.js", nextHeaders);
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { asc, eq } from "drizzle-orm";
-import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, unlockScalerSection } from "@/app/actions/settings";
+import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, setWeeklyGoal, unlockScalerSection } from "@/app/actions/settings";
 import { GET } from "@/app/api/export/route";
 import type { Db } from "@/db/client";
 import { exportToken, userSettings } from "@/db/schema";
@@ -64,6 +64,7 @@ describe("A and B through every settings action", () => {
     await setScalerAccessCode("MADE-UP-CODE-9");
     as("b");
     await setSectionVisible("career", true);
+    await setWeeklyGoal(9);
     const bKey = await createExportKey();
     if (!bKey.ok) throw new Error("expected a key");
     const bBefore = await rowsOf("b");
@@ -73,6 +74,9 @@ describe("A and B through every settings action", () => {
     await setSectionVisible("projects", true);
     await setSectionVisible("reading", false);
     await setSectionVisible("scaler", true);
+    await setWeeklyGoal(4);
+    await setWeeklyGoal(null);
+    await setWeeklyGoal(12);
     await unlockScalerSection("WRONG-CODE-1");
     await unlockScalerSection("MADE-UP-CODE-9");
     const aKey = await createExportKey();
@@ -85,6 +89,9 @@ describe("A and B through every settings action", () => {
     await revokeExportKey(aKey.value.id);
 
     expect(await rowsOf("b")).toEqual(bBefore);
+    expect(bBefore.settings[0]?.weeklyGoal).toBe(9);
+    as("b");
+    expect((await getMySettings()).weeklyGoal).toBe(9);
 
     const touching = statements.filter((s) => /\b(from|into|update|join)\s+"?(user_settings|export_token)"?(?![\w."])/i.test(s));
     expect(touching.length).toBeGreaterThan(15);

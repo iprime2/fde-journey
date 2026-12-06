@@ -16,6 +16,8 @@ import {
   certLine,
   chartKinds,
   glanceTiles,
+  goalLabel,
+  goalLineY,
   hasWeeklyCompletions,
   hiddenSectionsLine,
   heatCells,
@@ -27,14 +29,20 @@ import {
   passedCount,
   phaseEndsText,
   projectionText,
+  type TileGoal,
   weekLabels,
+  weeklyCaption,
+  weeklyChartName,
   weeklyRows,
+  weeklySub,
   weeklySummary,
 } from "@/lib/insights-view";
 import type { SectionSettings } from "@/lib/sections";
 import { phaseChip } from "@/lib/status";
+import { WEEKLY_GOAL_HREF } from "@/lib/weekly-goal-card";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
+import { CheckIcon } from "../icons";
 import { Facts } from "../PageHeader";
 import { Tile } from "../Tile";
 import { Count, NameWithCode, ProgressBar, StatusChip } from "../ui";
@@ -78,7 +86,29 @@ export function AtAGlance({ thisWeek, settings }: { thisWeek: Insights["thisWeek
       </h2>
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <li className="col-span-2 grid md:col-span-1">
-          <Tile value={week.value} label={week.label} srOnly={week.sr} />
+          <Tile
+            value={
+              week.goal ? (
+                <span className="whitespace-nowrap">
+                  {week.value}
+                  <span className="text-muted">{week.goal.of}</span>
+                </span>
+              ) : (
+                week.value
+              )
+            }
+            label={week.label}
+            srOnly={week.sr}
+          >
+            {week.goal && <GoalRow goal={week.goal} />}
+            {week.setGoalLink && (
+              <span className="-my-2.5 flex min-h-11 w-fit items-center">
+                <Link href={WEEKLY_GOAL_HREF} className={cn("type-small", TEXT_LINK)}>
+                  {week.setGoalLink}
+                </Link>
+              </span>
+            )}
+          </Tile>
         </li>
         <li className="grid">
           <Tile value={current.value} label={current.label}>
@@ -102,6 +132,26 @@ export function AtAGlance({ thisWeek, settings }: { thisWeek: Insights["thisWeek
   );
 }
 
+/**
+ * The "This week" tile's goal row (spec 10.10.3): the bar and "3 to go", or a full bar and "Goal
+ * met". All `aria-hidden`: the tile's hidden sentence says the same.
+ */
+function GoalRow({ goal }: { goal: TileGoal }) {
+  return (
+    <span aria-hidden="true" className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <ProgressBar percent={goal.percent} />
+      {goal.met ? (
+        <span className="type-small inline-flex items-center gap-1 whitespace-nowrap font-semibold text-accent">
+          <CheckIcon size={16} className="flex-none text-accent" />
+          {goal.text}
+        </span>
+      ) : (
+        <span className="type-small whitespace-nowrap font-medium text-ink">{goal.text}</span>
+      )}
+    </span>
+  );
+}
+
 // ---- B. Done per week
 
 export function WeeklyCard({ data }: { data: Insights }) {
@@ -109,19 +159,31 @@ export function WeeklyCard({ data }: { data: Insights }) {
   const thisWeek = data.thisWeek.weekStart;
   const any = hasWeeklyCompletions(data.weekly);
   const keys = keyKinds(data.weekly, kinds);
+  // The goal line (M5b, spec 10.10.4) shows only with a goal and a chart; the empty state doesn't change.
+  const goal = any ? data.thisWeek.goal : null;
   return (
-    <InsightCard title="Done per week" sub="Last 12 weeks. An item counts in the week you marked it done; if you untick it, it leaves the chart.">
+    <InsightCard title="Done per week" sub={weeklySub(goal)}>
       {any ? (
         <>
           <WeeklyChart
-            phoneBars={barLayout(data.weekly, kinds, PLOT_HEIGHTS.phone, thisWeek)}
-            wideBars={barLayout(data.weekly, kinds, PLOT_HEIGHTS.wide, thisWeek)}
+            name={weeklyChartName(goal)}
+            phoneBars={barLayout(data.weekly, kinds, PLOT_HEIGHTS.phone, thisWeek, goal)}
+            wideBars={barLayout(data.weekly, kinds, PLOT_HEIGHTS.wide, thisWeek, goal)}
+            goal={
+              goal === null
+                ? null
+                : {
+                    label: goalLabel(goal),
+                    phoneY: goalLineY(data.weekly, goal, PLOT_HEIGHTS.phone),
+                    wideY: goalLineY(data.weekly, goal, PLOT_HEIGHTS.wide),
+                  }
+            }
             labels={weekLabels(data.weekly.map((w) => w.weekStart))}
             keys={keys}
-            summary={weeklySummary(data.weekly, keys, thisWeek)}
+            summary={weeklySummary(data.weekly, keys, thisWeek, goal)}
           />
           <TableDisclosure>
-            <WeeklyTable rows={weeklyRows(data.weekly, kinds, thisWeek)} />
+            <WeeklyTable caption={weeklyCaption(goal)} rows={weeklyRows(data.weekly, kinds, thisWeek)} withGoal={goal !== null} />
           </TableDisclosure>
         </>
       ) : (

@@ -1,6 +1,6 @@
 "use server";
-// Settings actions (design spec 5, /settings): section switches, the Scaler access code, Claude
-// export keys and "Download my data". Every action takes the user from the server session first
+// Settings actions (design spec 5, /settings): section switches, the weekly goal (M5b), the Scaler
+// access code, Claude export keys and "Download my data". Every action takes the user from the server session first
 // (requireUser; waitlisted users are refused), validates its input, and touches only that user's
 // rows (lib/settings-db.ts). Results are typed (lib/action-result.ts).
 //
@@ -14,6 +14,7 @@ import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
 import { touchActivity } from "@/lib/activity";
 import { hashExportKey, newExportKey } from "@/lib/export-token";
 import { requireUser } from "@/lib/session";
+import { type WeeklyGoal, parseWeeklyGoal } from "@/lib/weekly-goal";
 import { auditScalerCodeFailure, buildMyData, myDataFileName, readScalerCodeHash, sectionSettingsFor } from "@/lib/settings";
 import {
   EXPORT_KEYS_MAX,
@@ -23,6 +24,7 @@ import {
   revokeExportKey as revokeKey,
   setScaler,
   setSection,
+  setWeeklyGoal as saveWeeklyGoal,
   takeScalerTry,
   unlockScaler,
 } from "@/lib/settings-db";
@@ -51,6 +53,31 @@ export async function setSectionVisible(section: SwitchableSection, on: boolean)
     await touchActivity(db, me.userId);
     revalidatePath("/", "layout");
     return ok((await sectionSettingsFor(db, me.userId, me.isSuperAdmin)).sections);
+  });
+}
+
+/**
+ * Sets the weekly goal (M5b): a whole number from 1 to 50 items a week, or null to turn it off.
+ * Anything else (a string, a fraction, NaN, out of range) is "invalid" with a plain-English message
+ * and changes nothing. A first goal creates the user's settings row, like a section switch. No audit
+ * row: it is the person's own setting. Returns the goal as now saved.
+ *
+ *   const result = await setWeeklyGoal(8);      // { ok: true, value: { weeklyGoal: 8 } }
+ *   const off = await setWeeklyGoal(null);      // { ok: true, value: { weeklyGoal: null } }
+ */
+export async function setWeeklyGoal(goal: unknown): Promise<ActionResult<{ weeklyGoal: WeeklyGoal }>> {
+  return guarded("Saving the weekly goal", async () => {
+    const me = await requireUser({ onSignedOut: "throw" });
+    const parsed = parseWeeklyGoal(goal);
+    if (!parsed.ok) return invalid(parsed.message, "goal");
+    const db = await getDb();
+    // As for the section switches: the owner's row starts with every section on (and Scaler
+    // unlocked), not the new-user defaults, so make it before a first goal creates the row.
+    if (me.isSuperAdmin && parsed.goal !== null) await ensureOwnerSettings(me.userId, db);
+    const weeklyGoal = await saveWeeklyGoal(me.userId, db, parsed.goal);
+    await touchActivity(db, me.userId);
+    revalidatePath("/", "layout");
+    return ok({ weeklyGoal });
   });
 }
 
@@ -110,7 +137,7 @@ export async function revokeExportKey(keyId: string): Promise<ActionResult<{ rev
 }
 
 /**
- * "Download my data": the user's profile (name and GitHub username), section choices, progress
+ * "Download my data": the user's profile (name and GitHub username), section choices and weekly goal, progress
  * (ticks, notes, links, Weekly notes) and activity history, as pretty-printed JSON. Save `json`
  * as `fileName`.
  */

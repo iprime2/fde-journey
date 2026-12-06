@@ -67,6 +67,8 @@ const THIS_WEEK = "2026-11-30";
 const LAST_WEEK = "2026-11-23";
 
 const ALL: SectionSettings = { sections: OWNER_SECTIONS, scalerUnlocked: true };
+/** This week's goal fields without a goal (M5b). */
+const NO_GOAL = { goal: null, toGo: null, met: null };
 const done = (itemId: string, doneAt: string | null): InsightProgressRow => ({ itemId, done: true, doneAt });
 /** A raw progress_event row, as the database holds it. */
 interface RawEvent {
@@ -160,7 +162,7 @@ describe("this week and streaks", () => {
         done("l1-4", ist("2026-11-23", "00:00")),
       ],
     });
-    expect(i.thisWeek).toEqual({ weekStart: THIS_WEEK, done: 2, lastWeek: 2, currentStreak: 2, longestStreak: 2 });
+    expect(i.thisWeek).toEqual({ weekStart: THIS_WEEK, done: 2, lastWeek: 2, currentStreak: 2, longestStreak: 2, ...NO_GOAL });
     expect(i.weekly.at(-1)).toMatchObject({ weekStart: THIS_WEEK, total: 2 });
     expect(i.weekly.at(-2)).toMatchObject({ weekStart: LAST_WEEK, total: 2 });
   });
@@ -221,6 +223,7 @@ describe("completions per week", () => {
       weekStart: THIS_WEEK,
       total: 10,
       byKind: { roadmap: 1, resources: 1, reading: 2, scaler: 1, certs: 1, courses: 2, projects: 1, career: 1 },
+      metGoal: null,
     });
     expect(i.kinds).toEqual([...INSIGHT_KINDS]);
     // The week-13 completion is in no bar but still counts towards streaks: weeks 13 and 12 in a row.
@@ -532,7 +535,7 @@ describe("users with little or old data", () => {
   it("an empty user: zeros everywhere and the empty-state flags, never an error", () => {
     const i = run();
     expect(i.hasCompletions).toBe(false);
-    expect(i.thisWeek).toEqual({ weekStart: THIS_WEEK, done: 0, lastWeek: 0, currentStreak: 0, longestStreak: 0 });
+    expect(i.thisWeek).toEqual({ weekStart: THIS_WEEK, done: 0, lastWeek: 0, currentStreak: 0, longestStreak: 0, ...NO_GOAL });
     expect(i.weekly).toHaveLength(12);
     expect(i.weekly.every((w) => w.total === 0)).toBe(true);
     expect(i.activity).toMatchObject({ activeDays30: 0, hasActivity: false, reachesBeforeHistory: true });
@@ -553,7 +556,7 @@ describe("users with little or old data", () => {
     ];
     const i = run({ progress, nowMs: at("2026-11-25T04:30:00Z") });
     expect(i.today).toBe("2026-11-25");
-    expect(i.thisWeek).toEqual({ weekStart: "2026-11-23", done: 0, lastWeek: 1, currentStreak: 3, longestStreak: 3 });
+    expect(i.thisWeek).toEqual({ weekStart: "2026-11-23", done: 0, lastWeek: 1, currentStreak: 3, longestStreak: 3, ...NO_GOAL });
     expect(i.weekly.map((w) => w.total).slice(-4)).toEqual([1, 2, 1, 0]);
     expect(i.activity.days.filter((d) => d.count > 0)).toEqual([
       { date: "2026-11-02", count: 1, estimated: true },
@@ -575,5 +578,71 @@ describe("users with little or old data", () => {
     expect(i.weekly.at(-1)?.byKind).toMatchObject({ courses: 1, certs: 1 });
     expect(i.certs.length).toBe(trackerContent.certs.length);
     expect(i.phase.total).toBeGreaterThan(0);
+  });
+});
+
+describe("the weekly goal (M5b)", () => {
+  /** Three done this week (Mon 30 Nov onwards), two last week, one the week before. */
+  const progress = [
+    done("l1-1", ist("2026-11-30", "00:00")),
+    done("pp1", ist("2026-12-01")),
+    done("cr1", ist("2026-12-03")),
+    done("l1-2", ist("2026-11-24")),
+    done("l1-3", ist("2026-11-25")),
+    done("l1-4", ist("2026-11-17")),
+  ];
+
+  it("not met yet: the goal, how many to go, and met false", () => {
+    const i = run({ progress, weeklyGoal: 5 });
+    expect(i.thisWeek).toMatchObject({ done: 3, goal: 5, toGo: 2, met: false });
+  });
+
+  it("met exactly, and met with more done: never a negative 'to go'", () => {
+    expect(run({ progress, weeklyGoal: 3 }).thisWeek).toMatchObject({ done: 3, goal: 3, toGo: 0, met: true });
+    expect(run({ progress, weeklyGoal: 1 }).thisWeek).toMatchObject({ done: 3, goal: 1, toGo: 0, met: true });
+  });
+
+  it("without a goal (null or left out): goal, to go and met are null, and so is every week's metGoal", () => {
+    for (const i of [run({ progress, weeklyGoal: null }), run({ progress })]) {
+      expect(i.thisWeek).toMatchObject({ done: 3, ...NO_GOAL });
+      expect(i.weekly.every((w) => w.metGoal === null)).toBe(true);
+    }
+  });
+
+  it("an empty week with a goal: all of it to go", () => {
+    expect(run({ weeklyGoal: 8 }).thisWeek).toMatchObject({ done: 0, goal: 8, toGo: 8, met: false });
+  });
+
+  it("unticking an item takes it out of the count", () => {
+    const before = run({ progress, weeklyGoal: 3 });
+    expect(before.thisWeek).toMatchObject({ done: 3, met: true });
+    const unticked = progress.map((p) => (p.itemId === "pp1" ? { ...p, done: false } : p));
+    expect(run({ progress: unticked, weeklyGoal: 3 }).thisWeek).toMatchObject({ done: 2, toGo: 1, met: false });
+  });
+
+  it("counts exactly what 'This week' counts: hidden and locked kinds don't count towards it", () => {
+    const hidden: SectionSettings = { sections: { ...OWNER_SECTIONS, reading: false }, scalerUnlocked: true };
+    expect(run({ progress, settings: hidden, weeklyGoal: 3 }).thisWeek).toMatchObject({ done: 2, toGo: 1, met: false });
+  });
+
+  it("marks each week in the series against today's goal", () => {
+    const i = run({ progress, weeklyGoal: 2 });
+    expect(i.weekly.slice(-3).map((w) => [w.weekStart, w.total, w.metGoal])).toEqual([
+      ["2026-11-16", 1, false],
+      [LAST_WEEK, 2, true],
+      [THIS_WEEK, 3, true],
+    ]);
+    expect(i.weekly.slice(0, -3).every((w) => w.metGoal === false)).toBe(true);
+  });
+
+  it("doesn't change streaks: a week below the goal still counts towards one", () => {
+    const withGoal = run({ progress, weeklyGoal: 50 });
+    const without = run({ progress });
+    expect(withGoal.thisWeek).toMatchObject({ currentStreak: 3, longestStreak: 3, met: false });
+    expect([withGoal.thisWeek.currentStreak, withGoal.thisWeek.longestStreak]).toEqual([without.thisWeek.currentStreak, without.thisWeek.longestStreak]);
+  });
+
+  it("treats a goal outside 1 to 50, or not a whole number, as no goal", () => {
+    for (const bad of [0, 51, -3, 2.5, Number.NaN]) expect(run({ progress, weeklyGoal: bad }).thisWeek).toMatchObject(NO_GOAL);
   });
 });

@@ -17,12 +17,15 @@
 // - Only ids the content knows count (lib/ids.ts): the same items every other page counts. Admin-added
 //   items (M6a) count like code items while published (`addedItemIds`): `xr…` as resources, `xp…` and
 //   `xb…` as reading. Drafts and hidden items count nowhere, though their saved rows stay.
+// - The weekly goal (M5b) compares with exactly what "This week" counts. There is no goal history:
+//   every week in the series is compared with today's goal. Streaks don't use the goal.
 import type { Course, TrackerContent } from "@/content/types";
 import type { DoneSection, SectionChoices } from "./access-types";
 import { addDays, daysBetween, istDate, istDayStartMs, weekStartOf } from "./dates";
 import { JOURNAL_ID, certTaskId, certsInDisplayOrder, itemKind, listItems, phaseTaskId } from "./ids";
 import type { SectionSettings } from "./sections";
 import { pickCurrentPhase } from "./status";
+import { type GoalProgress, type WeeklyGoal, goalProgress, validGoalOrNull } from "./weekly-goal";
 
 /** The kinds the weekly chart splits completions into, in chart order. Same names as DONE_SECTIONS. */
 export type InsightKind = DoneSection;
@@ -88,6 +91,8 @@ export interface InsightsInput {
   courses: readonly Course[];
   /** Ids of published admin-added items (lib/content.ts). None when left out. */
   addedItemIds?: readonly string[];
+  /** The user's weekly goal (M5b), 1 to 50, or null (also when left out) for none. */
+  weeklyGoal?: WeeklyGoal;
 }
 
 // ---- Output
@@ -100,6 +105,11 @@ export interface WeekCompletions {
   total: number;
   /** Per kind. Kinds not in `Insights.kinds` (hidden or locked) are always 0. */
   byKind: KindCounts;
+  /**
+   * `total` reached today's weekly goal (there is no goal history, so past weeks use it too); null
+   * without a goal. This week's value can still turn true.
+   */
+  metGoal: boolean | null;
 }
 
 export interface ActivityDay {
@@ -179,12 +189,15 @@ export interface Insights {
   settings: SectionSettings;
   /** Any completion with a date, in a shown kind (false: the weekly cards' empty state). */
   hasCompletions: boolean;
-  thisWeek: {
+  thisWeek: GoalProgress & {
     /** This week's Monday (IST). */
     weekStart: string;
     done: number;
     lastWeek: number;
-    /** Weeks in a row with at least one completion, up to this week (or last week while this one has none). */
+    /**
+     * Weeks in a row with at least one completion, up to this week (or last week while this one has
+     * none). Not the goal: missing a goal doesn't end a streak.
+     */
     currentStreak: number;
     longestStreak: number;
   };
@@ -338,7 +351,8 @@ interface Completion {
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export function computeInsights({ nowMs, progress, events, notedItems = [], settings, content, courses, addedItemIds = [] }: InsightsInput): Insights {
+export function computeInsights({ nowMs, progress, events, notedItems = [], settings, content, courses, addedItemIds = [], weeklyGoal = null }: InsightsInput): Insights {
+  const goal = validGoalOrNull(weeklyGoal);
   const today = istDate(nowMs);
   const thisWeek = weekStartOf(today);
   const kinds = shownKinds(settings);
@@ -365,7 +379,7 @@ export function computeInsights({ nowMs, progress, events, notedItems = [], sett
 
   // Completions per week, and streaks.
   const weekly: WeekCompletions[] = [];
-  for (let i = WEEKLY_WEEKS - 1; i >= 0; i--) weekly.push({ weekStart: addDays(thisWeek, -7 * i), total: 0, byKind: zeroCounts() });
+  for (let i = WEEKLY_WEEKS - 1; i >= 0; i--) weekly.push({ weekStart: addDays(thisWeek, -7 * i), total: 0, byKind: zeroCounts(), metGoal: null });
   const weekIndex = new Map(weekly.map((w, i) => [w.weekStart, i]));
   const weeksWithCompletions = new Set<string>();
   for (const c of completions) {
@@ -375,9 +389,11 @@ export function computeInsights({ nowMs, progress, events, notedItems = [], sett
     weekly[i].total += 1;
     weekly[i].byKind[c.kind] += 1;
   }
+  for (const w of weekly) w.metGoal = goalProgress(w.total, goal).met;
   const lastWeekStart = addDays(thisWeek, -7);
   const countInWeek = (week: string) => completions.filter((c) => c.week === week).length;
   const streaks = weeklyStreaks(weeksWithCompletions, thisWeek);
+  const doneThisWeek = countInWeek(thisWeek);
 
   // Activity per day.
   const windowStart = activityWindowStartDay(nowMs);
@@ -444,7 +460,8 @@ export function computeInsights({ nowMs, progress, events, notedItems = [], sett
     hasCompletions: completions.length > 0,
     thisWeek: {
       weekStart: thisWeek,
-      done: countInWeek(thisWeek),
+      done: doneThisWeek,
+      ...goalProgress(doneThisWeek, goal),
       lastWeek: countInWeek(lastWeekStart),
       currentStreak: streaks.current,
       longestStreak: streaks.longest,

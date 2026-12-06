@@ -21,13 +21,22 @@ import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
 import { listDevices } from "./push-db";
 import { listExportKeys, readSettingsRow } from "./settings-db";
+import { type WeeklyGoal, validGoalOrNull } from "./weekly-goal";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
 export async function sectionSettingsFor(db: Db, userId: string, isSuperAdmin: boolean): Promise<SectionSettings> {
   return effectiveSections(await readSettingsRow(userId, db), isSuperAdmin);
 }
 
+/** A user's sections and weekly goal (M5b; null without a goal or without a settings row), in one read. */
+export async function userSettingsFor(db: Db, userId: string, isSuperAdmin: boolean): Promise<SectionSettings & { weeklyGoal: WeeklyGoal }> {
+  const row = await readSettingsRow(userId, db);
+  return { ...effectiveSections(row, isSuperAdmin), weeklyGoal: validGoalOrNull(row?.weeklyGoal ?? null) };
+}
+
 export interface MySettings extends SectionSettings {
+  /** Items per IST week to aim for (M5b), or null for no goal. */
+  weeklyGoal: WeeklyGoal;
   /** The GitHub username to type when deleting the account (null until the next sign-in). */
   githubLogin: string | null;
   /** The owner's account can't be deleted from the app. */
@@ -42,7 +51,7 @@ export interface MySettings extends SectionSettings {
 export const getMySettings = cache(async (): Promise<MySettings> => {
   const me = await requireUser();
   return withSafeErrors("Reading settings", async () => {
-    const settings = await sectionSettingsFor(await getDb(), me.userId, me.isSuperAdmin);
+    const settings = await userSettingsFor(await getDb(), me.userId, me.isSuperAdmin);
     return { ...settings, githubLogin: me.githubLogin, canDeleteAccount: !me.isSuperAdmin };
   });
 });
@@ -105,7 +114,8 @@ export interface MyData {
   version: 1;
   exportedAt: string;
   profile: { name: string; githubLogin: string | null };
-  settings: SectionSettings & { scalerUnlockedAt: string | null };
+  /** `weeklyGoal` (M5b): items per week to aim for, or null for no goal. */
+  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
   notifications: {
@@ -151,7 +161,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     version: 1,
     exportedAt: now.toISOString(),
     profile: { name: profile.name, githubLogin: profile.githubLogin },
-    settings: { ...settings, scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null },
+    settings: { ...settings, scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null, weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null) },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
     notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
@@ -162,7 +172,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
 export const myDataFileName = (now = new Date()) => `fde-journey-data-${istDate(now.getTime())}.json`;
 
 /**
- * What `/api/export` returns to a Claude session: the user's sections and progress (Scaler items
+ * What `/api/export` returns to a Claude session: the user's sections, weekly goal and progress (Scaler items
  * only once Scaler is unlocked for the user; admin-added items only while published), and
  * `addedItems`, every published admin-added item's public fields, so a session can tell what an
  * `x…` id in `progress` is. Nothing else.
@@ -172,6 +182,8 @@ export interface ClaudeExport {
   version: 1;
   exportedAt: string;
   sections: SectionChoices;
+  /** Items per week the user aims for (M5b), or null for no goal. */
+  weeklyGoal: WeeklyGoal;
   progress: ProgressItemExport[];
   /** Published admin-added items, in publish order. Public content only. */
   addedItems: AddedItemExport[];
@@ -180,13 +192,14 @@ export interface ClaudeExport {
 /** The Claude export for the key's user (the caller looked the key up; lib/export-auth.ts). */
 export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<ClaudeExport> {
   // One read of the published items gives both the filter for progress and addedItems.
-  const [settings, published] = await Promise.all([sectionSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db)]);
+  const [settings, published] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db)]);
   const progress = await progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id)));
   return {
     format: "fde-journey-export",
     version: 1,
     exportedAt: now.toISOString(),
     sections: settings.sections,
+    weeklyGoal: settings.weeklyGoal,
     progress,
     addedItems: published.filter((i) => i.status === "published").map(exportedItem),
   };

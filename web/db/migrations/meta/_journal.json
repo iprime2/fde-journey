@@ -43,6 +43,13 @@
       "when": 1796456398520,
       "tag": "0005_m6b_push_subscription",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796558428235,
+      "tag": "0006_m5b_weekly_goal",
+      "breakpoints": true
     }
   ]
 }

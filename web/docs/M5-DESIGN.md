@@ -25,7 +25,7 @@ New page `/insights`, signed-in and active users only, behind the same gate as e
 6. **This month.** Notes saved and learning resources finished since the 1st.
 
 ## Rules
-- **Weeks** start on Monday, in IST (Asia/Kolkata), the same as Admin's "this week" (M4-DESIGN 10). Personal time zones come later (M5b).
+- **Weeks** start on Monday, in IST (Asia/Kolkata), the same as Admin's "this week" (M4-DESIGN 10). Personal time zones come later (M5c; see "M5b: weekly goal" below).
 - **Completions** count items that are done now, by the week of their `done_at`. An item ticked and then unticked doesn't count, so the charts always agree with the done counts on every other page.
 - **Activity** (the heatmap and active days) reads `progress_event`. Every save writes one row, kept since the M4a release on 2026-11-26. Earlier days use `done_at` only, as a best effort, and the page says so in one line.
 - **Hidden or locked sections** never appear: their kinds are left out of the charts and totals. A hidden section's data stays saved.
@@ -45,13 +45,13 @@ New page `/insights`, signed-in and active users only, behind the same gate as e
 Insights is always shown, with no Settings switch. In the sidebar it goes right after Home. On phones it goes in More, so nobody's bottom bar changes. Home gets a small "This week: N done · streak N" link to `/insights`; the designer decides where.
 
 ## Out of scope for M5a
-- **M5b (needs a migration and the owner's yes):** a personal weekly target and time zone in Settings ("Weekly goal" card, DESIGN-SPEC Later).
+- **M5b (needs a migration and the owner's yes):** a personal weekly target in Settings ("Weekly goal" card); built 2026-12-06, see "M5b: weekly goal" below. The personal time zone moved to M5c.
 - **Usage telemetry** (Vercel Web Analytics or Speed Insights): needs a privacy page update and the owner's yes.
 - **Phase burn-up line over time:** add later if the 12-week chart isn't enough.
 - **Admin-wide insights:** Admin Overview stays as it is.
 
 ## Open for the owner (asked later, not blocking M5a)
-1. Turn on M5b: a weekly target and a personal time zone?
+1. ~~Turn on M5b: a weekly target and a personal time zone?~~ The owner approved releasing the weekly goal (M5b) with migration 0006 on 2026-12-06. The personal time zone is still open, as M5c.
 2. Vercel Web Analytics (page views, no cookies) on the privacy page: yes or no?
 
 ## Rules decided during the build (data layer)
@@ -71,3 +71,21 @@ Insights is always shown, with no Settings switch. In the sidebar it goes right 
    - Text that names no date ("After joining…") shows no countdown.
    - A test checks that every certification either parses or starts with "After".
 10. **Projects and career:** separate kinds, because each has its own section switch.
+
+## M5b: weekly goal (scope, lead, 2026-12-06)
+The owner asked to carry on with the next app item; M5b was the lead's recommendation. This milestone ships the **weekly goal**. The **personal time zone** moves to a later M5c: every date in the app (Home, Roadmap's "This phase" and "This week" chips, the midnight refresh, Insights, Admin) is worked out in IST with a fixed offset, so a per-person zone has to change all of them together, and all current users are in India. Doing it only on Insights would make "this week" mean two different things.
+
+**What the person sees**
+- **Settings, card "Weekly goal"** (between Sections and Your data): an optional whole number of items per week, 1 to 50. Off by default. Save sets it; "Turn off" clears it. One line explains what counts.
+- **Insights, "This week" tile:** with a goal, "5 of 8 done", a progress bar and "3 to go" or "Goal met". Without one, as today, plus a link "Set a weekly goal" to Settings.
+- **Insights, "Done per week" chart:** a dashed line at the goal, labelled "Goal 8". The table gets a "Goal met" column. Weeks before today use today's goal (the app doesn't keep a goal history), and the chart says so in its sub line.
+- **Home:** the Insights link reads "This week: 5 of 8 done · streak 3" when a goal is set.
+
+**Rules**
+- **What counts:** exactly what the "This week" tile already counts: items done now whose `done_at` falls in this IST week (Monday start), shown kinds only. Unticking an item removes it.
+- **Streaks don't change:** a streak still counts weeks with at least one completion, not weeks that met the goal. Missing a goal shouldn't feel like losing a streak.
+- **Storage:** migration `0006` adds `weekly_goal smallint` (null = off) to `user_settings`, with a check `weekly_goal BETWEEN 1 AND 50`. A user without a settings row gets one on first save (upsert), like the section switches.
+- **Server validation:** an integer from 1 to 50, or null to turn it off; anything else answers a validation error. Session and active-user checks as for every Settings action.
+- **Exports:** Download my data and the Claude export include `weeklyGoal` (a number or null).
+- **No audit row:** it is the person's own setting, like section switches.
+- **Release:** an additive, nullable column, so old code keeps working against the migrated database. Rehearse on a Neon branch, compare the fingerprint, migrate production, then merge.

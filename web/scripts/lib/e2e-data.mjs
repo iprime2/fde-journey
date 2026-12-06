@@ -37,6 +37,9 @@ const SPARE_USER_BASES = {
   // M5a: a few weeks of made-up history for the Insights tests (E2E_INSIGHTS_HISTORY). Sessions only
   // in the "desktop" and "phone" projects (tests/e2e/auth.ts), which keeps the seed under its limit.
   insights: { status: "active", desktop: ["Ivy Insights", "ivy-insights"], phone: ["Ike Insights", "ike-insights"] },
+  // M5b: the same made-up history as "insights", for the weekly goal tests (tests/e2e/weekly-goal.spec.ts).
+  // Sessions only in the "desktop" and "phone" projects, like "insights".
+  goal: { status: "active", desktop: ["Gia Goal", "gia-goal"], phone: ["Gus Goal", "gus-goal"] },
   // M6b: notifications on this device (tests/e2e/push.spec.ts). "push" starts with no devices;
   // "pushfull" starts with E2E_PUSH_DEVICE_LABELS.length devices, the most allowed (10).
   push: { status: "active", desktop: ["Pia Pushing", "pia-pushing"], phone: ["Pax Pushing", "pax-pushing"] },
@@ -116,7 +119,7 @@ export const E2E_ACTIVE_DONE = ["l1-1", "pp1"];
 export const E2E_ACTIVE_NOTE = "Riley's made-up note, readable only with Riley's export key.";
 
 /**
- * M5a: the Insights users' made-up history (each spare "insights" user gets the same). Completions
+ * M5a: the Insights users' made-up history (each spare "insights" and "goal" user gets the same). Completions
  * sit on the Monday (00:05 IST) of the week `weeksAgo` before this one, so the week they land in
  * never depends on the day the tests run. The user keeps the new-user sections (Projects and Career
  * off, Scaler locked), so `p1-1` is saved but never counted. Weeks 0 to 2 make the current streak 3,

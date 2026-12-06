@@ -25,6 +25,7 @@ import { getInsights } from "@/lib/data";
 import { istDate, istWeekStart } from "@/lib/dates";
 import { activityWindowStartDay } from "@/lib/insights";
 import { readEvents, readInsightRows, setDone, setLink, setNote } from "@/lib/progress-db";
+import { setWeeklyGoal } from "@/lib/settings-db";
 import { checkSqlText } from "./support/query-guard";
 import { emptyDb, recordStatements, seedOtherUser, seedOwner, seedUser, setTestEnv } from "./support/db";
 
@@ -248,6 +249,24 @@ describe("getInsights (the page read)", () => {
     expect(i.activity.days.at(-1)?.count).toBe(3);
     // The settings the numbers used come back with them (the page's hidden-sections line reads these).
     expect(i.settings).toEqual({ sections: DEFAULT_SECTIONS, scalerUnlocked: false });
+  });
+
+  it("compares this week with the signed-in user's own weekly goal (M5b), never another user's", async () => {
+    const now = Date.now();
+    await setDone(OWNER, db, "l1-1", true, new Date(now - 1000));
+    await setDone(OWNER, db, "pp1", true, new Date(now - 1000));
+    await setWeeklyGoal(OTHER, db, 2);
+    // No goal of their own: the other user's goal doesn't leak in.
+    expect((await getInsights()).thisWeek).toMatchObject({ done: 2, goal: null, toGo: null, met: null });
+    await setWeeklyGoal(OWNER, db, 5);
+    const i = await getInsights();
+    expect(i.thisWeek).toMatchObject({ done: 2, goal: 5, toGo: 3, met: false });
+    expect(i.weekly.at(-1)?.metGoal).toBe(false);
+    // Streaks don't use the goal.
+    expect(i.thisWeek.currentStreak).toBe(1);
+    request.headers = new Headers({ cookie: otherCookie });
+    process.env.SIGNUP_MODE = "capped";
+    expect((await getInsights()).thisWeek).toMatchObject({ done: 0, goal: 2, toGo: 2, met: false });
   });
 
   it("an empty user gets a full, all-zero result", async () => {
