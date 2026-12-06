@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { FilterEmpty } from "@/components/filter/Filtered";
 import { FilterProvider } from "@/components/filter/FilterProvider";
@@ -24,7 +25,19 @@ export const metadata: Metadata = { title: "Reading" };
 export default function ReadingPage({ searchParams }: PageProps<"/reading">) {
   return (
     <>
-      <PageHeader title="Reading" description={READING_DESCRIPTION} />
+      <PageHeader
+        title="Reading"
+        description={
+          // M6c (design spec 11.14.3): the way to suggest a paper or book, inside the description.
+          <>
+            {READING_DESCRIPTION} Missing a good one?{" "}
+            <Link href="/suggest" className="text-accent underline underline-offset-2">
+              Suggest a paper or book
+            </Link>
+            .
+          </>
+        }
+      />
       <PageBanners />
       <Suspense fallback={<ListSkeleton />}>
         <ReadingContent searchParams={searchParams} />

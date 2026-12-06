@@ -13,6 +13,7 @@ import { CONTENT_KIND_LABELS, CONTENT_STATUS_LABELS } from "@/lib/content-items"
 import type { ContentStatus } from "@/lib/content-types";
 import { type TaskRef, contentWhere, hostOf, itemsShown } from "@/lib/content-view";
 import type { ChipState } from "@/lib/status";
+import { suggestionCountShown } from "@/lib/suggest-view";
 import { cn } from "../cn";
 import { PlusIcon } from "../icons";
 import { callAction, useNotices } from "../notices";
@@ -83,11 +84,14 @@ export function ContentListView({
   status,
   kind,
   tasks,
+  suggestions = null,
 }: {
   page: AdminContentPage;
   status: ContentStatusFilter;
   kind: ContentKindFilter;
   tasks: TaskRef[];
+  /** Learner suggestions waiting (M6c), shown after "Suggestions" when above 0. */
+  suggestions?: number | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -165,10 +169,22 @@ export function ContentListView({
 
   return (
     <>
-      <Link href="/admin/content/new" className={cn(buttonStyles.primary, "w-fit")}>
-        <PlusIcon size={20} />
-        Add content
-      </Link>
+      {/* M6c (design spec 11.14.4): "Suggestions" beside "Add content", with the waiting count above 0. */}
+      <div className="flex flex-wrap gap-2">
+        <Link href="/admin/content/new" className={cn(buttonStyles.primary, "w-fit")}>
+          <PlusIcon size={20} />
+          Add content
+        </Link>
+        <Link href="/admin/content/suggestions" className={cn(buttonStyles.secondary, "w-fit")}>
+          Suggestions
+          {suggestionCountShown(suggestions) && (
+            <span className="type-num text-muted">
+              <span aria-hidden="true">{suggestions}</span>
+              <span className="sr-only">, {suggestions.toLocaleString("en-GB")} waiting</span>
+            </span>
+          )}
+        </Link>
+      </div>
       {!(nothingAtAll && !filtered) && (
         <AdminToolbar
           path={PATH}

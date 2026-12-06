@@ -127,15 +127,32 @@ export function Spinner() {
   );
 }
 
-/** A link that opens in a new tab, with "↗" and a hidden "(opens in a new tab)". */
-/** Opens https links in a new tab. Anything else (javascript:, http:, relative) renders as plain text. */
-export function ExternalLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
-  if (!isHttpsUrl(href)) return <span className={cn("[overflow-wrap:anywhere]", className)}>{children}</span>;
+/**
+ * A link that opens in a new tab, with "↗" and a hidden "(opens in a new tab)". Only https links;
+ * anything else (javascript:, http:, relative) renders as plain text. `nofollow` adds rel="nofollow"
+ * for links a learner typed (suggestions, design spec 11.14.4); `dir` keeps a URL shown as text
+ * left to right.
+ */
+export function ExternalLink({
+  href,
+  children,
+  className,
+  nofollow = false,
+  dir,
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+  nofollow?: boolean;
+  dir?: "ltr";
+}) {
+  if (!isHttpsUrl(href)) return <span dir={dir} className={cn("[overflow-wrap:anywhere]", className)}>{children}</span>;
   return (
     <a
       href={href}
       target="_blank"
-      rel="noopener noreferrer"
+      rel={nofollow ? "noopener noreferrer nofollow" : "noopener noreferrer"}
+      dir={dir}
       className={cn("text-accent underline underline-offset-2 [overflow-wrap:anywhere]", className)}
     >
       {children}
