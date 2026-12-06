@@ -6,7 +6,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { e2eInsightsExpected } from "../../scripts/lib/e2e-data.mjs";
 import { expect, test } from "./fixtures";
-import { expectNoSidewaysScroll, failSaves, gotoReady, isPhone, pageHeading } from "./helpers";
+import { SIGNED_OUT_TEXT, expectNoSidewaysScroll, failSaves, gotoReady, isPhone, pageHeading, replaceSessionCookie } from "./helpers";
 import { seedClock } from "./insights-seed";
 
 const goalCard = (page: Page) => page.getByRole("region", { name: "Weekly goal" });
@@ -43,14 +43,22 @@ async function tableRows(table: Locator): Promise<string[][]> {
   return out;
 }
 
-/** Follow the navigation's Insights link (the sidebar, or the More sheet on phones): a client navigation. */
-async function navigateToInsights(page: Page) {
+/**
+ * Follow a navigation link (the sidebar; on phones the bottom bar, or the More sheet for Insights
+ * and Settings): a client navigation, so pages visited before can be shown again as kept.
+ */
+async function navigateTo(page: Page, name: "Home" | "Insights" | "Settings") {
   const nav = page.getByRole("navigation", { name: "Sections" });
-  if (isPhone(test.info())) await nav.getByRole("button", { name: "More" }).click();
-  await nav.getByRole("link", { name: "Insights", exact: true }).filter({ visible: true }).click();
-  await expect(page).toHaveURL("/insights");
-  await expect(pageHeading(page)).toHaveText("Insights");
+  if (isPhone(test.info()) && name !== "Home") await nav.getByRole("button", { name: "More" }).click();
+  await nav.getByRole("link", { name, exact: true }).filter({ visible: true }).click();
+  await expect(page).toHaveURL({ Home: "/", Insights: "/insights", Settings: "/settings" }[name]);
+  await expect(pageHeading(page)).toHaveText({ Home: "FDE Journey", Insights: "Insights", Settings: "Settings" }[name]);
 }
+
+const navigateToInsights = (page: Page) => navigateTo(page, "Insights");
+
+/** Home's Insights link, by its whole accessible name. */
+const homeLine = (page: Page, text: string) => page.getByRole("link", { name: `${text} Insights`, exact: true });
 
 /** Arrived from the tile's link: the address, and the card in view with its heading focused. */
 async function expectArrivedAtGoalCard(page: Page) {
@@ -115,6 +123,16 @@ test.describe("the weekly goal", () => {
     await setGoalLink(page).click();
     await expectArrivedAtGoalCard(page);
 
+    // Back to that entry, after leaving it: the card doesn't take focus again (once per entry). (Where
+    // focus lands on Back to any #address is the app's RouteFocus, not this card: not checked here.)
+    await navigateToInsights(page);
+    await page.goBack();
+    await expect(page).toHaveURL("/settings#weekly-goal");
+    await expect(pageHeading(page)).toHaveText("Settings");
+    // The arrival waits a few frames before it acts: give it time to (wrongly) act.
+    await page.waitForTimeout(500);
+    await expect(goalHeading(page)).not.toBeFocused();
+
     // Settings from the navigation, without the anchor: the h1 has focus, as on any page.
     await navigateToInsights(page);
     const nav = page.getByRole("navigation", { name: "Sections" });
@@ -160,7 +178,12 @@ test.describe("the weekly goal", () => {
 
   test("saving a goal: the card confirms it, and the tile, chart, table and Home show it", async ({ page }) => {
     const E = e2eInsightsExpected(seedClock().shift);
-    await gotoReady(page, "/settings");
+    // Visit Home and Insights first, so both are kept (hidden) when the goal is saved.
+    await gotoReady(page, "/");
+    await expect(homeLine(page, `This week: ${E.thisWeek} done · ${streakText(E.currentStreak)}`)).toBeVisible();
+    await navigateToInsights(page);
+    await expect(setGoalLink(page)).toBeVisible();
+    await navigateTo(page, "Settings");
     // Leading zeros are fine: "08" saves as 8.
     await saveGoal(page, "08");
     await expect(goalCard(page).getByRole("status")).toHaveText("Saved. Your goal is 8 items a week.");
@@ -173,6 +196,18 @@ test.describe("the weekly goal", () => {
     // Tab order: field, Save goal, Turn off goal.
     await page.keyboard.press("Tab");
     await expect(offButton(page)).toBeFocused();
+
+    // The kept pages show the new goal, by client navigation (no reload).
+    const toGoNow = 8 - E.thisWeek;
+    await navigateToInsights(page);
+    await expect(tileValue(page)).toHaveText(`${E.thisWeek} of 8`);
+    await expect(weekTile(page)).toContainText(`${toGoNow} to go`);
+    await expect(setGoalLink(page)).toHaveCount(0);
+    await navigateTo(page, "Home");
+    await expect(homeLine(page, `This week: ${E.thisWeek} of 8 done · ${streakText(E.currentStreak)}`)).toBeVisible();
+    await navigateTo(page, "Settings");
+    await expect(field(page)).toHaveValue("8");
+
     // Kept after a reload.
     await page.reload();
     await expect(field(page)).toHaveValue("8");
@@ -251,6 +286,58 @@ test.describe("the weekly goal", () => {
     }
   });
 
+  test.describe("offline", () => {
+    // Prefetches made while offline fail in the browser's console.
+    test.use({ allowedConsoleErrors: [/Failed to load resource: net::ERR_INTERNET_DISCONNECTED/] });
+
+    test("offline, both buttons are disabled and the field still takes typing", async ({ page, context }) => {
+      await gotoReady(page, "/settings");
+      await expect(offButton(page)).toBeEnabled();
+      await context.setOffline(true);
+      await expect(saveButton(page)).toBeDisabled();
+      await expect(offButton(page)).toBeDisabled();
+      await expect(field(page)).toBeEnabled();
+      await field(page).fill("12");
+      await field(page).press("Enter");
+      await expect(goalCard(page).getByRole("status")).toBeEmpty();
+      await expect(goalCard(page).getByRole("alert")).toHaveCount(0);
+      await context.setOffline(false);
+      await expect(saveButton(page)).toBeEnabled();
+      await expect(offButton(page)).toBeEnabled();
+    });
+  });
+
+  test("signed out during the visit, Turn off changes nothing, and focus goes to the heading", async ({ page, baseURL }) => {
+    await gotoReady(page, "/settings");
+    await expect(goalCard(page).getByText("On", { exact: true })).toBeVisible();
+    // The sign-in ends, only for this browser.
+    await replaceSessionCookie(page, baseURL);
+    await offButton(page).click();
+    await expect(page.getByRole("alert").filter({ hasText: SIGNED_OUT_TEXT })).toBeVisible();
+    // Nothing changed, and the card has no error of its own: the banner says it.
+    await expect(goalCard(page).getByText("On", { exact: true })).toBeVisible();
+    await expect(goalCard(page).getByRole("alert")).toHaveCount(0);
+    await expect(goalCard(page).getByRole("status")).toBeEmpty();
+    // Both buttons are disabled now; focus never drops to the page.
+    await expect(offButton(page)).toBeDisabled();
+    await expect(saveButton(page)).toBeDisabled();
+    await expect(goalHeading(page)).toBeFocused();
+  });
+
+  test("signed out during the visit, Save goal keeps the typed value", async ({ page, baseURL }) => {
+    await gotoReady(page, "/settings");
+    const saved = await field(page).inputValue();
+    await replaceSessionCookie(page, baseURL);
+    await saveGoal(page, "9");
+    await expect(page.getByRole("alert").filter({ hasText: SIGNED_OUT_TEXT })).toBeVisible();
+    await expect(field(page)).toHaveValue("9");
+    await expect(field(page)).toBeFocused();
+    await expect(saveButton(page)).toBeDisabled();
+    await expect(goalCard(page).getByRole("alert")).toHaveCount(0);
+    await expect(goalCard(page).getByText("On", { exact: true })).toBeVisible();
+    expect(saved).not.toBe("9");
+  });
+
   test.describe("when saving fails", () => {
     test.use({ allowedConsoleErrors: [/Failed to load resource: net::ERR_FAILED/] });
 
@@ -282,7 +369,12 @@ test.describe("the weekly goal", () => {
 
   test("turning the goal off: the card says so, and Insights and Home go back to no goal", async ({ page }) => {
     const E = e2eInsightsExpected(seedClock().shift);
-    await gotoReady(page, "/settings");
+    // Home and Insights kept (hidden) with the goal on, then Settings by client navigation.
+    await gotoReady(page, "/");
+    await expect(page.getByRole("link", { name: new RegExp(`^This week: ${E.thisWeek} of \\d+ done`) })).toBeVisible();
+    await navigateToInsights(page);
+    await expect(tileValue(page)).toContainText(" of ");
+    await navigateTo(page, "Settings");
     await offButton(page).click();
     await expect(goalCard(page).getByRole("status")).toHaveText("Weekly goal turned off.");
     await expect(field(page)).toHaveValue("");
@@ -290,6 +382,13 @@ test.describe("the weekly goal", () => {
     await expect(offButton(page)).toHaveCount(0);
     // The pressed button is gone: focus goes to the card's heading, never the page.
     await expect(goalHeading(page)).toBeFocused();
+
+    // The kept pages go back to no goal, by client navigation.
+    await navigateToInsights(page);
+    await expect(setGoalLink(page)).toBeVisible();
+    await expect(tileValue(page)).toHaveText(String(E.thisWeek));
+    await navigateTo(page, "Home");
+    await expect(homeLine(page, `This week: ${E.thisWeek} done · ${streakText(E.currentStreak)}`)).toBeVisible();
 
     await gotoReady(page, "/insights");
     await expect(setGoalLink(page)).toBeVisible();

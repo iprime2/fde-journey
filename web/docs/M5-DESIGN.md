@@ -51,7 +51,7 @@ Insights is always shown, with no Settings switch. In the sidebar it goes right 
 - **Admin-wide insights:** Admin Overview stays as it is.
 
 ## Open for the owner (asked later, not blocking M5a)
-1. Turn on M5b: a weekly target and a personal time zone?
+1. ~~Turn on M5b: a weekly target and a personal time zone?~~ The owner approved releasing the weekly goal (M5b) with migration 0006 on 2026-12-06. The personal time zone is still open, as M5c.
 2. Vercel Web Analytics (page views, no cookies) on the privacy page: yes or no?
 
 ## Rules decided during the build (data layer)

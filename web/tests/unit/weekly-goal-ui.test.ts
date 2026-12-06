@@ -19,6 +19,7 @@ import {
   homeWeekLine,
   homeWeekText,
   scaleMax,
+  weekLabels,
   weeklyCaption,
   weeklyChartName,
   weeklySub,
@@ -185,6 +186,55 @@ describe("the goal line on Done per week (spec 10.10.4)", () => {
     expect(goalMetCell({ metGoal: false, current: false })).toBe("No");
     expect(goalMetCell({ metGoal: false, current: true })).toBe("Not yet");
     expect(goalMetCell({ metGoal: null, current: true })).toBeNull();
+  });
+});
+
+describe("week labels below 375 px with a goal (spec 10.10.4, v0.11.1)", () => {
+  /** 12 Mondays starting on `first`. */
+  const mondays = (first: string) => Array.from({ length: 12 }, (_, i) => addDays(first, 7 * i));
+  /** The days shown at that width, with their month when they carry one: "21 Sep", "19". */
+  const narrow = (first: string) =>
+    weekLabels(mondays(first))
+      .filter((l) => l.narrowDay)
+      .map((l) => (l.narrowMonth ? `${l.day} ${l.narrowMonth}` : l.day));
+
+  it("shows every other week back from this week, plus each month's first Monday (the spec's example)", () => {
+    const labels = weekLabels(mondays("2026-09-14"));
+    expect(labels.map((l) => l.day)).toEqual(["14", "21", "28", "5", "12", "19", "26", "2", "9", "16", "23", "30"]);
+    expect(narrow("2026-09-14")).toEqual(["21 Sep", "5 Oct", "19", "2 Nov", "16", "30"]);
+    expect(labels.filter((l) => !l.narrowDay).map((l) => l.day)).toEqual(["14", "28", "12", "26", "9", "23"]);
+    // The first column's hidden day hands its month to the second; wider, nothing changes.
+    expect(labels.map((l) => l.month)).toEqual(["Sep", null, null, "Oct", null, null, null, "Nov", null, null, null, null]);
+    expect(labels.map((l) => l.narrowMonth)).toEqual([null, "Sep", null, "Oct", null, null, null, "Nov", null, null, null, null]);
+    // This week's column always shows.
+    expect(labels.at(-1)?.narrowDay).toBe(true);
+  });
+
+  it("shows a month's first Monday even on a column skipped by turn", () => {
+    // 21 Sep to 7 Dec: index 2 is 5 Oct, so "28 5 12" with "Oct" under 5.
+    const labels = weekLabels(mondays("2026-09-21"));
+    expect(labels.slice(1, 4).map((l) => [l.day, l.narrowDay])).toEqual([
+      ["28", true],
+      ["5", true],
+      ["12", true],
+    ]);
+    expect(labels[2].narrowMonth).toBe("Oct");
+    expect(narrow("2026-09-21")).toEqual(["28 Sep", "5 Oct", "12", "26", "2 Nov", "9", "23", "7 Dec"]);
+  });
+
+  it("keeps a first column that is itself a month start, with its month", () => {
+    // 7 Sep to 23 Nov: 7 is skipped by turn, but it's September's first Monday.
+    const labels = weekLabels(mondays("2026-09-07"));
+    expect(labels[0]).toEqual({ day: "7", month: "Sep", narrowDay: true, narrowMonth: "Sep" });
+    expect(labels[1]).toMatchObject({ day: "14", narrowMonth: null });
+  });
+
+  it("moves nothing when the second column starts a month", () => {
+    // 28 Sep to 14 Dec: the first column has no month (the existing rule), and is skipped by turn.
+    const labels = weekLabels(mondays("2026-09-28"));
+    expect(labels[0]).toEqual({ day: "28", month: null, narrowDay: false, narrowMonth: null });
+    expect(labels[1]).toEqual({ day: "5", month: "Oct", narrowDay: true, narrowMonth: "Oct" });
+    expect(labels.every((l) => l.narrowMonth === l.month)).toBe(true);
   });
 });
 

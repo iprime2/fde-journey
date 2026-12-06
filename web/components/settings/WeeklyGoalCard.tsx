@@ -13,7 +13,7 @@
 // Arriving from Insights (`/settings#weekly-goal`) scrolls the card into view and focuses its h2,
 // also on a return visit, when Cache Components shows the kept page again (its effects run again),
 // and when the cards stream in after the navigation (the hash target didn't exist yet when the
-// browser and Next looked for it).
+// browser and Next looked for it). Once per history entry: Back to it doesn't do it again.
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { setWeeklyGoal } from "@/app/actions/settings";
@@ -38,6 +38,16 @@ interface FieldError {
 
 /** Frames to wait for the page's address and the card to be on screen after a navigation (about a second). */
 const ARRIVAL_FRAMES = 60;
+
+/**
+ * Which history entry this is: the Navigation API's entry key, new for every navigation (so following
+ * the link again acts again) and the same on Back and Forward (so returning doesn't). Where the
+ * browser has no Navigation API, the address, as ScrollToHash uses.
+ */
+function historyEntryKey(): string {
+  const nav = (window as { navigation?: { currentEntry?: { key?: string } | null } }).navigation;
+  return nav?.currentEntry?.key ?? window.location.href;
+}
 
 const goalText = (goal: WeeklyGoal) => (goal === null ? "" : String(goal));
 
@@ -79,11 +89,17 @@ export function WeeklyGoalCard({ initial }: { initial: WeeklyGoal }) {
     if (!target || busy !== null) return;
     pendingFocus.current = null;
     const el = { field: field.current, save: saveButton.current, off: offButton.current, heading: heading.current }[target];
-    (el ?? heading.current)?.focus();
+    // A disabled control can't take focus (offline, or signed out mid-action), and focus must never
+    // drop to the page: the heading instead.
+    const usable = el && !(el instanceof HTMLButtonElement || el instanceof HTMLInputElement ? el.disabled : false);
+    (usable ? el : heading.current)?.focus();
   });
 
   // ---- Arriving at /settings#weekly-goal (see the top of this file).
   const pathname = usePathname();
+  // The history entry already handled: act once per entry, as ScrollToHash acts once per address, so
+  // Back to a Settings page the person had scrolled away from doesn't pull focus to the card again.
+  const handled = useRef<string | null>(null);
   useEffect(() => {
     let frames = 0;
     let handle = 0;
@@ -97,6 +113,9 @@ export function WeeklyGoalCard({ initial }: { initial: WeeklyGoal }) {
         return;
       }
       if (window.location.hash !== `#${WEEKLY_GOAL_ANCHOR}`) return;
+      const entry = historyEntryKey();
+      if (handled.current === entry) return;
+      handled.current = entry;
       card.scrollIntoView({ block: "start" });
       // The heading, not the field: arriving with the phone keyboard open would hide the explanation.
       heading.current?.focus({ preventScroll: true });

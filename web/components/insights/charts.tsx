@@ -97,7 +97,12 @@ function Plot({ bars, height, goal, className }: { bars: readonly Bar[]; height:
               className={cn("type-num absolute inset-x-0 text-center", bar.total === 0 ? "text-muted" : "text-ink", bar.current && "font-semibold")}
               style={{ bottom: bar.height + 4 }}
             >
-              {goal ? <span className={cn("rounded-sm px-0.5", bar.current ? "bg-sunk" : "bg-surface")}>{bar.total}</span> : bar.total}
+              {goal ? (
+                // Below 375 px the padding would make the mask wider than its column (spec 10.10.4).
+                <span className={cn("rounded-sm px-0.5 max-[375px]:px-0", bar.current ? "bg-sunk" : "bg-surface")}>{bar.total}</span>
+              ) : (
+                bar.total
+              )}
             </span>
           </div>
         ))}
@@ -149,8 +154,17 @@ export function WeeklyChart({
             const current = wideBars[i]?.current;
             return (
               <div key={wideBars[i]?.weekStart ?? i} className={cn("grid", current && "font-semibold text-ink")}>
-                <span>{l.day}</span>
-                <span>{l.month ?? " "}</span>
+                {/* Below 375 px with a goal the columns are too narrow for every two-digit day
+                    (spec 10.10.4): hidden days keep their place, so the month row stays lined up. */}
+                <span className={cn(goal && !l.narrowDay && "max-[375px]:invisible")}>{l.day}</span>
+                {goal && l.narrowMonth !== l.month ? (
+                  <span>
+                    <span className="max-[375px]:hidden">{l.month ?? " "}</span>
+                    <span className="hidden max-[375px]:inline">{l.narrowMonth ?? " "}</span>
+                  </span>
+                ) : (
+                  <span>{l.month ?? " "}</span>
+                )}
               </div>
             );
           })}

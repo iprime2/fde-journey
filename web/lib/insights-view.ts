@@ -195,19 +195,38 @@ export interface WeekLabel {
   day: string;
   /** "Nov" on the first column and where a new month starts; null otherwise. */
   month: string | null;
+  /**
+   * Below 375 px with a weekly goal (spec 10.10.4, "Week labels below 375 px"), the day shows only
+   * on every other column counting back from this week, and on a month's first Monday.
+   */
+  narrowDay: boolean;
+  /** The month at that width: as `month`, except that a first column with a hidden day hands its month to the second. */
+  narrowMonth: string | null;
 }
 
 /**
  * Labels under the bars: the Monday's day of month, and the month on the first column and on each
  * column whose Monday is in a new month. The first column's month is dropped when the second column
- * has one, so the two don't touch at 320 px.
+ * has one, so the two don't touch at 320 px. `narrowDay` and `narrowMonth` are the labels below
+ * 375 px when the goal's gutter narrows the columns.
  */
 export function weekLabels(weekStarts: readonly string[]): WeekLabel[] {
-  const labels = weekStarts.map((w, i) => ({
+  const last = weekStarts.length - 1;
+  const labels: WeekLabel[] = weekStarts.map((w, i) => ({
     day: dayOfMonth(w),
     month: i === 0 || monthShort(w) !== monthShort(weekStarts[i - 1]) ? monthShort(w) : null,
+    narrowDay: false,
+    narrowMonth: null,
   }));
   if (labels.length > 1 && labels[1].month !== null) labels[0].month = null;
+  labels.forEach((l, i) => {
+    l.narrowDay = (last - i) % 2 === 0 || (l.month !== null && Number(l.day) <= 7);
+    l.narrowMonth = l.month;
+  });
+  if (labels.length > 1 && labels[0].month !== null && !labels[0].narrowDay) {
+    labels[1].narrowMonth = labels[0].month;
+    labels[0].narrowMonth = null;
+  }
   return labels;
 }
 
