@@ -92,7 +92,7 @@ Later tables arrive with their features (for example `applications`, `log_entrie
 | D1 | Design refresh (runs alongside M3): logo, modern sign-in page, account menu with the GitHub avatar, then a whole-app visual pass. Phase 1 (logo, sign-in page, account menu, responsive fixes) built and reviewed 2026-11-26; phase 2 is the whole-app visual pass | Screens reviewed at 320, 390, 768, 1024, 1440 and 1920 px wide, phone landscape included, light and dark, with no sideways scroll |
 | M4 | Multi-user (section 12) | Two test users can never see or change each other's data (tests prove it); the owner's data is kept; sign-up is invite-only |
 | M5 | Insights dashboard (section 13; scope in `docs/M5-DESIGN.md`) | M5a: weekly charts, streaks, active days, phase and cert progress per user, no migration. M5b: weekly goal (approved and built 2026-12-06, migration 0006). M5c: personal time zone (chosen 2026-12-06, migration 0007; scope in `docs/M5-DESIGN.md`) |
-| M6 | Admin-added resources and notifications (section 14; scope in `docs/M6-DESIGN.md`: M6a in-app, M6b push) | An admin adds a reading resource or a learning resource from the app; it appears for every user without a deploy; users get an in-app notice, and a browser push if they opted in |
+| M6 | Admin-added resources and notifications (section 14; scope in `docs/M6-DESIGN.md`: M6a in-app, M6b push) | An admin adds a reading resource or a learning resource from the app; it appears for every user without a deploy; users get an in-app notice, and a browser push if they opted in. M6c: learners suggest items into an Admin queue (chosen 2026-12-06, migration 0008) |
 | M7 | Community: share milestones and talk (section 15). Later, after M6 | Opt-in profiles, milestone posts, a forum with replies, reporting and moderation; nothing is shared unless the person chooses to |
 | M8+ | New sections, one at a time (job applications first) | Each has its own short design note first |
 
@@ -224,7 +224,7 @@ The owner decided:
    - Admins can't send free-text broadcasts in M6.
    - A user can turn each kind off.
 
-**Open for the owner:** whether non-admin users may *suggest* a resource for an admin to approve (a small queue in Admin). Suggested as M6b.
+**Learner suggestions:** the owner chose them as the next item on 2026-12-06 (M6c, migration 0008; scope in `docs/M6-DESIGN.md`).
 
 ## 15. M7: community (plan, later; added 2026-12-04)
 **Goal.** Learners can share milestones ("Finished Phase 2", "Passed AIF-C01") and talk in a small forum.
