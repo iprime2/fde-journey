@@ -177,7 +177,10 @@ test.describe("learner suggestions (/suggest)", () => {
       await fillSuggestion(page, { kind: "Paper", title: `Example Paper ${i} ${tag}`, url: `https://example.com/m6c/${tag}/paper-${i}`, why: "A made-up paper." });
       await sendOk(page);
     }
-    await expect(formCard(page).getByText(LIMIT_TEXT)).toBeVisible();
+    const limitLine = formCard(page).locator("p:not([role=alert])", { hasText: LIMIT_TEXT });
+    await expect(limitLine).toBeVisible();
+    // The first thing in the form, and part of Send's description; Send stays enabled.
+    await expect(sendButton(page)).toHaveAccessibleDescription(LIMIT_TEXT);
     await expect(sendButton(page)).toBeEnabled();
     await fillSuggestion(page, { kind: "Paper", title: `Example Paper 6 ${tag}`, url: `https://example.com/m6c/${tag}/paper-6`, why: "One too many." });
     await sendButton(page).click();
@@ -190,6 +193,7 @@ test.describe("learner suggestions (/suggest)", () => {
     const paper5 = `Example Paper 5 ${tag}`;
     await row(page, paper5).getByRole("button", { name: `Withdraw “${paper5}”` }).click();
     await expect(listCard(page).getByRole("status")).toHaveText(`Withdrew “${paper5}”.`);
+    // The limit line and the refused send's error both go.
     await expect(formCard(page).getByText(LIMIT_TEXT)).toHaveCount(0);
 
     // ---- An admin declines one and uses another as a draft; withdrawn ones aren't shown to admins.

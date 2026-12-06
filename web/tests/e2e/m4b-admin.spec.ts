@@ -25,7 +25,8 @@ test.describe("admin tabs per permission", () => {
     await expect(page).toHaveTitle("Overview · Admin · FDE Journey");
     await expect(pageHeading(page)).toHaveText("Overview");
     await expect(page.getByText(PRIVACY_LINE)).toBeVisible();
-    await expect(tabs(page)).toHaveText([...ALL_TABS.slice(0, 2), /^Waitlist\d+/, ...ALL_TABS.slice(3)]);
+    // Waitlist carries its count; Content the learner suggestions waiting (M6c), only above 0.
+    await expect(tabs(page)).toHaveText([...ALL_TABS.slice(0, 2), /^Waitlist\d+/, ALL_TABS[3], /^Content(\d+, \d+ suggestions? waiting)?$/, ...ALL_TABS.slice(5)]);
     await expect(tabs(page).first()).toHaveAttribute("aria-current", "page");
     await expect(adminNavLinks(page).first()).toHaveAttribute("href", "/admin");
     await expect(page.getByText(/places taken · \d+ free/)).toBeVisible();

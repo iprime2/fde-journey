@@ -57,7 +57,14 @@ export function SuggestForm({
   const [errors, setErrors] = useState<SuggestProblems>({});
   // The form error line: after a failed Send, the problem count, or the server's limit or failure.
   // `n` changes on every Send, so the same words are announced again.
-  const [formError, setFormError] = useState<{ text: string; n: number } | null>(null);
+  // "fields": "Fix the 2 problems above, then send again.", counted live (it goes once they're fixed).
+  const [formError, setFormError] = useState<{ text: string; n: number; limit?: boolean } | { fields: true; n: number } | null>(null);
+  // A refused sixth suggestion's error goes once one is withdrawn: it would contradict the list.
+  const [wasAtLimit, setWasAtLimit] = useState(atLimit);
+  if (atLimit !== wasAtLimit) {
+    setWasAtLimit(atLimit);
+    if (!atLimit && formError && "limit" in formError && formError.limit) setFormError(null);
+  }
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -107,8 +114,7 @@ export function SuggestForm({
 
   function showFieldProblems(problems: SuggestProblems, n: number) {
     setErrors(problems);
-    const count = Object.keys(problems).length;
-    setFormError({ text: sendProblemsLine(count), n });
+    setFormError({ fields: true, n });
     focusNext.current = firstSuggestProblem(problems);
   }
 
@@ -141,7 +147,7 @@ export function SuggestForm({
     if (error.code === "duplicate") return showFieldProblems({ url: error.message }, n);
     if (error.code === "invalid" && isSuggestField(error.field)) return showFieldProblems({ [error.field]: error.message }, n);
     // The limit's words come from the server (the spec's); anything else is the card's own failure line.
-    setFormError({ text: error.code === "limit" ? error.message : SUGGEST_COPY.sendFailed, n });
+    setFormError(error.code === "limit" ? { text: error.message, n, limit: true } : { text: SUGGEST_COPY.sendFailed, n });
     focusNext.current = "send";
   }
 
@@ -153,6 +159,7 @@ export function SuggestForm({
       </p>
     ) : null;
   const kind = values.kind;
+  const problemCount = Object.keys(errors).length;
   const whyLength = oneLine(values.why).length;
 
   return (
@@ -283,9 +290,9 @@ export function SuggestForm({
           {errorLine("why")}
         </div>
 
-        {formError && (
+        {formError && ("text" in formError || problemCount > 0) && (
           <p key={formError.n} role="alert" className="type-small max-w-[34em] text-danger">
-            {formError.text}
+            {"text" in formError ? formError.text : sendProblemsLine(problemCount)}
           </p>
         )}
 
