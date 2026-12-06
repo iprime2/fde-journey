@@ -8,21 +8,30 @@ import { ActivityCard, AtAGlance, CertsCard, MonthCard, PhaseCard, WeeklyCard } 
 import { PageBanners } from "@/components/PageBanners";
 import { type Fact, Facts, PageHeader } from "@/components/PageHeader";
 import { InsightsSkeleton } from "@/components/Skeleton";
-import { istWeekStart } from "@/lib/dates";
+import { mySettings } from "@/components/nav/navData";
+import { dateIn, weekStartOf } from "@/lib/dates";
 import { getInsights } from "@/lib/data";
 import { weekRangeText } from "@/lib/insights-view";
+import { zoneName } from "@/lib/time-zone";
 import { getNowMs } from "@/lib/today";
 
 export const metadata: Metadata = { title: "Insights" };
 
-const DESCRIPTION = "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST).";
 
 export default function InsightsPage() {
   return (
     <>
       <PageHeader
         title="Insights"
-        description={DESCRIPTION}
+        description={
+          // The zone's name streams in with the person's settings (design spec 10.11.3).
+          <>
+            How your learning is going, week by week. Weeks run Monday to Sunday in your time zone
+            <Suspense fallback=".">
+              <ZoneSentenceEnd />
+            </Suspense>
+          </>
+        }
         factsSlot={
           // The week depends on today, so it streams in ("–" until then), like Home's facts.
           <Suspense fallback={<Facts facts={weekFact(null)} />}>
@@ -40,9 +49,14 @@ export default function InsightsPage() {
 
 const weekFact = (weekStart: string | null): Fact[] => [{ label: "This week", value: weekStart ? weekRangeText(weekStart) : "–" }];
 
+async function ZoneSentenceEnd() {
+  return <>, {zoneName((await mySettings()).timeZone)}.</>;
+}
+
 async function WeekFact() {
-  // The request's one clock reading, the same one getInsights uses.
-  return <Facts facts={weekFact(istWeekStart(await getNowMs()))} />;
+  // The request's one clock reading, the same one getInsights uses, in the person's time zone.
+  const [nowMs, settings] = await Promise.all([getNowMs(), mySettings()]);
+  return <Facts facts={weekFact(weekStartOf(dateIn(nowMs, settings.timeZone)))} />;
 }
 
 async function InsightsContent() {

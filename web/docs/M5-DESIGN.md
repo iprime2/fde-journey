@@ -51,7 +51,7 @@ Insights is always shown, with no Settings switch. In the sidebar it goes right 
 - **Admin-wide insights:** Admin Overview stays as it is.
 
 ## Open for the owner (asked later, not blocking M5a)
-1. ~~Turn on M5b: a weekly target and a personal time zone?~~ The owner approved releasing the weekly goal (M5b) with migration 0006 on 2026-12-06. The personal time zone is still open, as M5c.
+1. ~~Turn on M5b: a weekly target and a personal time zone?~~ The owner approved releasing the weekly goal (M5b) with migration 0006 on 2026-12-06, and chose the personal time zone (M5c) as the next item on 2026-12-06 (see "M5c: personal time zone" below).
 2. Vercel Web Analytics (page views, no cookies) on the privacy page: yes or no?
 
 ## Rules decided during the build (data layer)
@@ -89,3 +89,34 @@ The owner asked to carry on with the next app item; M5b was the lead's recommend
 - **Exports:** Download my data and the Claude export include `weeklyGoal` (a number or null).
 - **No audit row:** it is the person's own setting, like section switches.
 - **Release:** an additive, nullable column, so old code keeps working against the migrated database. Rehearse on a Neon branch, compare the fingerprint, migrate production, then merge.
+
+## M5c: personal time zone (scope, lead, 2026-12-06)
+The owner chose M5c as the next item on 2026-12-06. Today every date in the app is worked out in IST with a fixed +05:30 offset. M5c lets each person pick their time zone, and every date that is about **their own** journey follows it, all together, so "today" and "this week" mean one thing on every page.
+
+**What the person sees**
+- **Settings, card "Time zone"** (after Weekly goal, before Notifications on this device; anchor `#time-zone`): a list of time zones, India (Asia/Kolkata) by default. "Save time zone" saves the choice. When this device's time zone differs from the saved one, a button offers it ("Use this device's time zone: Europe/London"). Nothing changes until the person saves: the app never switches zones on its own, because a phone abroad on holiday shouldn't move someone's weeks.
+- **Everywhere their days count**, in their zone: Home (current phase, "This week" line, readiness countdown), the sidebar's "days left", Roadmap's "This phase" and "This week" chips, the "New" chip on Roadmap and Reading, Notifications' "Today" and "Yesterday", Insights (weeks, days, the month, pace, the weekly goal), the midnight refresh, and the date in the Download my data file name.
+- **Insights** says which zone its weeks use: "Weeks run Monday to Sunday in your time zone (India, Asia/Kolkata)."
+
+**What stays in IST**
+- **Scaler class times:** the classes are held in India, so "Next class" still works in IST and keeps the "IST" in its label.
+- **Admin pages:** one shared view for every admin (sign-ups this week, user lists, content dates). They keep IST and already say so.
+- **Content dates an admin picks** (the week of a reading item): content, not a person's day.
+
+**Rules**
+- **Weeks** still start on Monday, at 00:00 in the person's zone.
+- **Real time-zone rules**, not fixed offsets: zones with daylight saving change offset during the year. A day starts at the first instant of that date in the zone (on the rare day a zone skips midnight, that is 01:00).
+- **No zone history:** like the weekly goal, the whole history is counted in today's zone. After a change, past saves can move to the neighbouring day or week. Settings says so in one line.
+- **Estimates before the event history began** (rule 5 above, days up to 2026-11-26) keep that date, read in the person's zone.
+- **Names:** stored as an IANA name (the "Area/City" form, for example "Europe/London"). Old aliases are saved under today's name ("Asia/Calcutta" becomes "Asia/Kolkata"), so one zone has one name, whichever list the server or the browser uses. "UTC" is offered too.
+
+**Storage and checks**
+- **Migration `0007`** adds `time_zone text` (null = Asia/Kolkata) to `user_settings`, with a length check (1 to 64 characters). A user without a settings row gets one on first save (upsert), as for the weekly goal.
+- **Server validation:** a name that the server's own time-zone data accepts and that is on the offered list, after aliases are mapped. Anything else answers a validation error. Session and active-user checks as for every Settings action. Choosing Asia/Kolkata stores it like any other choice.
+- **Database:** the one query that groups saves per day (`readInsightRows`) uses the person's zone in SQL (`at time zone`). Postgres knows every zone the app offers (checked against PGlite on 2026-12-06: all 418 of Node's zones).
+- **Exports:** Download my data and the Claude export include `timeZone` (a name; Asia/Kolkata when never set).
+- **No audit row:** it is the person's own setting.
+
+**Release:** an additive, nullable column, so old code keeps working against the migrated database. Rehearse on a Neon branch, compare the fingerprint, migrate production, then merge.
+
+**Out of scope:** time-zone detection on sign-up, showing class times in the person's own zone, a per-person week start (Sunday), and time zones on Admin pages.

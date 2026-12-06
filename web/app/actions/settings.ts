@@ -1,5 +1,5 @@
 "use server";
-// Settings actions (design spec 5, /settings): section switches, the weekly goal (M5b), the Scaler
+// Settings actions (design spec 5, /settings): section switches, the weekly goal (M5b), the time zone (M5c), the Scaler
 // access code, Claude export keys and "Download my data". Every action takes the user from the server session first
 // (requireUser; waitlisted users are refused), validates its input, and touches only that user's
 // rows (lib/settings-db.ts). Results are typed (lib/action-result.ts).
@@ -14,6 +14,7 @@ import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
 import { touchActivity } from "@/lib/activity";
 import { hashExportKey, newExportKey } from "@/lib/export-token";
 import { requireUser } from "@/lib/session";
+import { TIME_ZONE_INVALID, type TimeZone, offeredZoneOrNull } from "@/lib/time-zone";
 import { type WeeklyGoal, parseWeeklyGoal } from "@/lib/weekly-goal";
 import { auditScalerCodeFailure, buildMyData, myDataFileName, readScalerCodeHash, sectionSettingsFor } from "@/lib/settings";
 import {
@@ -24,6 +25,7 @@ import {
   revokeExportKey as revokeKey,
   setScaler,
   setSection,
+  setTimeZone as saveTimeZone,
   setWeeklyGoal as saveWeeklyGoal,
   takeScalerTry,
   unlockScaler,
@@ -78,6 +80,31 @@ export async function setWeeklyGoal(goal: unknown): Promise<ActionResult<{ weekl
     await touchActivity(db, me.userId);
     revalidatePath("/", "layout");
     return ok({ weeklyGoal });
+  });
+}
+
+/**
+ * Sets the person's time zone (M5c): an IANA name from the offered list (lib/time-zone.ts), old
+ * aliases saved under today's name ("Asia/Calcutta" as "Asia/Kolkata"). Anything else is "invalid"
+ * and changes nothing. A first choice creates the user's settings row, like a section switch. No
+ * audit row: it is the person's own setting. Every page's dates follow it, so the whole app is
+ * revalidated. Returns the zone as now saved.
+ *
+ *   const result = await setTimeZone("Europe/London"); // { ok: true, value: { timeZone: "Europe/London" } }
+ */
+export async function setTimeZone(zone: unknown): Promise<ActionResult<{ timeZone: TimeZone }>> {
+  return guarded("Saving the time zone", async () => {
+    const me = await requireUser({ onSignedOut: "throw" });
+    const checked = offeredZoneOrNull(zone);
+    if (checked === null) return invalid(TIME_ZONE_INVALID, "timeZone");
+    const db = await getDb();
+    // As for the section switches: the owner's row starts with every section on (and Scaler
+    // unlocked), not the new-user defaults, so make it before a first choice creates the row.
+    if (me.isSuperAdmin) await ensureOwnerSettings(me.userId, db);
+    const saved = await saveTimeZone(me.userId, db, checked);
+    await touchActivity(db, me.userId);
+    revalidatePath("/", "layout");
+    return ok({ timeZone: saved ?? checked });
   });
 }
 
@@ -146,6 +173,6 @@ export async function downloadMyData(): Promise<ActionResult<{ fileName: string;
     const me = await requireUser({ onSignedOut: "throw" });
     const now = new Date();
     const data = await buildMyData(await getDb(), me.userId, me.isSuperAdmin, now);
-    return ok({ fileName: myDataFileName(now), json: JSON.stringify(data, null, 2) });
+    return ok({ fileName: myDataFileName(data.settings.timeZone, now), json: JSON.stringify(data, null, 2) });
   });
 }

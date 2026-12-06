@@ -4,11 +4,12 @@ import { Suspense } from "react";
 import { AccountSkeleton, SheetAccount } from "@/components/account/Account";
 import { MidnightRefresh } from "@/components/MidnightRefresh";
 import { BottomBar } from "@/components/nav/BottomBar";
-import { getNavData, getUnread } from "@/components/nav/navData";
+import { getNavData, getUnread, mySettings } from "@/components/nav/navData";
 import { RouteFocus } from "@/components/nav/RouteFocus";
 import { Sidebar } from "@/components/nav/Sidebar";
 import { SaveStatusProvider } from "@/components/save/SaveStatusProvider";
 import { SessionKeeper } from "@/components/SessionKeeper";
+import { UserTimeZone } from "@/components/UserTimeZone";
 import { phoneSplit } from "@/lib/nav";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -34,6 +35,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <RouteFocus />
       <SessionKeeper />
       <MidnightRefresh />
+      <Suspense fallback={null}>
+        <SavedTimeZone />
+      </Suspense>
     </SaveStatusProvider>
   );
 }
@@ -44,6 +48,11 @@ function SheetAccountSlot() {
       <SheetAccount />
     </Suspense>
   );
+}
+
+/** The person's zone, for the browser's countdowns and the midnight refresh (M5c). */
+async function SavedTimeZone() {
+  return <UserTimeZone zone={(await mySettings()).timeZone} />;
 }
 
 async function UserBottomBar() {

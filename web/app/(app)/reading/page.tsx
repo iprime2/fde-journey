@@ -14,7 +14,7 @@ import { filterFromRecord } from "@/lib/filter";
 import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
-import { getTodayIst } from "@/lib/today";
+import { getMyToday } from "@/lib/today";
 import { filterEntries, readingView } from "@/lib/views";
 import { Banner } from "@/components/Banner";
 import { hiddenSectionBanner } from "@/components/nav/navData";
@@ -37,8 +37,9 @@ async function ReadingContent({ searchParams }: Pick<PageProps<"/reading">, "sea
   // Hidden by the user: an info banner; a locked Scaler: not found (design spec 5, v0.6).
   const hidden = await hiddenSectionBanner("reading");
   // Published admin items (M6a) follow the code items: one cached query per request.
-  const [sp, progress, today, readOnly, added] = await Promise.all([searchParams, getProgress(), getTodayIst(), isReadOnly(), getPublishedContent()]);
-  const cards = readingView(trackerContent, progress, today, added);
+  // "This week" and "New" follow the person's today, in their time zone (M5c).
+  const [sp, progress, { today, timeZone }, readOnly, added] = await Promise.all([searchParams, getProgress(), getMyToday(), isReadOnly(), getPublishedContent()]);
+  const cards = readingView(trackerContent, progress, today, added, timeZone);
   return (
     <FilterProvider path="/reading" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
       {hidden && (

@@ -12,7 +12,7 @@ import type { SectionChoices } from "./access-types";
 import { readPublishedItems } from "./content";
 import { type AddedItemExport, exportedItem } from "./content-items";
 import { isContentItemId } from "./content-types";
-import { istDate } from "./dates";
+import { dateIn } from "./dates";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
@@ -21,6 +21,7 @@ import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
 import { listDevices } from "./push-db";
 import { listExportKeys, readSettingsRow } from "./settings-db";
+import { type TimeZone, zoneOrDefault } from "./time-zone";
 import { type WeeklyGoal, validGoalOrNull } from "./weekly-goal";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
@@ -28,15 +29,20 @@ export async function sectionSettingsFor(db: Db, userId: string, isSuperAdmin: b
   return effectiveSections(await readSettingsRow(userId, db), isSuperAdmin);
 }
 
-/** A user's sections and weekly goal (M5b; null without a goal or without a settings row), in one read. */
-export async function userSettingsFor(db: Db, userId: string, isSuperAdmin: boolean): Promise<SectionSettings & { weeklyGoal: WeeklyGoal }> {
+/**
+ * A user's sections, weekly goal (M5b; null without a goal or without a settings row) and time zone
+ * (M5c; Asia/Kolkata until chosen), in one read.
+ */
+export async function userSettingsFor(db: Db, userId: string, isSuperAdmin: boolean): Promise<SectionSettings & { weeklyGoal: WeeklyGoal; timeZone: TimeZone }> {
   const row = await readSettingsRow(userId, db);
-  return { ...effectiveSections(row, isSuperAdmin), weeklyGoal: validGoalOrNull(row?.weeklyGoal ?? null) };
+  return { ...effectiveSections(row, isSuperAdmin), weeklyGoal: validGoalOrNull(row?.weeklyGoal ?? null), timeZone: zoneOrDefault(row?.timeZone) };
 }
 
 export interface MySettings extends SectionSettings {
-  /** Items per IST week to aim for (M5b), or null for no goal. */
+  /** Items per week to aim for (M5b), or null for no goal. */
   weeklyGoal: WeeklyGoal;
+  /** The person's time zone (M5c): every date about their own journey is worked out in it. */
+  timeZone: TimeZone;
   /** The GitHub username to type when deleting the account (null until the next sign-in). */
   githubLogin: string | null;
   /** The owner's account can't be deleted from the app. */
@@ -55,6 +61,11 @@ export const getMySettings = cache(async (): Promise<MySettings> => {
     return { ...settings, githubLogin: me.githubLogin, canDeleteAccount: !me.isSuperAdmin };
   });
 });
+
+/** The signed-in user's time zone (M5c), from the per-request settings read. */
+export async function getMyTimeZone(): Promise<TimeZone> {
+  return (await getMySettings()).timeZone;
+}
 
 /** Just the sections, for the navigation and Home. */
 export async function getMySections(): Promise<SectionChoices> {
@@ -114,8 +125,8 @@ export interface MyData {
   version: 1;
   exportedAt: string;
   profile: { name: string; githubLogin: string | null };
-  /** `weeklyGoal` (M5b): items per week to aim for, or null for no goal. */
-  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal };
+  /** `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name. */
+  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
   notifications: {
@@ -161,15 +172,20 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     version: 1,
     exportedAt: now.toISOString(),
     profile: { name: profile.name, githubLogin: profile.githubLogin },
-    settings: { ...settings, scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null, weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null) },
+    settings: {
+      ...settings,
+      scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null,
+      weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null),
+      timeZone: zoneOrDefault(settingsRow?.timeZone),
+    },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
     notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
   };
 }
 
-/** The download's file name: `fde-journey-data-{YYYY-MM-DD}.json`, date in IST (design spec 5). */
-export const myDataFileName = (now = new Date()) => `fde-journey-data-${istDate(now.getTime())}.json`;
+/** The download's file name: `fde-journey-data-{YYYY-MM-DD}.json`, today's date in the person's zone (design spec 5; M5c). */
+export const myDataFileName = (zone: TimeZone, now = new Date()) => `fde-journey-data-${dateIn(now.getTime(), zone)}.json`;
 
 /**
  * What `/api/export` returns to a Claude session: the user's sections, weekly goal and progress (Scaler items
@@ -184,6 +200,8 @@ export interface ClaudeExport {
   sections: SectionChoices;
   /** Items per week the user aims for (M5b), or null for no goal. */
   weeklyGoal: WeeklyGoal;
+  /** The user's time zone (M5c), an IANA name: their days and weeks are counted in it. */
+  timeZone: TimeZone;
   progress: ProgressItemExport[];
   /** Published admin-added items, in publish order. Public content only. */
   addedItems: AddedItemExport[];
@@ -200,6 +218,7 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
     exportedAt: now.toISOString(),
     sections: settings.sections,
     weeklyGoal: settings.weeklyGoal,
+    timeZone: settings.timeZone,
     progress,
     addedItems: published.filter((i) => i.status === "published").map(exportedItem),
   };

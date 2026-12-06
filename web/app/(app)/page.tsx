@@ -9,7 +9,7 @@ import { HomeSkeleton } from "@/components/Skeleton";
 import { CLASS_SCHEDULE_LABEL, READINESS_REVIEW } from "@/content/schedule";
 import { trackerContent } from "@/content/tracker-data";
 import { pageBanners } from "@/lib/banners";
-import { formatDate, istDate } from "@/lib/dates";
+import { dateIn, formatDate } from "@/lib/dates";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getPublishedContent } from "@/lib/content";
@@ -72,9 +72,10 @@ async function HomeFacts() {
 const ALWAYS_TILES = new Set(["milestones", "learning", "resources", "courses"]);
 
 async function HomeContent() {
-  // One clock reading per request (getNowMs), so the phase and this week's line agree across midnight IST.
+  // One clock reading per request (getNowMs), so the phase and this week's line agree across
+  // midnight. Both follow the person's time zone (M5c).
   const [progress, readOnly, settings, nowMs, added] = await Promise.all([getProgress(), isReadOnly(), mySettings(), getNowMs(), getPublishedContent()]);
-  const today = istDate(nowMs);
+  const today = dateIn(nowMs, settings.timeZone);
   const { sections } = settings;
   const model = dashboardModel(trackerContent, progress, today, added);
   // This week's line: the Insights page's numbers, from the same progress rows and hidden-section rule.

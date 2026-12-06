@@ -61,7 +61,7 @@ export default function PrivacyPage() {
             </li>
             <li>
               What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you
-              show, and your weekly goal if you set one.
+              show, your weekly goal if you set one, and your time zone if you choose one.
             </li>
             <li>
               Activity: a record of each change you make (which item, what kind of change, and when). It never includes
@@ -118,11 +118,11 @@ export default function PrivacyPage() {
               Admins, on the admin pages: your name, profile picture and username; whether your account is active,
               waitlisted or suspended; when you signed up and were last active; how many items you&apos;ve marked done in
               each section; and, in the audit log, the admin actions about you and any wrong Scaler access codes you
-              tried. Never your notes, links, Weekly notes or email address.
+              tried. Never your notes, links, Weekly notes, time zone or email address.
             </li>
             <li>
               Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, notes, links,
-              section choices and weekly goal, until you revoke the key in Settings.
+              section choices, weekly goal and time zone, until you revoke the key in Settings.
             </li>
             <li>
               The owner runs FDE Journey and its database, so they can reach everything stored, including notes. They
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
           <List>
             <li>
               Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, notes,
-              links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on (each
+              links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on (each
               one&apos;s name and the date you added it), as a JSON file (a plain text format other apps can read).
             </li>
             <li>

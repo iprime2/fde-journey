@@ -153,6 +153,26 @@ describe("notifications (design spec 11.6)", () => {
   });
 });
 
+describe("in the person's time zone (M5c)", () => {
+  // Published 1 Dec 2026, 20:00 UTC: 2 Dec in India and Tokyo, still 1 Dec in New York.
+  const published = "2026-12-01T20:00:00.000Z";
+
+  it("the New chip counts days in the zone", () => {
+    // New for NEW_FOR_DAYS (14) days from the day it was published, in the person's zone.
+    expect(isNewOnDay(published, "2026-12-15")).toBe(true);
+    expect(isNewOnDay(published, "2026-12-15", "America/New_York")).toBe(false);
+    expect(isNewOnDay(published, "2026-12-01", "America/New_York")).toBe(true);
+    expect(isNewOnDay(published, "2026-12-01", "Asia/Tokyo")).toBe(false);
+  });
+
+  it("Notifications' Today and Yesterday count days in the zone", () => {
+    expect(notificationDay(published, "2026-12-02")).toBe("Today");
+    expect(notificationDay(published, "2026-12-02", "America/New_York")).toBe("Yesterday");
+    expect(notificationDay(published, "2026-12-02", "Europe/London")).toBe("Yesterday");
+    expect(notificationDay(published, "2026-12-02", "Asia/Tokyo")).toBe("Today");
+  });
+});
+
 describe("the Content list (design spec 11.3)", () => {
   const task = { id: "l2-1", title: "Embeddings and vector databases", phase: 2, n: 1 };
 

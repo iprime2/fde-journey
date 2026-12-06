@@ -32,7 +32,7 @@ export const getProgress = cache(async (): Promise<ProgressMap> => progressFor((
 /**
  * The signed-in user's Insights (M5a; lib/insights.ts has the rules). Redirects as requireUser()
  * does: signed out to /login, waitlisted to /waitlist. One round of queries, all scoped to the
- * session user: their done items, their saves in the 26-week window counted per item and IST day,
+ * session user: their done items, their saves in the 26-week window counted per item and day in their time zone (M5c),
  * the items they noted this month (ids, times and counts only, never note or link text), and their
  * section settings and weekly goal through getMySettings(), the per-request read the navigation shares; plus the
  * published admin items (getPublishedContent, shared with the page), which count like code items. The time is
@@ -41,13 +41,10 @@ export const getProgress = cache(async (): Promise<ProgressMap> => progressFor((
  */
 export const getInsights = cache(async (): Promise<Insights> => {
   const me = await requireUser();
-  const nowMs = await getNowMs();
-  const window = { since: activityWindowStart(nowMs), notesSince: monthStart(nowMs) };
-  const [rows, settings, added] = await Promise.all([
-    withSafeErrors("Reading insights", async () => readInsightRows(me.userId, await getDb(), window)),
-    getMySettings(),
-    getPublishedContent(),
-  ]);
+  const [nowMs, settings] = await Promise.all([getNowMs(), getMySettings()]);
+  const timeZone = settings.timeZone;
+  const window = { since: activityWindowStart(nowMs, timeZone), notesSince: monthStart(nowMs, timeZone), timeZone };
+  const [rows, added] = await Promise.all([withSafeErrors("Reading insights", async () => readInsightRows(me.userId, await getDb(), window)), getPublishedContent()]);
   return computeInsights({
     nowMs,
     progress: rows.done,
@@ -58,5 +55,6 @@ export const getInsights = cache(async (): Promise<Insights> => {
     courses: COURSES,
     addedItemIds: added.ids,
     weeklyGoal: settings.weeklyGoal,
+    timeZone,
   });
 });

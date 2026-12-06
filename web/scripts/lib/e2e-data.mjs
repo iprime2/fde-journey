@@ -44,6 +44,8 @@ const SPARE_USER_BASES = {
   // "pushfull" starts with E2E_PUSH_DEVICE_LABELS.length devices, the most allowed (10).
   push: { status: "active", desktop: ["Pia Pushing", "pia-pushing"], phone: ["Pax Pushing", "pax-pushing"] },
   pushfull: { status: "active", desktop: ["Fay Full", "fay-full"], phone: ["Fen Full", "fen-full"] },
+  // M5c: chooses a time zone (tests/e2e/time-zone.spec.ts). No history, so no other test's numbers move.
+  zone: { status: "active", desktop: ["Zia Zone", "zia-zone"], phone: ["Zed Zone", "zed-zone"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 
