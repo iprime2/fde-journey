@@ -3055,6 +3055,7 @@ A link another learner is waiting on is accepted with no message (the plan: the 
 | Send, OK | Status "Thanks. An admin will look at it." | The form empties (kind and task go back to what the address preselected); the new row appears at the top of Your suggestions as Waiting; the limit line appears if this was the fifth | Stays on "Send suggestion" |
 | Send, field problem (client, or `invalid` / `duplicate` from the server) | The field's message; the form error line "Fix the 1 problem above, then send again." | Typed values stay | The field |
 | Send, `limit` | Error "You have 5 suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them." | Typed values stay | Stays on "Send suggestion" |
+| Send, `limit` (daily cap, added after review) | Error "You've sent 20 suggestions in the last day, the most for now. Try again tomorrow." It stays after a Withdraw (withdrawing doesn't free a place); no limit line in the form | Typed values stay | Stays on "Send suggestion" |
 | Send, `failed` | Error "Couldn't send your suggestion. Check your connection and try again." | Typed values stay | Stays on "Send suggestion" |
 | Send, `signed-out` | `save.markSignedOut()` (the error banner with "Sign in") | Typed values stay, readable | Unchanged |
 
@@ -3068,7 +3069,7 @@ Status and error lines clear when the next Send starts. Offline: "Send suggestio
   - **Sent line** (`type-small text-muted`): "{host} · Sent 4 Dec 2026" (host as on the Content list, `www.` dropped, plain text; the date in the person's time zone, M5c).
   - **Outcome line** (`type-small text-ink max-w-[34em]`), by status:
     - Waiting: none.
-    - Accepted, item published: "Accepted on 3 Dec 2026." then, on its own line, a link **"See it on Reading"** or **"See it on the Roadmap"** with a trailing "→" (`aria-hidden`), `type-small font-semibold text-accent inline-flex min-h-11 items-center gap-1`, to `/reading#item-{id}` or `/roadmap#item-{id}` (`contentItemHref`; the Roadmap opens the task's list and scrolls to the row, 11.5). Accessible name "See “{title}” on Reading".
+    - Accepted, item published: "Accepted on 3 Dec 2026." then, on its own line, a link **"See it on Reading"** or **"See it on the Roadmap"** with a trailing "→" (`aria-hidden`), `type-small font-semibold text-accent inline-flex min-h-11 items-center gap-1`, to `/reading#item-{id}` or `/roadmap#item-{id}` (`contentItemHref`; the Roadmap opens the task's list and scrolls to the row, 11.5). Accessible name "See it on Reading: “{title}”" (the visible text first, then the title; set with `aria-label`).
     - Accepted, item still a draft: "Accepted on 3 Dec 2026. An admin is getting it ready."
     - Accepted, item hidden (or gone): "Accepted on 3 Dec 2026. It isn't in the app at the moment."
     - Not added: "An admin looked at it on 3 Dec 2026 and didn't add it."
@@ -3179,7 +3180,7 @@ Permission `content.manage` (not-found otherwise, as every admin page). `<title>
   - "Sent": "4 Dec 2026, 14:05 IST" (`type-num`; Admin pages stay in IST, 10.11.3).
   - **Decided cards only:** "Accepted 5 Dec 2026 by Alex Example" or "Declined 5 Dec 2026 by Alex Example" (`type-small text-muted`; "by a deleted account" when `decided_by` is null). Accepted cards add a link "Open the item" to `/admin/content/{itemId}` (`type-small font-semibold text-accent inline-flex min-h-11`; name "Open the item made from “{title}”"); none when the item id is null.
   - **Waiting cards only, actions** (a `flex flex-wrap gap-2` row; stacked below 360 px):
-    - **"Use as draft"**: a link styled `buttonStyles.secondarySm` to `/admin/content/new?suggestion={id}`. Name "Use “{title}” as a draft".
+    - **"Use as draft"**: a link styled `buttonStyles.secondarySm` to `/admin/content/new?suggestion={id}`. Name "Use as draft: “{title}”" (the visible text first, then the title; set with `aria-label`).
     - **"Decline"**: `buttonStyles.dangerSecondarySm`, opens the Dialog. Name "Decline “{title}”". Disabled offline.
 - **Escaping:** every learner-written string (title, by, why, the link text) renders as a React text node, never `dangerouslySetInnerHTML`. Where a learner's title sits inside a sentence (banner, Dialog title, accessible names) wrap it in `<bdi>`, so right-to-left or control characters in it can't reorder the words around it.
 
@@ -3296,7 +3297,7 @@ Lowest text pair: 4.61 (the "Accepted" chip, light). Every pair is already in 2.
 - **Live regions:** on `/suggest`, one `role="status"` line per card (`empty:sr-only`, present from the first render, filled only after Send or Withdraw) and one `role="alert"` error line per card. The limit line is not live (it's there on load); the counter is not live. Admin results use the page's info banner (`role="status"`), as every admin action; Dialog errors are `role="alert"`.
 - **Focus:** never falls to the page body. Send keeps focus on its button; a field problem moves it to the field; Withdraw moves it to the next Withdraw, the one above, or the card `h2`; Decline moves it to the next or previous "Use as draft" or the "Waiting" `h2`; saving from a suggestion follows 11.4. After a client navigation, focus goes to the page `h1` as everywhere.
 - **Keyboard:** native form controls and links, in DOM order; arrow keys inside the radio group; Enter in a text field sends; Escape closes the Decline dialog (as Cancel).
-- **Names:** every field has a visible label; hints and errors through `aria-describedby`. Repeated controls name their row: "Withdraw “{title}”", "Use “{title}” as a draft", "Decline “{title}”", "Suggest a resource for this task, {task title}", "See “{title}” on Reading". Visible text is always part of the name (WCAG 2.5.3).
+- **Names:** every field has a visible label; hints and errors through `aria-describedby`. Repeated controls name their row: "Withdraw “{title}”", "Use as draft: “{title}”", "Decline “{title}”", "Suggest a resource for this task, {task title}", "See it on Reading: “{title}”". Visible text is always part of the name (WCAG 2.5.3).
 - **Targets:** fields, selects, radio cells, buttons and the back links 44 px; `sm` buttons have a 44 px hit area; "Suggest a resource for this task" and "See it on …" are 44 px tall; the Reading link and URLs on cards are text links in sentences or lines (WCAG 2.5.8).
 - **Headings:** `/suggest` has one `h1` and two card `h2`s. The admin page has `h1`, the `h2`s "Waiting" and "Decided", and an `h3` per card.
 - **Not colour alone:** every chip has words; the limit line and errors are sentences.

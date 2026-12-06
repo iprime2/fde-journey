@@ -257,11 +257,8 @@ function SuggestionCard({
           )}
           {s.status === "waiting" && onDecline && (
             <div className="flex flex-col items-start gap-2 min-[360px]:flex-row min-[360px]:flex-wrap">
-              <Link href={`/admin/content/new?suggestion=${s.id}`} data-use-draft={s.id} className={cn(buttonStyles.secondarySm, "w-fit")}>
-                <span aria-hidden="true">Use as draft</span>
-                <span className="sr-only">
-                  Use “<bdi>{s.title}</bdi>” as a draft
-                </span>
+              <Link href={`/admin/content/new?suggestion=${s.id}`} data-use-draft={s.id} className={cn(buttonStyles.secondarySm, "w-fit")} aria-label={`Use as draft: “${s.title}”`}>
+                Use as draft
               </Link>
               <button type="button" onClick={onDecline} disabled={!canWrite} className={cn(buttonStyles.dangerSecondarySm, "w-fit")}>
                 Decline

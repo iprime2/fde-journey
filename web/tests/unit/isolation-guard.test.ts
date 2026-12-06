@@ -198,7 +198,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     const NO_FILTER = "from content_suggestion without a top-level user_id = $n condition";
     const probes: [string, string, string][] = [
       // The person's list, the waiting links, the limit count, the export, and withdrawing.
-      ['where s."user_id" = ${userId}\n    order by s."created_at" desc', 'where true\n    order by s."created_at" desc', NO_FILTER],
+      ['where s."user_id" = ${userId}\n    order by (s."status"', 'where true\n    order by (s."status"', NO_FILTER],
       ['where "user_id" = ${userId} and "status" = \'waiting\'`', 'where "status" = \'waiting\'`', NO_FILTER],
       ['from "content_suggestion" where "user_id" = ${userId}\n    ), ins as', 'from "content_suggestion"\n    ), ins as', "from content_suggestion without a where clause"],
       ['from "content_suggestion" where "user_id" = ${userId}\n    order by "created_at", "id"', 'from "content_suggestion" where "user_id" = ${userId} or true\n    order by "created_at", "id"', "from content_suggestion has a top-level or in its where clause"],

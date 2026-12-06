@@ -184,8 +184,8 @@ export function outcomeOf(s: Pick<MySuggestion, "status" | "decidedAt" | "item">
     case "accepted": {
       const accepted = on ? `Accepted on ${on}.` : "Accepted.";
       const item = s.item;
-      if (item?.status === "published" && item.href) {
-        const place = item.kind === "resource" ? "the Roadmap" : "Reading";
+      if (item?.status === "published" && item.href && item.place) {
+        const place = item.place;
         return { text: accepted, link: { href: item.href, label: `See it on ${place}`, place } };
       }
       if (item?.status === "draft") return { text: `${accepted} An admin is getting it ready.`, link: null };

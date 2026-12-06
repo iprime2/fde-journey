@@ -27,7 +27,7 @@ import {
   suggestInput,
   suggestProblems,
 } from "@/lib/suggest-view";
-import type { MySuggestion, SuggestionField } from "@/lib/suggestions";
+import { type MySuggestion, type SuggestionField, SUGGESTION_LIMIT_MESSAGE } from "@/lib/suggestions";
 import { CARD_STYLES } from "../Card";
 import { cn } from "../cn";
 import { INPUT_STYLES, RadioGroup, SELECT_STYLES, TEXTAREA_STYLES, fieldBorder } from "../form/fields";
@@ -147,7 +147,8 @@ export function SuggestForm({
     if (error.code === "duplicate") return showFieldProblems({ url: error.message }, n);
     if (error.code === "invalid" && isSuggestField(error.field)) return showFieldProblems({ [error.field]: error.message }, n);
     // The limit's words come from the server (the spec's); anything else is the card's own failure line.
-    setFormError(error.code === "limit" ? { text: error.message, n, limit: true } : { text: SUGGEST_COPY.sendFailed, n });
+    // Only the waiting limit clears itself once a Withdraw takes the person under 5; the daily one stays.
+    setFormError(error.code === "limit" ? { text: error.message, n, limit: error.message === SUGGESTION_LIMIT_MESSAGE } : { text: SUGGEST_COPY.sendFailed, n });
     focusNext.current = "send";
   }
 

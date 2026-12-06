@@ -204,7 +204,7 @@ test.describe("learner suggestions (/suggest)", () => {
       await gotoReady(admin, "/admin/content/suggestions");
       await expect(adminCard(admin, guideTitle)).toHaveCount(0);
       await decline(admin, declined);
-      await adminCard(admin, bookTitle).getByRole("link", { name: `Use “${bookTitle}” as a draft` }).click();
+      await adminCard(admin, bookTitle).getByRole("link", { name: `Use as draft: “${bookTitle}”` }).click();
       await expect(admin).toHaveURL(/\/admin\/content\/new\?suggestion=/);
       await expect(field(admin, "Title")).toHaveValue(bookTitle);
       await admin.getByRole("button", { name: "Save draft" }).click();
@@ -291,7 +291,7 @@ test.describe("admin Suggestions (the owner)", () => {
     await expect(decidedCard.getByRole("button")).toHaveCount(0);
 
     // ---- A declined suggestion can't be used: the plain form, a warning, and "← Suggestions".
-    const staleHref = (await adminCard(page, staleTitle).getByRole("link", { name: `Use “${staleTitle}” as a draft` }).getAttribute("href"))!;
+    const staleHref = (await adminCard(page, staleTitle).getByRole("link", { name: `Use as draft: “${staleTitle}”` }).getAttribute("href"))!;
     await gotoReady(page, `/admin/content/new?suggestion=00000000-0000-4000-8000-000000000000`);
     await expect(page.getByRole("status").filter({ hasText: "That suggestion isn't waiting any more, so nothing was filled in." })).toBeVisible();
     await expect(backLink(page, "Suggestions")).toHaveAttribute("href", "/admin/content/suggestions");
@@ -299,7 +299,7 @@ test.describe("admin Suggestions (the owner)", () => {
 
     // ---- Use as draft: the prefilled add form; saving marks it accepted.
     await gotoReady(page, "/admin/content/suggestions");
-    await adminCard(page, useTitle).getByRole("link", { name: `Use “${useTitle}” as a draft` }).click();
+    await adminCard(page, useTitle).getByRole("link", { name: `Use as draft: “${useTitle}”` }).click();
     await expect(page).toHaveURL(/\/admin\/content\/new\?suggestion=[0-9a-f-]+$/);
     await expect(pageHeading(page)).toHaveText("Add content");
     await expect(page.getByText("From a suggestion", { exact: true })).toBeVisible();

@@ -13,7 +13,7 @@ import type { Db } from "@/db/client";
 import { contentItemHref, taskTitle } from "./content-items";
 import type { ContentKind, ContentStatus, SuggestionStatus } from "./content-types";
 import { runLocked } from "./places";
-import { type MySuggestion, type SuggestionDraft, type SuggestionExport, MY_SUGGESTIONS_LIMIT, SUGGESTIONS_WAITING_MAX, isSuggestionId } from "./suggestions";
+import { type MySuggestion, type SuggestionDraft, type SuggestionExport, MY_SUGGESTIONS_LIMIT, SUGGESTIONS_DAILY_MAX, SUGGESTIONS_WAITING_MAX, isSuggestionId } from "./suggestions";
 
 /** A user id from the session: a non-empty string. Anything else is a bug, so it throws. */
 function checkUserId(userId: string): void {
@@ -50,7 +50,9 @@ const iso = (ms: number | string | null) => (ms === null || ms === undefined ? n
 function toMine(r: SuggestionRow): MySuggestion {
   const item =
     r.status === "accepted" && r.item_id && r.item_kind && r.item_status
-      ? { id: r.item_id, kind: r.item_kind, status: r.item_status, href: r.item_status === "published" ? contentItemHref({ id: r.item_id, kind: r.item_kind }) : null }
+      ? r.item_status === "published"
+        ? { status: r.item_status, href: contentItemHref({ id: r.item_id, kind: r.item_kind }), place: r.item_kind === "resource" ? ("the Roadmap" as const) : ("Reading" as const) }
+        : { status: r.item_status, href: null, place: null }
       : null;
   return {
     id: r.id,
@@ -69,7 +71,7 @@ function toMine(r: SuggestionRow): MySuggestion {
 }
 
 /**
- * The user's own suggestions, newest first (at most `limit`), each with the item made from it when
+ * The user's own suggestions, newest first (at most `limit`, every waiting one included), each with the item made from it when
  * accepted. Never who decided.
  */
 export async function readMySuggestions(userId: string, db: Db, limit: number = MY_SUGGESTIONS_LIMIT): Promise<MySuggestion[]> {
@@ -82,8 +84,10 @@ export async function readMySuggestions(userId: string, db: Db, limit: number = 
       c."id" as item_id, c."kind" as item_kind, c."status" as item_status
     from "content_suggestion" s left join "content_item" c on c."id" = s."content_item_id"
     where s."user_id" = ${userId}
-    order by s."created_at" desc, s."id" desc limit ${n}`)) as unknown as Rows<SuggestionRow>;
-  return result.rows.map(toMine);
+    order by (s."status" = 'waiting') desc, s."created_at" desc, s."id" desc limit ${n}`)) as unknown as Rows<SuggestionRow>;
+  // Waiting ones always make the cut (they can be withdrawn and the limit line counts them), then
+  // the rest newest first; shown newest first whatever their status.
+  return result.rows.map(toMine).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
 }
 
 /** The links of the user's waiting suggestions, for the "already suggested" check before sending. */
@@ -94,38 +98,41 @@ export async function readMyWaitingUrls(userId: string, db: Db): Promise<string[
   return result.rows.map((r) => r.url);
 }
 
-export type InsertSuggestionResult = { ok: true; suggestion: MySuggestion } | { ok: false; reason: "limit" | "duplicate" };
+export type InsertSuggestionResult = { ok: true; suggestion: MySuggestion } | { ok: false; reason: "limit" | "daily" | "duplicate" };
 
 /**
  * Saves a checked suggestion as waiting, unless the user already has SUGGESTIONS_WAITING_MAX (5)
- * waiting ("limit") or a waiting one with exactly this (cleaned) link ("duplicate"). The count, the
+ * waiting ("limit"), has sent SUGGESTIONS_DAILY_MAX (20) in the last 24 hours ("daily"), or has a
+ * waiting one with exactly this (cleaned) link ("duplicate"). The counts, the
  * link check and the insert are one statement run under the user's own advisory lock (runLocked,
  * lib/places.ts explains why the lock is a statement of its own), so two quick sends can't both
  * see four waiting and make a sixth.
  */
 export async function insertSuggestion(userId: string, db: Db, s: SuggestionDraft): Promise<InsertSuggestionResult> {
   checkUserId(userId);
-  const [row] = await runLocked<SuggestionRow & { waiting: number | string; same: boolean; inserted: boolean }>(
+  const [row] = await runLocked<SuggestionRow & { waiting: number | string; recent: number | string; same: boolean; inserted: boolean }>(
     db,
     sql`
     with mine as (
       select count(*) filter (where "status" = 'waiting')::int as waiting,
+        count(*) filter (where "created_at" > now() - interval '24 hours')::int as recent,
         coalesce(bool_or("status" = 'waiting' and "url" = ${s.url}::text), false) as same
       from "content_suggestion" where "user_id" = ${userId}
     ), ins as (
       insert into "content_suggestion" ("user_id", "kind", "task_id", "title", "url", "by_line", "why")
       select ${userId}, ${s.kind}::text, ${s.taskId}::text, ${s.title}::text, ${s.url}::text, ${s.by}::text, ${s.why}::text
-      from mine where mine.waiting < ${SUGGESTIONS_WAITING_MAX}::int and not mine.same
+      from mine where mine.waiting < ${SUGGESTIONS_WAITING_MAX}::int and mine.recent < ${SUGGESTIONS_DAILY_MAX}::int and not mine.same
       returning "id", "kind", "task_id", "title", "url", "by_line", "why", "status",
         (extract(epoch from "created_at") * 1000)::float8 as created_ms
     )
     select ins.*, null::float8 as decided_ms, null::text as item_id, null::text as item_kind, null::text as item_status,
-      mine.waiting, mine.same, ins.id is not null as inserted
+      mine.waiting, mine.recent, mine.same, ins.id is not null as inserted
     from mine left join ins on true`,
     suggestLock(userId),
   );
   if (row?.inserted) return { ok: true, suggestion: toMine(row) };
-  return { ok: false, reason: row?.same ? "duplicate" : "limit" };
+  if (row?.same) return { ok: false, reason: "duplicate" };
+  return { ok: false, reason: Number(row?.waiting ?? 0) >= SUGGESTIONS_WAITING_MAX ? "limit" : "daily" };
 }
 
 export type WithdrawResult = { ok: true; suggestion: MySuggestion } | { ok: false; reason: "not-found" | "not-waiting" };

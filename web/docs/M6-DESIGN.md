@@ -152,6 +152,8 @@ The owner chose learner suggestions as the next item on 2026-12-06. Any active u
 - **Who:** active users only, the same session and status checks as every action. Admins can suggest too.
 - **Limits:**
   - At most 5 waiting suggestions per person at a time. A sixth is refused with a message saying so.
+  - At most 20 sent per person in any 24 hours, whatever became of them (added after review: withdrawn suggestions are kept, so sending and withdrawing could otherwise loop without end). Counted under the same per-person lock. The person's own list always includes every waiting suggestion.
+  - A learner never sees an unpublished item's id, kind or task, even one made from their own suggestion: their list carries only its status, and a link once it is published.
   - The same link can't be suggested twice by the same person while one is waiting.
 - **Checks on the server:** the same as M6a for the fields a learner fills:
   - https only, tracking parameters stripped (`cleanUrl`);

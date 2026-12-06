@@ -145,19 +145,19 @@ describe("Your suggestions", () => {
     expect(outcomeOf(mine())).toBeNull();
     expect(outcomeOf(mine({ status: "withdrawn" }))).toEqual({ text: "You withdrew it.", link: null });
     expect(outcomeOf(mine({ status: "declined", decidedAt }))).toEqual({ text: "An admin looked at it on 3 Dec 2026 and didn't add it.", link: null });
-    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { id: "xp3", kind: "paper", status: "published", href: "/reading#item-xp3" } }))).toEqual({
+    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { status: "published", href: "/reading#item-xp3", place: "Reading" } }))).toEqual({
       text: "Accepted on 3 Dec 2026.",
       link: { href: "/reading#item-xp3", label: "See it on Reading", place: "Reading" },
     });
-    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { id: "xr2-3-1", kind: "resource", status: "published", href: "/roadmap#item-xr2-3-1" } }))?.link).toEqual({
+    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { status: "published", href: "/roadmap#item-xr2-3-1", place: "the Roadmap" } }))?.link).toEqual({
       href: "/roadmap#item-xr2-3-1",
       label: "See it on the Roadmap",
       place: "the Roadmap",
     });
-    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { id: "xp3", kind: "paper", status: "draft", href: null } }))?.text).toBe(
+    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { status: "draft", href: null, place: null } }))?.text).toBe(
       "Accepted on 3 Dec 2026. An admin is getting it ready.",
     );
-    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { id: "xp3", kind: "paper", status: "hidden", href: null } }))?.text).toBe(
+    expect(outcomeOf(mine({ status: "accepted", decidedAt, item: { status: "hidden", href: null, place: null } }))?.text).toBe(
       "Accepted on 3 Dec 2026. It isn't in the app at the moment.",
     );
     expect(outcomeOf(mine({ status: "accepted", decidedAt, item: null }))?.text).toBe("Accepted on 3 Dec 2026. It isn't in the app at the moment.");

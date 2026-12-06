@@ -24,6 +24,7 @@ import {
   type MySuggestion,
   type SuggestionInput,
   SUGGESTION_ALREADY_WAITING_MESSAGE,
+  SUGGESTION_DAILY_LIMIT_MESSAGE,
   SUGGESTION_LIMIT_MESSAGE,
   SUGGESTION_NOT_FOUND_MESSAGE,
   SUGGESTION_WITHDRAW_NOT_WAITING_MESSAGE,
@@ -55,7 +56,7 @@ const firstShown = (found: DuplicateMatch[]) => found.find((m) => m.source === "
  *   ("This is already in the app: “{title}”, on Reading, week of 30 Nov."), an admin's draft ("An
  *   admin is already adding this link.", never the draft's title or place), or the person already
  *   has a waiting suggestion with it.
- * - `limit`: the person already has 5 waiting.
+ * - `limit`: the person already has 5 waiting, or has sent 20 in the last 24 hours.
  * No audit row: it is the person's own action.
  */
 export async function suggestContent(input: SuggestionInput): Promise<ActionResult<{ suggestion: MySuggestion; removedParams: string[] }>> {
@@ -74,9 +75,9 @@ export async function suggestContent(input: SuggestionInput): Promise<ActionResu
     if (key && waitingUrls.some((u) => linkKey(u) === key)) return fail({ code: "duplicate", field: "url", message: SUGGESTION_ALREADY_WAITING_MESSAGE });
     const saved = await insertSuggestion(me.userId, db, s);
     if (!saved.ok) {
-      return saved.reason === "limit"
-        ? fail({ code: "limit", message: SUGGESTION_LIMIT_MESSAGE })
-        : fail({ code: "duplicate", field: "url", message: SUGGESTION_ALREADY_WAITING_MESSAGE });
+      if (saved.reason === "limit") return fail({ code: "limit", message: SUGGESTION_LIMIT_MESSAGE });
+      if (saved.reason === "daily") return fail({ code: "limit", message: SUGGESTION_DAILY_LIMIT_MESSAGE });
+      return fail({ code: "duplicate", field: "url", message: SUGGESTION_ALREADY_WAITING_MESSAGE });
     }
     await touchActivity(db, me.userId);
     refresh();

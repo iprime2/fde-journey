@@ -38,6 +38,7 @@ import { PermissionError, SignedOutError } from "@/lib/session";
 import { buildClaudeExport, buildMyData, deleteUserAccount } from "@/lib/settings";
 import {
   SUGGESTION_ALREADY_WAITING_MESSAGE,
+  SUGGESTION_DAILY_LIMIT_MESSAGE,
   SUGGESTION_DECLINE_NOT_WAITING_MESSAGE,
   SUGGESTION_DRAFT_DUPLICATE_MESSAGE,
   SUGGESTION_LIMIT_MESSAGE,
@@ -303,6 +304,31 @@ describe("sending", () => {
     expect((await suggestions()).filter((s) => s.userId === "alex" && s.status === "waiting")).toHaveLength(5);
   });
 
+  it("allows 20 sends in any 24 hours, whatever became of them: sending and withdrawing can't loop for ever", async () => {
+    // 19 sent and withdrawn today, one sent yesterday (it doesn't count).
+    const old = (i: number) => ({ userId: "alex", kind: "book" as const, title: `Old ${i}`, url: `https://example.com/old/${i}`, why: "Made up.", status: "withdrawn" as const });
+    await db.insert(contentSuggestion).values(Array.from({ length: 19 }, (_, i) => old(i)));
+    await db.insert(contentSuggestion).values({ ...old(99), createdAt: new Date(Date.now() - 25 * 3_600_000) });
+    as("alex");
+    expect((await actions.suggestContent(n(1))).ok).toBe(true);
+    expect(await actions.suggestContent(n(2))).toEqual({ ok: false, error: { code: "limit", message: SUGGESTION_DAILY_LIMIT_MESSAGE } });
+    expect(SUGGESTION_DAILY_LIMIT_MESSAGE).toBe("You've sent 20 suggestions in the last day, the most for now. Try again tomorrow.");
+    // Withdrawing doesn't free a place: the cap counts what was sent.
+    const [mine] = (await readMySuggestions("alex", db)).filter((x) => x.status === "waiting");
+    expect((await actions.withdrawSuggestion(mine.id)).ok).toBe(true);
+    expect(await actions.suggestContent(n(3))).toMatchObject({ ok: false, error: { code: "limit", message: SUGGESTION_DAILY_LIMIT_MESSAGE } });
+    // Someone else isn't affected.
+    await send("sam", n(4));
+  });
+
+  it("the person's own list always includes every waiting one, however many others are newer", async () => {
+    await send("alex", n(1));
+    const withdrawn = (i: number) => ({ userId: "alex", kind: "book" as const, title: `Gone ${i}`, url: `https://example.com/gone/${i}`, why: "Made up.", status: "withdrawn" as const, createdAt: new Date(Date.now() + (i + 1) * 1000) });
+    await db.insert(contentSuggestion).values([withdrawn(1), withdrawn(2), withdrawn(3)]);
+    const list = await readMySuggestions("alex", db, 2);
+    expect(list.map((x) => x.title)).toEqual(["Gone 3", "Made-up book 1"]);
+  });
+
   it("two quick sends can't make a sixth: each count-and-insert runs under the person's own lock", async () => {
     for (let i = 1; i <= 3; i++) await send("alex", n(i));
     const statements = recordStatements(db);
@@ -520,10 +546,14 @@ describe("accepting: saving a draft from a suggestion", () => {
     expect(rows.find((r) => r.action === "suggestion_accepted")).toEqual({ actor: "editor", action: "suggestion_accepted", target: null, details: { suggestionId: mine.id, itemId: "xr1-1-1" } });
     // The learner sees it accepted, with no link until it is published.
     as("alex");
-    expect((await getMySuggestions())[0]).toMatchObject({ status: "accepted", item: { id: "xr1-1-1", kind: "resource", status: "draft", href: null } });
+    // A draft's id, kind and task never reach the learner (the id would give away its task).
+    const seen = (await getMySuggestions())[0];
+    expect(seen).toMatchObject({ status: "accepted", item: { status: "draft", href: null, place: null } });
+    expect(Object.keys(seen.item!).sort()).toEqual(["href", "place", "status"]);
+    expect(JSON.stringify(seen.item)).not.toContain("xr1-1-1");
     as("editor");
     expect((await publishContentItem("xr1-1-1")).ok).toBe(true);
-    expect((await readMySuggestions("alex", db))[0].item).toEqual({ id: "xr1-1-1", kind: "resource", status: "published", href: "/roadmap#item-xr1-1-1" });
+    expect((await readMySuggestions("alex", db))[0].item).toEqual({ status: "published", href: "/roadmap#item-xr1-1-1", place: "the Roadmap" });
     // The admin list shows the item; the audit log names it by its current title.
     expect((await admin.getSuggestionsForAdmin()).decided[0]).toMatchObject({ status: "accepted", item: { id: "xr1-1-1", status: "published" }, decidedBy: { id: "editor" } });
     as("owner");

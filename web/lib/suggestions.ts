@@ -9,6 +9,12 @@ import { CONTENT_KINDS, CONTENT_LIMITS, type ContentKind, type ContentStatus, SU
 
 export { SUGGESTION_STATUSES, SUGGESTIONS_WAITING_MAX, type SuggestionStatus };
 
+/**
+ * At most this many suggestions sent in any 24 hours, whatever became of them: withdrawn ones are
+ * kept, so without it sending and withdrawing in a loop would grow the table without end.
+ */
+export const SUGGESTIONS_DAILY_MAX = 20;
+
 // =====================================================================================
 // Field checks
 
@@ -103,6 +109,8 @@ export const isSuggestionId = (value: unknown): value is string => typeof value 
 
 /** `limit`: a sixth waiting suggestion. */
 export const SUGGESTION_LIMIT_MESSAGE = `You have ${SUGGESTIONS_WAITING_MAX} suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them.`;
+/** `limit`: a 21st suggestion sent within 24 hours (SUGGESTIONS_DAILY_MAX). */
+export const SUGGESTION_DAILY_LIMIT_MESSAGE = `You've sent ${SUGGESTIONS_DAILY_MAX} suggestions in the last day, the most for now. Try again tomorrow.`;
 /** `duplicate`: the same person is already waiting on a suggestion with this link. */
 export const SUGGESTION_ALREADY_WAITING_MESSAGE = "You've already suggested this link, and it's still waiting.";
 /** `duplicate`: an admin has the link in a draft. Never the draft's title or place: drafts are admin-only. */
@@ -164,9 +172,10 @@ export interface MySuggestion {
   decidedAt: string | null;
   /**
    * Accepted: the item made from it, with its status now and, once published, where it shows
-   * (`href`, "/reading#item-xp3"; null while a draft or hidden). Null otherwise. Never who decided.
+   * (`href`, "/reading#item-xp3", and `place`; both null while a draft or hidden, so an unpublished
+   * item's id, kind or task never reaches the learner). Null otherwise. Never who decided.
    */
-  item: { id: string; kind: ContentKind; status: ContentStatus; href: string | null } | null;
+  item: { status: ContentStatus; href: string | null; place: "Reading" | "the Roadmap" | null } | null;
 }
 
 /** A suggestion in the admin queue (/admin/content/suggestions, content.manage). */

@@ -403,7 +403,9 @@ export function ContentForm({
   /** A refused action outside a dialog: signed out, permission gone, a stale tab, a field, or the error banner. */
   function failure(error: ActionError, action: "publish" | "save") {
     if (error.code === "signed-out") return save.markSignedOut();
-    if (error.code === "not-waiting") {
+    // A suggestion gone altogether (the learner deleted their account) is shown the same way as one
+    // that stopped waiting, so the typed values aren't lost to a reload.
+    if (error.code === "not-waiting" || (error.code === "not-found" && fromId)) {
       // Nothing was saved; the typed values stay so they can be copied. Focus stays on the button
       // pressed: Save draft was disabled while saving, so it gets focus back if it fell to the page
       // (after Publish, the dialog returns it to Publish).
@@ -485,7 +487,7 @@ export function ContentForm({
 
   /** A refused action inside a dialog: closes it (null) for signed out, permission and field problems. */
   function dialogFailure(error: ActionError): ConfirmOutcome {
-    if (error.code === "signed-out" || error.code === "forbidden" || error.code === "conflict" || error.code === "not-waiting" || (error.code === "invalid" && error.field)) {
+    if (error.code === "signed-out" || error.code === "forbidden" || error.code === "conflict" || error.code === "not-waiting" || (error.code === "not-found" && fromId) || (error.code === "invalid" && error.field)) {
       // A conflict closes the dialog too: "Load their version" is in the form.
       if (error.code === "conflict") publishConflict.current = true;
       failure(error, "publish");

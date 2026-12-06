@@ -300,8 +300,17 @@ export interface ContentDraft {
 
 export type DraftCheck = { ok: true; draft: ContentDraft; removedParams: string[] } | { ok: false; field: ContentField; message: string };
 
-/** One line of plain text: control characters removed, runs of spaces made one, trimmed. */
-export const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+/**
+ * One line of plain text: control characters removed, direction overrides and isolates (U+202A–202E,
+ * U+2066–2069) dropped so a title can't reverse the sentence it's shown in, runs of spaces made one,
+ * trimmed.
+ */
+export const oneLine = (value: string) =>
+  value
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/[\u202a-\u202e\u2066-\u2069]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const fail = (field: ContentField, message: string): DraftCheck => ({ ok: false, field, message });
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

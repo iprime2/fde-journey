@@ -207,11 +207,8 @@ function SuggestionRow({
         <div className="grid justify-items-start">
           <p className="type-small max-w-[34em] text-ink">{outcome.text}</p>
           {outcome.link && (
-            <Link href={outcome.link.href} className="type-small inline-flex min-h-11 items-center gap-1 font-semibold text-accent">
-              <span aria-hidden="true">{outcome.link.label}</span>
-              <span className="sr-only">
-                See “<bdi>{s.title}</bdi>” on {outcome.link.place}
-              </span>
+            <Link href={outcome.link.href} aria-label={`${outcome.link.label}: “${s.title}”`} className="type-small inline-flex min-h-11 items-center gap-1 font-semibold text-accent">
+              {outcome.link.label}
               <span aria-hidden="true">→</span>
             </Link>
           )}
