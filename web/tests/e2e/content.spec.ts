@@ -77,7 +77,8 @@ async function publish(page: Page, title: string): Promise<string> {
  * Type into a field of an existing draft, Save draft, then wait for the form to show the save has
  * landed: "Save draft" is back (it reads "Saving…" meanwhile), enabled and not busy, and the field
  * holds what was saved. The form takes a fresh item's values when one arrives, so typing before
- * then could be overwritten.
+ * then could be overwritten: it also waits for the page's refresh after the save to finish (the
+ * admin layout's own reads, such as the waiting-suggestions count, can make it land late).
  */
 async function saveDraftWith(page: Page, name: string, value: string) {
   await field(page, name).fill(value);
@@ -85,6 +86,7 @@ async function saveDraftWith(page: Page, name: string, value: string) {
   await save.click();
   await expect(save).toBeEnabled();
   await expect(save).not.toHaveAttribute("aria-busy");
+  await page.waitForLoadState("networkidle");
   await expect(field(page, name)).toHaveValue(value);
 }
 
