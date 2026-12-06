@@ -71,3 +71,21 @@ Insights is always shown, with no Settings switch. In the sidebar it goes right 
    - Text that names no date ("After joining…") shows no countdown.
    - A test checks that every certification either parses or starts with "After".
 10. **Projects and career:** separate kinds, because each has its own section switch.
+
+## M5b: weekly goal (scope, lead, 2026-12-06)
+The owner asked to carry on with the next app item; M5b was the lead's recommendation. This milestone ships the **weekly goal**. The **personal time zone** moves to a later M5c: every date in the app (Home, Roadmap's "This phase" and "This week" chips, the midnight refresh, Insights, Admin) is worked out in IST with a fixed offset, so a per-person zone has to change all of them together, and all current users are in India. Doing it only on Insights would make "this week" mean two different things.
+
+**What the person sees**
+- **Settings, card "Weekly goal"** (between Sections and Your data): an optional whole number of items per week, 1 to 50. Off by default. Save sets it; "Turn off" clears it. One line explains what counts.
+- **Insights, "This week" tile:** with a goal, "5 of 8 done", a progress bar and "3 to go" or "Goal met". Without one, as today, plus a link "Set a weekly goal" to Settings.
+- **Insights, "Done per week" chart:** a dashed line at the goal, labelled "Goal 8". The table gets a "Goal met" column. Weeks before today use today's goal (the app doesn't keep a goal history), and the chart says so in its sub line.
+- **Home:** the Insights link reads "This week: 5 of 8 done · streak 3" when a goal is set.
+
+**Rules**
+- **What counts:** exactly what the "This week" tile already counts: items done now whose `done_at` falls in this IST week (Monday start), shown kinds only. Unticking an item removes it.
+- **Streaks don't change:** a streak still counts weeks with at least one completion, not weeks that met the goal. Missing a goal shouldn't feel like losing a streak.
+- **Storage:** migration `0006` adds `weekly_goal smallint` (null = off) to `user_settings`, with a check `weekly_goal BETWEEN 1 AND 50`. A user without a settings row gets one on first save (upsert), like the section switches.
+- **Server validation:** an integer from 1 to 50, or null to turn it off; anything else answers a validation error. Session and active-user checks as for every Settings action.
+- **Exports:** Download my data and the Claude export include `weeklyGoal` (a number or null).
+- **No audit row:** it is the person's own setting, like section switches.
+- **Release:** an additive, nullable column, so old code keeps working against the migrated database. Rehearse on a Neon branch, compare the fingerprint, migrate production, then merge.
