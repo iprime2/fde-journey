@@ -13,7 +13,8 @@
 //
 // It acts once per address: when Cache Components shows a kept page again, its effects run again,
 // and the person must not be pulled back to the target they already left. (Back and Forward to a
-// #target address are Next's own: it scrolls to the target itself, with or without this.)
+// #target address are the browser's own: it scrolls to the target itself, with or without this.
+// Focus goes to the page's h1 there: RouteFocus.)
 import { useEffect, useRef } from "react";
 import { resourceTaskOf } from "@/lib/content-view";
 import { revealResources } from "./useRememberedOpen";

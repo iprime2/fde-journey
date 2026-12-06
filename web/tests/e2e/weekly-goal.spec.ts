@@ -123,8 +123,8 @@ test.describe("the weekly goal", () => {
     await setGoalLink(page).click();
     await expectArrivedAtGoalCard(page);
 
-    // Back to that entry, after leaving it: the card doesn't take focus again (once per entry). (Where
-    // focus lands on Back to any #address is the app's RouteFocus, not this card: not checked here.)
+    // Back to that entry, after leaving it: the card doesn't take focus again (once per entry). (Focus
+    // lands on the page's h1, from RouteFocus: checked in back-to-hash.spec.ts.)
     await navigateToInsights(page);
     await page.goBack();
     await expect(page).toHaveURL("/settings#weekly-goal");
