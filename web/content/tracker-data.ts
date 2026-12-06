@@ -1596,6 +1596,33 @@ export const trackerContent = {
      "length": "~20 min",
      "level": "intermediate",
      "why": "Lets Claude save and read files in a memory directory that persists between sessions; your application runs the file operations, so you control storage. It covers the tool commands, security points such as path traversal, and how to combine memory with context editing and compaction."
+    },
+    {
+     "title": "Context Engineering for AI Agents: Lessons from Building Manus",
+     "url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus",
+     "by": "Manus (Yichao 'Peak' Ji, 2025)",
+     "type": "article",
+     "length": "~12 min",
+     "level": "intermediate",
+     "why": "Extra: production lessons from an agent company. Keep the prompt prefix stable so the KV cache (reused computation) keeps hitting, use the file system as unlimited memory, rewrite a to-do list to keep the goal in view, and leave errors in the context so the agent learns from them."
+    },
+    {
+     "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+     "url": "https://www.trychroma.com/research/context-rot",
+     "by": "Chroma (Hong, Troynikov and Huber, 2025)",
+     "type": "article",
+     "length": "~30 min (findings ~10 min)",
+     "level": "intermediate",
+     "why": "Extra: research report testing 18 models. Accuracy drops as the input grows, even on simple tasks, and how information is presented matters as much as whether it is there. The evidence for keeping contexts small; skim the findings and charts."
+    },
+    {
+     "title": "context_engineering (notebooks)",
+     "url": "https://github.com/langchain-ai/context_engineering",
+     "by": "LangChain (GitHub)",
+     "type": "interactive",
+     "length": "~2 h hands-on",
+     "level": "intermediate",
+     "why": "Extra, hands-on: four notebooks, one per move (write, select, compress, isolate), built with LangGraph. Needs Python, uv and an OpenAI or Anthropic API key; do it after the LangGraph task."
     }
    ]
   },
@@ -2429,11 +2456,38 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Treats context as a limited budget: the smallest set of high-signal tokens; compaction, note-taking, retrieving on demand."
+    },
+    {
+     "title": "Context Engineering for Agents",
+     "url": "https://www.langchain.com/blog/context-engineering-for-agents",
+     "by": "LangChain (Lance Martin, 2025)",
+     "type": "article",
+     "length": "~14 min",
+     "level": "intermediate",
+     "why": "Extra, read first after the two core picks: sorts every technique into four moves. Write (save context outside the window), Select (pull the right bits back in), Compress (summarise or trim) and Isolate (split work across sub-agents). A map you can reuse for any agent design."
+    },
+    {
+     "title": "How Long Contexts Fail",
+     "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html",
+     "by": "Drew Breunig (2025)",
+     "type": "article",
+     "length": "~8 min",
+     "level": "beginner",
+     "why": "Extra: names four ways a long context goes wrong, with real examples. Poisoning (a mistake gets into the context and keeps being reused), distraction, confusion (irrelevant content steers the answer) and clash (parts of the context disagree)."
+    },
+    {
+     "title": "How to Fix Your Context",
+     "url": "https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html",
+     "by": "Drew Breunig (2025)",
+     "type": "article",
+     "length": "~10 min",
+     "level": "beginner",
+     "why": "Extra, the follow-up: six fixes for those failures. RAG, tool loadout (only the tools the task needs), quarantine (separate threads), pruning, summarisation and offloading (storing information outside the context)."
     }
    ]
   },
   "l1-4": {
-   "start": "This one needs the Python basics from the first task. Then do the Anthropic 'Get started' quickstart and make a real API call before reading the rest. It needs only an API key and a few lines of Python.",
+   "start": "This one needs the Python basics from the first task. Then do the Anthropic 'Get started' quickstart and make a real API call before reading the rest. It needs only an API key and a few lines of Python. If you like a guided path, take Claude Platform 101 next. Then read the three core docs, and finish with errors and stop reasons: those are what break first in production.",
    "items": [
     {
      "title": "Get started with Claude",
@@ -2476,12 +2530,57 @@ export const trackerContent = {
     {
      "core": true,
      "title": "Streaming messages",
-     "url": "https://docs.anthropic.com/en/api/messages-streaming",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
      "by": "Anthropic (Claude docs)",
      "type": "docs",
      "length": "",
      "level": "intermediate",
      "why": "How stream:true sends replies in pieces (server-sent events) and how the SDK helpers stitch them into a final message."
+    },
+    {
+     "title": "Claude Platform 101",
+     "url": "https://academy.claude.com/courses/claude-platform-101",
+     "by": "Anthropic Academy",
+     "type": "course",
+     "length": "~1.5 h, 13 lessons",
+     "level": "beginner",
+     "why": "A guided version of this task: your first messages.create call, choosing a model by cost and speed, then tool use and the agent loop written by hand before the SDK does it for you. Has a quiz and a completion badge."
+    },
+    {
+     "title": "Structured outputs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "by": "Anthropic (Claude docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "The Claude side of the core OpenAI page: output_config.format makes the reply match your JSON Schema, and client.messages.parse takes a Pydantic model and returns a typed object. Also explains when to use strict tool use instead, and that the schema costs some extra input tokens."
+    },
+    {
+     "title": "Streaming API responses",
+     "url": "https://developers.openai.com/api/docs/guides/streaming-responses",
+     "by": "OpenAI (API docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Streaming on OpenAI: typed events such as response.output_text.delta instead of Claude's event names. Compare the two before the multi-provider playground, which has to handle both. It also notes that half-finished text is harder to moderate."
+    },
+    {
+     "title": "Claude API errors",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "by": "Anthropic (Claude docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "What each error code means and which ones to retry: 429 (rate limit), 529 (overloaded) and 500. The SDK already retries twice with backoff; max_retries changes that. Every customer deployment hits these."
+    },
+    {
+     "title": "Stop reasons and fallback",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+     "by": "Anthropic (Claude docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "A table of why a reply ended and what your code should do: end_turn (use it), max_tokens (cut off: raise the limit or continue), tool_use, pause_turn and refusal. Checking stop_reason is the difference between a demo and a reliable app."
     }
    ]
   },
@@ -2664,6 +2763,15 @@ export const trackerContent = {
      "length": "",
      "level": "beginner",
      "why": "Extra: a conversation with Andrej Karpathy about moving from vibe coding, where you accept whatever the model writes, to agentic engineering with coding agents. Good context before you set up Claude Code and Codex."
+    },
+    {
+     "title": "Context Engineering for Coding Agents",
+     "url": "https://martinfowler.com/articles/exploring-gen-ai/context-engineering-coding-agents.html",
+     "by": "Birgitta Böckeler, martinfowler.com (2026)",
+     "type": "article",
+     "length": "~10 min",
+     "level": "intermediate",
+     "why": "Extra: the ways to give a coding agent context (instruction files such as CLAUDE.md, rules, skills, subagents, MCP) and when each one is worth it. Useful before you write your own CLAUDE.md and skills."
     }
    ]
   },

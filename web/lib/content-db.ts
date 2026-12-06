@@ -67,6 +67,27 @@ const CODE_LINKS = codeLinks(trackerContent, COURSES);
 
 const NOT_THERE = "That item isn't there any more. Reload the page.";
 const HIDDEN_READ_ONLY = "Hidden items can't be edited. Unhide it first.";
+const CONFLICT_MESSAGE = "Someone changed this item after you opened it, so your edits weren't saved. Copy anything you need, then load their version.";
+const BAD_LOADED_AT = "This form's copy of the item is out of date. Reload the page.";
+
+/** ISO 8601 date and time with seconds and a zone ("2026-12-05T10:15:30.123Z", "…+05:30"), as `updatedAt` is sent. */
+const ISO_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?(?:Z|[+-](\d{2}):(\d{2}))$/;
+
+/**
+ * The milliseconds of a form's `loadedUpdatedAt`, or null when it isn't a real ISO date and time
+ * (wrong type, too long, wrong shape, or a day like 30 February).
+ */
+function parseLoadedAt(value: unknown): number | null {
+  if (typeof value !== "string" || value.length > 40) return null;
+  const m = ISO_DATE_TIME.exec(value);
+  if (!m) return null;
+  const [year, month, day, hour, minute, second] = m.slice(1, 7).map(Number) as [number, number, number, number, number, number];
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (month < 1 || month > 12 || day < 1 || day > days || hour > 23 || minute > 59 || second > 59) return null;
+  if (m[7] !== undefined && (Number(m[7]) > 23 || Number(m[8]) > 59)) return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : null;
+}
 
 // ---- What the admin pages get
 
@@ -305,14 +326,28 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
  * task can't change (the id carries them): add a new item instead. A published item must keep
  * what publishing needs ("by", "why", and the length for resources). Saving with nothing changed
  * writes nothing. Audited as `content_updated` with the names of the fields that changed.
+ *
+ * Stale-tab guard: `loadedUpdatedAt` is the item's `updatedAt` (ISO) as the form loaded it, or as
+ * the last successful save returned it. Omitted: the later save wins (only saves landing at the
+ * same moment are caught). Given: not a real ISO date and time answers `invalid`; any difference
+ * from the current row, at millisecond grain, answers `conflict` and writes nothing, also when
+ * nothing changed, and also when another save lands between our read and our write.
  */
-export async function updateItem(id: unknown, input: ContentDraftInput): Promise<ActionResult<SavedContent>> {
+export async function updateItem(id: unknown, input: ContentDraftInput, loadedUpdatedAt?: unknown): Promise<ActionResult<SavedContent>> {
   const actor = await requirePermission("content.manage");
   if (!isContentItemId(id)) return invalid(NOT_THERE);
   const db = await getDb();
   const current = await readAdminItem(db, id);
   if (!current) return fail({ code: "not-found", message: NOT_THERE });
   if (current.status === "hidden") return fail({ code: "not-found", message: HIDDEN_READ_ONLY });
+  // Stale-tab guard: before validation, so a stale tab hears about the conflict first. Both sides
+  // are whole milliseconds (`updatedAt` is read truncated to them, see the UPDATE below).
+  const staleGuard = loadedUpdatedAt !== undefined;
+  if (staleGuard) {
+    const loaded = parseLoadedAt(loadedUpdatedAt);
+    if (loaded === null) return invalid(BAD_LOADED_AT);
+    if (loaded !== Date.parse(current.updatedAt)) return fail({ code: "conflict", message: CONFLICT_MESSAGE });
+  }
   if (!isRecord(input)) return invalid("Choose paper, book or learning resource.", "kind");
   if (input.kind !== current.kind) return invalid("The kind can't be changed. Add a new item instead, and hide this one.", "kind");
   if (current.kind === "resource" && input.taskId !== current.taskId) {
@@ -349,8 +384,19 @@ export async function updateItem(id: unknown, input: ContentDraftInput): Promise
     )
     select * from upd`,
   );
-  if (!row) return stateProblem(db, id, {});
+  if (!row) return staleGuard ? lostRace(db, id) : stateProblem(db, id, {});
   return saved(db, row, check.removedParams);
+}
+
+/**
+ * A guarded edit (one that sent `loadedUpdatedAt`) whose UPDATE matched no row: someone saved or
+ * published it between our read and our write. Gone or hidden in between keep their usual answers.
+ */
+async function lostRace(db: Db, id: string): Promise<ActionResult<never>> {
+  const item = await readAdminItem(db, id);
+  if (!item) return fail({ code: "not-found", message: NOT_THERE });
+  if (item.status === "hidden") return fail({ code: "not-found", message: HIDDEN_READ_ONLY });
+  return fail({ code: "conflict", message: CONFLICT_MESSAGE });
 }
 
 /** Why a status change found nothing to change: the item is gone, or already in that state. */

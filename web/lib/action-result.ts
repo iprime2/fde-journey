@@ -17,6 +17,8 @@ export type ActionError =
   | { code: "rate-limited"; message: string }
   /** Push (M6b): the person already has notifications on the most devices allowed (10). */
   | { code: "device-limit"; message: string }
+  /** Someone changed the item after this form loaded it (stale tab); nothing was written. */
+  | { code: "conflict"; message: string }
   /** Anything else (database unreachable and so on). Nothing was changed; safe to retry. */
   | { code: "failed"; message: string };
 
