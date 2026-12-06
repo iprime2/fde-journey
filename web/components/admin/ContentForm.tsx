@@ -242,6 +242,16 @@ export function ContentForm({
 
   const fieldRefs = useRef<Partial<Record<ContentFormField, HTMLElement | null>>>({});
   const publishButton = useRef<HTMLButtonElement>(null);
+  const saveButton = useRef<HTMLButtonElement>(null);
+  // Save draft gets focus back once it's enabled again, if focus fell to the page meanwhile.
+  const refocusSave = useRef(false);
+  useEffect(() => {
+    const button = saveButton.current;
+    if (!refocusSave.current || !button || button.disabled) return;
+    refocusSave.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) button.focus();
+  });
   const unhideButton = useRef<HTMLButtonElement>(null);
   const linkCheck = useRef(0);
   // Set when Publish on the add page saved a draft but publishing failed.
@@ -394,11 +404,14 @@ export function ContentForm({
   function failure(error: ActionError, action: "publish" | "save") {
     if (error.code === "signed-out") return save.markSignedOut();
     if (error.code === "not-waiting") {
-      // Nothing was saved; the typed values stay so they can be copied. Focus stays where it is.
+      // Nothing was saved; the typed values stay so they can be copied. Focus stays on the button
+      // pressed: Save draft was disabled while saving, so it gets focus back if it fell to the page
+      // (after Publish, the dialog returns it to Publish).
       notices.clear();
       setErrors({});
       setFailed(null);
       setStale((c) => ({ message: error.message, n: (c?.n ?? 0) + 1 }));
+      if (action === "save") refocusSave.current = true;
       return;
     }
     if (error.code === "conflict") {
@@ -870,7 +883,13 @@ export function ContentForm({
               >
                 Publish
               </button>
-              <button type="submit" disabled={!canWrite || busy} aria-busy={pending === "save" || undefined} className={cn(buttonStyles.secondary, "w-full md:w-auto")}>
+              <button
+                ref={saveButton}
+                type="submit"
+                disabled={!canWrite || busy}
+                aria-busy={pending === "save" || undefined}
+                className={cn(buttonStyles.secondary, "w-full md:w-auto")}
+              >
                 {pending === "save" && <Spinner />}
                 {pending === "save" ? "Saving…" : "Save draft"}
               </button>

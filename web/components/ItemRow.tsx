@@ -81,14 +81,15 @@ export function ItemRow({
             ))}
           </ul>
           {/* M6c (design spec 11.14.3): shows only while the list is open; not a row, so filters never hide it. */}
+          {/* Named "…, {task title}" so the 57 links aren't 57 identical names; the visible words start the name. */}
           <Link
             href={suggestTaskHref(row.id)}
             prefetch={false}
+            aria-label={`Suggest a resource for this task, ${row.title}`}
             className="type-small mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 font-semibold text-accent underline underline-offset-2"
           >
             <PlusIcon size={16} />
             Suggest a resource for this task
-            <span className="sr-only">, {row.title}</span>
           </Link>
         </ResourceList>
       )}
