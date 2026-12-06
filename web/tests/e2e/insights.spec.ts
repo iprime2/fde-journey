@@ -2,20 +2,11 @@
 // user's history (charts and tables agree, hidden kinds are left out, a tick elsewhere shows after a
 // reload), the navigation entries and Home's link, and no sideways scrolling. All data is made up
 // (scripts/lib/e2e-data.mjs).
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
-import {
-  E2E_EVENT_HISTORY_START,
-  E2E_INSIGHTS_HIDDEN,
-  E2E_INSIGHTS_READING,
-  e2eInsightsExpected,
-  e2eInsightsSeedFile,
-  e2eIstDate,
-  e2eIstMonday,
-} from "../../scripts/lib/e2e-data.mjs";
+import { E2E_EVENT_HISTORY_START, E2E_INSIGHTS_HIDDEN, E2E_INSIGHTS_READING, e2eInsightsExpected, e2eIstDate, e2eIstMonday } from "../../scripts/lib/e2e-data.mjs";
 import { expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, gotoReady, isPhone, pageHeading } from "./helpers";
+import { seedClock } from "./insights-seed";
 
 const glance = (page: Page) => page.getByRole("region", { name: "This week at a glance" });
 const card = (page: Page, name: string) => page.getByRole("region", { name });
@@ -37,19 +28,6 @@ async function openTable(section: Locator): Promise<Locator> {
   await section.getByText("Show as table").click();
   await expect(section.getByText("Hide table")).toBeVisible();
   return section.getByRole("table");
-}
-
-/**
- * The seed's own clock (scripts/e2e-seed.mjs writes it next to the main server's test database), and
- * the expected numbers for this run: the seed places the history relative to its IST week, so a run
- * that starts in the next week (seed just before Monday 00:00 IST) expects it one week older.
- */
-function seedClock(): { monday: string; today: string; shift: number } {
-  const root = path.dirname(test.info().config.configFile ?? path.join(process.cwd(), "playwright.config.ts"));
-  const seed = JSON.parse(readFileSync(e2eInsightsSeedFile(path.join(root, ".data", "pglite-e2e")), "utf8")) as { monday: string; today: string };
-  const runMonday = e2eIstDate(e2eIstMonday(Date.now(), 0));
-  const shift = Math.round((Date.parse(runMonday) - Date.parse(seed.monday)) / (7 * 86_400_000));
-  return { ...seed, shift };
 }
 
 const items = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;

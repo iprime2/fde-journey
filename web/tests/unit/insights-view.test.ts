@@ -271,7 +271,7 @@ describe("the activity calendar (spec 10.4)", () => {
 describe("at a glance (spec 10.2 A)", () => {
   it("reads the week, the streaks and their hints", () => {
     const [w, current, longest] = glanceTiles({ ...NO_GOAL, weekStart: THIS_WEEK, done: 5, lastWeek: 7, currentStreak: 3, longestStreak: 1 });
-    expect(w).toEqual({ value: "5", label: "done this week · 7 last week", sr: "5 items done this week, 7 last week" });
+    expect(w).toEqual({ value: "5", label: "done this week · 7 last week", sr: "5 items done this week, 7 last week", goal: null, setGoalLink: "Set a weekly goal" });
     expect(current).toEqual({ value: "3", label: "weeks in your current streak", hint: undefined });
     expect(longest).toEqual({ value: "1", label: "week in your longest streak" });
     expect(glanceTiles({ ...NO_GOAL, weekStart: THIS_WEEK, done: 0, lastWeek: 2, currentStreak: 1, longestStreak: 4 })[1]).toEqual({

@@ -19,7 +19,8 @@ export function Tile({
   className,
   children,
 }: {
-  value: string;
+  /** The number; a node when part of it is styled ("5 of 8", M5b). */
+  value: React.ReactNode;
   label: string;
   srValue?: string;
   srOnly?: string;

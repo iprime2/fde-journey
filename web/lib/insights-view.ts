@@ -108,8 +108,11 @@ export const MIN_SCALE = 5;
 /** The SVG's x units per week (12 weeks: viewBox width 1200). */
 export const WEEK_UNITS = 100;
 
-/** The top of the scale: the largest weekly total, at least MIN_SCALE. */
-export const scaleMax = (weekly: readonly WeekCompletions[]) => Math.max(MIN_SCALE, ...weekly.map((w) => w.total));
+/**
+ * The top of the scale: the largest weekly total, at least MIN_SCALE, and with a weekly goal (M5b)
+ * at least the goal, so its line is always inside the plot (spec 10.10.4).
+ */
+export const scaleMax = (weekly: readonly WeekCompletions[], goal: WeeklyGoal = null) => Math.max(MIN_SCALE, goal ?? 0, ...weekly.map((w) => w.total));
 
 export interface Segment {
   kind: ChartKind;
@@ -157,10 +160,11 @@ export function fitSlots(proportional: readonly number[], floors: readonly numbe
  * The bars for a plot `plotHeight` px tall. Segments stack from the baseline up in kind order, each
  * proportional to its count over the usable height (plot minus TOTALS_ROOM), with a SEGMENT_GAP above
  * every segment but the top one and at least MIN_SEGMENT px drawn. A bar never rises past the usable
- * height, so its total always stays inside the plot (fitSlots).
+ * height, so its total always stays inside the plot (fitSlots). With a weekly goal (M5b) the scale
+ * reaches at least the goal (scaleMax), so the bars are measured against it.
  */
-export function barLayout(weekly: readonly WeekCompletions[], kinds: readonly KindInfo[], plotHeight: number, thisWeek: string): Bar[] {
-  const max = scaleMax(weekly);
+export function barLayout(weekly: readonly WeekCompletions[], kinds: readonly KindInfo[], plotHeight: number, thisWeek: string, goal: WeeklyGoal = null): Bar[] {
+  const max = scaleMax(weekly, goal);
   const usable = plotHeight - TOTALS_ROOM;
   return weekly.map((w) => {
     const counts = chartCounts(w.byKind);
@@ -207,8 +211,8 @@ export function weekLabels(weekStarts: readonly string[]): WeekLabel[] {
   return labels;
 }
 
-/** The hidden sentence after the bar chart's key (spec 10.5). */
-export function weeklySummary(weekly: readonly WeekCompletions[], keys: readonly KindInfo[], thisWeek: string): string {
+/** The hidden sentence after the bar chart's key (spec 10.5; with a weekly goal, 10.10.4). */
+export function weeklySummary(weekly: readonly WeekCompletions[], keys: readonly KindInfo[], thisWeek: string, goal: WeeklyGoal = null): string {
   const total = weekly.reduce((sum, w) => sum + w.total, 0);
   const current = weekly.find((w) => w.weekStart === thisWeek)?.total ?? 0;
   const last = weekly.find((w) => w.weekStart === addDays(thisWeek, -7))?.total ?? 0;
@@ -217,8 +221,9 @@ export function weeklySummary(weekly: readonly WeekCompletions[], keys: readonly
   const parts = [
     `Over the last ${weekly.length} weeks you marked ${plural(total, "item")} done.`,
     `This week so far: ${current}; last week: ${last}.`,
-    `Busiest week: week of ${formatWeekdayDate(busiest.weekStart)}, with ${busiest.total}.`,
   ];
+  if (goal !== null) parts.push(goalSummary(weekly, goal));
+  parts.push(`Busiest week: week of ${formatWeekdayDate(busiest.weekStart)}, with ${busiest.total}.`);
   if (keys.length > 1) {
     const sums = keys.map((k) => ({ k, n: weekly.reduce((sum, w) => sum + chartCounts(w.byKind)[k.key], 0) }));
     const most = sums.reduce((best, s) => (s.n > best.n ? s : best), sums[0]);
@@ -246,6 +251,55 @@ export function weeklyRows(weekly: readonly WeekCompletions[], kinds: readonly K
     const parts = kinds.filter((k) => counts[k.key] > 0).map((k) => `${k.label} ${counts[k.key]}`);
     return { weekStart: w.weekStart, label: formatDayMonth(w.weekStart), current: w.weekStart === thisWeek, total: w.total, byKind: parts.length ? parts : null, metGoal: w.metGoal };
   });
+}
+
+// ---- The weekly goal on "Done per week" (M5b, spec 10.10.4). Without a goal, every text here is
+// the M5a one.
+
+/** Dash patterns for the goal line, in viewBox units: one dash and gap per half (phone) or quarter (wide) column. */
+export const GOAL_DASH = { phone: "30 20", wide: "15 10" } as const;
+
+/**
+ * The goal line's y in a plot `plotHeight` px tall: the same formula as a bar's top, so a week that
+ * exactly met the goal reaches the line, rounded to a whole pixel so the 2 px line stays sharp.
+ */
+export function goalLineY(weekly: readonly WeekCompletions[], goal: number, plotHeight: number): number {
+  return Math.round(plotHeight - (goal / scaleMax(weekly, goal)) * (plotHeight - TOTALS_ROOM));
+}
+
+/** The line's label in its gutter: "Goal 8". */
+export const goalLabel = (goal: number) => `Goal ${goal}`;
+
+const WEEKLY_SUB = "Last 12 weeks. An item counts in the week you marked it done; if you untick it, it leaves the chart.";
+
+/** The card's sub line; with the goal line showing, it says what the line is and which goal past weeks use. */
+export const weeklySub = (goal: WeeklyGoal) =>
+  goal === null ? WEEKLY_SUB : `${WEEKLY_SUB} The dashed line is your weekly goal; earlier weeks are compared with today's goal.`;
+
+/** The chart's name (`aria-label` on its `role="img"` box). */
+export const weeklyChartName = (goal: WeeklyGoal) =>
+  goal === null ? "Bar chart of items done per week, last 12 weeks" : `Bar chart of items done per week, last 12 weeks, with a dashed line at your weekly goal of ${goal}`;
+
+/** The table's caption. */
+export const weeklyCaption = (goal: WeeklyGoal) =>
+  goal === null ? "Items done per week, last 12 weeks, newest first" : `Items done per week, last 12 weeks, newest first, with your weekly goal of ${goal}`;
+
+/** "Your weekly goal is 8: you met it in 4 of these 12 weeks." This week counts once it reaches the goal. */
+export function goalSummary(weekly: readonly WeekCompletions[], goal: number): string {
+  const met = weekly.filter((w) => w.total >= goal).length;
+  return met === 0
+    ? `Your weekly goal is ${goal}: you haven't met it in these ${weekly.length} weeks yet.`
+    : `Your weekly goal is ${goal}: you met it in ${met} of these ${weekly.length} weeks.`;
+}
+
+/**
+ * The "Goal met" cell: "Yes" once the week reached the goal, "Not yet" for this week while it's
+ * under it (the week isn't over), "No" for a past week under it; null without a goal (no column).
+ */
+export function goalMetCell(row: Pick<WeeklyRow, "metGoal" | "current">): "Yes" | "No" | "Not yet" | null {
+  if (row.metGoal === null) return null;
+  if (row.metGoal) return "Yes";
+  return row.current ? "Not yet" : "No";
 }
 
 // ---- The activity calendar (spec 10.4)
@@ -380,13 +434,47 @@ export interface TileText {
   hint?: string;
 }
 
-export function glanceTiles(t: Insights["thisWeek"]): [TileText, TileText, TileText] {
+/** The "This week" tile's goal row (M5b, spec 10.10.3). */
+export interface TileGoal {
+  /** " of 8", shown after the value in `muted`. */
+  of: string;
+  /** The bar's fill, 0 to 100. */
+  percent: number;
+  /** The goal was reached: "Goal met" with a check, instead of "3 to go". */
+  met: boolean;
+  /** "3 to go", "1 to go" or "Goal met". */
+  text: string;
+}
+
+/** The first tile: the week's count, and with a goal its row; without one, the link to set one. */
+export interface WeekTileText extends TileText {
+  sr: string;
+  goal: TileGoal | null;
+  /** "Set a weekly goal" (to `/settings#weekly-goal`), only without a goal. */
+  setGoalLink: string | null;
+}
+
+function weekTile(t: Insights["thisWeek"]): WeekTileText {
+  const label = `done this week · ${t.lastWeek} last week`;
+  if (t.goal === null) {
+    return { value: String(t.done), label, sr: `${plural(t.done, "item")} done this week, ${t.lastWeek} last week`, goal: null, setGoalLink: "Set a weekly goal" };
+  }
+  const met = t.done >= t.goal;
+  const toGo = Math.max(0, t.goal - t.done);
+  return {
+    value: String(t.done),
+    label,
+    sr: met
+      ? `${plural(t.done, "item")} done this week: your goal of ${t.goal} is met. ${t.lastWeek} last week.`
+      : `${plural(t.done, "item")} done this week, out of your goal of ${t.goal}: ${toGo} to go. ${t.lastWeek} last week.`,
+    goal: { of: ` of ${t.goal}`, percent: Math.min(100, (t.done / t.goal) * 100), met, text: met ? "Goal met" : `${toGo} to go` },
+    setGoalLink: null,
+  };
+}
+
+export function glanceTiles(t: Insights["thisWeek"]): [WeekTileText, TileText, TileText] {
   return [
-    {
-      value: String(t.done),
-      label: `done this week · ${t.lastWeek} last week`,
-      sr: `${plural(t.done, "item")} done this week, ${t.lastWeek} last week`,
-    },
+    weekTile(t),
     {
       value: String(t.currentStreak),
       label: `${t.currentStreak === 1 ? "week" : "weeks"} in your current streak`,
@@ -507,3 +595,26 @@ export function weekGlance(
 
 /** "3-week streak", "1-week streak" or "no streak yet". */
 export const homeStreakText = (streak: number) => (streak > 0 ? `${streak}-week streak` : "no streak yet");
+
+/** A piece of Home's line: plain text, or a number (`type-num`). */
+export type LinePart = { text: string; num?: boolean };
+
+/**
+ * Home's Insights line before "Insights →" (spec 10.7; with a weekly goal, 10.10.5), in pieces so
+ * the numbers can be set in `type-num`: "This week: 5 done · 3-week streak", "This week: 5 of 8 done
+ * · 3-week streak", "This week: 9 of 8 done · goal met · 3-week streak", "… · no streak yet".
+ */
+export function homeWeekLine(done: number, goal: WeeklyGoal, streak: number): LinePart[] {
+  const parts: LinePart[] = [{ text: "This week: " }, { text: String(done), num: true }];
+  if (goal !== null) parts.push({ text: " of " }, { text: String(goal), num: true });
+  parts.push({ text: goal !== null && done >= goal ? " done · goal met · " : " done · " });
+  if (streak > 0) parts.push({ text: String(streak), num: true }, { text: "-week streak" });
+  else parts.push({ text: homeStreakText(streak) });
+  return parts;
+}
+
+/** Home's line as one string (what a screen reader reads before "Insights"). */
+export const homeWeekText = (done: number, goal: WeeklyGoal, streak: number) =>
+  homeWeekLine(done, goal, streak)
+    .map((p) => p.text)
+    .join("");

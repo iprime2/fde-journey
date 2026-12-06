@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Privacy" };
  * The date the wording last changed, not the build date (design spec 5, "Last updated"). Change it
  * in the same commit as any change to the text, and set it to the launch date when it goes live.
  */
-const LAST_UPDATED = "2026-12-05";
+const LAST_UPDATED = "2026-12-06";
 
 const LINK = "text-accent underline underline-offset-2 [overflow-wrap:anywhere]";
 
@@ -60,8 +60,8 @@ export default function PrivacyPage() {
               number (it stays the same if you rename your account).
             </li>
             <li>
-              What you add: what you mark done and when, your notes and links, your Weekly notes, and which sections you
-              show.
+              What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you
+              show, and your weekly goal if you set one.
             </li>
             <li>
               Activity: a record of each change you make (which item, what kind of change, and when). It never includes
@@ -121,8 +121,8 @@ export default function PrivacyPage() {
               tried. Never your notes, links, Weekly notes or email address.
             </li>
             <li>
-              Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, notes, links
-              and section choices, until you revoke the key in Settings.
+              Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, notes, links,
+              section choices and weekly goal, until you revoke the key in Settings.
             </li>
             <li>
               The owner runs FDE Journey and its database, so they can reach everything stored, including notes. They
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
           <List>
             <li>
               Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, notes,
-              links, Weekly notes, section choices, activity history and the devices you get notifications on (each
+              links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on (each
               one&apos;s name and the date you added it), as a JSON file (a plain text format other apps can read).
             </li>
             <li>

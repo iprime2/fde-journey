@@ -121,9 +121,11 @@ export function InsightsSkeleton() {
     <Wrapper>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className={cn("grid gap-2 rounded-lg border border-line bg-surface px-4 py-3.5", i === 0 && "col-span-2 md:col-span-1")}>
+          <div key={i} className={cn("grid content-start gap-2 rounded-lg border border-line bg-surface px-4 py-3.5", i === 0 && "col-span-2 md:col-span-1")}>
             <Block className="h-7 w-12" />
             <Block className="h-3.5 w-3/4" />
+            {/* The "This week" tile's goal row or "Set a weekly goal" link (M5b, spec 10.10.3). */}
+            {i === 0 && <Block className="h-3.5 w-3/5" />}
           </div>
         ))}
       </div>

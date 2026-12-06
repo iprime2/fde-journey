@@ -316,7 +316,7 @@ test.describe("notifications: states that need nothing saved", () => {
 
   test("the card sits after Sections and before Your data, and the header says so", async ({ page }) => {
     await gotoReady(page, "/settings");
-    await expect(page.getByText("Choose your sections and notifications, download your data or delete your account.")).toBeVisible();
+    await expect(page.getByText("Choose your sections, weekly goal and notifications, download your data or delete your account.")).toBeVisible();
     const titles = await page.locator("main h2").allTextContents();
     const at = titles.indexOf(CARD);
     expect(at).toBeGreaterThan(titles.indexOf("Sections"));
@@ -376,7 +376,7 @@ test.describe("notifications: public files and the privacy page", () => {
     await expect(page.getByText(/Admins never see it\.$/)).toBeVisible();
     await expect(page.getByText(/activity history and the devices you get notifications on \(each one's name and the date you added it\)/)).toBeVisible();
     await expect(page.getByText(/export keys, notification devices and sign-ins at once\./)).toBeVisible();
-    await expect(page.getByText("Last updated 5 Dec 2026.")).toBeVisible();
+    await expect(page.getByText("Last updated 6 Dec 2026.")).toBeVisible();
   });
 });
 

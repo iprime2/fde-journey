@@ -1,5 +1,5 @@
-// /settings (design spec 5): sections, the Scaler access code, notifications on this device (M6b,
-// 11.13), your data (download and Claude export keys) and deleting the account. Every active user. The content column is 640 px, left
+// /settings (design spec 5): sections, the Scaler access code, the weekly goal (M5b, 10.10.2),
+// notifications on this device (M6b, 11.13), your data (download and Claude export keys) and deleting the account. Every active user. The content column is 640 px, left
 // in the 960 px column: switch rows across 960 px would put each label far from its switch.
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { DeleteAccountCard, ExportKeysCard, YourDataCard } from "@/components/settings/DataCards";
 import { PushCard } from "@/components/settings/PushCard";
 import { SectionSettings } from "@/components/settings/SectionSettings";
+import { WeeklyGoalCard } from "@/components/settings/WeeklyGoalCard";
 import { CardsSkeleton } from "@/components/Skeleton";
 import { getMyPushState } from "@/lib/push";
 import { getMyExportKeys, getMySettings } from "@/lib/settings";
@@ -20,7 +21,7 @@ export default function SettingsPage() {
   return (
     <NoticeProvider>
       <div className="grid w-full max-w-[640px] gap-5 lg:gap-6">
-        <PageHeader title="Settings" description="Choose your sections and notifications, download your data or delete your account." />
+        <PageHeader title="Settings" description="Choose your sections, weekly goal and notifications, download your data or delete your account." />
         <NoticeBanners />
         <Suspense fallback={<CardsSkeleton cards={2} rows={4} />}>
           <SettingsContent />
@@ -36,6 +37,7 @@ async function SettingsContent() {
   return (
     <>
       <SectionSettings initial={settings.sections} scalerUnlocked={settings.scalerUnlocked} />
+      <WeeklyGoalCard initial={settings.weeklyGoal} />
       <PushCard initial={push} />
       <YourDataCard />
       <ExportKeysCard initial={keys} nowMs={nowMs} address={address} />
