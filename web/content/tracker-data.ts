@@ -67,7 +67,7 @@ export const trackerContent = {
      "Hands-on"
     ],
     [
-     "Write the NexusRAG one-page design doc: customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
+     "Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
      "FDE craft"
     ],
     [
@@ -115,7 +115,7 @@ export const trackerContent = {
      "Portfolio v1"
     ],
     [
-     "Handover doc and 5-minute demo script for NexusRAG",
+     "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG",
      "FDE craft"
     ]
    ]
@@ -195,7 +195,7 @@ export const trackerContent = {
      "Reliability"
     ],
     [
-     "Design doc first, then handover doc and 5-minute demo script for the AI SRE agent",
+     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI SRE agent",
      "FDE craft"
     ],
     [
@@ -263,7 +263,7 @@ export const trackerContent = {
      "Certification preparation"
     ],
     [
-     "Design doc first, then handover doc and 5-minute demo script for the AI Research Agent",
+     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent",
      "FDE craft"
     ]
    ]
