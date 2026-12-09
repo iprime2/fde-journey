@@ -19,6 +19,8 @@ Vercel deploys `main` automatically, so **merging the pull request is the deploy
 
 Between steps 2 and 3 the old code keeps working: it never names the new columns, and no row has a start time yet, so the check can't refuse anything it writes.
 
+**After the deploy, reload any tab that was open before it.** If Vercel's Skew Protection sends an old tab's saves to the previous deployment, that old code doesn't clear In progress when it ticks an item, so the check refuses a tick on an item marked In progress in a newer tab ("Couldn't save this tick."). Nothing is lost, and a reload fixes it. The project settings read through the Vercel tools on 2026-12-09 didn't say whether Skew Protection is on, so treat it as possible.
+
 **If the code ships first**, every page that reads progress, and every save, fails (`column "starred_at" does not exist`) until the migration runs. No data is lost: run the migration and the app works again without a redeploy.
 
 ## Option A: `npm run db:migrate`

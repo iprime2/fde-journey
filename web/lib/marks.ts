@@ -258,7 +258,7 @@ export interface InProgressGroup {
   moreHref: string;
   /** "2 more on Roadmap" (visible). */
   moreText: string;
-  /** "2 more in progress on Roadmap" (the link's name). */
+  /** "2 more on Roadmap, in progress" (the link's name). */
   moreName: string;
 }
 
@@ -308,7 +308,7 @@ export function inProgressGroups(items: readonly MarkableItem[], progress: Progr
         more,
         moreHref: `/${PAGE_OF_GROUP[group]}?status=in-progress`,
         moreText: `${more} more on ${page}`,
-        moreName: `${more} more in progress on ${page}`,
+        moreName: `${more} more on ${page}, in progress`,
       },
     ];
   });

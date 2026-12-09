@@ -173,7 +173,7 @@ describe("toggleStar and toggleStarted (signed in as the owner)", () => {
     expect(await kinds()).toEqual([]);
   });
 
-  it("In progress on a done item is refused as invalid, without writing or refreshing", async () => {
+  it("In progress on a done item is refused as invalid, without writing, and refreshes the pages (a stale tab sees it done)", async () => {
     await toggleDone("l1-3", true);
     const before = await rowOf("l1-3");
     vi.mocked(revalidatePath).mockClear();
@@ -182,7 +182,7 @@ describe("toggleStar and toggleStarted (signed in as the owner)", () => {
       error: { code: "invalid", field: "started", message: "This item is done, so it can't be marked In progress. Untick it first." },
     });
     expect(await rowOf("l1-3")).toEqual(before);
-    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
     // A done item can still be starred (stars and ticks are independent).
     expect(await toggleStar("l1-3", true)).toMatchObject({ ok: true, record: { done: true, starredAt: expect.any(String) } });
   });

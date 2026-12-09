@@ -14,7 +14,7 @@
 // (optimistic, back to the saved value with an inline failure line and the page's banner). Ticking
 // done hides In progress in the same optimistic step, because the tick's save also clears it; if
 // that save fails, both go back.
-import { createContext, startTransition, use, useCallback, useId, useOptimistic, useRef, useState } from "react";
+import { createContext, startTransition, use, useCallback, useEffect, useId, useOptimistic, useRef, useState } from "react";
 import { toggleDone, toggleStar, toggleStarted } from "@/app/actions/progress";
 import { type CoreCount, askBeforeDone, coreHint } from "@/lib/core-lock";
 import type { SaveResult } from "@/lib/save-result";
@@ -112,9 +112,21 @@ export function RowShell({
   const starKey = `star:${id}`;
   const startedKey = `started:${id}`;
 
+  // A row that shows as done (ticked here or in another tab) has no In progress toggle, so an old
+  // In progress failure has no Try again left on the page: take it out of the banner too.
+  const { clearFailure } = page;
+  useEffect(() => {
+    if (done) clearFailure(startedKey);
+  }, [done, clearFailure, startedKey]);
+
   /** After a save returns: clear its failure, show the signed-out banner, or keep its Try again. */
   function settle(result: SaveResult, key: string, setFailed: (target: boolean | null) => void, next: boolean) {
     if (result.ok) {
+      setFailed(null);
+      page.clearFailure(key);
+    } else if (result.error.code === "invalid" && result.error.field === "started") {
+      // The item was ticked done elsewhere, so it can't be In progress. Not a connection problem and
+      // Try again would be refused again: drop the failure; the refreshed page shows the row as done.
       setFailed(null);
       page.clearFailure(key);
     } else if (result.error.code === "signed-out") {

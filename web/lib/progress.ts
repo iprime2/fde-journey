@@ -11,7 +11,8 @@ export interface ProgressRecord {
   doneAt: string | null;
   /**
    * The last change to `done`, `note` or `link` (the tracker's field). Starring and In progress
-   * (M9) leave it alone; they carry their own times below.
+   * (M9) leave it alone on a saved row; they carry their own times below. A row that a star or
+   * In progress creates gets the time of that first mark here, because the column can't be empty.
    */
   updatedAt: string | null;
   /** M9, app only: ISO time the item was starred, or null when it isn't starred. */

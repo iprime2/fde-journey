@@ -228,7 +228,7 @@ describe("inProgressGroups (Insights, 12.8)", () => {
     );
     expect(groups.map((g) => g.group)).toEqual(["courses", "tasks", "resources", "career"]);
     const tasks = groups[1];
-    expect(tasks).toMatchObject({ label: "Roadmap tasks", total: 5, more: 2, moreHref: "/roadmap?status=in-progress", moreText: "2 more on Roadmap", moreName: "2 more in progress on Roadmap" });
+    expect(tasks).toMatchObject({ label: "Roadmap tasks", total: 5, more: 2, moreHref: "/roadmap?status=in-progress", moreText: "2 more on Roadmap", moreName: "2 more on Roadmap, in progress" });
     expect(tasks.entries.map((e) => [e.id, e.days, e.stale, e.age])).toEqual([
       ["l2-2", 19, true, "started 19 days ago"],
       ["l3-1", 14, true, "started 14 days ago"],

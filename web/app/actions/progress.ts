@@ -51,7 +51,12 @@ async function save<T>(
       return { ok: false, error: { code: "invalid", field: "itemId", message: SCALER_LOCKED_MESSAGE } };
     }
     const record = await write(userId, db, input.value);
-    if ("code" in record) return { ok: false, error: record };
+    if ("code" in record) {
+      // Refused because the item changed elsewhere (ticked done in another tab): refresh the pages
+      // so this one shows the item as it is now.
+      revalidatePath("/", "layout");
+      return { ok: false, error: record };
+    }
     // Saving counts as being active (at most one write an hour; never fails the save).
     await touchActivity(db, userId);
     // Every page shows done counts (sidebar, Home tiles), so refresh them all. The current page
