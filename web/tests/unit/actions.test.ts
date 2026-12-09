@@ -23,11 +23,18 @@ vi.mock("@/lib/progress-db", async (importOriginal) => {
       }
       return fn(...args);
     };
-  return { ...real, setDone: maybeFail(real.setDone), setNote: maybeFail(real.setNote), setLink: maybeFail(real.setLink) };
+  return {
+    ...real,
+    setDone: maybeFail(real.setDone),
+    setNote: maybeFail(real.setNote),
+    setLink: maybeFail(real.setLink),
+    setStarred: maybeFail(real.setStarred),
+    setStarted: maybeFail(real.setStarted),
+  };
 });
 
 import { revalidatePath } from "next/cache";
-import { saveJournal, saveLink, saveNote, toggleDone } from "@/app/actions/progress";
+import { saveJournal, saveLink, saveNote, toggleDone, toggleStar, toggleStarted } from "@/app/actions/progress";
 import type { Db } from "@/db/client";
 import { progress, session } from "@/db/schema";
 import { getAuth } from "@/lib/auth";
@@ -62,6 +69,10 @@ const actions = {
   // Course ids (cr…) go through the same checks as every other item.
   "toggleDone on a course": () => toggleDone("cr1", true),
   "saveNote on a course": () => saveNote("cr1", NOTE),
+  // M9: stars and In progress, same checks and results.
+  toggleStar: () => toggleStar("l1-1", true),
+  toggleStarted: () => toggleStarted("l1-1", true),
+  "toggleStar on a course": () => toggleStar("cr1", true),
 };
 
 describe.each(Object.entries(actions))("%s authorisation", (_name, run) => {

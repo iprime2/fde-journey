@@ -52,6 +52,10 @@ const SPARE_USER_BASES = {
   // M8a: job applications (tests/e2e/jobs.spec.ts). Starts with none and Jobs switched off (the
   // new-user sections); the test turns it on, adds, edits, changes stages and deletes.
   jobs: { status: "active", desktop: ["Jo Jobseeker", "jo-jobseeker"], phone: ["Jay Jobseeker", "jay-jobseeker"] },
+  // M9: stars and In progress (tests/e2e/stars.spec.ts). Starts with nothing saved and the new-user
+  // sections (Roadmap, Reading, Certifications, Courses), so Home's Starred card and Insights' In
+  // progress card show only what the test marks.
+  stars: { status: "active", desktop: ["Tess Starring", "tess-starring"], phone: ["Theo Starring", "theo-starring"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 

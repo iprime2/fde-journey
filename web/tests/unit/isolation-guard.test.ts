@@ -373,6 +373,8 @@ describe("the checker catches", () => {
       ["note text", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select note from progress\`; }`, "admin SQL that names note, link, token_hash or email"],
       ["links", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress where link <> ''\`; }`, "admin SQL that names note, link, token_hash or email"],
       ["emails", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress p join "user" u on u.id = p.user_id where u.email like '%x'\`; }`, "admin SQL that names note, link, token_hash or email"],
+      ["stars (M9)", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress where starred_at is not null\`; }`, "admin SQL that names starred_at or started_at"],
+      ["in progress (M9)", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select count(*) from progress where started_at is not null\`; }`, "admin SQL that names starred_at or started_at"],
       ["settings", `${top}export async function listAdminUsers() { await requirePermission("users.view"); return sql\`select * from user_settings\`; }`, "admin SQL that names user_settings, export_token, user_notification_state or push_subscription"],
       ["a table object", `import { progress } from "@/db/schema";\n`, "imports the progress table: admin modules use reviewed SQL only"],
     ])("%s", (_label, source, problem) => {

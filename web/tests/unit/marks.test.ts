@@ -1,0 +1,273 @@
+// Stars and In progress on the read side (M9, design spec 12): the row and filter fields, the
+// certification chip, Home's "Up next" flag, the Starred card (12.11) and the Insights In progress
+// card (12.8). Pure functions over the real content and made-up progress.
+import { describe, expect, it } from "vitest";
+import { COURSES } from "@/content/courses";
+import { trackerContent as c } from "@/content/tracker-data";
+import { OWNER_SECTIONS, type SectionChoices } from "@/lib/access-types";
+import type { PublishedContent } from "@/lib/content-items";
+import { bookId, careerId, certTaskId, certsInDisplayOrder, courseId, paperId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "@/lib/ids";
+import {
+  GROUP_LABELS,
+  IN_PROGRESS_CAP,
+  MARK_GROUPS,
+  STALE_DAYS,
+  STARRED_CAP,
+  daysSince,
+  inProgressGroups,
+  listMarkableItems,
+  startedAge,
+  starredCard,
+} from "@/lib/marks";
+import { type ProgressMap, type ProgressRecord, isInProgress, isStarred } from "@/lib/progress";
+import { dashboardModel } from "@/lib/summary";
+import { certsView, filterEntries, journalEntry, roadmapView } from "@/lib/views";
+
+const rec = (patch: Partial<ProgressRecord>): ProgressRecord => ({ done: false, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null, ...patch });
+const map = (entries: Record<string, Partial<ProgressRecord>>): ProgressMap => new Map(Object.entries(entries).map(([id, p]) => [id, rec(p)]));
+const at = (day: string, time = "08:00:00") => `${day}T${time}.000Z`;
+
+/** Made-up published admin items: one paper, one book, one resource under l1-1. */
+const ADDED: PublishedContent = {
+  papers: [{ id: "xp1", publishedAt: at("2026-12-01"), week: "2099-01-05", core: false, title: "A made-up admin paper", url: "https://example.com/xp1", by: "", why: "" }],
+  books: [{ id: "xb1", publishedAt: at("2026-12-01"), core: false, title: "A made-up admin book", url: "https://example.com/xb1", by: "", why: "" }],
+  resources: {
+    "l1-1": [{ id: "xr1-1-1", taskId: "l1-1", publishedAt: at("2026-12-01"), title: "A made-up admin resource", url: "https://example.com/xr", by: "", type: "article", length: "", level: "beginner", why: "" }],
+  },
+  ids: ["xp1", "xb1", "xr1-1-1"],
+};
+const NEW_USER: SectionChoices = { roadmap: true, reading: true, scaler: false, certs: true, projects: false, career: false, jobs: false };
+
+describe("isStarred and isInProgress", () => {
+  it("read the saved times; a done record is never In progress", () => {
+    expect(isStarred(undefined)).toBe(false);
+    expect(isStarred(rec({ starredAt: at("2026-12-01") }))).toBe(true);
+    expect(isInProgress(undefined)).toBe(false);
+    expect(isInProgress(rec({ startedAt: at("2026-12-01") }))).toBe(true);
+    expect(isInProgress(rec({ startedAt: at("2026-12-01"), done: true }))).toBe(false);
+  });
+});
+
+describe("rows and filter entries", () => {
+  it("carry starred and inProgress from the saved progress, for tasks and their resources", () => {
+    const progress = map({
+      "l1-1": { starredAt: at("2026-12-01") },
+      [resourceId("l1-1", 0)]: { startedAt: at("2026-12-01"), starredAt: at("2026-12-02") },
+      "l1-2": { done: true, starredAt: at("2026-12-01") },
+    });
+    const cards = roadmapView(c, progress, "2026-12-05");
+    const rows = cards[0].rows;
+    expect(rows[0]).toMatchObject({ id: "l1-1", starred: true, inProgress: false });
+    expect(rows[0].resources!.rows[0]).toMatchObject({ starred: true, inProgress: true });
+    expect(rows[1]).toMatchObject({ id: "l1-2", done: true, starred: true, inProgress: false });
+    expect(rows[2]).toMatchObject({ starred: false, inProgress: false });
+    const entries = filterEntries(cards);
+    expect(entries.find((e) => e.id === "l1-1")).toMatchObject({ starred: true, inProgress: false });
+    expect(entries.find((e) => e.id === resourceId("l1-1", 0))).toMatchObject({ starred: true, inProgress: true, parent: "l1-1" });
+    expect(journalEntry("x")).toMatchObject({ starred: false, inProgress: false });
+  });
+});
+
+describe("certification chip (12.6)", () => {
+  const first = certsInDisplayOrder(c)[0];
+  const steps = first.cert.tasks.map((_, j) => certTaskId(first.index, j));
+  const chipOf = (progress: ProgressMap) => certsView(c, progress)[0].chip;
+
+  it("is the priority with nothing started, In progress once a step is in progress or done, Passed at the end", () => {
+    expect(chipOf(map({}))).toEqual({ label: first.cert.priority, variant: "neutral" });
+    expect(chipOf(map({ [steps[0]]: { startedAt: at("2026-12-01") } }))).toEqual({ label: "In progress", variant: "neutral" });
+    expect(chipOf(map({ [steps[0]]: { done: true } }))).toEqual({ label: "In progress", variant: "neutral" });
+    // A star alone doesn't start it.
+    expect(chipOf(map({ [steps[0]]: { starredAt: at("2026-12-01") } }))).toEqual({ label: first.cert.priority, variant: "neutral" });
+    expect(chipOf(map({ [steps.at(-1)!]: { done: true }, [steps[0]]: { startedAt: at("2026-12-01") } }))).toEqual({ label: "Passed", variant: "ok" });
+  });
+});
+
+describe("Home's Up next (12.11)", () => {
+  it("flags a task that is In progress, without changing the order", () => {
+    const m = dashboardModel(c, map({ [phaseTaskId(2, 1)]: { startedAt: at("2026-12-01") } }), "2026-12-05");
+    expect(m.now.upNext.map((t) => [t.id, t.inProgress])).toEqual([
+      ["l2-1", false],
+      ["l2-2", true],
+      ["l2-3", false],
+    ]);
+    // Stars and In progress aren't progress: Home's first-visit state doesn't change.
+    expect(m.hasProgress).toBe(false);
+  });
+});
+
+describe("listMarkableItems", () => {
+  const all = listMarkableItems(c, COURSES, OWNER_SECTIONS, ADDED);
+  const byId = new Map(all.map((i) => [i.id, i]));
+
+  it("lists every item once, the weekly notes never", () => {
+    const ids = all.map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).not.toContain("journal");
+    expect(ids).toContain(courseId(COURSES.length - 1));
+    for (const id of ADDED.ids) expect(ids).toContain(id);
+  });
+
+  it("gives each kind its page, group, place lines and link", () => {
+    const cert = certsInDisplayOrder(c)[0];
+    const project = c.projects[0];
+    const scalerModule = c.scaler[0];
+    expect(byId.get("l2-1")).toEqual({ id: "l2-1", title: c.phases[1].tasks[0][0], page: "roadmap", group: "tasks", homePlace: "Roadmap · Phase 2", insightsPlace: "Phase 2", href: "/roadmap#item-l2-1" });
+    expect(byId.get(resourceId("l1-1", 0))).toMatchObject({ page: "roadmap", group: "resources", homePlace: "Roadmap · Phase 1 · learning resource", insightsPlace: `Phase 1 · ${c.phases[0].tasks[0][0]}` });
+    expect(byId.get("xr1-1-1")).toMatchObject({ group: "resources", homePlace: "Roadmap · Phase 1 · learning resource", href: "/roadmap#item-xr1-1-1" });
+    expect(byId.get(paperId(0))).toMatchObject({ page: "reading", group: "reading", homePlace: "Reading · Paper", insightsPlace: "Paper", href: `/reading#item-${paperId(0)}` });
+    expect(byId.get(bookId(0))).toMatchObject({ homePlace: "Reading · Book", insightsPlace: "Book" });
+    expect(byId.get("xb1")).toMatchObject({ homePlace: "Reading · Book", insightsPlace: "Book" });
+    expect(byId.get(scalerClassId(scalerModule.n, 0))).toMatchObject({ page: "scaler", group: "scaler", homePlace: `Scaler course · Module ${scalerModule.n}`, insightsPlace: `Module ${scalerModule.n}` });
+    expect(byId.get(certTaskId(cert.index, 0))).toMatchObject({ page: "certs", group: "certs", homePlace: `Certifications · ${cert.cert.name}`, insightsPlace: cert.cert.name });
+    expect(byId.get(courseId(0))).toMatchObject({ page: "courses", group: "courses", title: COURSES[0].title, homePlace: "Courses & badges", insightsPlace: "", href: `/courses#item-${courseId(0)}` });
+    expect(byId.get(projectTaskId(0, 0))).toMatchObject({ page: "projects", group: "projects", homePlace: `Projects · ${project.name}`, insightsPlace: project.name });
+    expect(byId.get(careerId(0))).toMatchObject({ page: "career", group: "career", title: c.career[0].title, homePlace: "Career", insightsPlace: "" });
+  });
+
+  it("puts a task's resources right after it, and admin papers in their week", () => {
+    const ids = all.map((i) => i.id);
+    const task = ids.indexOf("l1-1");
+    const resources = c.resources["l1-1"]?.items.length ?? 0;
+    expect(ids.slice(task + 1, task + 2 + resources)).toEqual([...Array.from({ length: resources }, (_, k) => resourceId("l1-1", k)), "xr1-1-1"]);
+    // Week 2099: after every code paper, before the first book.
+    expect(ids[ids.indexOf(bookId(0)) - 1]).toBe("xp1");
+  });
+
+  it("leaves out hidden sections (Scaler while locked or off) but always keeps Roadmap and Courses & badges", () => {
+    const pages = new Set(listMarkableItems(c, COURSES, NEW_USER, ADDED).map((i) => i.page));
+    expect([...pages]).toEqual(["roadmap", "reading", "certs", "courses"]);
+    const minimal = new Set(listMarkableItems(c, COURSES, { ...NEW_USER, reading: false, certs: false }).map((i) => i.page));
+    expect([...minimal]).toEqual(["roadmap", "courses"]);
+  });
+
+  it("knows only published admin items (those passed in)", () => {
+    expect(listMarkableItems(c, COURSES, OWNER_SECTIONS).some((i) => i.id.startsWith("x"))).toBe(false);
+  });
+});
+
+describe("starredCard (Home, 12.11)", () => {
+  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, ADDED);
+
+  it("is null when nothing shown is starred", () => {
+    expect(starredCard(items, map({}))).toBeNull();
+    expect(starredCard(items, map({ "l1-1": { startedAt: at("2026-12-01") } }))).toBeNull();
+    // Starred only in a hidden section, or on an id the content doesn't know (a draft admin item).
+    const hiddenScaler = listMarkableItems(c, COURSES, NEW_USER);
+    expect(starredCard(hiddenScaler, map({ [scalerClassId(1, 0)]: { starredAt: at("2026-12-01") }, xp9: { starredAt: at("2026-12-01") } }))).toBeNull();
+  });
+
+  it("lists open items first, then done ones, each newest star first; ties keep content order; place lines say the state", () => {
+    const card = starredCard(
+      items,
+      map({
+        "l2-1": { starredAt: at("2026-12-01"), startedAt: at("2026-12-01") },
+        [paperId(0)]: { starredAt: at("2026-12-03") },
+        [careerId(0)]: { starredAt: at("2026-12-04"), done: true },
+        [courseId(0)]: { starredAt: at("2026-12-02") },
+        "l1-1": { starredAt: at("2026-12-02") },
+        "l2-2": { starredAt: at("2026-12-05"), done: true },
+      }),
+    )!;
+    expect(card.entries.map((e) => [e.id, e.place])).toEqual([
+      [paperId(0), "Reading · Paper"],
+      ["l1-1", "Roadmap · Phase 1"],
+      [courseId(0), "Courses & badges"],
+      ["l2-1", "Roadmap · Phase 2 · In progress"],
+      ["l2-2", "Roadmap · Phase 2 · Done"],
+      [careerId(0), "Career · Done"],
+    ]);
+    expect(card.entries[3]).toMatchObject({ done: false, inProgress: true, starredAt: at("2026-12-01"), href: "/roadmap#item-l2-1" });
+    expect(card).toMatchObject({ total: 6, done: 2 });
+  });
+
+  it("caps the entries and counts every starred item per page in navigation order", () => {
+    const starred: Record<string, Partial<ProgressRecord>> = {};
+    for (let j = 0; j < 9; j++) starred[phaseTaskId(1 + Math.floor(j / 5), j % 5)] = { starredAt: at("2026-12-01", `0${j}:00:00`) };
+    for (let i = 0; i < 5; i++) starred[bookId(i)] = { starredAt: at("2026-11-01"), done: i === 0 };
+    starred[careerId(1)] = { starredAt: at("2026-11-01") };
+    const card = starredCard(items, map(starred))!;
+    expect(card.entries).toHaveLength(STARRED_CAP);
+    expect(card.total).toBe(15);
+    expect(card.done).toBe(1);
+    expect(card.pages).toEqual([
+      { page: "roadmap", label: "Roadmap", count: 9, href: "/roadmap?status=starred" },
+      { page: "reading", label: "Reading", count: 5, href: "/reading?status=starred" },
+      { page: "career", label: "Career", count: 1, href: "/career?status=starred" },
+    ]);
+    // The newest stars come first among the open ones.
+    expect(card.entries[0].id).toBe(phaseTaskId(2, 3));
+  });
+});
+
+describe("inProgressGroups (Insights, 12.8)", () => {
+  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, ADDED);
+  // 12:00 on 20 Dec in India (06:30 UTC).
+  const NOW = Date.parse("2026-12-20T06:30:00.000Z");
+
+  it("is empty when nothing shown is In progress; done items and stars never count", () => {
+    expect(inProgressGroups(items, map({}), NOW)).toEqual([]);
+    expect(inProgressGroups(items, map({ "l1-1": { starredAt: at("2026-12-01") }, "l1-2": { done: true, startedAt: at("2026-12-01") } }), NOW)).toEqual([]);
+  });
+
+  it("groups in the card's order, oldest first, capped with a 'more' line, ages in the person's zone", () => {
+    const groups = inProgressGroups(
+      items,
+      map({
+        "l2-1": { startedAt: at("2026-12-19") },
+        "l2-2": { startedAt: at("2026-12-01") },
+        "l2-3": { startedAt: at("2026-12-20", "05:00:00") },
+        "l2-4": { startedAt: at("2026-12-20", "05:00:00") },
+        "l3-1": { startedAt: at("2026-12-06") },
+        [courseId(2)]: { startedAt: at("2026-12-07") },
+        [resourceId("l1-1", 0)]: { startedAt: at("2026-12-10") },
+        [careerId(0)]: { startedAt: at("2026-12-25") },
+      }),
+      NOW,
+      "Asia/Kolkata",
+    );
+    expect(groups.map((g) => g.group)).toEqual(["courses", "tasks", "resources", "career"]);
+    const tasks = groups[1];
+    expect(tasks).toMatchObject({ label: "Roadmap tasks", total: 5, more: 2, moreHref: "/roadmap?status=in-progress", moreText: "2 more on Roadmap", moreName: "2 more on Roadmap, in progress" });
+    expect(tasks.entries.map((e) => [e.id, e.days, e.stale, e.age])).toEqual([
+      ["l2-2", 19, true, "started 19 days ago"],
+      ["l3-1", 14, true, "started 14 days ago"],
+      ["l2-1", 1, false, "started yesterday"],
+    ]);
+    expect(tasks.entries[0]).toMatchObject({ insightsPlace: "Phase 2", href: "/roadmap#item-l2-2", startedAt: at("2026-12-01") });
+    expect(groups[0]).toMatchObject({ label: "Courses & badges", total: 1, more: 0, moreText: "0 more on Courses & badges" });
+    expect(groups[2]).toMatchObject({ label: "Learning resources", moreHref: "/roadmap?status=in-progress" });
+    // A start in the future (a device clock ahead) reads as today.
+    expect(groups[3].entries[0]).toMatchObject({ days: 0, age: "started today", stale: false });
+  });
+
+  it("keeps content order for equal start times", () => {
+    const groups = inProgressGroups(items, map({ "l2-4": { startedAt: at("2026-12-20") }, "l2-3": { startedAt: at("2026-12-20") } }), NOW);
+    expect(groups[0].entries.map((e) => e.id)).toEqual(["l2-3", "l2-4"]);
+  });
+
+  it("leaves out hidden sections", () => {
+    const shown = listMarkableItems(c, COURSES, NEW_USER);
+    const groups = inProgressGroups(shown, map({ [scalerClassId(1, 0)]: { startedAt: at("2026-12-01") }, [projectTaskId(0, 0)]: { startedAt: at("2026-12-01") }, "l1-1": { startedAt: at("2026-12-01") } }), NOW);
+    expect(groups.map((g) => g.group)).toEqual(["tasks"]);
+  });
+
+  it("has a label for every group and the cap and threshold the spec gives", () => {
+    expect(MARK_GROUPS.map((g) => GROUP_LABELS[g])).toEqual(["Courses & badges", "Certifications", "Roadmap tasks", "Learning resources", "Scaler classes", "Reading", "Projects", "Career"]);
+    expect([IN_PROGRESS_CAP, STALE_DAYS, STARRED_CAP]).toEqual([3, 14, 8]);
+  });
+});
+
+describe("startedAge and daysSince", () => {
+  it("words the age", () => {
+    expect([startedAge(-2), startedAge(0), startedAge(1), startedAge(2), startedAge(12)]).toEqual(["started today", "started today", "started yesterday", "started 2 days ago", "started 12 days ago"]);
+  });
+
+  it("counts calendar days in the zone, not 24-hour blocks", () => {
+    // 23:00 on 1 Dec in India to 01:00 on 2 Dec in India: 1 day.
+    expect(daysSince("2026-12-01T17:30:00.000Z", Date.parse("2026-12-01T19:30:00.000Z"), "Asia/Kolkata")).toBe(1);
+    // The same instants in London are both on 1 Dec.
+    expect(daysSince("2026-12-01T17:30:00.000Z", Date.parse("2026-12-01T19:30:00.000Z"), "Europe/London")).toBe(0);
+    expect(daysSince("not a date", Date.parse("2026-12-01T19:30:00.000Z"))).toBe(0);
+  });
+});

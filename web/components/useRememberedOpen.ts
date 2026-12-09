@@ -4,16 +4,33 @@
 // no filter is active; forced open while a search or filter matches inside, until the owner
 // closes it again.
 import { useEffect, useEffectEvent, useState } from "react";
-import { isStoredOpen, withMember } from "@/lib/open-state";
+import { OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, isStoredOpen, withMember } from "@/lib/open-state";
 import { useFilter } from "./filter/FilterProvider";
 import { useStoredList, writeStoredList } from "./useStoredList";
 
-/** The event that asks a resource list to open (ScrollToHash, for a link to one of its rows). */
-const REVEAL_EVENT = "fde:reveal-resources";
+/**
+ * The event that asks a remembered disclosure to open (ScrollToHash, for a link to one of its rows):
+ * a resource list or, from M9, a Scaler module.
+ */
+const REVEAL_EVENT = "fde:reveal";
+
+interface RevealDetail {
+  storageKey: string;
+  member: string;
+}
+
+function reveal(detail: RevealDetail) {
+  window.dispatchEvent(new CustomEvent<RevealDetail>(REVEAL_EVENT, { detail }));
+}
 
 /** Opens the task's resource list and stores it as open, as a click would. */
 export function revealResources(taskId: string) {
-  window.dispatchEvent(new CustomEvent<string>(REVEAL_EVENT, { detail: taskId }));
+  reveal({ storageKey: OPEN_RESOURCES_KEY, member: taskId });
+}
+
+/** Opens a Scaler module's card and stores it as open, as a click would (design spec 12.11). */
+export function revealModule(moduleNumber: number) {
+  reveal({ storageKey: OPEN_MODULES_KEY, member: String(moduleNumber) });
 }
 
 export function useRememberedOpen({
@@ -32,7 +49,7 @@ export function useRememberedOpen({
   matchInside: boolean;
   /** Store members as numbers (module numbers, as the tracker did). */
   asNumbers?: boolean;
-  /** Opens on revealResources(member) (resource lists). */
+  /** Opens on revealResources(member) or revealModule(member) (resource lists, Scaler modules). */
   revealable?: boolean;
 }) {
   const f = useFilter();
@@ -51,15 +68,16 @@ export function useRememberedOpen({
 
   const toggle = () => store(!open);
 
-  const reveal = useEffectEvent(() => store(true));
+  const onRevealed = useEffectEvent(() => store(true));
   useEffect(() => {
     if (!revealable) return;
     const onReveal = (e: Event) => {
-      if ((e as CustomEvent<string>).detail === member) reveal();
+      const detail = (e as CustomEvent<RevealDetail>).detail;
+      if (detail?.storageKey === storageKey && detail.member === member) onRevealed();
     };
     window.addEventListener(REVEAL_EVENT, onReveal);
     return () => window.removeEventListener(REVEAL_EVENT, onReveal);
-  }, [revealable, member]);
+  }, [revealable, member, storageKey]);
 
   return { open, toggle };
 }

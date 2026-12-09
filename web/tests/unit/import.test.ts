@@ -94,6 +94,22 @@ describe("import", () => {
     expect(result.applied).toEqual({ inserted: 3, updated: 1, skipped: 0 });
   });
 
+  it("keeps stars (M9) and clears In progress only on a record that is done, as a tick in the app does", async () => {
+    // l1-1 is done in the fixtures, l1-2 isn't; both are newer than these rows.
+    await db.query(
+      `insert into progress (user_id, item_id, done, updated_at, starred_at, started_at) values
+        ($1, 'l1-1', false, '2026-11-01T00:00:00Z', '2026-11-01T01:00:00Z', '2026-11-01T02:00:00Z'),
+        ($1, 'l1-2', false, '2026-11-01T00:00:00Z', '2026-11-01T01:00:00Z', '2026-11-01T02:00:00Z')`,
+      [OWNER],
+    );
+    expect((await runImport(RECORDS)).applied).toEqual({ inserted: 2, updated: 2, skipped: 0 });
+    const rows = await db.query("select item_id, done, starred_at, started_at from progress where user_id = $1 and item_id in ('l1-1', 'l1-2') order by item_id", [OWNER]);
+    expect(rows.map((r) => ({ ...r, starred_at: new Date(r.starred_at).toISOString(), started_at: r.started_at && new Date(r.started_at).toISOString() }))).toEqual([
+      { item_id: "l1-1", done: true, starred_at: "2026-11-01T01:00:00.000Z", started_at: null },
+      { item_id: "l1-2", done: false, starred_at: "2026-11-01T01:00:00.000Z", started_at: "2026-11-01T02:00:00.000Z" },
+    ]);
+  });
+
   it("reads a single file holding an array of records with ids", async () => {
     const result = await runImport(path.join(FIXTURES, "array.json"));
     expect(result.plan.counts).toMatchObject({ records: 3, unknown: 1, invalid: 0 });

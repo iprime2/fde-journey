@@ -9,15 +9,17 @@
 //
 // A target inside a closed resource list (a learning resource, `item-r…` or `item-xr…`, linked
 // from the notifications page; design spec 11.5) first opens that task's list and stores it as
-// open, as a click would, then scrolls once the row is shown. Focus doesn't move.
+// open, as a click would, then scrolls once the row is shown. A Scaler class (`item-s…`, linked from
+// Home's Starred card and Insights' In progress card, design spec 12.11) opens its module the same
+// way. Focus doesn't move.
 //
 // It acts once per address: when Cache Components shows a kept page again, its effects run again,
 // and the person must not be pulled back to the target they already left. (Back and Forward to a
 // #target address are the browser's own: it scrolls to the target itself, with or without this.
 // Focus goes to the page's h1 there: RouteFocus.)
 import { useEffect, useRef } from "react";
-import { resourceTaskOf } from "@/lib/content-view";
-import { revealResources } from "./useRememberedOpen";
+import { resourceTaskOf, scalerModuleOf } from "@/lib/content-view";
+import { revealModule, revealResources } from "./useRememberedOpen";
 
 /** Frames to wait for an opened list to show its row (about a second). */
 const MAX_FRAMES = 60;
@@ -39,11 +41,13 @@ export function ScrollToHash({ path }: { path: string }) {
     // Same behaviour as following an in-page link: no smooth scrolling, `scroll-padding` respected.
     const scroll = () => document.getElementById(id)?.scrollIntoView({ block: "start" });
     const task = resourceTaskOf(id);
-    if (!task) {
+    const scalerModule = scalerModuleOf(id);
+    if (task) revealResources(task);
+    else if (scalerModule !== null) revealModule(scalerModule);
+    else {
       scroll();
       return;
     }
-    revealResources(task);
     let frame = 0;
     let handle = 0;
     const waitForRow = () => {

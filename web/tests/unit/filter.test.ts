@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_FILTER,
   type FilterEntry,
+  STATUS_OPTIONS,
   computeVisibility,
   emptyKind,
   filterFromParams,
@@ -19,6 +20,8 @@ const e = (id: string, text: string, extra: Partial<FilterEntry> = {}): FilterEn
   text: text.toLowerCase(),
   done: false,
   noted: false,
+  starred: false,
+  inProgress: false,
   section: "s1",
   ...extra,
 });
@@ -134,6 +137,61 @@ describe("visibility", () => {
     expect(emptyKind({ q: "rag", status: "done" }, none)).toBe("no-match");
     expect(emptyKind({ q: "", status: "done" }, { anyNotes: false, anyDone: true })).toBe("no-match");
     expect(emptyKind({ q: "zzz", status: "all" }, none)).toBe("no-match");
+  });
+});
+
+describe("In progress and Starred (M9, design spec 12.7)", () => {
+  it("lists the options in the spec's order, with the new values in the URL", () => {
+    expect(STATUS_OPTIONS.map((o) => o.label)).toEqual(["All items", "Not done", "In progress", "Done", "With notes", "Starred"]);
+    expect(parseStatus("in-progress")).toBe("in-progress");
+    expect(parseStatus("starred")).toBe("starred");
+    expect(filterFromRecord({ status: "starred" })).toEqual({ q: "", status: "starred" });
+    expect(filterSearch({ q: "", status: "in-progress" }, "")).toBe("?status=in-progress");
+    expect(isFilterActive({ q: "", status: "starred" })).toBe(true);
+  });
+
+  it("matches rows by their saved state, with search, and never the weekly notes", () => {
+    const started = e("a", "chunking", { inProgress: true });
+    const starred = e("b", "hybrid search", { starred: true, done: true });
+    const plain = e("c", "starred progress");
+    const journal = e("journal", "weekly notes journal", { journal: true, noted: true });
+    expect(matchesEntry(started, { q: "", status: "in-progress" })).toBe(true);
+    expect(matchesEntry(starred, { q: "", status: "in-progress" })).toBe(false);
+    expect(matchesEntry(starred, { q: "", status: "starred" })).toBe(true);
+    expect(matchesEntry(started, { q: "", status: "starred" })).toBe(false);
+    expect(matchesEntry(starred, { q: "hybrid", status: "starred" })).toBe(true);
+    expect(matchesEntry(starred, { q: "chunk", status: "starred" })).toBe(false);
+    // Search text never includes the states: "starred" in the title is just text.
+    expect(matchesEntry(plain, { q: "", status: "starred" })).toBe(false);
+    expect(matchesEntry(plain, { q: "", status: "in-progress" })).toBe(false);
+    expect(matchesEntry(journal, { q: "", status: "starred" })).toBe(false);
+    expect(matchesEntry(journal, { q: "", status: "in-progress" })).toBe(false);
+  });
+
+  it("keeps a task visible when only one of its resources is starred", () => {
+    const entries = [
+      e("l2-1", "Embeddings", { section: "phase-2" }),
+      e("r2-1-1", "Vector databases", { section: "phase-2", parent: "l2-1", starred: true }),
+      e("l2-2", "Hybrid search", { section: "phase-2" }),
+    ];
+    const v = computeVisibility(entries, { q: "", status: "starred" });
+    expect([...v.items].sort()).toEqual(["l2-1", "r2-1-1"]);
+    expect(v.openParents.has("l2-1")).toBe(true);
+  });
+
+  it("explains an empty result: nothing in progress or starred on the page, whatever the search", () => {
+    const none = { anyNotes: false, anyDone: false, anyInProgress: false, anyStarred: false };
+    expect(emptyKind({ q: "", status: "in-progress" }, none)).toBe("no-in-progress");
+    expect(emptyKind({ q: "rag", status: "in-progress" }, none)).toBe("no-in-progress");
+    expect(emptyKind({ q: "", status: "starred" }, none)).toBe("no-starred");
+    expect(emptyKind({ q: "rag", status: "starred" }, none)).toBe("no-starred");
+    // Left out counts as none.
+    expect(emptyKind({ q: "", status: "starred" }, { anyNotes: true, anyDone: true })).toBe("no-starred");
+    // Something matches the state but the search hides it: the usual message and its button.
+    expect(emptyKind({ q: "zzz", status: "in-progress" }, { ...none, anyInProgress: true })).toBe("no-match");
+    expect(emptyKind({ q: "zzz", status: "starred" }, { ...none, anyStarred: true })).toBe("no-match");
+    // Other filters are unaffected by the new counts.
+    expect(emptyKind({ q: "", status: "open" }, none)).toBe("no-match");
   });
 });
 

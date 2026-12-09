@@ -1,7 +1,20 @@
-# FDE Journey web app: design spec (v0.14)
+# FDE Journey web app: design spec (v0.15)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9).
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan.
+
+**Changes in v0.15** (stars and In progress, M9, 2026-12-09; the owner's approved scope; designed from the code, no screens yet; no new tokens, one new icon)
+- New section 12, "Stars and In progress". Every item row (roadmap tasks, learning resources, papers and books, Scaler classes, certification steps, Courses & badges, project steps, career milestones) gets two toggles in its action cell, after the note button: **In progress** (visible words, a hollow circle or a filled dot, name "In progress: {title}", `aria-pressed`) and a **star** (outline `muted` or filled `accent`, name "Star: {title}", `aria-pressed`; the app's one icon-only control).
+- Phone layout: note button, In progress and star share the note line when it fits (about 248 px: card rows from 375 px, resource lists from 390 px); below that they wrap, the star staying at the right end of its line (12.3).
+- Ticking an item done clears In progress in the same save; unticking doesn't restore it; a done row shows no In progress toggle (12.4).
+- Both save as a tick (optimistic, inline failure lines with Try again, disabled offline) and neither is activity: no Insights change from the toggles themselves (12.5).
+- The status filter gains **"In progress"** (after Not done) and **"Starred"** (last), with empty states (12.7).
+- Certification cards show **"In progress"** in place of the priority chip while started and not passed (12.6).
+- Home: a **"Starred" card** after the NowPanel (8 entries, open first, then most recently starred; hidden when empty), " · In progress" on started items there and in "Up next" (12.11).
+- Insights: an **"In progress" card**, second, after Done per week: grouped by section (Courses & badges, Certifications, Roadmap tasks, then the rest), 3 per group oldest first, "started 12 days ago", stale from 14 days in `warn` (12.8).
+- `ScrollToHash` on every section page, so Home's and Insights' links land on the row; on Scaler it first opens a closed module (12.11).
+- Owner's decisions (2026-12-09): star colour `accent`; the Claude export includes both; rows leave a filter once saved, as ticks do; "Star: {title}" (12.13).
+- Cross-references: ItemRow, StatusChip, Toolbar and EmptyState (section 4), Home and Certifications (section 5), States (section 6), Accessibility (section 7), Copy (section 8), Insights layout (10.1), Later.
 
 **Changes in v0.14** (M8a job applications, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
 - New subsection 11.15. A switchable section **Jobs** (`/jobs`), after Career in the menu, with a "Jobs" switch on Settings (off for new users, on for the owner), the hidden-section banner, and a menu count of open applications (hidden at 0). New icon `ClipboardListIcon` (lucide "clipboard-list"), because Career already has the briefcase.
@@ -20,7 +33,6 @@ Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan d
 - New subsection 10.11: a **"Time zone" card** on Settings (fourth, after Weekly goal, before Notifications on this device; anchor `#time-zone`; no chip). A native select grouped by region, options "London (UTC+00:00)" (place from the zone's id, today's offset; Asia/Kolkata shows as "India"), "Save time zone", and a line "This device is set to London (Europe/London)." with a text button "Use this device's time zone" that fills the field without saving. It appears only after the page loads, under the controls, so nothing above it moves. Results, focus and exact copy in 10.11.2 and 10.11.7.
 - **Insights description** names the person's zone: "Weeks run Monday to Sunday in your time zone, India (Asia/Kolkata)." Settings description, Your data and Claude export key texts, and four privacy page bullets name the time zone (10.11.3). The privacy page had nothing about IST to replace.
 - Days, weeks and "today" follow the person's zone everywhere their own journey is counted, with no copy change; Scaler class times and Admin pages stay in IST (10.11.3). Notes added in sections 5, 8, 10.9 and 11.5; the time zone leaves Later.
-
 **Changes in v0.11.1** (M5b build review, 2026-12-06; screenshots at 320, 390 and 1280, light and dark, made-up data; no new tokens)
 - **Week labels below 375 px with a goal:** the 56 px gutter leaves 16.5 px columns at 320 px, and two-digit labels ran together ("142128"). Below 375 px, with a goal only, the label row shows every other week counting back from this week, plus each week that starts a month; a first-column month moves one column right when its day is hidden. Totals drop their mask padding there (10.10.4, "Week labels below 375 px").
 - **Agreed deviations, now the spec:** the status line is `empty:sr-only`, not `empty:hidden`, so it stays in the accessibility tree (10.10.2, part 4). The arrival at `#weekly-goal` runs on mount (which React re-runs when Next shows a kept page) and on `hashchange`, with no `visibilitychange` listener (10.10.2, "Arriving from Insights"). Known limit: after a full load of `/settings#weekly-goal`, the hash stays, so a later Settings menu click lands on the card again (same place).
@@ -555,7 +567,7 @@ Shared rules:
 
 **ProgressBar.** 6 px tall, `full` radius, `sunk` track, `accent` fill, width animates (motion rule). `aria-hidden="true"` because the number beside it already says the same. v0.8.1: built from block `<span>`s, so it may sit inside a button (ResourceList).
 
-**StatusChip.** `label` type, padding 3 px by 8 px, `full` radius, always has text. Variants: neutral (`muted` on `sunk`), ok (`accent` on `accent-soft`), now (`accent-ink` on `accent`), warn (`warn` on `warn-soft`). Labels: phases Complete / This phase / Behind / Upcoming; modules Complete / Current / In progress / Not started; certifications Passed or their priority (First, Second, Third, Optional, When eligible, Parked); projects Complete / In progress / Not started.
+**StatusChip.** `label` type, padding 3 px by 8 px, `full` radius, always has text. Variants: neutral (`muted` on `sunk`), ok (`accent` on `accent-soft`), now (`accent-ink` on `accent`), warn (`warn` on `warn-soft`). Labels: phases Complete / This phase / Behind / Upcoming; modules Complete / Current / In progress / Not started; certifications Passed or their priority (First, Second, Third, Optional, When eligible, Parked), and v0.15 In progress in place of the priority while started and not passed (12.6); projects Complete / In progress / Not started.
 - v0.5: new variant **danger** (`danger` on `danger-soft`). Account labels on admin pages: Active (ok), Waitlisted (warn), Suspended (danger); roles: Owner (now), Admin (neutral). A person can show one status chip and one role chip, in that order.
 - v0.7: new variant **tag**, for an attribute of an item that is not its status. Outlined, not filled: `bg-transparent text-ink ring-1 ring-inset ring-line-strong` (an inset ring, so the chip keeps the same size as the filled ones; in forced-colours mode the ring disappears but the text stays, which is enough). Used for "Badge" on Courses & badges. **Rule: filled chips (ok, now, warn, danger, neutral) are statuses; outlined chips are tags.** `ok` (teal on pale teal) means Complete or Passed and `now` (solid teal) means Current or This phase, so neither may label anything else: a "Badge" in the `ok` style made a course that isn't done look done, and a solid "Top pick" looked like the current item.
 - v0.7, **row chips** (chips after the meta and why lines of an ItemRow, Courses only today): `mt-1 flex flex-wrap gap-2`. Each chip is `whitespace-nowrap`; the row wraps between chips, never inside one. Labels must fit the narrowest text column, about 222 px at 320 px wide (24 characters of `label` type at about 8.2 px each, plus 16 px of padding), which is why phase chips use short names (section 5, `/courses`). Drop the `wrap` prop (`text-balance [overflow-wrap:anywhere]`) for row chips; it made "Phase 6 · AWS cloud and deployment" a two-line pill at 390 px (`courses-390-dark-filtered.png`).
@@ -612,6 +624,7 @@ Shared rules:
   - Never asks: when unticking; for a task with no core resources or with all of them ticked; for a learning resource's own tick; on any other page. It never changes saved data, and unticking a core resource of a task that is already done never unticks the task.
   - The server accepts every tick as before; the check lives only in the browser (`lib/core-lock.ts`).
   - The box stays a real `<input type="checkbox">`. The Dialog is rendered outside the box's `<label>`, so a click inside it never reaches the box.
+- v0.15, **In progress and star.** Every row's NoteButton wrapper becomes an action cell holding the NoteButton, the In progress toggle (not on done rows) and the star: in column 3 from `md`, on the note line below `md`, wrapping when the line is too narrow. Layout in 12.3; the toggle in 12.4; the star in 12.3; ticking done clears In progress (12.4).
 - States: **default**; **done**: box checked, title `muted` with a line-through (links keep their underline); **focus**: ring around the 20 px box; **read-only** (M1, offline, signed out): box disabled. M1 has no note button (NoteButton arrives in M2); offline and signed out keep the note button enabled so notes can still be read (and, offline, written; see NoteEditor); **saving**: none for ticks (they change at once); **save failed**: the tick goes back to its saved value and a line appears under the title in `small` `danger`: "Couldn't save this tick." with a "Try again" inline text button (44 px rule). Pressing Try again moves focus to the tick box first, because the line disappears once the tick saves. Ticks never retry by themselves; **filtered out**: `hidden`.
 
 **NoteButton** (built in M2). Secondary small button: 32 px visible height inside a 44 px hit area, padding 0 12 px, `md` radius, `small` 500. Labels: "Add note" (1 px `line-strong` border, `muted` text), "Edit note" when the note or link fields hold any text, saved or not (`accent-soft` background, `accent` text, no border), "Hide note" while the editor is open. `aria-expanded`, and `aria-controls` pointing at the editor while it is open. While the collapsed row shows an unsaved line (NoteEditor), `aria-describedby` points at that line. Hover: border and text `accent`. Disabled: shared rule.
@@ -667,7 +680,7 @@ Shared rules:
 
 **Toolbar.** One row, gap 8 px: SearchField takes the remaining width (minimum 180 px); StatusFilter takes its natural width (`flex: none; width: auto`, about 128 px with the longest option). At 390 px (358 px of content) that leaves about 170 px for placeholder text, so every placeholder must fit in 150 px at 16 px Inter: one or two words, about 16 characters (section 8). At 320 px the row wraps and the search takes the full width.
 - SearchField: `type="search"`, 44 px tall, 16 px text, magnifier icon (decorative), label "Search this page" (visually hidden), placeholder per page (section 8). Matches titles, meta, why lines, resource titles, note text and links. The placeholder is only a hint; the search still covers all of these.
-- StatusFilter: native `<select>`, 44 px, label "Show" (visually hidden): All items, Not done, Done, With notes.
+- StatusFilter: native `<select>`, 44 px, label "Show" (visually hidden): All items, Not done, Done, With notes. v0.15: All items, Not done, In progress, Done, With notes, Starred (12.7).
 - v0.7, **page filter** (optional third select; only Courses & badges has one). A native `<select>` like StatusFilter, 44 px, with a visually hidden label that says what it narrows by, different from "Show" so the two selects can be told apart. First option shows everything. Placement, accepted with one change from the build:
   - From `md`: in the one row, at its natural width (`md:flex-none md:basis-auto`, select `md:w-auto`). With short phase names it is about 210 px wide instead of the build's 330 px, and the row fits in 712 px (1024) and 960 px (1280) with the search taking the rest.
   - Below `md`: on its own full-width row under search and status (wrapper `basis-full`, select `w-full`). At its natural width it left a ragged gap on the right (`courses-390-light-top.png`). At 320 px the toolbar is three rows: search, status at its natural width, then the page filter at full width.
@@ -675,7 +688,7 @@ Shared rules:
 - Both stored in the URL (`?q=` and `?status=`, replace, don't push) so reload and Back keep them. A visually hidden live region says "{n} items shown" 400 ms after the last change.
 - "Clear search and filter" (in EmptyState) empties both, then moves focus to the search field: the button disappears with the empty state, and focus must not fall back to the page body.
 
-**EmptyState.** Centred `small` `muted` text on `surface` with a 1 px dashed `line` border, `lg` radius, padding 28 px, plus an optional secondary button. Which message shows (section 8): "With notes" and no notes → the no-notes message; "Done", search empty and nothing on the page done → "Nothing marked done yet." (no button); anything else → "Nothing matches this search or filter." with "Clear search and filter".
+**EmptyState.** Centred `small` `muted` text on `surface` with a 1 px dashed `line` border, `lg` radius, padding 28 px, plus an optional secondary button. Which message shows (section 8): "With notes" and no notes → the no-notes message; "Done", search empty and nothing on the page done → "Nothing marked done yet." (no button); anything else → "Nothing matches this search or filter." with "Clear search and filter". v0.15: "In progress" and nothing on the page in progress → "Nothing in progress on this page. Use In progress on an item you've started."; "Starred" and nothing starred → "Nothing starred yet. Use the star on any item." (no button; 12.7).
 
 **Skeleton.** `sunk` blocks with `sm` radius in the shape of the content. It covers only what waits for data: the toolbar block and the cards (Home: six tiles and the panel; v0.7: seven tiles, below).
 - v0.7, **Home skeleton.** The tile count depends on the person's sections, which load with the tiles, so the skeleton can't know it. It draws **7 tiles in the 7-tile layout** (the owner's Home, the screen opened most often, and on the slow first load after the database sleeps). For a new user with 5 tiles the panel then moves up by one tile row on phone; that is accepted. Build the skeleton's grid from the same helper as StatTiles (export the class and span function from `home.tsx`, for example `tileGridClass(count)` and `tileSpanClass(count, i)`), so the two can't drift apart again (the build drew 6 tiles in the old 3-column grid). The page header is static, so it renders at once, with Facts showing "–" until the client has computed them. Pulses (opacity 1 to 0.6, 1.2 s) only with `motion-safe`. The wrapper has `aria-busy="true"` and a visually hidden "Loading".
@@ -804,6 +817,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/27", label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
+4a. v0.15: the **Starred** card, only when something is starred; and in the NowPanel's Up next, " · In progress" after a started task (12.11).
 5. Footer note (`small`, `muted`): "15 Feb 2027 is a portfolio and job-readiness milestone, not a deadline to pass every certification."
 
 Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IST)", "Today, 09:00 IST", or "Mon 30 Nov, 09:00 IST". Countdown: "15 Feb 2027 · N days left", "Today", or "15 Feb 2027 (passed)". Work out "today" and both values in Asia/Kolkata time (the server runs in UTC), and refresh them every minute on the client.
@@ -831,7 +845,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 **`/certs`**
 1. PageHeader: `h1` "Certifications"; description "In the order to take them. A certification counts as passed when its last step is ticked."
 2. Banners. 3. Toolbar.
-4. Cards in rank order (today's `CERT_ORDER`), 1 column below 1280 px, 2 columns from 1280 px (`xl`). Head: `h2` name, sub "{date} · {status}", StatusChip, Count; description; step rows without meta.
+4. Cards in rank order (today's `CERT_ORDER`), 1 column below 1280 px, 2 columns from 1280 px (`xl`). Head: `h2` name, sub "{date} · {status}", StatusChip, Count; description; step rows without meta. v0.15: the chip reads "In progress" while the certification is started and not passed (12.6).
 
 **`/courses`** (v0.7; `<title>` "Courses & badges · FDE Journey"; content from `COURSES.md`, ids `cr{n}`). Always shown; no Settings switch (lead's decision, 2026-11-26). Built like Reading. Order is the same at 390 px and 1280 px.
 1. PageHeader: `h1` "Courses & badges"; description (section 8); facts **"Done" "3 of 29"**, **"Badges earned" "1 of 22"**, **"Stated length" "47–52 h (21 of 29 courses)"**. Drop the build's "Courses 27" fact: "Done 3 of 27" already says it, and three facts fit one line at 390 px instead of two. Done and Badges earned show "–" until progress loads (as built).
@@ -1122,6 +1136,7 @@ Every admin page, top to bottom: AdminTabs; PageHeader with eyebrow "Admin", `h1
 | Hidden section opened directly (v0.6) | A link to a section the person switched off themselves | The page as usual, with the info banner "You've hidden {Section} from your menu." and the link "Turn it back on in Settings", under the page header (section 5) | Nothing blocked; ticks, notes and search work. No nav item is current. The banner goes when the section is switched back on |
 | Locked section opened directly (v0.6) | A link to `/scaler` before the access code is entered (never the owner) | Not found, in the in-app layout (section 5, Not found) | The section can't be switched on without the code, so there is nothing to show or explain here; Settings explains the code |
 | Switch save failed (v0.5) | A section choice doesn't save | The switch goes back; "Couldn't save this change." with Try again under it | As a failed tick. The page's save-failed banner shows too |
+| Star or In progress save failed (v0.15) | A star or In progress change doesn't save | The control goes back; "Couldn't save this star.", "Couldn't mark this in progress." or "Couldn't clear In progress." with Try again under the title, and the page's save-failed banner | As a failed tick (12.5). Offline, signed out and read-only: both are disabled, like ticks |
 | Confirm pending, confirm failed (v0.5) | Any Dialog action | Loading label on the confirm button; on failure the Dialog stays open with an error line | Section 4, Dialog |
 | Not allowed (admin, v0.5) | An `/admin` page without its permission | The not-found page | The Admin nav item is absent when the user has no permission at all |
 | Permission removed mid-use (v0.5) | An admin action is refused for permission | Error banner "You no longer have permission to do this." | The Dialog closes; next visit shows not-found |
@@ -1137,9 +1152,9 @@ The conventions checklist, applied:
 |---|---|
 | Text contrast at least 4.5:1 | Every text pair in 2.2 passes in both schemes; lowest 4.52. Field borders, tick boxes, focus ring and progress fill are 3:1 or more |
 | Visible focus | 2 px `accent` ring with 2 px offset on every interactive element, including disclosure buttons, tiles, nav links, the tick box and the Scaler card heads. It appears at once (no `outline-color` transition), is inset on bottom-bar cells, and hugs the `h1` (`w-fit`) after navigation. Never `outline: none` without a replacement. Below `lg`, `scroll-padding-bottom` keeps the focused control above the bottom bar (section 3.1) |
-| Full keyboard use | SkipLink "Skip to content" first on every page, at least 44 px tall when focused. Tab order follows reading order; in a row: tick, title link, note button, note link, Learning resources. Space ticks; Enter and Space open and close disclosure buttons; Escape closes the More sheet and the note editor (focus back to the note button). After client navigation, focus moves to the page `h1`. After "Clear search and filter", focus moves to the search field. After Try again: tick line to the tick box, note to the note button, Weekly notes to its textarea. Focus never falls to the page body |
-| Labelled controls | Tick boxes "Mark done: {title}" (contains the visible title). Search, filter, note and link fields have labels (visually hidden is fine). Icon-only controls do not exist; bottom-bar icons sit above visible labels |
-| Touch targets at least 44 px | Applies to controls: tick cell 44 by 44; note button, disclosure buttons, fields, select, buttons, inline text buttons (Try again, Fix link, Fix note), nav links, skip link 44 px; Scaler card heads 56 px; bottom-bar cells 48 px; More sheet rows 52 px. v0.5: switches, `sm` row buttons, AdminTabs links, Dialog buttons and number fields 44 px; the "@username" profile links and the privacy links follow WCAG 2.5.8. Text links in rows and sentences follow WCAG 2.5.8 (24 px, or spaced so a 24 px circle on each does not overlap another target); one-line title links pass by spacing |
+| Full keyboard use | SkipLink "Skip to content" first on every page, at least 44 px tall when focused. Tab order follows reading order; in a row: tick, title link, note button, In progress and star (v0.15), note link, Learning resources. Space ticks; Enter and Space open and close disclosure buttons; Escape closes the More sheet and the note editor (focus back to the note button). After client navigation, focus moves to the page `h1`. After "Clear search and filter", focus moves to the search field. After Try again: tick line to the tick box, note to the note button, Weekly notes to its textarea. Focus never falls to the page body |
+| Labelled controls | Tick boxes "Mark done: {title}" (contains the visible title). Search, filter, note and link fields have labels (visually hidden is fine). Icon-only controls do not exist, except the star (v0.15): its name is "Star: {title}" and its state `aria-pressed` (12.3). The In progress toggle (v0.15) shows its words and is named "In progress: {title}" (12.4). Bottom-bar icons sit above visible labels |
+| Touch targets at least 44 px | Applies to controls: tick cell 44 by 44; star 44 by 44 and In progress 44 px tall (v0.15); note button, disclosure buttons, fields, select, buttons, inline text buttons (Try again, Fix link, Fix note), nav links, skip link 44 px; Scaler card heads 56 px; bottom-bar cells 48 px; More sheet rows 52 px. v0.5: switches, `sm` row buttons, AdminTabs links, Dialog buttons and number fields 44 px; the "@username" profile links and the privacy links follow WCAG 2.5.8. Text links in rows and sentences follow WCAG 2.5.8 (24 px, or spaced so a 24 px circle on each does not overlap another target); one-line title links pass by spacing |
 | Reduced motion | All transitions and the skeleton pulse are off under `prefers-reduced-motion`. So are the v0.4 `/login` path draw-in (shown fully drawn) and the button spinner (the icon stays) |
 | Brand and account (v0.4) | Logo marks next to the wordmark are `aria-hidden`; the wordmark is text. The JourneyPreview is `aria-hidden` (its numbers are fake and must not be read out). Avatar images have `alt=""` because the name is beside them. The account button's name is "Account: {name}"; the panel is a disclosure (`aria-expanded`, `aria-controls`), with Escape returning focus to the button. The sign-in button is described by the access line (`aria-describedby`) |
 | Structure | Landmarks: `nav` (sidebar or bottom bar, "Sections"), `main`. One `h1` per page; cards use `h2`. On Scaler the `h2` holds the disclosure button; never put a heading inside a `<summary>`. `<html lang="en">` |
@@ -1198,6 +1213,8 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 | Note too long (under the field) | "Notes can be up to 10,000 characters." |
 | Link too long, or with a user name | "Links can be up to 2,000 characters." / "Links can't include a user name or password." |
 | Tick failed (inline) | "Couldn't save this tick." + "Try again" |
+| Star or In progress failed (inline, v0.15) | "Couldn't save this star." / "Couldn't mark this in progress." / "Couldn't clear In progress." + "Try again". All copy for section 12 in 12.12 |
+| "In progress" or "Starred", nothing on the page matches (v0.15) | "Nothing in progress on this page. Use In progress on an item you've started." / "Nothing starred yet. Use the star on any item." No button |
 | Core hint (v0.8.3, task row) | "Finish the core resources first (2 of 4 done)"; one core resource: "Finish the core resource first (0 of 1 done)" |
 | Soft lock dialog (v0.8.3) | Title "Mark “{task title}” done?"; body "You've done 2 of 4 core resources for this task. Mark it done anyway?" ("1 core resource" when there is one); buttons "Not yet" and "Mark done anyway" |
 | Save failed (banner) | "A change wasn't saved. Check your connection, then use Try again next to it." |
@@ -1424,6 +1441,7 @@ Order is the same at every width (and in the DOM):
 2. **Banners** (offline etc., as on every page).
 3. **At a glance**: three plain tiles, then the streak definition line and, if any section is hidden, the hidden-sections line (10.2 A).
 4. **Done per week** card (10.2 B).
+4a. v0.15: **In progress** card (12.8).
 5. **Active days** card (10.2 C).
 6. **Current phase** card (10.2 D) and **This month** card (10.2 E): one row from `xl`.
 7. **Certifications** card (10.2 F), only while Certifications is on.
@@ -3817,6 +3835,314 @@ Empty text fields are `""`, empty dates and source `null`; no applications is `[
 10. **The Claude export leaves out the contact line** (the back end's choice). The owner chose "include applications"; leaving out a third party's name follows the scope's "as little third-party personal data as possible". Recommended: keep it, and the copy in 11.15.9 says so. Tell the owner.
 11. **`setJobStage` with a `stale` flag** (11.15.13, item 7). Recommended; the alternative is that a stage change on the edit page makes the next "Save changes" there refuse with the stale-tab message.
 
+## 12. Stars and In progress (v0.15)
+
+Scope: approved by the owner on 2026-12-09 (through the lead), milestone **M9** in `PLAN.md`, one migration for both. A signed-in person can:
+- **star** any item: mark it as important, to find it again;
+- mark any item **In progress**: they've started it and not finished.
+
+The parts: two toggles in every item row (beside the note button), "Starred" and "In progress" options in each page's status filter, a "Starred" card on Home, an "In progress" chip on certification cards, and an "In progress" card on Insights. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (12.9). **One new icon**, `StarIcon` (Lucide "star"; copy the path from `lucide-static` and note the version in its comment, as for `BellIcon`). The In progress toggle draws its own small circle (12.4).
+
+**Rules.**
+- Both are per person and private: admins never see them or count them.
+- Both save at once, like a tick, and neither is progress: they add no activity (no `progress_event` row), so Insights' streaks, weekly chart, activity calendar and This month never move because of them.
+- Stars and ticks are independent: a done item can stay starred, and starring never ticks or unticks anything.
+- In progress and ticks are not independent: **ticking an item done clears In progress** (in the same save), unticking doesn't bring it back, and a done item can't be marked In progress (its toggle is hidden, 12.4).
+- Stars and In progress are independent of each other.
+
+**Words.** "Star" (the verb and the button) and "starred" (the state and the filter); never "favourite", "bookmark", "pin" or "flag". "In progress" (the toggle, the filter, the chip, the Insights card), with "started" for when ("started 12 days ago"); never "doing", "active", "WIP" or "ongoing". The roadmap's items stay "tasks" in the UI (the Insights kind label is "Roadmap tasks"), though the owner calls them topics.
+
+### 12.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where the controls sit | **In the row's action cell, with the note button**, in the order note button, In progress, star. From `md`: column 3, the star last at the row's right edge. Below `md`: the note line under the text, the star at its right end | Costs no text width (the text column at 320 px stays 222 px, which phase chips need: section 4, StatusChip) and, where the line fits, no extra row height (the note line is already there). Stars line up down a card on both widths |
+| Star look | Outline star (not starred) and **filled** star (starred), 20 px, in a 32 px box with a 44 px hit area | Filled versus outline is a shape difference, so it doesn't rely on colour. 32 px matches the note button's visible height |
+| Star colour | Outline `muted`; filled `accent` (teal). **Owner's decision, 2026-12-09** | Teal is the app's one accent. `warn` amber would read as "behind" (its only meaning today). Both pass 3:1 on `surface` and `sunk` (12.9) |
+| Star icon-only? | **Yes, the app's one icon-only control.** Its name carries the words | A visible "Star" label on about 400 rows would double the row chrome (principle 5); a star is a widely known symbol |
+| Star name | "Star: {title}" with `aria-pressed`. **Owner's decision, 2026-12-09** | The pattern of "Mark done: {title}". A toggle button keeps one name; the state is "pressed" or "not pressed" |
+| In progress label | **Always the visible text "In progress"**, with a hollow circle when off and a filled dot when on. Off looks like "Add note", on like "Edit note" | The owner asked for a visible label, a constant name "In progress: {title}" and `aria-pressed`. A label that changes ("Start" when off) would break WCAG 2.5.3 (Label in Name, level A): a speech user saying "click Start" wouldn't match the name "In progress: …", and a toggle that both renames itself and reports "pressed" says its state twice. The off look borrows "Add note" (a muted outlined button, an action), not a chip, so it doesn't read as a status |
+| In progress on a done item | **Hidden**, not disabled | A disabled button can't say why (the v0.6 rule for locked switches), and done rows get calmer. Ticking happens on the tick box, so focus is never on the toggle when it goes |
+| Three controls at phone width | One line when it fits (about 248 px: card rows from 375 px, resource lists from 390 px); otherwise the controls wrap and the star stays at the right end of its line (12.3) | Keeps the title column whole. A wrap costs one 40 px line only on the narrowest phones and on rows that aren't done |
+| Failure | As a tick: back to the saved state, an inline line with Try again, and the page's save-failed banner | Principle 4 (section 1: never lose work quietly), and one pattern for every one-tap save |
+| Rows leaving a filter | Unstarring under "Starred" (or clearing In progress under "In progress") removes the row once the save returns, as ticking under "Not done" does. **Owner's decision, 2026-12-09** | One behaviour for every filter |
+| Certification card chip | "In progress" **replaces the priority chip** while the certification is started but not passed; "Passed" still wins | Two chips and a count need about 277 px at 320 px, where the head has 254 px (12.6) |
+| Home Starred card when empty | **Hidden** | Calm Home (principle 5). The star is on every row, so it needs no hint |
+| Home cap and "See all" | 8 entries; past 8, one link per section to that page with the Starred filter (`/roadmap?status=starred`) | There is no all-sections page (Later); the filtered section page lists them, with search |
+| Insights In progress card | **After "Done per week", before "Active days"**; every group shows at most 3 items, oldest first, then a "{n} more" link | 12.8 |
+| Claude export | **Includes stars and In progress. Owner's decision, 2026-12-09** | A mentor session can see what the owner marked as important and what is under way (12.10) |
+
+### 12.2 Where they appear
+
+Every `ItemRow` (`components/ItemRow.tsx`) gets both, so every row with a tick box has a star and an In progress toggle:
+
+| Page | Rows | Ids |
+|---|---|---|
+| `/roadmap` | Roadmap tasks, in the eight phase cards | `l{phase}-{task}` |
+| `/roadmap` | Learning resources, inside each task's ResourceList box (`components/ResourceList.tsx`), admin-added ones included | `r{phase}-{task}-{n}`, `xr…` |
+| `/reading` | Research papers and books, admin-added ones included | `pp{n}`, `xp…`, `bk{n}`, `xb…` |
+| `/scaler` | Classes, inside each module card | `s{module}-{class}` |
+| `/certs` | Certification steps (and the card's derived chip, 12.6) | `c{cert}-{task}` |
+| `/courses` | Courses & badges | `cr{n}` |
+| `/projects` | Project steps | `p{project}-{task}` |
+| `/career` | Career milestones | `k{n}` |
+
+Neither appears on: Weekly notes on Career (`journal` is a text card, not an item), the static row in the admin Content Preview (11.4; it has no note button either and is `aria-hidden`), Home's "Up next" links, the Notifications page, and Insights' own rows.
+
+### 12.3 The action cell
+
+```
+1280 px (md and wider): column 3
+| [ ]  Embeddings and vector databases      [ Add note ] [○ In progress] (☆) |
+|      Embeddings · Qdrant                                                   |
+|      › Learning resources 4/11                                             |
+
+390 px (below md): one line
+| [ ]  Embeddings and vector databases            |
+|      Embeddings · Qdrant                        |
+|      [ Add note ] [○ In progress]          (☆)  |
+|      › Learning resources 4/11                  |
+
+320 px card row: the star wraps         320 px resource list: two lines
+| [ ]  Week 3 lab               |       | [ ]  Hybrid search quickstart |
+|      [ Add note ] [○ In progr…|       |      [ Add note ]             |
+|                          (☆)  |       |      [○ In progress]    (☆)   |
+
+Done row, any width: no In progress toggle
+| [✓]  Week 2 lab                   [ Add note ]  (★) |
+```
+(The diagrams shorten some text with "…"; in the build, labels never truncate.)
+
+- **Cell.** The note button's wrapper becomes the row's **action cell**: `flex flex-wrap items-center gap-2`. DOM and visual order: note button, In progress toggle, star; the star gets `ml-auto`. Grid placement unchanged (`col-start-2 md:col-start-3 md:row-start-1`).
+  - Below `md` the cell is the text column's width, so `ml-auto` pushes the star to the right end of its line. From `md` the cell is only as wide as its content (column 3 is `auto`), so the three sit 8 px apart with the star last.
+  - **Widths** (worked out from the type sizes and classes, not measured): note button about 82 to 88 px ("Add note", "Edit note", "Hide note"), In progress about 112 px, star 32 px; one line needs about 248 px with the two 8 px gaps.
+  - **Where one line fits:** a card row's text column is 222 px at 320, 277 px at 375 and 292 px at 390; a resource list's is 192 px at 320, about 247 px at 375 and 262 px at 390. So one line from 375 px for card rows and from 390 px for resource lists (375 is too close to call; it may wrap).
+  - **When it doesn't fit:** whatever doesn't fit moves to a second line, in order, and the star stays at the right end of the line it lands on. In practice: at 320 px in a card, the star alone wraps; at 320 px in a resource list, In progress and the star share the second line. That adds one 40 px line (32 px plus the 8 px gap) to rows that aren't done, only at those widths. Done rows (no toggle, about 128 px) never wrap.
+  - From `md` the cell is about 248 px wide (128 px on a done row), so column 3 grows by 160 px over the note button alone; at 1024 px the text column keeps about 400 px.
+  - **Why this order:** on a phone the note button stays at the left and the star at the right whether or not the toggle shows, so ticking an item done (which hides the toggle) moves nothing under the thumb. From `md` the note button shifts right by 120 px when the toggle goes; that happens away from the tick box and the pointer, and is accepted.
+- **Hit areas.** The note button and the In progress toggle extend 6 px above and below only (`after:inset-x-0 after:-inset-y-1.5`), so 8 px apart they never overlap. The star extends 6 px on every side, so it clears the toggle by 2 px. At the right edge the star's `::after` runs into the row's 16 px (12 px in a list) right padding, never past the card.
+
+**The star button.**
+- `<button type="button">`, a visible 32 by 32 px box with `md` radius, a transparent background and no border, the icon centred. Hit area 44 by 44 px (an `::after` 6 px out on every side).
+- Icon: `StarIcon`, 20 px, the shared 1.75 px stroke, `aria-hidden`. Not starred: `fill="none"`, stroke `muted`. Starred: `fill="currentColor"`, in `accent`. The icon takes a `filled` prop, so the path lives once.
+- Name: `aria-label="Star: {title}"`, `aria-pressed="true"` or `"false"`. Screen readers say "Star: Claude Code 101, toggle button, not pressed". Speech users say "click star" and get a numbered choice, as for any repeated row control.
+
+| State | Look | Behaviour |
+|---|---|---|
+| Not starred | Outline star, `muted` | Click, tap, Enter or Space stars it |
+| Starred | Filled star, `accent` | The same press removes the star. A done row keeps its star; the line-through never touches it |
+| Hover | `hover` background on the 32 px box; an outline star turns `accent` | `cursor: pointer`; colour transition only, `motion-safe` (2.5) |
+| Focus | The shared ring (2 px `accent`, 2 px offset) round the 32 px box | At once, never transitioned |
+| Saving | None: it changes at once (optimistic, as ticks) | No "Saving…", no spinner |
+| Save failed | Back to its saved state; "Couldn't save this star." with Try again (12.5) | As a tick |
+| Offline, read-only, signed out | Disabled (shared rule), showing the saved state | `useCanWrite`, as the tick box |
+
+### 12.4 The In progress toggle
+
+- `<button type="button">`, built like the NoteButton: 32 px visible height in a 44 px hit area, `md` radius, padding 0 12 px 0 10 px, `small` 500, `whitespace-nowrap`, `inline-flex items-center gap-1.5`. Before the words, a 10 px circle drawn as an inline SVG (`viewBox="0 0 10 10"`, a circle at 5,5 with radius 4, 1.75 px `currentColor` stroke, `aria-hidden`).
+- **Off:** "Add note" look: 1 px `line-strong` border, `muted` text, the circle hollow (`fill="none"`).
+- **On:** "Edit note" look: `accent-soft` background, `accent` text, no border, the circle filled (`fill="currentColor"`).
+- The words are "In progress" in both states. Filled versus hollow (and border versus fill) carries the state, so it isn't colour alone. The dot is SVG, not a CSS background, so it survives forced-colours mode, where backgrounds are dropped.
+- **Name:** `aria-label="In progress: {title}"`, `aria-pressed`. It contains the visible "In progress" (WCAG 2.5.3). Read as "In progress: Claude Code 101, toggle button, pressed".
+
+| State | Look | Behaviour |
+|---|---|---|
+| Off | Hollow circle, outlined, `muted` | Press: marks it In progress (saves `started_at` = now) |
+| On | Filled dot, `accent` on `accent-soft` | Press: clears it (`started_at` = null). Pressing it on again later starts the clock again |
+| Hover | Border and text `accent` (as NoteButton) | `cursor: pointer`; `motion-safe` colour transition |
+| Focus | The shared ring round the 32 px box | At once |
+| Saving | None: it changes at once (optimistic) | |
+| Save failed | Back to its saved state; "Couldn't mark this in progress." (turning on) or "Couldn't clear In progress." (turning off), with Try again | As a tick: Try again moves focus to the toggle first; the page's save-failed banner shows; no retrying by itself |
+| Done item | **Not rendered** | Comes back (off) when the item is unticked |
+| Offline, read-only, signed out | Disabled (shared rule), showing the saved state | `useCanWrite` |
+
+- **Ticking done clears it.** When the tick box goes on (including "Mark done anyway" in the soft lock), the toggle disappears at once, in the same optimistic step, and the tick's save also clears `started_at`. If that save fails, both come back as they were, and only the tick's failure line shows ("Couldn't save this tick."), because it was one save. A learning resource's tick clears only that resource; its task keeps its own In progress.
+- **Unticking** shows the toggle again, **off**. The old start date is gone; pressing it starts again from now.
+
+### 12.5 Saving and failure, both toggles
+
+- Optimistic, as ticks: the row changes at once; the counts and filters follow the saved data when the save returns (the page refreshes, as for a tick).
+- Failure lines sit under the title in the text column, built like `TickError` (`small`, `danger`, "Try again" as an inline text button with the 44 px rule and `aria-describedby` on its message). Order when several fail at once: tick, In progress, star.
+- Signed out while using: the control goes back and the "signed out" error banner with "Sign in" shows (`markSignedOut`), as for ticks.
+- Offline: both disabled, like ticks; the offline banner explains. They never wait and save later (that is only for note text).
+- Motion: none. The swap is instant; no pop, burst or slide in any motion setting.
+
+### 12.6 Certification cards: the "In progress" chip
+
+Today a certification card's head shows one chip: "Passed" (`ok`) when its last step is ticked, otherwise its priority ("First", "Second", "When eligible", …, `neutral`; `certChip` in `lib/status.ts`).
+
+- **New rule, derived (nothing stored):** a certification is **in progress** when it isn't passed and at least one of its steps is In progress or done. Then the chip reads **"In progress"** (`neutral`, the label and style projects and Scaler modules already use for "In progress"). Order: Passed, then In progress, then the priority.
+- **Why it replaces the priority:** two chips and the count would need about 277 px ("IN PROGRESS" about 106 px, "WHEN ELIGIBLE" about 123 px, the count, and two 12 px gaps). At 320 px the head has 254 px, and the chip-and-count group must never split (section 4, Card), so it would overflow. "Passed" already replaces the priority the same way. The priority isn't lost: the cards are in priority order, and the chip comes back if every step is cleared.
+- The chip follows saved data: it changes when a step's save returns (the page refreshes), not at the moment of the tap.
+- Not on Insights' Certifications card (10.2 F): its rows already show "2/4" steps done.
+
+### 12.7 The status filter: "In progress" and "Starred"
+
+- `STATUS_OPTIONS` (`lib/filter.ts`) reads: All items, Not done, **In progress**, Done, With notes, **Starred**. In progress sits between Not done and Done, in the order things happen. Values `in-progress` and `starred`, in the URL as `?status=in-progress` and `?status=starred` (as the others), so the Home and Insights links open a page already filtered.
+- **Width:** "In progress" is now the longest option, about 8 px longer than "With notes", so the select is about 136 px wide. At 390 px the search keeps about 162 px for its placeholder, which needs 150 (Toolbar, section 4). At 320 px the toolbar already wraps.
+- **What matches:** rows whose **saved** state is on (`FilterEntry.inProgress`, `FilterEntry.starred`). Changing a row's state while its filter is chosen removes it once the save returns (12.1, owner's decision).
+- **Context rule, unchanged:** a matching learning resource shows its task row and opens its list. A matching task doesn't pull in its resources.
+- **Weekly notes** stay out of both (they show under "All items" and "With notes" only).
+- **Empty states** (`emptyKind` gains `"no-in-progress"` and `"no-starred"`): when the filter is chosen and nothing on the page matches it, whatever the search:
+  - In progress: **"Nothing in progress on this page. Use In progress on an item you've started."**
+  - Starred: **"Nothing starred yet. Use the star on any item."**
+  - No button, as "Nothing marked done yet.". When something matches but the search hides it: the usual "Nothing matches this search or filter." with "Clear search and filter".
+- Search text includes neither state: typing "starred" or "progress" finds nothing new.
+
+### 12.8 Insights: the "In progress" card
+
+**Place: the second card**, after "Done per week" and before "Active days" (10.1, item 4a).
+- **Why there:** the first screen keeps the week at a glance (the tiles, then the weekly chart with its goal line). The list goes before the 26-week calendar, the slowest-changing block, which only moves down by the card's height.
+- At 1280×900 the card's head should show on the first screen (estimated: the tiles end near 330 px and the chart card is about 400 px tall).
+- On a phone it is the second card; with a few items it adds about 250 px.
+- Placed first it would push the main chart below the fold on a phone.
+
+```
+390 px                                         1280 px (entries in two columns per group)
++----------------------------------------+     +--------------------------------------------------------+
+| In progress                            |     | In progress                                            |
+| Oldest first. Ticking an item done     |     | Oldest first. Ticking an item done takes it off.       |
+| takes it off.                          |     | COURSES & BADGES                                       |
+| COURSES & BADGES                       |     | → Building with the API    → Prompt design basics     |
+| → Building with the API                |     |   started 21 days ago        started 3 days ago        |
+|   started 21 days ago   (warn)         |     | CERTIFICATIONS                                         |
+| CERTIFICATIONS                         |     | → Study official materials                             |
+| → Study official materials             |     |   Example Cert (EX-01) · started 9 days ago            |
+|   Example Cert (EX-01) · started 9 days|     | ROADMAP TASKS                                          |
+| ROADMAP TASKS                          |     | → Embeddings and vector…   → Hybrid search             |
+| → Embeddings and vector databases      |     |   Phase 2 · started 5 days   Phase 2 · started today   |
+|   Phase 2 · started 5 days ago         |     | → Chunking strategies                                  |
+| → Hybrid search                        |     |   Phase 2 · started today                              |
+|   Phase 2 · started today              |     | 2 more on Roadmap                                      |
+| → Chunking strategies                  |     +--------------------------------------------------------+
+|   Phase 2 · started today              |
+| 2 more on Roadmap                      |
++----------------------------------------+
+```
+
+- **Card:** `<section aria-labelledby>`, `CardHead` with `h2` "In progress" and sub "Oldest first. Ticking an item done takes it off." No chip or count.
+- **Groups, in this order** (owner's order, then the remaining sections in navigation order): **Courses & badges**, **Certifications**, **Roadmap tasks**, **Learning resources**, **Scaler classes**, **Reading**, **Projects**, **Career**. Only groups with items show; a section that is switched off (or a locked Scaler) shows nothing, as everywhere on Insights. Each group: an `h3` in `label` type (`muted`, the GroupLabel look), then a `<ul>`; from `md` the entries sit in two columns (`md:grid-cols-2 gap-x-6`), filled row by row.
+- **Entry:** a link to the item, built like Home's Starred entries: `flex min-h-11 items-start gap-2 rounded-sm py-2.5`, "→" (`accent`, `aria-hidden`), the title (`body` 500, `ink`), and a second line (`small`, `muted`) with the place, then the age:
+  - Place by group: Certifications the certification's name (its "(CODE)" `whitespace-nowrap`); Roadmap tasks "Phase 2"; Learning resources "Phase 2 · {task title}"; Scaler classes "Module 3"; Reading "Paper" or "Book"; Projects the project's name; Courses & badges and Career none (the line is the age alone).
+  - Age, in IST days from `started_at` to today: "started today", "started yesterday", "started 12 days ago". A date in the future (a device clock ahead) reads "started today".
+  - **Stale:** from **14 days**, the age is `warn` and `font-medium` ("started 21 days ago"). The words carry it; the colour only draws the eye. 14 days because a roadmap phase is about 10 days (8 phases in 12 weeks), so anything older has outlived its phase.
+  - Link target: `/{page}#item-{id}`, the same targets as Home's Starred card (12.11), which scroll to the row and open a closed resource list or Scaler module.
+- **Order inside a group:** oldest `started_at` first, so stale items lead. Ties: content order.
+- **Cap: 3 per group.** Beyond that, a line under the group: "{n} more on {Page}" (`small`, a link in `accent`, to `/{page}?status=in-progress`: Roadmap for tasks and for learning resources, Courses & badges, Certifications, Scaler course, Reading, Projects, Career). Its name: "2 more on Roadmap, in progress" (the visible words first, so a speech user can say them, WCAG 2.5.3). Why per group rather than one cap for the card: one cap would let the first groups (Courses & badges, Certifications) hide the roadmap entirely.
+- **Empty** (nothing in progress in shown sections): the card stays, as every Insights block does (10.2), with one line (`small`, `muted`): "Nothing in progress. Use In progress on an item you've started, and it shows here with how long it's been going."
+- **Skeleton** (in `InsightsSkeleton`, between the two chart skeletons): head blocks (20 px at 25%, 14 px at 60%), then three 14 px lines at 70%, 55% and 65%.
+- **Loading, errors, offline:** as the rest of Insights (10.6): it loads with the page's one data load. The list is read-only, so offline changes nothing.
+- **Hidden-sections line** (10.2 A) already says hidden sections aren't counted; it covers this card too.
+
+### 12.9 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| UI | `muted` | `surface` / `sunk` | Outline star; In progress circle and text when off | 5.71 / 4.91 | 6.52 / 5.98 |
+| UI | `accent` | `surface` / `sunk` | Filled star; focus rings; In progress on hover | 5.25 / 4.52 | 8.82 / 8.09 |
+| UI | `line-strong` | `surface` / `sunk` | In progress border when off | 3.93 / 3.38 | 3.68 / 3.37 |
+| UI and text | `accent` | `accent-soft` | In progress when on: words and dot | 4.61 | 6.42 |
+| UI | `accent` / `muted` | `hover` | Star on hover | 4.68 / 5.09 | 7.61 / 5.62 |
+| Text | `danger` | `surface` / `sunk` | Failure lines | 6.57 / 5.66 | 8.11 / 7.44 |
+| Text | `muted` | `sunk` | "In progress" chip on certification cards | 4.91 | 5.98 |
+| Text | `ink` | `surface` | Home and Insights entry titles, card titles | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Place lines, ages, done titles, sub lines | 5.71 | 6.52 |
+| Text | `warn` | `surface` | Insights: a stale age ("started 21 days ago") | 5.67 | 9.24 |
+| Text | `accent` | `surface` | "→", the check mark, "See all" and "{n} more" links | 5.25 | 8.82 |
+
+Every control pair passes 3:1 (WCAG 1.4.11) and every text pair 4.5:1. The lowest is the off border in a resource list, 3.37 (dark), already used by tick boxes there. Disabled controls (0.5 opacity) are exempt, as everywhere.
+
+### 12.10 Accessibility (the checklist, applied)
+
+- **Contrast:** 12.9.
+- **Visible focus:** the shared ring round each 32 px box, at once.
+- **Keyboard:** native buttons, so Enter and Space toggle them. Tab order in a row: tick, title link, note button, **In progress** (when not done), **star**, note link, Learning resources (section 7). After Try again, focus goes to the control that failed. Ticking done hides In progress while focus is on the tick box, so focus is never lost. On Home and Insights each entry is one Tab stop, then the "See all" or "{n} more" links.
+- **Labelled controls:** "Star: {title}" and "In progress: {title}" contain the item's visible title, like the tick box; the states are `aria-pressed`. The In progress name contains its visible words (WCAG 2.5.3). Section 7's "Icon-only controls do not exist" now has one exception, the star.
+- **Targets:** 44 px tall for both; the star 44 by 44. Hit areas don't overlap (12.3).
+- **Status messages:** a press is announced through `aria-pressed`, with no live region. Failures are announced by the page's error banner (`role="alert"`); each "Try again" is described by its message. The filter's "{n} items shown" covers both new options.
+- **Not colour alone:** star filled versus outline; In progress dot filled versus hollow, plus border versus fill; on Home "· Done" and "· In progress" in words; on Insights the age in words, `warn` only adds weight.
+- **Structure:** the Insights card is a `section` with an `h2`, and each group has an `h3`, so the groups appear in heading navigation.
+- **Reduced motion:** only the shared colour transitions, `motion-safe`.
+- **Reflow:** no text width is taken from rows; the action cell wraps (12.3). At 200% text size the controls wrap onto as many lines as they need, and never off the card.
+
+### 12.11 Home
+
+**The "Starred" card.** Place: after the NowPanel, before the footer note (section 5, Home, item 4a). The NowPanel stays first after the tiles (principle 2), and a card that is often absent sits last, so it never pushes anything down or makes the page jump when it streams in. It renders with the rest of `HomeContent` and has no skeleton of its own.
+
+```
+390 px                                            1280 px (from md: two columns, row by row)
++------------------------------------------+      +-----------------------------------------------------------+
+| Starred                             3/14 |      | Starred                                              3/14 |
+| Open items first, then done ones.        |      | Open items first, then done ones.                         |
+| → Embeddings and vector databases        |      | → Embeddings and vector databases   → Book the exam       |
+|   Roadmap · Phase 2 · In progress        |      |   Roadmap · Phase 2 · In progress     Certifications · …  |
+| → Book the exam                          |      | → Agent design patterns             → Week 3 lab          |
+|   Certifications · Example Cert (EX-01)  |      |   Reading · Paper                     Scaler course · Mo… |
+| ... (8 entries in all)                   |      | ✓ Hybrid search quickstart          ✓ Mock interview       |
+| ✓ Hybrid search quickstart               |      |   Roadmap · Phase 2 · learning…       Career · Done       |
+|   Roadmap · Phase 2 · learning resource  |      |                                                           |
+|   · Done                                 |      | 8 of 14 shown. All starred: Roadmap 9 · Reading 5         |
+| 8 of 14 shown. All starred:              |      +-----------------------------------------------------------+
+| Roadmap 9 · Reading 5                    |
++------------------------------------------+
+```
+
+(The diagrams shorten some lines with "…"; in the build, titles and place lines wrap, never truncate.)
+
+- **Card:** `<section aria-labelledby>` with `CARD_STYLES`; `CardHead` with title "Starred", sub line "Open items first, then done ones.", and a Count of starred items done ("3/14", read as "3 of 14 done"). No chip.
+- **Which items:** starred items the person can see: in sections they show (a switched-off section hides its stars here, as it hides its tile), admin-added items only while published, Scaler items only while Scaler is unlocked.
+- **Order:** open (not done) items first, then done ones; inside each, the most recently starred first (`starredAt` descending).
+- **Cap: 8 entries.** One column below `md`; two from `md` (`md:grid-cols-2`, gap 4 px by 24 px), filled row by row in DOM order.
+- **Entry:** a link, built like an "Up next" link (`flex min-h-11 items-start gap-2 rounded-sm py-2.5`, hover `accent`): a 16 px leading mark, then two lines:
+  1. the title (`body` 500, `ink`, `overflow-wrap: anywhere`);
+  2. the place (`small`, `muted`): "Roadmap · Phase 2"; "Roadmap · Phase 2 · learning resource"; "Reading · Paper" or "Reading · Book"; "Scaler course · Module 3"; "Certifications · {certification name}" (its "(CODE)" `whitespace-nowrap`); "Courses & badges"; "Projects · {project name}"; "Career". A done item adds " · Done"; an item in progress adds " · In progress".
+  - Leading mark: "→" (`accent`, mono) for an open item; `CheckIcon` 16 px (`accent`) for a done one, whose title is `muted` with a line-through, as a done row. Both marks are `aria-hidden`; the words carry the state.
+  - One link per entry; its name is the title and the place line. No tick box, star or In progress toggle on Home: the item's page acts on it (Later).
+- **Link targets** (shared with Insights, 12.8): `/{page}#item-{id}` (Roadmap for `l…`, `r…`, `xr…`; Reading for `pp…`, `bk…`, `xp…`, `xb…`; and so on). Arriving must scroll to the row on every section page, so `ScrollToHash` (today only on Roadmap and Reading) goes on **Scaler, Certifications, Courses & badges, Projects and Career** too. On Scaler a class inside a closed module first opens that module and stores it as open, as a click would (the way a resource link opens its task's list today); then it scrolls. Focus doesn't move.
+- **More than 8:** under the list, a `small` `muted` line: "8 of 14 shown. All starred:" then one link per section with starred items, in navigation order, separated by " · ": "Roadmap 9", "Reading 5", each to `/{page}?status=starred`. Each link's name adds a hidden word: "Roadmap 9 starred". WCAG 2.5.8 spacing; the line wraps between links. 8 or fewer: no line.
+- **Empty:** nothing starred in shown sections → no card and no heading.
+- **Responsive:** full width at 320 and 390 px, place lines wrap; two columns of about 450 px at 1280 px. No sideways scrolling.
+
+**In progress on Home (recommended; small, no new block).** Home stays calm: the full list lives on Insights, which Home already links to.
+- In the Starred card, an in-progress item's place line ends " · In progress" (above).
+- In the NowPanel's "Up next this phase", a task that is In progress gets " · In progress" after its title (`small`, `muted`, inside the link), so the person sees which of the next three they've already started. The order doesn't change.
+- No "In progress" card on Home, and no change to the Insights link line. If the owner wants one later, it would be Insights' card in short form, under the NowPanel (Later).
+
+### 12.12 Copy
+
+| Where | Copy |
+|---|---|
+| Star button (accessible name) | "Star: {title}", with `aria-pressed` |
+| In progress toggle | Visible "In progress" in both states; name "In progress: {title}", with `aria-pressed` |
+| Failures (inline) | "Couldn't save this star." / "Couldn't mark this in progress." / "Couldn't clear In progress."; each + "Try again" |
+| Save failed (banner) | Unchanged: "A change wasn't saved. Check your connection, then use Try again next to it." |
+| Status filter options | "In progress" (after "Not done"); "Starred" (last) |
+| Filter empty states | "Nothing in progress on this page. Use In progress on an item you've started." / "Nothing starred yet. Use the star on any item." |
+| Certification card chip | "In progress" (`neutral`) |
+| Home Starred card | `h2` "Starred"; sub "Open items first, then done ones."; Count "3/14" ("3 of 14 done") |
+| Home place lines | "Roadmap · Phase 2" / "Roadmap · Phase 2 · learning resource" / "Reading · Paper" / "Reading · Book" / "Scaler course · Module 3" / "Certifications · Example Cert (EX-01)" / "Courses & badges" / "Projects · Example Project" / "Career"; then " · Done" or " · In progress" |
+| Home, more than 8 | "8 of 14 shown. All starred:" then "Roadmap 9" · "Reading 5" (hidden word "starred" in each link's name) |
+| Home, Up next | "{task title} · In progress" for a started task |
+| Insights card | `h2` "In progress"; sub "Oldest first. Ticking an item done takes it off."; groups "Courses & badges", "Certifications", "Roadmap tasks", "Learning resources", "Scaler classes", "Reading", "Projects", "Career"; ages "started today" / "started yesterday" / "started 12 days ago"; overflow "2 more on Roadmap" (name "2 more on Roadmap, in progress"); empty "Nothing in progress. Use In progress on an item you've started, and it shows here with how long it's been going." |
+| Settings, Your data text | "Download everything you've saved: your GitHub profile details, ticks, stars, what's in progress, notes, links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)." |
+| Settings, Claude export keys text | First sentence: "An export key lets Claude (the AI assistant) read your progress: ticks, stars, what's in progress, notes, links, section choices and weekly goal." |
+| Privacy page | "What you add": "What you add: what you mark done and when, the items you star or mark in progress and when, your notes and links, your Weekly notes, which sections you show, and your weekly goal if you set one." "Who can see it", export key bullet: "… your ticks, stars, what's in progress, notes, links, section choices and weekly goal, until you revoke the key in Settings." Download bullet: "… ticks, stars, what's in progress, notes, links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on …". Change `LAST_UPDATED` in the same commit |
+
+### 12.13 What the back end provides, decisions and open questions
+
+1. **Storage** (one migration): nullable `starred_at` and `started_at` on the progress row (null = off). They give the state, the Home order and the Insights age. App only: the tracker artifact has neither. The lead updates the field list in `CLAUDE.md` with the code.
+2. **Save:** `toggleStar(itemId, starred)` and `toggleStarted(itemId, on)` in `app/actions/progress.ts`, with the checks of `toggleDone` (session, published admin items only, Scaler unlocked) and its error codes (`signed-out`, `failed`). `toggleStarted(id, true)` on a done item is refused (`invalid`); the UI never offers it. **`toggleDone(id, true)` sets `started_at` to null in the same write.** **No `progress_event` row** for either toggle: Insights counts every event as activity. Touching "last active" (`touchActivity`) is fine; that is the admin "used the app" count, not Insights. Both revalidate like a tick.
+3. **Read:** `RowModel.starred`, `RowModel.inProgress`, `FilterEntry.starred`, `FilterEntry.inProgress` from the saved progress. Certifications: `certChip` takes the steps' done and in-progress states (12.6). Home: the starred list (id, title, place line, done, in progress, `starredAt`, link) and the "Up next" tasks' in-progress flag. Insights: the in-progress list (id, title, group, place, `startedAt`, link), already limited to shown sections and published items, oldest first per group, with each group's total for the "{n} more" line.
+4. **Exports:** Download my data and the Claude export include each item's `starredAt` and `startedAt` (owner's decision, 2026-12-09).
+
+**Decided by the owner, 2026-12-09:** star colour `accent`; the Claude export includes stars and In progress; rows leave the Starred (and In progress) filter once saved, as ticks do under "Not done"; the star's name "Star: {title}".
+
+Open questions:
+1. **The toggle's off label.** The brief suggested "Start" when off. This spec keeps "In progress" in both states, for WCAG 2.5.3 and the toggle pattern (12.1). If the owner prefers "Start", the control should become two plain buttons that swap ("Start" ↔ "In progress", each with its own name and no `aria-pressed`), so the name always matches what is shown.
+2. **Certification chip:** "In progress" replaces the priority while a certification is under way (12.6). If the owner wants both, the chip group has to wrap below about 360 px, against the card-head rule.
+3. **Stale threshold:** 14 days (12.8). Easy to change; one constant.
+4. **Up next on Home:** " · In progress" after a started task's title is recommended, not requested (12.11). Drop it if Home should not change.
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -3886,5 +4212,13 @@ Empty text fields are `""`, empty dates and source `null`; no applications is `[
 - Hover or tap details on a heatmap day or a bar (a small popover with the date and counts). Left out because the tables already give every number and a popover needs client code and its own focus rules.
 - A phase burn-up line, if the weekly chart isn't enough (`M5-DESIGN.md`, out of scope).
 - A key that filters the chart to one kind.
+
+**From stars (v0.15), not in v0.15:**
+- A page with every starred item from all sections, if the per-section "See all" links (12.11) aren't enough.
+- Ticking, unstarring or marking In progress straight from Home's Starred card or Insights' In progress card.
+- A short In progress card on Home, under the NowPanel, if the Insights card is too far away (12.11).
+- A history of In progress (today only the latest start is kept, so restarting resets the age).
+- A sign that a closed resource list or Scaler module holds starred items (for example "· 2 starred" on the Learning resources button).
+- Keeping a changed row in place under a filter it no longer matches (Starred, Not done, Done) until the filter changes, so an accidental tap can be undone on the spot. The owner chose to keep today's behaviour for M9 (12.1).
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.

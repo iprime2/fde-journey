@@ -7,6 +7,10 @@
 // Call from a client component, for example inside startTransition:
 //   const result = await toggleDone("l1-1", true);
 //   if (!result.ok && result.error.code === "signed-out") showSignedOutBanner();
+//
+// Stars and In progress (M9, design spec 12.13): toggleStar and toggleStarted have the same checks
+// and results, but write no progress_event row (they are not activity on Insights) and leave
+// `updatedAt` alone. Ticking done clears In progress in the same write (setDone).
 import { revalidatePath } from "next/cache";
 import { type Db, getDb } from "@/db/client";
 import { touchActivity } from "@/lib/activity";
@@ -14,18 +18,19 @@ import { isPublishedItem } from "@/lib/content";
 import { isContentItemId } from "@/lib/content-types";
 import { JOURNAL_ID } from "@/lib/ids";
 import type { ProgressEntry } from "@/lib/progress";
-import { setDone, setLink, setNote } from "@/lib/progress-db";
+import { setDone, setLink, setNote, setStarred, setStarted } from "@/lib/progress-db";
 import { SCALER_LOCKED_MESSAGE, isScalerItemId } from "@/lib/sections";
 import { sectionSettingsFor } from "@/lib/settings";
 import { describeError } from "@/lib/safe-log";
-import { FAILED_ERROR, SIGNED_OUT_ERROR, type SaveResult } from "@/lib/save-result";
+import { FAILED_ERROR, SIGNED_OUT_ERROR, type SaveError, type SaveResult } from "@/lib/save-result";
 import { SignedOutError, requireUser } from "@/lib/session";
-import { CANT_SAVE, type Parsed, doneSchema, linkSchema, noteIdSchema, noteSchema, parseField, tickableIdSchema } from "@/lib/validation";
+import { CANT_SAVE, type Parsed, STARTED_DONE_MESSAGE, doneSchema, flagSchema, linkSchema, noteIdSchema, noteSchema, parseField, tickableIdSchema } from "@/lib/validation";
 
 async function save<T>(
   parse: () => Parsed<T>,
   itemIdOf: (input: T) => string,
-  write: (userId: string, db: Db, input: T) => Promise<ProgressEntry>,
+  /** The saved record, or an `invalid` refusal when the write found the item in a state it can't change (nothing was written). */
+  write: (userId: string, db: Db, input: T) => Promise<ProgressEntry | Extract<SaveError, { code: "invalid" }>>,
 ): Promise<SaveResult> {
   try {
     // The user comes from the session only, never from the action's arguments.
@@ -46,6 +51,12 @@ async function save<T>(
       return { ok: false, error: { code: "invalid", field: "itemId", message: SCALER_LOCKED_MESSAGE } };
     }
     const record = await write(userId, db, input.value);
+    if ("code" in record) {
+      // Refused because the item changed elsewhere (ticked done in another tab): refresh the pages
+      // so this one shows the item as it is now.
+      revalidatePath("/", "layout");
+      return { ok: false, error: record };
+    }
     // Saving counts as being active (at most one write an hour; never fails the save).
     await touchActivity(db, userId);
     // Every page shows done counts (sidebar, Home tiles), so refresh them all. The current page
@@ -66,12 +77,43 @@ function both<A, B>(a: Parsed<A>, b: Parsed<B>): Parsed<[A, B]> {
   return { ok: true, value: [a.value, b.value] };
 }
 
-/** Ticks or unticks an item. Sets `doneAt` when ticked and clears it when unticked. */
+/**
+ * Ticks or unticks an item. Sets `doneAt` when ticked and clears it when unticked. Ticking also
+ * clears `startedAt` (In progress, M9) in the same write; unticking doesn't bring it back.
+ */
 export async function toggleDone(itemId: string, done: boolean): Promise<SaveResult> {
   return save(
     () => both(parseField(tickableIdSchema, itemId, "itemId"), parseField(doneSchema, done, "done")),
     ([id]) => id,
     (userId, db, [id, value]) => setDone(userId, db, id, value),
+  );
+}
+
+/**
+ * Stars or unstars an item (M9). Any item that can be ticked; not the weekly notes. Starring an
+ * item already starred keeps its first `starredAt`. No progress_event row; `updatedAt` unchanged.
+ */
+export async function toggleStar(itemId: string, starred: boolean): Promise<SaveResult> {
+  return save(
+    () => both(parseField(tickableIdSchema, itemId, "itemId"), parseField(flagSchema, starred, "starred")),
+    ([id]) => id,
+    (userId, db, [id, value]) => setStarred(userId, db, id, value),
+  );
+}
+
+/**
+ * Marks an item In progress (`on` true: `startedAt` = now) or clears it (null). A done item is
+ * refused with `invalid` (field `started`) and nothing changes. No progress_event row; `updatedAt`
+ * unchanged.
+ */
+export async function toggleStarted(itemId: string, on: boolean): Promise<SaveResult> {
+  return save(
+    () => both(parseField(tickableIdSchema, itemId, "itemId"), parseField(flagSchema, on, "started")),
+    ([id]) => id,
+    async (userId, db, [id, value]) => {
+      const result = await setStarted(userId, db, id, value);
+      return result.ok ? result.entry : { code: "invalid", field: "started", message: STARTED_DONE_MESSAGE };
+    },
   );
 }
 

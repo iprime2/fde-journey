@@ -6,6 +6,7 @@ import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { PageHeader } from "@/components/PageHeader";
+import { ScrollToHash } from "@/components/ScrollToHash";
 import { ModuleCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { SCALER_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
@@ -71,6 +72,8 @@ async function ScalerContent({ searchParams }: Pick<PageProps<"/scaler">, "searc
         ))}
         <FilterEmpty />
       </div>
+      {/* Home's Starred card and Insights' In progress card link to /scaler#item-…: scroll there once the cards are in (design spec 12.11); a class in a closed module opens it first. */}
+      <ScrollToHash path="/scaler" />
     </FilterProvider>
   );
 }

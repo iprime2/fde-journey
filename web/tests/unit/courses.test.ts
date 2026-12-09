@@ -38,7 +38,7 @@ import {
 
 const PHASES = { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES };
 
-const rec = (patch: Partial<ProgressRecord>): ProgressRecord => ({ done: false, note: "", link: "", doneAt: null, updatedAt: null, ...patch });
+const rec = (patch: Partial<ProgressRecord>): ProgressRecord => ({ done: false, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null, ...patch });
 const done = (...ids: string[]): ProgressMap => new Map(ids.map((id) => [id, rec({ done: true })]));
 const empty: ProgressMap = new Map();
 
@@ -305,7 +305,7 @@ describe("tag filter (badges, top picks, phases)", () => {
     expect(shown("phase-7", "done")).toEqual(["cr5"]);
     expect(computeVisibility(entries, { q: "", status: "all", tag: "phase-6" }).sections).toEqual(new Set(["anthropic"]));
     // Rows without tags (every other page) never match a tag.
-    const plain: FilterEntry = { id: "l1-1", text: "python", done: false, noted: false, section: "phase-1" };
+    const plain: FilterEntry = { id: "l1-1", text: "python", done: false, noted: false, starred: false, inProgress: false, section: "phase-1" };
     expect(matchesEntry(plain, { q: "", status: "all", tag: "badge" })).toBe(false);
     expect(matchesEntry(plain, EMPTY_FILTER)).toBe(true);
   });

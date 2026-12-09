@@ -4,6 +4,10 @@
 // They render as grid items of the row: the button sits right of the text on desktop and under it
 // on phones; the preview, the editor and the status lines sit under the text.
 //
+// The button's wrapper is the row's action cell (v0.15, design spec 12.3): the note button, then
+// whatever the row passes as `marks` (the In progress toggle and the star). It wraps when the line
+// is too narrow; the star keeps to the right end of the line it lands on.
+//
 // Closing the editor always closes it (spec option (b)). Anything not saved stays visible in the
 // collapsed row: the preview shows the typed text, and a line under it says what is wrong, with
 // Try again, Fix link or Fix note.
@@ -28,6 +32,7 @@ export function NoteArea({
   link,
   placeholder,
   readOnly,
+  marks,
 }: {
   itemId: string;
   title: string;
@@ -35,6 +40,8 @@ export function NoteArea({
   link: string;
   placeholder: string;
   readOnly: boolean;
+  /** More controls after the note button in the action cell (M9: In progress and the star). */
+  marks?: React.ReactNode;
 }) {
   const mode = useFieldMode(readOnly);
   const page = useSaveStatus();
@@ -137,7 +144,7 @@ export function NoteArea({
 
   return (
     <>
-      <div className="col-start-2 -mt-1 mb-1 md:col-start-3 md:row-start-1 md:mt-1.5 md:mb-0 md:self-start">
+      <div className="action-cell col-start-2 -mt-1 mb-1 flex flex-wrap items-center gap-2 md:col-start-3 md:row-start-1 md:mt-1.5 md:mb-0 md:self-start">
         <button
           ref={button}
           type="button"
@@ -156,6 +163,7 @@ export function NoteArea({
         >
           {label}
         </button>
+        {marks}
       </div>
 
       {!open && hasText && (

@@ -1,7 +1,8 @@
 // What every save action returns. Safe to import from client components.
 import type { ProgressEntry } from "./progress";
 
-export type SaveField = "itemId" | "done" | "note" | "link";
+/** `starred` and `started`: the star and In progress toggles (M9). */
+export type SaveField = "itemId" | "done" | "note" | "link" | "starred" | "started";
 
 export type SaveError =
   /** No valid sign-in for the owner (signed out, session expired, or another account). */

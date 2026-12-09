@@ -27,6 +27,7 @@ import {
   publishBody,
   removedSentence,
   resourceTaskOf,
+  scalerModuleOf,
   sameValues,
   taskContextLine,
   taskNumber,
@@ -150,6 +151,14 @@ describe("notifications (design spec 11.6)", () => {
     expect(resourceTaskOf("item-xp3")).toBeNull();
     expect(resourceTaskOf("item-l2-3")).toBeNull();
     expect(resourceTaskOf("item-r0-1-1")).toBeNull();
+  });
+
+  it("links to a Scaler class open its module first (M9)", () => {
+    expect(scalerModuleOf("item-s3-2")).toBe(3);
+    expect(scalerModuleOf("item-s14-10")).toBe(14);
+    expect(scalerModuleOf("item-s0-1")).toBeNull();
+    expect(scalerModuleOf("item-r1-2-3")).toBeNull();
+    expect(scalerModuleOf("s3-2")).toBeNull();
   });
 });
 

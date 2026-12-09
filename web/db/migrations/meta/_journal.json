@@ -71,6 +71,13 @@
       "when": 1796794991591,
       "tag": "0009_m8a_job_applications",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796821599905,
+      "tag": "0010_m9_stars_in_progress",
+      "breakpoints": true
     }
   ]
 }

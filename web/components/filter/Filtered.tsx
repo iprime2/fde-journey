@@ -26,7 +26,7 @@ export function FilterGroupLabel({ group, children }: { group: string; children:
 export function FilterEmpty() {
   const f = useFilter();
   if (!f.provided || f.visibility.sections.size > 0) return null;
-  const kind = emptyKind(f.state, { anyNotes: f.anyNotes, anyDone: f.anyDone });
+  const kind = emptyKind(f.state, { anyNotes: f.anyNotes, anyDone: f.anyDone, anyInProgress: f.anyInProgress, anyStarred: f.anyStarred });
   return (
     <div className="type-small grid justify-items-center gap-3 rounded-lg border border-dashed border-line bg-surface p-7 text-center text-muted">
       {kind === "no-notes" && (
@@ -34,6 +34,9 @@ export function FilterEmpty() {
         <p>No notes yet. Use Add note on any item.</p>
       )}
       {kind === "no-done" && <p>Nothing marked done yet.</p>}
+      {/* M9 (design spec 12.7): nothing on the page has the state at all, so no button. */}
+      {kind === "no-in-progress" && <p>Nothing in progress on this page. Use In progress on an item you&apos;ve started.</p>}
+      {kind === "no-starred" && <p>Nothing starred yet. Use the star on any item.</p>}
       {kind === "no-match" && (
         <>
           <p>Nothing matches this search or filter.</p>

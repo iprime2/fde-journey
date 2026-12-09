@@ -68,7 +68,8 @@ async function violation(text: string, params?: unknown[]): Promise<string> {
 async function fingerprint() {
   return {
     users: await rows(`select * from "user" order by id`),
-    progress: await rows(`select * from progress order by user_id, item_id`),
+    // Named columns: 0010 (M9) adds starred_at and started_at, which aren't there before.
+    progress: await rows(`select user_id, item_id, done, note, link, done_at, updated_at from progress order by user_id, item_id`),
     events: await rows(`select * from progress_event order by id`),
     // Named columns: 0006 adds weekly_goal, which isn't there before.
     settings: await rows(`select ${OLD_COLUMNS.join(", ")} from user_settings order by user_id`),

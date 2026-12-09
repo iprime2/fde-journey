@@ -21,13 +21,13 @@ vi.mock("next/navigation", async (importOriginal) => ({
 
 import { asc, eq } from "drizzle-orm";
 import { deleteMyAccount, leaveWaitlist } from "@/app/actions/account";
-import { saveLink, saveNote, toggleDone } from "@/app/actions/progress";
+import { saveLink, saveNote, toggleDone, toggleStar, toggleStarted } from "@/app/actions/progress";
 import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, setTimeZone, setWeeklyGoal, unlockScalerSection } from "@/app/actions/settings";
 import { setScalerAccessCode } from "@/lib/admin-db";
 import type { Db } from "@/db/client";
 import { account, adminAudit, exportToken, progress, progressEvent, session, user, userSettings } from "@/db/schema";
 import { DEFAULT_SECTIONS, OWNER_SECTIONS } from "@/lib/access-types";
-import { setDone, setLink, setNote } from "@/lib/progress-db";
+import { setDone, setLink, setNote, setStarred, setStarted } from "@/lib/progress-db";
 import { buildClaudeExport, buildMyData, getMyExportKeys, getMySettings, getMyWaitlistPlace, myDataFileName } from "@/lib/settings";
 import { TIME_ZONE_INVALID } from "@/lib/time-zone";
 import { WEEKLY_GOAL_INVALID } from "@/lib/weekly-goal";
@@ -367,7 +367,14 @@ describe("the Scaler access code", () => {
 });
 
 describe("the Scaler lock on the server", () => {
-  const scalerSaves = [() => toggleDone("s1-1", true), () => saveNote("s1-1", "A made-up note."), () => saveLink("s1-1", "https://example.com/s")];
+  const scalerSaves = [
+    () => toggleDone("s1-1", true),
+    () => saveNote("s1-1", "A made-up note."),
+    () => saveLink("s1-1", "https://example.com/s"),
+    // M9: same lock.
+    () => toggleStar("s1-2", true),
+    () => toggleStarted("s1-2", true),
+  ];
 
   it("refuses Scaler saves while the section is locked, and allows them once it's unlocked", async () => {
     as("a");
@@ -456,6 +463,20 @@ describe("Claude export keys", () => {
 });
 
 describe("Download my data", () => {
+  it("includes each item's starredAt and startedAt (M9), with no event for either", async () => {
+    as("a");
+    await setStarred("a", db, "l2-1", true, new Date("2026-12-03T08:00:00.000Z"));
+    await setStarted("a", db, "l2-2", true, new Date("2026-12-04T08:00:00.000Z"));
+    const result = await downloadMyData();
+    if (!result.ok) throw new Error("expected data");
+    const data = JSON.parse(result.value.json);
+    expect(data.progress).toEqual([
+      { itemId: "l2-1", done: false, note: "", link: "", doneAt: null, updatedAt: "2026-12-03T08:00:00.000Z", starredAt: "2026-12-03T08:00:00.000Z", startedAt: null },
+      { itemId: "l2-2", done: false, note: "", link: "", doneAt: null, updatedAt: "2026-12-04T08:00:00.000Z", starredAt: null, startedAt: "2026-12-04T08:00:00.000Z" },
+    ]);
+    expect(data.events).toEqual([]);
+  });
+
   it("holds the user's own profile, progress, events and settings, and nobody else's", async () => {
     as("a");
     await setSectionVisible("career", true);

@@ -22,6 +22,10 @@ describe("status chips", () => {
   it("certifications: passed, or their priority", () => {
     expect(certChip("First", true)).toEqual({ label: "Passed", variant: "ok" });
     expect(certChip("When eligible", false)).toEqual({ label: "When eligible", variant: "neutral" });
+    // M9 (design spec 12.6): under way replaces the priority; passed still wins.
+    expect(certChip("When eligible", false, true)).toEqual({ label: "In progress", variant: "neutral" });
+    expect(certChip("First", true, true)).toEqual({ label: "Passed", variant: "ok" });
+    expect(certChip("First", false, false)).toEqual({ label: "First", variant: "neutral" });
   });
 
   it("projects: complete, in progress, not started", () => {

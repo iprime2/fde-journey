@@ -143,6 +143,18 @@ export function InsightsSkeleton() {
           <Block className="h-3.5 w-1/2" />
         </div>
       </div>
+      {/* In progress (M9, design spec 12.8): head blocks at 25% and 60%, then three lines. */}
+      <div className={SKELETON_CARD}>
+        <div className="grid gap-2 px-4 py-3.5">
+          <Block className="h-5 w-1/4" />
+          <Block className="h-3.5 w-3/5" />
+        </div>
+        <div className="grid gap-3 px-4 pb-4">
+          <Block className="h-3.5 w-[70%]" />
+          <Block className="h-3.5 w-[55%]" />
+          <Block className="h-3.5 w-[65%]" />
+        </div>
+      </div>
       <div className={SKELETON_CARD}>
         <HeadBlocks />
         <div className="grid gap-3 px-4 pb-4">

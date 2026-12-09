@@ -60,7 +60,8 @@ export default function PrivacyPage() {
               number (it stays the same if you rename your account).
             </li>
             <li>
-              What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you
+              What you add: what you mark done and when, the items you star or mark in progress and when, your notes and
+              links, your Weekly notes, which sections you
               show, your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning
               resources you suggest.
             </li>
@@ -130,7 +131,8 @@ export default function PrivacyPage() {
               it. Never your notes, links, Weekly notes, job applications, time zone or email address.
             </li>
             <li>
-              Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, notes, links,
+              Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, stars, what&apos;s
+              in progress, notes, links,
               section choices, weekly goal, time zone and job applications (without their contact line), until you
               revoke the key in Settings.
             </li>
@@ -153,7 +155,8 @@ export default function PrivacyPage() {
         <Section title="Download or delete your data">
           <List>
             <li>
-              Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, notes,
+              Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, stars,
+              what&apos;s in progress, notes,
               links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get
               notifications on (each one&apos;s name and the date you added it), your suggestions, and your job
               applications with their stage history, as a JSON file (a plain text format other apps can read).

@@ -8,6 +8,7 @@ import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { type Fact, Facts, PageHeader } from "@/components/PageHeader";
+import { ScrollToHash } from "@/components/ScrollToHash";
 import { SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { ExternalLink } from "@/components/ui";
@@ -83,6 +84,8 @@ async function CoursesContent({ searchParams }: Pick<PageProps<"/courses">, "sea
         ))}
         <FilterEmpty />
       </div>
+      {/* Home's Starred card and Insights' In progress card link to /courses#item-…: scroll there once the cards are in (design spec 12.11). */}
+      <ScrollToHash path="/courses" />
     </FilterProvider>
   );
 }

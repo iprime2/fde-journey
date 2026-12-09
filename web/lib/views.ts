@@ -22,7 +22,7 @@ import {
   scalerClassId,
 } from "@/lib/ids";
 import { isHttpsUrl } from "@/lib/notes";
-import type { ProgressMap } from "@/lib/progress";
+import { type ProgressMap, isInProgress, isStarred } from "@/lib/progress";
 import { type ChipState, certChip, moduleChip, phaseChip, pickCurrentModule, projectChip } from "@/lib/status";
 
 export interface RowModel {
@@ -39,6 +39,10 @@ export interface RowModel {
   done: boolean;
   note: string;
   link: string;
+  /** Saved as starred (M9, design spec 12.3). */
+  starred: boolean;
+  /** Saved as In progress (M9, 12.4); never true on a done row, whose toggle is hidden. */
+  inProgress: boolean;
   /** Text search matches without showing it (a task's resource titles and authors). */
   searchExtra?: string;
   /** Hint in the empty note field (the tracker's wording for each kind of item). */
@@ -101,7 +105,7 @@ export const NOTE_PLACEHOLDERS = {
 function row(
   progress: ProgressMap,
   id: string,
-  fields: Omit<RowModel, "id" | "done" | "note" | "link" | "notePlaceholder"> & { notePlaceholder?: string },
+  fields: Omit<RowModel, "id" | "done" | "note" | "link" | "starred" | "inProgress" | "notePlaceholder"> & { notePlaceholder?: string },
 ): RowModel {
   const p = progress.get(id);
   const url = fields.url && isHttpsUrl(fields.url) ? fields.url : undefined;
@@ -113,6 +117,8 @@ function row(
     done: p?.done === true,
     note: p?.note ?? "",
     link: p?.link ?? "",
+    starred: isStarred(p),
+    inProgress: isInProgress(p),
   };
 }
 
@@ -333,7 +339,7 @@ export function certsView(c: TrackerContent, progress: ProgressMap): CardModel[]
       title: cert.name,
       sub: `${cert.date} · ${cert.status}`,
       desc: cert.desc,
-      chip: certChip(cert.priority, rows[rows.length - 1]?.done === true),
+      chip: certChip(cert.priority, rows[rows.length - 1]?.done === true, rows.some((r) => r.done || r.inProgress)),
       done: doneIn(rows),
       rows,
     };
@@ -500,6 +506,8 @@ const entry = (r: RowModel, section: string, group?: string, parent?: string): F
   text: rowSearchText(r),
   done: r.done,
   noted: r.note !== "" || r.link !== "",
+  starred: r.starred,
+  inProgress: r.inProgress,
   section,
   ...(group ? { group } : {}),
   ...(parent ? { parent } : {}),
@@ -522,6 +530,8 @@ export const journalEntry = (note: string): FilterEntry => ({
   text: `weekly notes journal ${note}`.toLowerCase(),
   done: false,
   noted: note !== "",
+  starred: false,
+  inProgress: false,
   section: "journal",
   journal: true,
 });

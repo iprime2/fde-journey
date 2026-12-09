@@ -29,6 +29,8 @@ const rec = (patch: Partial<ProgressRecord>): ProgressRecord => ({
   link: "",
   doneAt: null,
   updatedAt: null,
+  starredAt: null,
+  startedAt: null,
   ...patch,
 });
 // Made-up example note from the design spec.
@@ -151,8 +153,10 @@ describe("certifications", () => {
 
   it("count as passed only when the last step is ticked", () => {
     const steps = c.certs[0].tasks.length;
+    expect(certsView(c, empty)[0].chip).toEqual({ label: "First", variant: "neutral" });
+    // M9 (design spec 12.6): a step done (or In progress) shows "In progress" instead of the priority.
     const someDone = new Map([[certTaskId(0, 0), rec({ done: true })]]);
-    expect(certsView(c, someDone)[0].chip).toEqual({ label: "First", variant: "neutral" });
+    expect(certsView(c, someDone)[0].chip).toEqual({ label: "In progress", variant: "neutral" });
     const lastDone = new Map([[certTaskId(0, steps - 1), rec({ done: true })]]);
     expect(certsView(c, lastDone)[0].chip).toEqual({ label: "Passed", variant: "ok" });
   });

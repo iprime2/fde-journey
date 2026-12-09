@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countDone, isDone, type ProgressRecord } from "@/lib/progress";
 
-const rec = (done: boolean): ProgressRecord => ({ done, note: "", link: "", doneAt: null, updatedAt: null });
+const rec = (done: boolean): ProgressRecord => ({ done, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null });
 
 describe("progress helpers", () => {
   it("counts only items marked done", () => {
