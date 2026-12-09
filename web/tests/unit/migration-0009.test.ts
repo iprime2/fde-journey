@@ -329,12 +329,15 @@ describe("migration 0009", () => {
       'ALTER TABLE "job_application_event"',
       'CREATE INDEX "job_application_user_status_idx"',
       'CREATE INDEX "job_application_event_application_idx"',
-      "DO $$ BEGIN",
+      'UPDATE "user_settings" SET',
     ]);
     expect(statements[2]).toBe(`ALTER TABLE "user_settings" ADD COLUMN "show_jobs" boolean DEFAULT false NOT NULL;`);
     expect(statements.slice(0, 8).some((s) => /^\s*(insert|update|delete)\b/im.test(s))).toBe(false);
     // The one data statement: only show_jobs, only with exactly one user.
-    expect(statements[8]).toMatch(/IF \(SELECT count\(\*\) FROM "user"\) = 1 THEN\s+UPDATE "user_settings" SET "show_jobs" = true WHERE "user_id" = \(SELECT "id" FROM "user"\);\s+END IF;/);
+    // A single statement, so the count and the row it updates come from the same snapshot.
+    expect(statements[8]).toBe(
+      `UPDATE "user_settings" SET "show_jobs" = true\nWHERE (SELECT count(*) FROM "user") = 1 AND "user_id" IN (SELECT "id" FROM "user");`,
+    );
     expect(statements[8].match(/\b(INSERT|UPDATE|DELETE)\b/g)).toEqual(["UPDATE"]);
   });
 

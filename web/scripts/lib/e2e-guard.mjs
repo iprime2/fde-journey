@@ -9,7 +9,7 @@ import { E2E_USERS } from "./e2e-data.mjs";
 const TOKEN = /^[A-Za-z0-9_-]{32,128}$/;
 const MAX_SPARE_TOKENS = 64;
 // Raised from 128 for M8a's "jobs" spare user (tests/e2e/auth.ts counts 132).
-const MAX_USER_TOKENS = 160;
+export const MAX_USER_TOKENS = 160;
 
 /**
  * @param {Record<string, string | undefined>} env

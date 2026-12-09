@@ -236,6 +236,7 @@ export async function setJobStage(userId: string, db: Db, id: string, stage: Job
     with cur as (
       select "id", "status", floor(extract(epoch from "updated_at") * 1000)::float8 as previous_ms
       from "job_application" where "user_id" = ${userId} and "id" = ${id}::uuid
+      for update
     ), upd as (
       update "job_application" set "status" = ${stage}::text,
         "applied_on" = case when "applied_on" is null and ${fills}::boolean then ${today}::date else "applied_on" end,

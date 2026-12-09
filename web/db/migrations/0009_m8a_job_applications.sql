@@ -57,9 +57,6 @@ CREATE INDEX "job_application_event_application_idx" ON "job_application_event" 
 -- no settings row gets every section by default (lib/sections.ts). Turning a section on only shows
 -- the person their own (empty) Jobs page, so `npm run db:migrate` needs no owner check for this
 -- migration (scripts/lib/migrate-check.mjs).
-DO $$
-BEGIN
-	IF (SELECT count(*) FROM "user") = 1 THEN
-		UPDATE "user_settings" SET "show_jobs" = true WHERE "user_id" = (SELECT "id" FROM "user");
-	END IF;
-END $$;
+-- One statement, so the count and the row it picks come from the same snapshot.
+UPDATE "user_settings" SET "show_jobs" = true
+WHERE (SELECT count(*) FROM "user") = 1 AND "user_id" IN (SELECT "id" FROM "user");
