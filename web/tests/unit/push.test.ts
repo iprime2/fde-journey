@@ -67,9 +67,15 @@ import { OWNER_ID, emptyDb, recordStatements, seedUser, setTestEnv } from "./sup
 setTestEnv();
 
 const CHROME_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+/** The private key as `web-push generate-vapid-keys` prints it: always 32 bytes. Node drops leading
+ * zero bytes, so about 1 key in 256 comes back as 31 bytes and would fail the format check. */
+function privateKeyOf(ecdh: ReturnType<typeof createECDH>): string {
+  const key = ecdh.getPrivateKey();
+  return Buffer.concat([Buffer.alloc(32 - key.length), key]).toString("base64url");
+}
 const vapid = createECDH("prime256v1");
 vapid.generateKeys();
-const VAPID = { VAPID_PUBLIC_KEY: vapid.getPublicKey().toString("base64url"), VAPID_PRIVATE_KEY: vapid.getPrivateKey().toString("base64url"), VAPID_SUBJECT: "mailto:push-test@example.com" };
+const VAPID = { VAPID_PUBLIC_KEY: vapid.getPublicKey().toString("base64url"), VAPID_PRIVATE_KEY: privateKeyOf(vapid), VAPID_SUBJECT: "mailto:push-test@example.com" };
 
 function pushOn() {
   Object.assign(process.env, VAPID);
@@ -151,11 +157,11 @@ describe("config", () => {
     const mismatched = { ...VAPID, VAPID_PUBLIC_KEY: other.getPublicKey().toString("base64url") };
     expect(pushAvailable(mismatched)).toBe(false);
     expect(pushAvailable(mismatched)).toBe(false);
-    expect(pushAvailable({ ...VAPID, VAPID_PRIVATE_KEY: other.getPrivateKey().toString("base64url") })).toBe(false);
+    expect(pushAvailable({ ...VAPID, VAPID_PRIVATE_KEY: privateKeyOf(other) })).toBe(false);
     expect(pushAvailable({ ...VAPID })).toBe(true);
     const lines = output.filter((l) => l.includes("not a key pair"));
     expect(lines).toEqual(["warn: Push is off: VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not a key pair."]);
-    for (const secret of [VAPID.VAPID_PRIVATE_KEY, VAPID.VAPID_PUBLIC_KEY, other.getPrivateKey().toString("base64url")]) expect(output.join("\n")).not.toContain(secret);
+    for (const secret of [VAPID.VAPID_PRIVATE_KEY, VAPID.VAPID_PUBLIC_KEY, privateKeyOf(other)]) expect(output.join("\n")).not.toContain(secret);
   });
 
   it("is off with malformed values, and says which variable by name only", () => {
