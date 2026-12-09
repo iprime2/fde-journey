@@ -259,6 +259,25 @@ export const COURSES: readonly Course[] = [
     phase: 8,
     topPick: "rolling Claude out at a customer",
   },
+  // cr28
+  {
+    provider: "Anthropic",
+    title: "AI Fluency for builders",
+    url: "https://academy.claude.com/courses/ai-fluency-for-builders",
+    length: "9 lessons · 3 h",
+    badge: true,
+    phase: 1,
+    topPick: "breaking a customer problem into parts and writing acceptance tests before any code",
+  },
+  // cr29
+  {
+    provider: "Anthropic",
+    title: "Choosing a Claude model for work",
+    url: "https://academy.claude.com/tutorials/choosing-a-claude-model-for-work",
+    length: "Tutorial · 7 min",
+    badge: false,
+    phase: 1,
+  },
 ];
 
 /**
