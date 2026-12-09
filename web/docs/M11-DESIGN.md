@@ -1,6 +1,6 @@
 # M11: Welcome tour (design and scope)
 
-Status: v0.1, 2026-12-09. **Draft for the owner's approval.** The owner asked for "a first-time tour which explains everything" on 2026-12-09. The decisions below are defaults the owner can change. Anything that needs the owner's call is under "Open for the owner" at the end.
+Status: v0.2, 2026-12-09. **Approved by the owner on 2026-12-09**, with every proposed default (see "Decided by the owner" at the end). The owner asked for "a first-time tour which explains everything" on 2026-12-09. The decisions below are defaults the owner can change. Anything that needs the owner's call is under "Open for the owner" at the end.
 
 ## Why
 A new learner signs in to a Home full of zeros and a menu of sections. Today the only guidance is the first-visit banner on Home ("Nothing ticked yet …", plus a Settings link for sections that are off). Since M4 the app has gained many features a newcomer can't guess:
@@ -103,9 +103,9 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
   - keyboard only and focus order;
   - no sideways scroll from 320 to 1280 px.
 
-## Open for the owner
-1. Approve M11a as scoped?
-2. Use the stepped dialog with "Show me" links (proposed), or spotlights on real controls?
-3. Existing users: the one-time "New: a short tour" banner (proposed), the full tour once, or nothing (only the Settings button)?
-4. Six steps at most (proposed), or shorter (three steps: welcome, tick and star, where things are)?
-5. Should the "Getting started" checklist card (out of scope above) come next as M11b?
+## Decided by the owner (2026-12-09)
+1. ~~Approve M11a as scoped?~~ Yes, build it.
+2. ~~Stepped dialog or spotlights?~~ The stepped dialog, with "Show me" links.
+3. ~~Existing users?~~ The one-time "New: a short tour" banner on Home; no interruption.
+4. ~~How many steps?~~ Six at most, as listed.
+5. ~~Getting started checklist?~~ No proposal was made; it stays under "Out of scope" until the owner asks for it.
