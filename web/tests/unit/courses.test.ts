@@ -71,7 +71,7 @@ describe("course content", () => {
   const plan = planRows();
 
   it("copies the approved plan's table exactly, in its order", () => {
-    expect(plan).toHaveLength(27);
+    expect(plan).toHaveLength(29);
     expect(COURSES).toHaveLength(plan.length);
     COURSES.forEach((course, i) => {
       const row = plan[i];
@@ -93,9 +93,9 @@ describe("course content", () => {
     }
   });
 
-  it("marks the mentor's five top picks, and only those", () => {
+  it("marks the mentor's six top picks, and only those", () => {
     const picks = COURSES.flatMap((course, i) => (course.topPick ? [courseId(i)] : []));
-    expect(new Set(picks)).toEqual(new Set(["cr4", "cr27", "cr5", "cr26", "cr25"]));
+    expect(new Set(picks)).toEqual(new Set(["cr4", "cr27", "cr5", "cr26", "cr25", "cr28"]));
   });
 
   it("gives each top pick the reason in the plan's list, word for word", () => {
@@ -105,7 +105,7 @@ describe("course content", () => {
     for (const m of md.matchAll(/^- (cr\d+(?: and cr\d+)*): (.+)\.$/gm)) {
       for (const id of m[1].split(" and ")) reasons.set(id, m[2]);
     }
-    expect(reasons.size).toBe(5);
+    expect(reasons.size).toBe(6);
     COURSES.forEach((course, i) => {
       if (course.topPick) expect(course.topPick, courseId(i)).toBe(reasons.get(courseId(i)));
     });
@@ -146,8 +146,8 @@ describe("course content", () => {
 describe("course ids", () => {
   const items = listCourseItems(COURSES);
 
-  it("are cr1 to cr27, unique, with the course titles", () => {
-    expect(items.map((i) => i.id)).toEqual(Array.from({ length: 27 }, (_, n) => `cr${n + 1}`));
+  it("are cr1 to cr29, unique, with the course titles", () => {
+    expect(items.map((i) => i.id)).toEqual(Array.from({ length: 29 }, (_, n) => `cr${n + 1}`));
     for (const item of items) expect(item.id).toMatch(/^cr[1-9]\d*$/);
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
     expect(items[3]).toEqual({ id: "cr4", title: "Scope AI Solutions", group: "course" });
@@ -163,7 +163,7 @@ describe("course ids", () => {
   });
 
   it("are refused when they don't exist or are malformed", () => {
-    for (const bad of ["cr0", "cr28", "cr", "cr01", "CR1", "cr1 ", " cr1", "cr-1", "cr1.5", "crx", 1, null]) {
+    for (const bad of ["cr0", "cr30", "cr", "cr01", "CR1", "cr1 ", " cr1", "cr-1", "cr1.5", "crx", 1, null]) {
       const result = parseField(tickableIdSchema, bad, "itemId");
       expect(result.ok, String(bad)).toBe(false);
     }
@@ -177,10 +177,10 @@ describe("Courses page model", () => {
 
   it("groups the courses by provider, keeping each course's id", () => {
     expect(cards.map((card) => card.title)).toEqual(["OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy"]);
-    expect(cards.map((card) => card.rows.length)).toEqual([3, 8, 16]);
+    expect(cards.map((card) => card.rows.length)).toEqual([3, 8, 18]);
     expect(cards[1].rows[0].id).toBe("cr4");
-    expect(cards[2].rows.at(-1)?.id).toBe("cr27");
-    expect(rows).toHaveLength(27);
+    expect(cards[2].rows.at(-1)?.id).toBe("cr29");
+    expect(rows).toHaveLength(29);
   });
 
   it("shows length and level as meta, and nothing when the provider gives neither", () => {
@@ -231,7 +231,7 @@ describe("Courses page model", () => {
 
 describe("course facts", () => {
   it("counts done courses and badges earned (done and awarding a badge)", () => {
-    expect(courseFacts(COURSES, empty)).toEqual({ total: 27, done: 0, badges: 21, badgesEarned: 0 });
+    expect(courseFacts(COURSES, empty)).toEqual({ total: 29, done: 0, badges: 22, badgesEarned: 0 });
     // cr1 gives no badge; cr4 and cr12 do. A note alone is not done.
     const progress: ProgressMap = new Map([
       ["cr1", rec({ done: true })],
@@ -239,17 +239,20 @@ describe("course facts", () => {
       ["cr12", rec({ done: true })],
       ["cr13", rec({ note: "Halfway through." })],
     ]);
-    expect(courseFacts(COURSES, progress)).toEqual({ total: 27, done: 3, badges: 21, badgesEarned: 2 });
+    expect(courseFacts(COURSES, progress)).toEqual({ total: 29, done: 3, badges: 22, badgesEarned: 2 });
   });
 
   it("adds up the stated hours, ranges and minutes included", () => {
     const made = (length: string): Course => ({ provider: "Anthropic", title: "Made up", url: "https://example.com/", length, badge: false, phase: 1 });
     expect(knownHours([made("2–4 h"), made("5 lessons · 45 min"), made("12 lessons · 1.5 h"), made("")])).toEqual({ low: 4.25, high: 6.25, courses: 3 });
-    expect(knownHours(COURSES)).toEqual({ low: 44, high: 49, courses: 19 });
-    expect(formatHours(knownHours(COURSES))).toBe("44–49 h");
+    const hours = knownHours(COURSES);
+    expect(hours.courses).toBe(21);
+    expect(hours.low).toBeCloseTo(47 + 7 / 60);
+    expect(hours.high).toBeCloseTo(52 + 7 / 60);
+    expect(formatHours(knownHours(COURSES))).toBe("47–52 h");
     expect(formatHours({ low: 40, high: 40 })).toBe("40 h");
     // The header fact: the total, and how many of all the courses state a length.
-    expect(statedLength(knownHours(COURSES), COURSES.length)).toBe("44–49 h (19 of 27 courses)");
+    expect(statedLength(knownHours(COURSES), COURSES.length)).toBe("47–52 h (21 of 29 courses)");
   });
 });
 
@@ -296,8 +299,8 @@ describe("tag filter (badges, top picks, phases)", () => {
   it("shows only the matching rows and cards", () => {
     const entries = filterEntries(coursesView(COURSES, COURSE_GROUPS, PHASES, done("cr5")));
     const shown = (tag: string, status: "all" | "done" = "all") => [...computeVisibility(entries, { q: "", status, tag }).items];
-    expect(shown("badge")).toHaveLength(21);
-    expect(new Set(shown("top-pick"))).toEqual(new Set(["cr4", "cr5", "cr25", "cr26", "cr27"]));
+    expect(shown("badge")).toHaveLength(22);
+    expect(new Set(shown("top-pick"))).toEqual(new Set(["cr4", "cr5", "cr25", "cr26", "cr27", "cr28"]));
     expect(new Set(shown("phase-7"))).toEqual(new Set(["cr3", "cr5", "cr8", "cr26"]));
     expect(shown("phase-7", "done")).toEqual(["cr5"]);
     expect(computeVisibility(entries, { q: "", status: "all", tag: "phase-6" }).sections).toEqual(new Set(["anthropic"]));
