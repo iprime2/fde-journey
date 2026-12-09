@@ -95,6 +95,7 @@ Later tables arrive with their features (for example `applications`, `log_entrie
 | M6 | Admin-added resources and notifications (section 14; scope in `docs/M6-DESIGN.md`: M6a in-app, M6b push) | An admin adds a reading resource or a learning resource from the app; it appears for every user without a deploy; users get an in-app notice, and a browser push if they opted in |
 | M7 | Community: share milestones and talk (section 15). Later, after M6 | Opt-in profiles, milestone posts, a forum with replies, reporting and moderation; nothing is shared unless the person chooses to |
 | M8+ | New sections, one at a time (job applications first) | Each has its own short design note first |
+| M9 | Stars: mark any item as important (design spec section 12). Scope approved by the owner 2026-12-09: a star on every item, a "Starred" filter on each page, a "Starred" card on Home; built after the open M5c and M6c migrations merge | A user stars and unstars items on every section; the filter and the Home card show them; stars stay private and don't count as Insights activity |
 
 Carried into M2 from the M1 code review:
 - Make tick boxes and the weekly-notes field controlled components once they save (today they use default values).

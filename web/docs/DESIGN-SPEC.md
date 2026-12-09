@@ -1,7 +1,14 @@
-# FDE Journey web app: design spec (v0.11.1)
+# FDE Journey web app: design spec (v0.12)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data).
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-09: stars (section 12), at the owner's request (scope approved 2026-12-09).
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+
+**Changes in v0.12** (stars, 2026-12-09; the owner's approved scope; designed from the code, no screens yet; no new tokens, one new icon)
+- New section 12: a **star button** on every item row (roadmap tasks, learning resources, papers and books, Scaler classes, certification steps, Courses & badges, project steps, career milestones), a **"Starred" option** in every page's status filter, and a **"Starred" card on Home** (8 entries, open items first, then most recently starred; hidden when nothing is starred).
+- The star sits in the row's action cell with the note button: right of it from `md`, at the right end of the note line below `md`. Outline `muted` or filled `accent`, 32 px box, 44 px hit area, name "Star: {title}" with `aria-pressed`. It is the app's first icon-only control (section 7 updated).
+- Saving as a tick (optimistic; "Couldn't save this star." with Try again; disabled offline), but a star is not activity: no Insights change.
+- `ScrollToHash` on every section page, so Home's links land on the row; on Scaler it first opens a closed module (12.5).
+- Cross-references: ItemRow and Toolbar (section 4), Home (section 5), States (section 6), Accessibility (section 7), Copy (section 8), Later.
 
 **Changes in v0.11.1** (M5b build review, 2026-12-06; screenshots at 320, 390 and 1280, light and dark, made-up data; no new tokens)
 - **Week labels below 375 px with a goal:** the 56 px gutter leaves 16.5 px columns at 320 px, and two-digit labels ran together ("142128"). Below 375 px, with a goal only, the label row shows every other week counting back from this week, plus each week that starts a month; a first-column month moves one column right when its day is hidden. Totals drop their mask padding there (10.10.4, "Week labels below 375 px").
@@ -592,6 +599,7 @@ Shared rules:
   - Never asks: when unticking; for a task with no core resources or with all of them ticked; for a learning resource's own tick; on any other page. It never changes saved data, and unticking a core resource of a task that is already done never unticks the task.
   - The server accepts every tick as before; the check lives only in the browser (`lib/core-lock.ts`).
   - The box stays a real `<input type="checkbox">`. The Dialog is rendered outside the box's `<label>`, so a click inside it never reaches the box.
+- v0.12, **star.** Every row gets a star button in its action cell, with the NoteButton: right of it from `md`, at the right end of the note line below `md`. Look, states, failure line and names in 12.3.
 - States: **default**; **done**: box checked, title `muted` with a line-through (links keep their underline); **focus**: ring around the 20 px box; **read-only** (M1, offline, signed out): box disabled. M1 has no note button (NoteButton arrives in M2); offline and signed out keep the note button enabled so notes can still be read (and, offline, written; see NoteEditor); **saving**: none for ticks (they change at once); **save failed**: the tick goes back to its saved value and a line appears under the title in `small` `danger`: "Couldn't save this tick." with a "Try again" inline text button (44 px rule). Pressing Try again moves focus to the tick box first, because the line disappears once the tick saves. Ticks never retry by themselves; **filtered out**: `hidden`.
 
 **NoteButton** (built in M2). Secondary small button: 32 px visible height inside a 44 px hit area, padding 0 12 px, `md` radius, `small` 500. Labels: "Add note" (1 px `line-strong` border, `muted` text), "Edit note" when the note or link fields hold any text, saved or not (`accent-soft` background, `accent` text, no border), "Hide note" while the editor is open. `aria-expanded`, and `aria-controls` pointing at the editor while it is open. While the collapsed row shows an unsaved line (NoteEditor), `aria-describedby` points at that line. Hover: border and text `accent`. Disabled: shared rule.
@@ -647,7 +655,7 @@ Shared rules:
 
 **Toolbar.** One row, gap 8 px: SearchField takes the remaining width (minimum 180 px); StatusFilter takes its natural width (`flex: none; width: auto`, about 128 px with the longest option). At 390 px (358 px of content) that leaves about 170 px for placeholder text, so every placeholder must fit in 150 px at 16 px Inter: one or two words, about 16 characters (section 8). At 320 px the row wraps and the search takes the full width.
 - SearchField: `type="search"`, 44 px tall, 16 px text, magnifier icon (decorative), label "Search this page" (visually hidden), placeholder per page (section 8). Matches titles, meta, why lines, resource titles, note text and links. The placeholder is only a hint; the search still covers all of these.
-- StatusFilter: native `<select>`, 44 px, label "Show" (visually hidden): All items, Not done, Done, With notes.
+- StatusFilter: native `<select>`, 44 px, label "Show" (visually hidden): All items, Not done, Done, With notes. v0.12: and Starred, last (12.4).
 - v0.7, **page filter** (optional third select; only Courses & badges has one). A native `<select>` like StatusFilter, 44 px, with a visually hidden label that says what it narrows by, different from "Show" so the two selects can be told apart. First option shows everything. Placement, accepted with one change from the build:
   - From `md`: in the one row, at its natural width (`md:flex-none md:basis-auto`, select `md:w-auto`). With short phase names it is about 210 px wide instead of the build's 330 px, and the row fits in 712 px (1024) and 960 px (1280) with the search taking the rest.
   - Below `md`: on its own full-width row under search and status (wrapper `basis-full`, select `w-full`). At its natural width it left a ragged gap on the right (`courses-390-light-top.png`). At 320 px the toolbar is three rows: search, status at its natural width, then the page filter at full width.
@@ -655,7 +663,7 @@ Shared rules:
 - Both stored in the URL (`?q=` and `?status=`, replace, don't push) so reload and Back keep them. A visually hidden live region says "{n} items shown" 400 ms after the last change.
 - "Clear search and filter" (in EmptyState) empties both, then moves focus to the search field: the button disappears with the empty state, and focus must not fall back to the page body.
 
-**EmptyState.** Centred `small` `muted` text on `surface` with a 1 px dashed `line` border, `lg` radius, padding 28 px, plus an optional secondary button. Which message shows (section 8): "With notes" and no notes → the no-notes message; "Done", search empty and nothing on the page done → "Nothing marked done yet." (no button); anything else → "Nothing matches this search or filter." with "Clear search and filter".
+**EmptyState.** Centred `small` `muted` text on `surface` with a 1 px dashed `line` border, `lg` radius, padding 28 px, plus an optional secondary button. Which message shows (section 8): "With notes" and no notes → the no-notes message; "Done", search empty and nothing on the page done → "Nothing marked done yet." (no button); anything else → "Nothing matches this search or filter." with "Clear search and filter". v0.12: "Starred" and nothing on the page starred → "Nothing starred yet. Use the star on any item." (no button; 12.4).
 
 **Skeleton.** `sunk` blocks with `sm` radius in the shape of the content. It covers only what waits for data: the toolbar block and the cards (Home: six tiles and the panel; v0.7: seven tiles, below).
 - v0.7, **Home skeleton.** The tile count depends on the person's sections, which load with the tiles, so the skeleton can't know it. It draws **7 tiles in the 7-tile layout** (the owner's Home, the screen opened most often, and on the slow first load after the database sleeps). For a new user with 5 tiles the panel then moves up by one tile row on phone; that is accepted. Build the skeleton's grid from the same helper as StatTiles (export the class and span function from `home.tsx`, for example `tileGridClass(count)` and `tileSpanClass(count, i)`), so the two can't drift apart again (the build drew 6 tiles in the old 3-column grid). The page header is static, so it renders at once, with Facts showing "–" until the client has computed them. Pulses (opacity 1 to 0.6, 1.2 s) only with `motion-safe`. The wrapper has `aria-busy="true"` and a visually hidden "Loading".
@@ -784,6 +792,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/27", label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
+4a. v0.12: the **Starred** card, only when something is starred (12.5).
 5. Footer note (`small`, `muted`): "15 Feb 2027 is a portfolio and job-readiness milestone, not a deadline to pass every certification."
 
 Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IST)", "Today, 09:00 IST", or "Mon 30 Nov, 09:00 IST". Countdown: "15 Feb 2027 · N days left", "Today", or "15 Feb 2027 (passed)". Work out "today" and both values in Asia/Kolkata time (the server runs in UTC), and refresh them every minute on the client.
@@ -1100,6 +1109,7 @@ Every admin page, top to bottom: AdminTabs; PageHeader with eyebrow "Admin", `h1
 | Hidden section opened directly (v0.6) | A link to a section the person switched off themselves | The page as usual, with the info banner "You've hidden {Section} from your menu." and the link "Turn it back on in Settings", under the page header (section 5) | Nothing blocked; ticks, notes and search work. No nav item is current. The banner goes when the section is switched back on |
 | Locked section opened directly (v0.6) | A link to `/scaler` before the access code is entered (never the owner) | Not found, in the in-app layout (section 5, Not found) | The section can't be switched on without the code, so there is nothing to show or explain here; Settings explains the code |
 | Switch save failed (v0.5) | A section choice doesn't save | The switch goes back; "Couldn't save this change." with Try again under it | As a failed tick. The page's save-failed banner shows too |
+| Star save failed (v0.12) | A star doesn't save | The star goes back; "Couldn't save this star." with Try again under the title, and the page's save-failed banner | As a failed tick (12.3). Offline, signed out and read-only: stars are disabled, like ticks |
 | Confirm pending, confirm failed (v0.5) | Any Dialog action | Loading label on the confirm button; on failure the Dialog stays open with an error line | Section 4, Dialog |
 | Not allowed (admin, v0.5) | An `/admin` page without its permission | The not-found page | The Admin nav item is absent when the user has no permission at all |
 | Permission removed mid-use (v0.5) | An admin action is refused for permission | Error banner "You no longer have permission to do this." | The Dialog closes; next visit shows not-found |
@@ -1115,9 +1125,9 @@ The conventions checklist, applied:
 |---|---|
 | Text contrast at least 4.5:1 | Every text pair in 2.2 passes in both schemes; lowest 4.52. Field borders, tick boxes, focus ring and progress fill are 3:1 or more |
 | Visible focus | 2 px `accent` ring with 2 px offset on every interactive element, including disclosure buttons, tiles, nav links, the tick box and the Scaler card heads. It appears at once (no `outline-color` transition), is inset on bottom-bar cells, and hugs the `h1` (`w-fit`) after navigation. Never `outline: none` without a replacement. Below `lg`, `scroll-padding-bottom` keeps the focused control above the bottom bar (section 3.1) |
-| Full keyboard use | SkipLink "Skip to content" first on every page, at least 44 px tall when focused. Tab order follows reading order; in a row: tick, title link, note button, note link, Learning resources. Space ticks; Enter and Space open and close disclosure buttons; Escape closes the More sheet and the note editor (focus back to the note button). After client navigation, focus moves to the page `h1`. After "Clear search and filter", focus moves to the search field. After Try again: tick line to the tick box, note to the note button, Weekly notes to its textarea. Focus never falls to the page body |
-| Labelled controls | Tick boxes "Mark done: {title}" (contains the visible title). Search, filter, note and link fields have labels (visually hidden is fine). Icon-only controls do not exist; bottom-bar icons sit above visible labels |
-| Touch targets at least 44 px | Applies to controls: tick cell 44 by 44; note button, disclosure buttons, fields, select, buttons, inline text buttons (Try again, Fix link, Fix note), nav links, skip link 44 px; Scaler card heads 56 px; bottom-bar cells 48 px; More sheet rows 52 px. v0.5: switches, `sm` row buttons, AdminTabs links, Dialog buttons and number fields 44 px; the "@username" profile links and the privacy links follow WCAG 2.5.8. Text links in rows and sentences follow WCAG 2.5.8 (24 px, or spaced so a 24 px circle on each does not overlap another target); one-line title links pass by spacing |
+| Full keyboard use | SkipLink "Skip to content" first on every page, at least 44 px tall when focused. Tab order follows reading order; in a row: tick, title link, note button, star (v0.12), note link, Learning resources. Space ticks; Enter and Space open and close disclosure buttons; Escape closes the More sheet and the note editor (focus back to the note button). After client navigation, focus moves to the page `h1`. After "Clear search and filter", focus moves to the search field. After Try again: tick line to the tick box, note to the note button, Weekly notes to its textarea. Focus never falls to the page body |
+| Labelled controls | Tick boxes "Mark done: {title}" (contains the visible title). Search, filter, note and link fields have labels (visually hidden is fine). Icon-only controls do not exist, except the star (v0.12): its name is "Star: {title}" and its state `aria-pressed` (12.3). Bottom-bar icons sit above visible labels |
+| Touch targets at least 44 px | Applies to controls: tick cell 44 by 44; star 44 by 44 (v0.12); note button, disclosure buttons, fields, select, buttons, inline text buttons (Try again, Fix link, Fix note), nav links, skip link 44 px; Scaler card heads 56 px; bottom-bar cells 48 px; More sheet rows 52 px. v0.5: switches, `sm` row buttons, AdminTabs links, Dialog buttons and number fields 44 px; the "@username" profile links and the privacy links follow WCAG 2.5.8. Text links in rows and sentences follow WCAG 2.5.8 (24 px, or spaced so a 24 px circle on each does not overlap another target); one-line title links pass by spacing |
 | Reduced motion | All transitions and the skeleton pulse are off under `prefers-reduced-motion`. So are the v0.4 `/login` path draw-in (shown fully drawn) and the button spinner (the icon stays) |
 | Brand and account (v0.4) | Logo marks next to the wordmark are `aria-hidden`; the wordmark is text. The JourneyPreview is `aria-hidden` (its numbers are fake and must not be read out). Avatar images have `alt=""` because the name is beside them. The account button's name is "Account: {name}"; the panel is a disclosure (`aria-expanded`, `aria-controls`), with Escape returning focus to the button. The sign-in button is described by the access line (`aria-describedby`) |
 | Structure | Landmarks: `nav` (sidebar or bottom bar, "Sections"), `main`. One `h1` per page; cards use `h2`. On Scaler the `h2` holds the disclosure button; never put a heading inside a `<summary>`. `<html lang="en">` |
@@ -1176,6 +1186,8 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 | Note too long (under the field) | "Notes can be up to 10,000 characters." |
 | Link too long, or with a user name | "Links can be up to 2,000 characters." / "Links can't include a user name or password." |
 | Tick failed (inline) | "Couldn't save this tick." + "Try again" |
+| Star failed (inline, v0.12) | "Couldn't save this star." + "Try again". All star copy in 12.8 |
+| "Starred", nothing on the page starred (v0.12) | "Nothing starred yet. Use the star on any item." No button |
 | Core hint (v0.8.3, task row) | "Finish the core resources first (2 of 4 done)"; one core resource: "Finish the core resource first (0 of 1 done)" |
 | Soft lock dialog (v0.8.3) | Title "Mark “{task title}” done?"; body "You've done 2 of 4 core resources for this task. Mark it done anyway?" ("1 core resource" when there is one); buttons "Not yet" and "Mark done anyway" |
 | Save failed (banner) | "A change wasn't saved. Check your connection, then use Try again next to it." |
@@ -2705,6 +2717,183 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 5. **New icon files** (`notification-icon.png`, `notification-badge.png`) versus reusing `/apple-icon.png` with no badge.
 6. **Device limit:** 10 per person is a proposal; the draft schema has none. The test limit follows the draft schema (one a minute).
 
+## 12. Stars (v0.12)
+
+Scope: approved by the owner on 2026-12-09 (through the lead; not yet in `PLAN.md`, see 12.9). A signed-in person can **star** any item: mark it as important, to find it again. Three parts: a star button on every item row, a "Starred" option in each page's status filter, and a short "Starred" card on Home. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (12.6). **One new icon**, `StarIcon` (Lucide "star"; copy the path from `lucide-static` and note the version in its comment, as for `BellIcon`).
+
+**Rules.** Stars are per person and private: admins never see them or count them. A star saves at once, like a tick. It is **not** progress: it adds no activity (no `progress_event` row), so Insights (streaks, the weekly chart, the activity calendar, This month) never moves when something is starred. Stars and ticks are independent: a done item can stay starred, and starring never ticks or unticks anything.
+
+**Words.** "Star" (the verb and the button), "starred" (the state and the filter). Never "favourite", "bookmark", "pin" or "flag".
+
+### 12.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where the star sits | **In the row's action cell, with the note button.** From `md`: right of the note button, the last thing in the row. Below `md`: the same line as the note button (under the text), pushed to the right end | Costs no text width (the text column at 320 px stays 222 px, which phase chips need: section 4, StatusChip) and no extra row height (the note line is already there). On both widths every star lands at the row's right edge, so stars line up down a card and never touch Add note |
+| Look | Outline star (not starred) and **filled** star (starred), 20 px, in a 32 px box with a 44 px hit area | Filled versus outline is a shape difference, so it doesn't rely on colour. 32 px matches the note button's visible height, so the two line up |
+| Colour | Outline `muted`; filled `accent` | Teal is the app's one accent. `warn` amber would read as "behind" (its only meaning today). Both pass 3:1 on `surface` and `sunk` (12.6) |
+| Icon-only? | **Yes, the first icon-only control.** Its accessible name carries the words | A visible "Star" label on each of about 400 rows would double the row chrome (principle 5). A star is a widely known symbol, and the name says what it does |
+| Name and state | "Star: {title}" with `aria-pressed` | The same pattern as "Mark done: {title}". A toggle button keeps one name; the state is "pressed" or "not pressed", so the name never flips to "Unstar" |
+| Failure | As a tick: back to the saved state, "Couldn't save this star." with Try again, and the page's save-failed banner | Principle 4 (section 1: never lose work quietly), and one pattern for every one-tap save |
+| Home card when nothing is starred | **Hidden** | Calm Home (principle 5). The star is on every row, so it needs no hint; the first-visit banner already speaks to new people; and an empty card would be the only permanent instruction on Home |
+| Home cap and "See all" | 8 entries; past 8, one link per section to that page with the Starred filter (`/roadmap?status=starred`) | Stars span up to eight pages and there is no all-sections page (one would be a new feature: Later). The filtered section page already lists them, with search |
+
+### 12.2 Where stars appear
+
+Every `ItemRow` (`components/ItemRow.tsx`) gets one, so every row with a tick box has a star. That is:
+
+| Page | Rows | Ids |
+|---|---|---|
+| `/roadmap` | Roadmap tasks, in the eight phase cards | `l{phase}-{task}` |
+| `/roadmap` | Learning resources, inside each task's ResourceList box (`components/ResourceList.tsx`), admin-added ones included | `r{phase}-{task}-{n}`, `xr…` |
+| `/reading` | Research papers and books, admin-added ones included | `pp{n}`, `xp…`, `bk{n}`, `xb…` |
+| `/scaler` | Classes, inside each module card | `s{module}-{class}` |
+| `/certs` | Certification steps | `c{cert}-{task}` |
+| `/courses` | Courses & badges | `cr{n}` |
+| `/projects` | Project steps | `p{project}-{task}` |
+| `/career` | Career milestones | `k{n}` |
+
+No star: Weekly notes on Career (`journal` is a text card, not an item), the static row in the admin Content Preview (11.4; it has no note button either and is `aria-hidden`), Home's "Up next" links, the Notifications page and Insights.
+
+### 12.3 The star button
+
+```
+1280 px (md and wider)
+| [ ]  Embeddings and vector databases            [ Add note ] (☆) |   ☆ last, at the row's right edge
+|      Embeddings · Qdrant                                         |
+|      › Learning resources 4/11                                    |
+
+390 px (below md)
+| [ ]  Embeddings and vector databases            |
+|      Embeddings · Qdrant                        |
+|      [ Add note ]                          (☆)  |   same line as the note button, right end
+|      › Learning resources 4/11                  |
+```
+
+- **Cell.** The note button's wrapper becomes the row's **action cell** and holds both: `flex flex-wrap items-center gap-2`, and the star gets `ml-auto`. Below `md` the cell is the text column's width, so `ml-auto` pushes the star to the right end; from `md` the cell is only as wide as its content (column 3 is `auto`), so the star sits 8 px right of the note button. If the line is ever too narrow (200% text size in a resource list at 320 px), the star wraps to its own line and `ml-auto` keeps it on the right. Grid placement unchanged (`col-start-2 md:col-start-3 md:row-start-1`). DOM order: note button, then star. Worked out from the classes: the cell is 292 px wide at 390 px, 222 px at 320 px, and 192 px in a resource list at 320 px, so even there the star sits about 70 px from the longest note button ("Hide note", about 88 px). From `md` the star adds 40 px (8 px gap + 32 px) to column 3.
+- **Button.** `<button type="button">`, visible box 32 by 32 px, `md` radius, transparent background, no border, the icon centred. Hit area 44 by 44 px with an `::after` that extends 6 px on every side (the NoteButton trick, but on all four sides). With the 8 px gap, the hit areas of the note button and the star never overlap. At the right edge the `::after` runs into the row's 16 px (12 px in a list) right padding, never past the card.
+- **Icon.** `StarIcon`, 20 px, the shared 1.75 px stroke, `aria-hidden`. Not starred: `fill="none"`, stroke `muted`. Starred: `fill="currentColor"` and stroke in `accent`. The icon takes a `filled` prop, so the path lives once.
+- **Name.** `aria-label="Star: {title}"`, `aria-pressed="true"` or `"false"`. Screen readers say "Star: Claude Code 101, toggle button, not pressed". The visible label is only the icon, so speech users say "click star" and get a numbered choice, as for other repeated rows.
+
+**States**
+
+| State | Look | Behaviour |
+|---|---|---|
+| Default (not starred) | Outline star, `muted` | Click, tap, Enter or Space stars it |
+| Starred | Filled star, `accent` | The same press removes the star. Independent of the tick: a done row keeps its star, and the line-through never touches the star |
+| Hover | `hover` background on the 32 px box; an outline star's stroke turns `accent` (a filled star stays as it is) | `cursor: pointer`. Colour transition only, `motion-safe` (2.5) |
+| Focus | The shared ring: 2 px `accent`, 2 px offset, round the 32 px box (`md` radius) | Appears at once, never transitioned |
+| Saving | None: the star changes at once (optimistic, as ticks) | No "Saving…", no spinner, no layout change |
+| Save failed | The star goes back to its saved state; under the title, in the text column, the line "Couldn't save this star." (`small`, `danger`) with a "Try again" inline text button (44 px rule) | Built like `TickError`: Try again moves focus to the star first (the line goes once it saves), its `aria-describedby` points at the message, and the page's save-failed banner shows ("A change wasn't saved…"). Stars never retry by themselves. If a tick and a star both fail, the tick line comes first |
+| Signed out while using | The star goes back; the "signed out" error banner with "Sign in" | As ticks (`markSignedOut`) |
+| Offline, read-only, signed out | Disabled (shared rule: 0.5 opacity, `cursor: not-allowed`, native `disabled`), showing the saved state | `useCanWrite`, exactly as the tick box. The offline banner explains it |
+| Filtered out | The whole row is `hidden` | Unchanged |
+
+- **Motion:** none. The outline and the fill swap at once; no pop or burst animation in any motion setting.
+- **Forced colours:** the icon draws in `currentColor`, so it follows the system's button text colour; filled versus outline still shows.
+
+### 12.4 The "Starred" filter
+
+- `STATUS_OPTIONS` (`lib/filter.ts`) gains a fifth option after "With notes": value `starred`, label **"Starred"**. So the Show select reads: All items, Not done, Done, With notes, Starred. It is in the URL as `?status=starred` (as the others), so the Home links in 12.5 open a page already filtered. The select keeps its natural width: "Starred" is shorter than "With notes".
+- **What matches:** rows whose **saved** star is on (`FilterEntry.starred`). As with "Not done", the list follows the saved data: unstarring a row while "Starred" is chosen removes it once the save returns and the page refreshes, exactly as ticking a row under "Not done" does today. The "{n} items shown" announcement follows.
+- **Context rule, unchanged:** a starred learning resource shows its task row and opens its list, as any match inside does. A starred task does not pull in its resources.
+- **Weekly notes** stay out of "Starred" (they show under "All items" and "With notes" only).
+- **Empty state** (`emptyKind` gains `"no-starred"`): when "Starred" is chosen and nothing on the page is starred, whatever the search: **"Nothing starred yet. Use the star on any item."** No button, as "Nothing marked done yet.". When something is starred but the search hides it: the usual "Nothing matches this search or filter." with "Clear search and filter".
+- Search text doesn't include the star: typing "starred" finds nothing new.
+
+### 12.5 Home: the "Starred" card
+
+**Place:** after the NowPanel, before the footer note (section 5, Home, item 4a). The NowPanel stays the first thing after the tiles (principle 2), and a card that is often absent sits last, so it never pushes anything down or makes the page jump when it streams in. It renders with the rest of `HomeContent` and has no skeleton of its own.
+
+```
+390 px                                            1280 px (from md: two columns, row by row)
++------------------------------------------+      +-----------------------------------------------------------+
+| Starred                             3/14 |      | Starred                                              3/14 |
+| Open items first, then done ones.        |      | Open items first, then done ones.                         |
+| → Embeddings and vector databases        |      | → Embeddings and vector databases   → Book the exam       |
+|   Roadmap · Phase 2                      |      |   Roadmap · Phase 2                   Certifications · …  |
+| → Book the exam                          |      | → Agent design patterns             → Week 3 lab          |
+|   Certifications · Example Cert (EX-01)  |      |   Reading · Paper                     Scaler course · Mo… |
+| ... (8 entries in all)                   |      | ✓ Hybrid search quickstart          ✓ Mock interview       |
+| ✓ Hybrid search quickstart               |      |   Roadmap · Phase 2 · learning…       Career · Done       |
+|   Roadmap · Phase 2 · learning resource  |      |                                                           |
+|   · Done                                 |      | 8 of 14 shown. All starred: Roadmap 9 · Reading 5         |
+| 8 of 14 shown. All starred:              |      +-----------------------------------------------------------+
+| Roadmap 9 · Reading 5                    |
++------------------------------------------+
+```
+
+(The diagrams shorten some lines with "…"; in the build, titles and place lines wrap, never truncate.)
+
+- **Card:** `<section aria-labelledby>` with `CARD_STYLES`; `CardHead` with title "Starred", sub line "Open items first, then done ones.", and a Count of starred items done ("3/14", read as "3 of 14 done"). No chip.
+- **Which items:** starred items that the person can see: in sections they show (a section switched off hides its stars here, as it hides its tile), and admin-added items only while published. Scaler items only while Scaler is unlocked.
+- **Order:** open (not done) items first, then done ones; inside each group, the most recently starred first (`starredAt` descending). So an item ticked a moment ago drops below the open ones.
+- **Cap: 8 entries.** Below `md`, one column; from `md`, two columns (`md:grid-cols-2`, gap 4 px by 24 px), filled row by row in DOM order.
+- **Entry:** a link to the item, built like an "Up next" link (`flex min-h-11 items-start gap-2 rounded-sm py-2.5`, hover `accent`): a 16 px leading mark, then a text block of two lines:
+  1. the title (`body` 500, `ink`, `overflow-wrap: anywhere`);
+  2. the place (`small`, `muted`): "Roadmap · Phase 2"; "Roadmap · Phase 2 · learning resource"; "Reading · Paper" or "Reading · Book"; "Scaler course · Module 3"; "Certifications · {certification name}" (the "(CODE)" part `whitespace-nowrap`, as on Insights); "Courses & badges"; "Projects · {project name}"; "Career". A done item adds " · Done".
+  - Leading mark: an open item shows "→" (`accent`, mono, as Up next); a done item shows `CheckIcon` 16 px (`accent`) and its title in `muted` with a line-through, as a done row. Both marks are `aria-hidden`: the words "· Done" carry the state, so it isn't colour or shape alone.
+  - The whole entry is one link; its name is the title and the place line ("Embeddings and vector databases Roadmap · Phase 2"). No tick box and no star on Home: Home shows the list, the item's page acts on it (Later).
+- **Link target:** `/{page}#item-{id}` (Roadmap for `l…`, `r…` and `xr…`; Reading for `pp…`, `bk…`, `xp…`, `xb…`; and so on). Arriving must scroll to the row on every section page, so `ScrollToHash` (today only on Roadmap and Reading) goes on **Scaler, Certifications, Courses & badges, Projects and Career** too. On Scaler a class inside a closed module must first open that module and store it as open, as a click would, the way a resource link opens its task's list today; then scroll. Focus doesn't move (as today).
+- **More than 8:** under the list, a `small` `muted` line: "8 of 14 shown. All starred:" then one link per section that has starred items, in navigation order, separated by " · ": "Roadmap 9", "Reading 5", each to `/{page}?status=starred`. Each link's name adds a visually hidden word: "Roadmap 9 starred". The links follow WCAG 2.5.8 (24 px, or spaced); the line wraps between links, never inside one. 8 or fewer: no line.
+- **Empty:** nothing starred (in shown sections) → no card at all, and no heading. Starring the first item shows it on the next Home visit.
+- **Responsive:** at 320 and 390 px the card is full width and place lines wrap; at 1280 px two columns of about 450 px. No sideways scrolling.
+
+### 12.6 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| UI | `muted` | `surface` | Outline star on a card row | 5.71 | 6.52 |
+| UI | `muted` | `sunk` | Outline star in a resource list | 4.91 | 5.98 |
+| UI | `accent` | `surface` | Filled star; focus ring on a card row | 5.25 | 8.82 |
+| UI | `accent` | `sunk` | Filled star; focus ring in a resource list | 4.52 | 8.09 |
+| UI | `accent` / `muted` | `hover` | Star on hover (outline turned `accent`, or `muted` before the colour change) | 4.68 / 5.09 | 7.61 / 5.62 |
+| Text | `danger` | `surface` / `sunk` | "Couldn't save this star." | 6.57 / 5.66 | 8.11 / 7.44 |
+| Text | `ink` | `surface` | Home: entry titles, card title | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Home: place lines, done titles, sub line, "8 of 14 shown" | 5.71 | 6.52 |
+| Text | `accent` | `surface` | Home: "→", the check mark, section links | 5.25 | 8.82 |
+
+Every star pair passes 3:1 (non-text, WCAG 1.4.11) with room; every text pair passes 4.5:1. The disabled star (0.5 opacity) is exempt, as every disabled control.
+
+### 12.7 Accessibility (the checklist, applied)
+
+- **Contrast:** 12.6.
+- **Visible focus:** the shared ring round the 32 px box, at once.
+- **Keyboard:** a native button, so Enter and Space toggle it. Tab order in a row becomes: tick, title link, note button, **star**, note link, Learning resources (section 7, "Full keyboard use"). After Try again, focus goes to the star. On Home each entry is one Tab stop, then the "All starred" links.
+- **Labelled controls:** "Star: {title}" contains the item's visible title, like the tick box; the state is `aria-pressed`. Section 7's "Icon-only controls do not exist" changes: the star is the one icon-only control, and its name carries the words.
+- **Targets:** 44 by 44 px (the `::after`), clear of the note button's hit area by 2 px at the 8 px gap.
+- **Status messages:** pressing the star is announced through `aria-pressed`, no live region. A failure is announced by the page's error banner (`role="alert"`); "Try again" is described by its message. The filter's "{n} items shown" covers the Starred filter.
+- **Not colour alone:** filled versus outline; on Home, "· Done" in words.
+- **Reduced motion:** nothing animates beyond the shared colour transition, which is `motion-safe`.
+- **Reflow:** no text width is taken from rows. At 320 px and 200% text size the star stays inside the card: it wraps under the note button, still at the right (12.3, "Cell").
+
+### 12.8 Copy
+
+| Where | Copy |
+|---|---|
+| Star button (accessible name) | "Star: {title}", with `aria-pressed` |
+| Star failed (inline) | "Couldn't save this star." + "Try again" |
+| Save failed (banner) | Unchanged: "A change wasn't saved. Check your connection, then use Try again next to it." |
+| Status filter option | "Starred" |
+| Filter empty state, nothing starred on the page | "Nothing starred yet. Use the star on any item." |
+| Home card | `h2` "Starred"; sub "Open items first, then done ones."; Count "3/14" ("3 of 14 done") |
+| Home entry place lines | "Roadmap · Phase 2" / "Roadmap · Phase 2 · learning resource" / "Reading · Paper" / "Reading · Book" / "Scaler course · Module 3" / "Certifications · Example Cert (EX-01)" / "Courses & badges" / "Projects · Example Project" / "Career"; done items add " · Done" |
+| Home, more than 8 | "8 of 14 shown. All starred:" then "Roadmap 9" · "Reading 5" (hidden word "starred" in each link's name) |
+| Privacy page, "What you add" | "What you add: what you mark done and when, the items you star, your notes and links, your Weekly notes, which sections you show, and your weekly goal if you set one." (change `LAST_UPDATED` in the same commit) |
+| Settings, Your data text | Add "stars" after "ticks": "… your GitHub profile details, ticks, stars, notes, links, …" |
+
+### 12.9 What the back end provides, and open questions
+
+1. **Storage:** a nullable `starred_at` on the progress row (null = not starred). It gives both the state and the Home order. App only: the tracker artifact has no stars, and `doneAt` never changes when starring. The lead updates the field list in `CLAUDE.md` with the code.
+2. **Save:** `toggleStar(itemId, starred)` in `app/actions/progress.ts`, with the same checks as `toggleDone` (session, published admin items only, Scaler unlocked) and the same error codes (`signed-out`, `failed`). **No `progress_event` row**: Insights counts every event as activity. Touching "last active" (`touchActivity`) is fine: that is the admin "used the app" count, not Insights. Revalidates like a tick.
+3. **Read:** `RowModel.starred` and `FilterEntry.starred` from the saved progress; for Home, a list of starred items with id, title, place line, done, `starredAt` and link, already filtered to shown sections and published items.
+4. **Exports:** Download my data includes each item's `starredAt`.
+
+Open questions:
+1. **`PLAN.md`:** stars aren't in the plan yet. The conventions say the plan wins, so the lead should add a line for the owner's 2026-12-09 approval.
+2. **Claude export:** include stars, so a mentor session can see what the owner marked as important? Suggested yes; the export key card and privacy line would then say "stars" too.
+3. **Rows leaving under the Starred filter:** unstarring by mistake under "Starred" removes the row once saved, and the only way back is to choose "All items" (the same happens with ticks under "Not done" today). Keeping changed rows in place until the filter changes would fix both; left as it is for now (Later).
+
 ## Later (not M1 to M3)
 
 **M8 Job applications (sketch only; renumbered from M6 on 2026-12-04; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
@@ -2761,5 +2950,11 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 - Hover or tap details on a heatmap day or a bar (a small popover with the date and counts). Left out because the tables already give every number and a popover needs client code and its own focus rules.
 - A phase burn-up line, if the weekly chart isn't enough (`M5-DESIGN.md`, out of scope).
 - A key that filters the chart to one kind.
+
+**From stars (v0.12), not in v0.12:**
+- A page with every starred item from all sections, if the per-section "See all" links (12.5) aren't enough.
+- Ticking or unstarring straight from Home's Starred card.
+- A sign that a closed resource list or Scaler module holds starred items (for example "· 2 starred" on the Learning resources button).
+- Keeping a changed row in place under a filter it no longer matches (Starred, Not done, Done) until the filter changes, so an accidental tap can be undone on the spot (12.9, question 3).
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.
