@@ -1,6 +1,6 @@
 # M8a: Job applications (design and scope)
 
-Status: v0.1, 2026-12-09, **for the owner's approval before any code**. Scope set by the lead from `PLAN.md` section 7 (M8+: "New sections, one at a time (job applications first)") and candidate section 1, "Job applications tracker (companies, roles, status, next step)". The decisions below are defaults the owner can change; anything that needs their call is under "Open for the owner".
+Status: v0.2, 2026-12-09. **Approved by the owner on 2026-12-09** with their answers to the open questions (at the end). Scope set by the lead from `PLAN.md` section 7 (M8+: "New sections, one at a time (job applications first)") and candidate section 1, "Job applications tracker (companies, roles, status, next step)". The decisions below are defaults the owner can change; anything that needs their call is under "Open for the owner".
 
 ## Goal
 A private **Jobs** section where each person keeps track of the roles they are applying for: the company, the role, where it stands, and the next thing to do and by when. It should make "what do I need to do this week for my job search?" answerable at a glance, on a phone as well as a laptop.
@@ -23,6 +23,7 @@ It is a working list, not a CRM: no contacts database, no email sync, no scrapin
 | Where it came from | Optional, one of: Company site, Job board, LinkedIn, Referral, Recruiter, Other |
 | Status | One of the stages below; starts at **Interested** |
 | Applied on | Optional date; filled in with today (in the person's time zone) the first time the status moves to Applied or later, and editable |
+| Contact | Optional, one line, up to 200 characters: a name or a profile link, nothing more (owner's choice, 2026-12-09). Hint: "A name or a profile link. Don't keep phone numbers or email addresses here." |
 | Next step | Optional, one line, up to 200 characters ("Send take-home", "Prep system design round") |
 | Next step due | Optional date; only with a next step |
 | Notes | Optional, up to 4,000 characters, plain text |
@@ -49,19 +50,19 @@ Every stage change writes a row (from, to, when). The edit page lists it ("Appli
 ## Rules
 - **Private to the person.** Every query is scoped to the session user, and the static isolation guard covers both new tables. **Admins never see applications**: not on the Users list, not in counts, not in the audit log. Nothing here is ever shared.
 - **Dates** (applied on, next step due, "this week", "overdue") are dates in the person's time zone (M5c), never times.
-- **No third-party personal data by design:** there are no contact fields. The Notes hint says "Don't keep other people's contact details here." (See open question 2.)
+- **As little third-party personal data as possible:** one optional Contact line (a name or a profile link), no other contact fields. Its hint and the Notes hint ask people not to keep phone numbers or email addresses. The privacy page says the Contact line may hold someone else's name, that only the person can see it, and that it's deleted with the application.
 - **Text** is one-line cleaned like content titles (control and direction-override characters dropped), and shown as text only.
 - **Links** open in a new tab with `rel="noopener noreferrer"`.
 
 ## Data (migration 0009, additive)
 - `user_settings.show_jobs boolean not null default false`; the owner's row set to true.
-- `job_application`: `id uuid`, `user_id` (→ user, on delete cascade), `company`, `role`, `url`, `source`, `status`, `applied_on date`, `next_step`, `next_step_due date`, `notes`, `created_at`, `updated_at`. Checks for every length, the https link, the stage and source lists, and "a due date needs a next step". Index on (`user_id`, `status`).
+- `job_application`: `id uuid`, `user_id` (→ user, on delete cascade), `company`, `role`, `url`, `source`, `contact`, `status`, `applied_on date`, `next_step`, `next_step_due date`, `notes`, `created_at`, `updated_at`. Checks for every length, the https link, the stage and source lists, and "a due date needs a next step". Index on (`user_id`, `status`).
 - `job_application_event`: `id`, `application_id` (→ job_application, on delete cascade), `user_id`, `from_status`, `to_status`, `at`. Index on `application_id`.
 - Code from before the migration keeps working (it never reads the new column or tables), so the usual release order holds: rehearse on a Neon branch, migrate production, then merge.
 
 ## Exports and account
 - **Download my data** includes the person's applications and their stage history (no ids).
-- **The Claude export** (`/api/export`) includes them too, so a mentor session can help with what's next. It's the person's own key and data; open question 3 asks whether the owner wants this.
+- **The Claude export** (`/api/export`) includes them too (owner's choice, 2026-12-09), so a mentor session can help with what's next. It's the person's own key and their own data.
 - **Deleting the account** deletes them (cascade), and the privacy page says what is kept and why.
 
 ## Out of scope for M8a (later, M8b or never)
@@ -74,8 +75,8 @@ Every stage change writes a row (from, to, when). The edit page lists it ("Appli
 - Unit (PGlite): every check and limit, the stage history, scoping (another user's id answers not-found), read-only and inactive refusals, the 300 limit, export contents, account deletion, the isolation guard probes for both tables, and migration 0009 (data kept, owner switched on, constraints).
 - e2e (desktop and phone): turn the section on, add, change stage, set a next step and see it in "due this week", edit, search and filter, delete with the Dialog, the hidden-section banner, no sideways scroll from 320 to 1280.
 
-## Open for the owner
-1. **Approve M8a as scoped** (a new Jobs section, migration 0009, off for new users and on for you)?
-2. **Contacts:** leave them out, as above, or add one optional "Contact" line (a name or a LinkedIn link) per application? Leaving them out avoids storing other people's details.
-3. **Claude export:** include applications, so a mentor session can see your job search, or keep them out of it?
-4. **Stages:** are Interested, Applied, Screening, Interviewing, Offer, Accepted, Rejected, Withdrawn and No reply the right set?
+## Decided by the owner (2026-12-09)
+1. ~~Approve M8a as scoped?~~ Yes, build it.
+2. ~~Contacts?~~ One optional Contact line per application (a name or a profile link), as in the field table.
+3. ~~Claude export?~~ Include applications.
+4. ~~Stages?~~ Keep the nine as listed.
