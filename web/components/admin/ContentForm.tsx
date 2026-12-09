@@ -223,10 +223,12 @@ export function ContentForm({
       // server, so Publish still sends the typed values (and is refused) before publishing.
       setSaved(toValues(item));
     } else {
-      if (item) {
-        setValues(toValues(item));
-        setSaved(toValues(item));
-      }
+      // The same version the form already has (its own save's refresh landing after more typing, or
+      // the midnight refresh): nothing changed on the server, so what was typed since stays. Any
+      // newer version (another tab's save, "Load their version") replaces the values.
+      const sameVersion = !!item && !!current && item.id === current.id && item.updatedAt === current.updatedAt && !reloadAsked;
+      if (item && !sameVersion) setValues(toValues(item));
+      if (item) setSaved(toValues(item));
       if (conflict) {
         setConflict(null);
         setErrors({});
