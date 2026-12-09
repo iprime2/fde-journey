@@ -1,6 +1,6 @@
 # M10: Learning log and spaced revision (design and scope)
 
-Status: v0.1, 2026-12-09. **Draft for the owner's approval.** Scope set by the lead from `PLAN.md` section 7, candidate new section 3: "Learning log, quiz results and spaced revision, so the private mentor notes are reachable from cloud sessions". The decisions below are defaults the owner can change. Anything that needs the owner's call is listed under "Open for the owner" at the end.
+Status: v0.2, 2026-12-09. **Approved by the owner on 2026-12-09**, with every proposed default (see "Decided by the owner" at the end). Scope set by the lead from `PLAN.md` section 7, candidate new section 3: "Learning log, quiz results and spaced revision, so the private mentor notes are reachable from cloud sessions". The decisions below are defaults the owner can change. Anything that needs the owner's call is listed under "Open for the owner" at the end.
 
 ## Why
 Today the learning log is a Markdown file in the private `mentor/` folder on the owner's Mac. A cloud session can't see it, so every cloud session starts by asking the owner to paste it, and nothing a cloud session learns gets back into the file unless the owner copies it over by hand. The spaced-revision dates in it (the `fde-progress-tracker` skill's +3, +7 and +21 days) are kept by hand, and nothing reminds anyone when a revision is due.
@@ -177,10 +177,10 @@ The app doesn't parse Markdown. A Claude session on the owner's Mac, where `ment
   - a write-enabled key is made in Settings;
   - no sideways scroll from 320 to 1280 px.
 
-## Open for the owner
-1. Approve M10a as scoped?
-2. **Write access for Claude:** a switch on the export key, as above, so one network secret serves both reading and writing? The alternative is a separate key, but the cloud proxy sends one secret per host, so a second key would need a second way in.
-3. **Intervals:** keep 3, 7 and 21 days, then Learned (the skill's rule)? Or add a fourth, 60-day stage before Learned?
-4. **Quiz detail:** keep only the score and a one-line note (proposed)? Or also store the questions?
-5. **Default for new users:** off, like Jobs (proposed)? Or on, since the log isn't tied to the owner's own plan?
-6. **Name in the menu:** "Log" (proposed), "Revision" or "Learning log"?
+## Decided by the owner (2026-12-09)
+1. ~~Approve M10a as scoped?~~ Yes, build it.
+2. ~~Write access for Claude?~~ A "Can add to my learning log" switch on the export key, set when the key is made.
+3. ~~Intervals?~~ 3, 7 and 21 days, then Learned.
+4. ~~Quiz detail?~~ Score and a one-line note only; no questions or answers.
+5. ~~Default for new users?~~ Off, like Jobs; on for the owner.
+6. ~~Name in the menu?~~ "Log".
