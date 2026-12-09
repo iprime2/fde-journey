@@ -10,7 +10,8 @@
 // - A completion is an item that is done now, counted in the week (in the person's zone) of its `done_at`. An item
 //   ticked and then unticked doesn't count; one done without a `done_at` (an old import) counts in
 //   the totals but in no week.
-// - Activity counts saves (progress_event rows of any kind) per day in the person's zone. Up to and including the
+// - Activity counts saves (progress_event rows of any kind), and learning-log revisions while the Log
+//   section shows (M10), per day in the person's zone. Up to and including the
 //   day the event history began (the M4a release, EVENT_HISTORY_START), a day counts the larger of
 //   its saves and its `done_at` completions, as a best-effort estimate: ticks made before the
 //   release (that morning too) have no events, and taking the larger never counts a tick twice.
@@ -98,6 +99,12 @@ export interface InsightsInput {
   weeklyGoal?: WeeklyGoal;
   /** The user's time zone (M5c): days, weeks and months are counted in it. Asia/Kolkata when left out. */
   timeZone?: TimeZone;
+  /**
+   * Learning-log revisions recorded per day (M10), in `timeZone`, from the activity window's start.
+   * Each counts as activity on its day (an active day), never as a completion. Counted only while
+   * the Log section is shown. None when left out.
+   */
+  revisions?: readonly { day: string; count: number }[];
 }
 
 // ---- Output
@@ -369,6 +376,7 @@ export function computeInsights({
   addedItemIds = [],
   weeklyGoal = null,
   timeZone = DEFAULT_TIME_ZONE,
+  revisions = [],
 }: InsightsInput): Insights {
   const goal = validGoalOrNull(weeklyGoal);
   const today = dateIn(nowMs, timeZone);
@@ -421,6 +429,13 @@ export function computeInsights({
   for (const e of events) {
     if (!ISO_DAY.test(e.day) || e.day < windowStart || e.day > today || !shownItem(e.itemId)) continue;
     add(savesPerDay, e.day, Number.isInteger(e.count) && e.count > 0 ? e.count : 0);
+  }
+  // M10: a recorded revision is activity on its day (never a completion), while the Log section shows.
+  if (settings.sections.log) {
+    for (const r of revisions) {
+      if (!ISO_DAY.test(r.day) || r.day < windowStart || r.day > today) continue;
+      add(savesPerDay, r.day, Number.isInteger(r.count) && r.count > 0 ? r.count : 0);
+    }
   }
   const completionsPerDay = new Map<string, number>();
   for (const c of completions) if (c.day <= EVENT_HISTORY_START && c.day >= windowStart) add(completionsPerDay, c.day, 1);

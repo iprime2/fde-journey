@@ -277,7 +277,7 @@ describe("hidden and locked sections", () => {
   });
 
   it("Scaler switched on but not unlocked is still left out", () => {
-    const stored = { reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, scalerUnlockedAt: null };
+    const stored = { reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, log: true, scalerUnlockedAt: null };
     expect(shownKinds(effectiveSections(stored, false))).not.toContain("scaler");
     // Even if a caller passed the raw choice, the lock wins.
     expect(shownKinds({ sections: OWNER_SECTIONS, scalerUnlocked: false })).not.toContain("scaler");
@@ -300,7 +300,7 @@ describe("hidden and locked sections", () => {
   });
 
   it("roadmap and courses have no switch and always show", () => {
-    const none: SectionChoices = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false };
+    const none: SectionChoices = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false };
     expect(shownKinds({ sections: none, scalerUnlocked: false })).toEqual(["roadmap", "resources", "courses"]);
   });
 

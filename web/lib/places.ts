@@ -60,6 +60,32 @@ export async function runLocked<T>(db: Db, statement: SQL, lock: SQL = PLACES_LO
   );
 }
 
+/**
+ * Runs `statements` in order while holding `lock`, in one READ COMMITTED transaction: all of them
+ * are saved, or (when one fails) none. Returns each statement's rows, in order. `lock` must be a
+ * single `select pg_advisory_xact_lock(…)` statement. Used where one change needs several
+ * statements (POST /api/log's operations, lib/log-db.ts): Neon over HTTP runs them as one batch,
+ * PGlite and pooled drivers as an ordinary transaction. A statement can't see what JavaScript
+ * would decide from an earlier one's rows (Neon's batch isn't interactive), so the caller checks
+ * its own preconditions inside the statements (lib/log-db.ts makes the first one fail when the
+ * data changed since it was read).
+ */
+export async function runLockedSteps<T>(db: Db, statements: readonly SQL[], lock: SQL): Promise<T[][]> {
+  if (isBatchDb(db)) {
+    const results = await db.batch([db.execute(sql.raw("set transaction isolation level read committed")), db.execute(lock), ...statements.map((s) => db.execute(s))]);
+    return results.slice(2).map((r) => (r as Rows<T>).rows);
+  }
+  return db.transaction(
+    async (tx) => {
+      await tx.execute(lock);
+      const out: T[][] = [];
+      for (const statement of statements) out.push(((await tx.execute(statement)) as unknown as Rows<T>).rows);
+      return out;
+    },
+    { isolationLevel: "read committed" },
+  );
+}
+
 /** True for the owner's user: the GitHub account OWNER_GITHUB_ID. Never matches when it isn't set. */
 const isOwnerSql = (userColumn: SQL, ownerId: string | null) =>
   sql`exists (select 1 from "account" oa where oa."user_id" = ${userColumn} and oa."provider_id" = 'github' and oa."account_id" = ${ownerId ?? ""})`;

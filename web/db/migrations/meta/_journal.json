@@ -78,6 +78,13 @@
       "when": 1796821599905,
       "tag": "0010_m9_stars_in_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796840454331,
+      "tag": "0011_m10_learning_log",
+      "breakpoints": true
     }
   ]
 }

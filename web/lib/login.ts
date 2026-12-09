@@ -141,7 +141,8 @@ export function loginMessage(notice: LoginNotice, mode: AccessMode): { tone: "er
 
 /**
  * Paths the proxy lets through without a session cookie or a status check. /privacy is public;
- * /api/export checks its own bearer key (app/api/export/route.ts); the post-sign-in route checks
+ * /api/export and /api/log (M10) check their own bearer key (app/api/export/route.ts,
+ * app/api/log/route.ts) and never read a cookie; the post-sign-in route checks
  * the session itself and only ever redirects. Everything else needs a sign-in.
  */
 export function isPublicPath(pathname: string): boolean {
@@ -150,6 +151,7 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/privacy" ||
     pathname === CONTINUE_PATH ||
     pathname === "/api/export" ||
+    pathname === "/api/log" ||
     pathname === "/api/auth" ||
     pathname.startsWith("/api/auth/")
   );

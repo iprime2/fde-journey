@@ -98,6 +98,6 @@ describe("A and B through every settings action", () => {
     const unscoped = touching.filter((s) => checkSqlText(s).length > 0);
     // Only the reviewed lookup of a key by its hash (lib/export-auth.ts) has no user filter.
     expect(unscoped).toHaveLength(1);
-    expect(unscoped[0]).toMatch(/^update "export_token" t set "last_used_at" = now\(\).* where t\."token_hash" = \$1 and t\."revoked_at" is null and u\."id" = t\."user_id" and u\."status" = 'active' returning t\."user_id", t\."window_count"$/);
+    expect(unscoped[0]).toMatch(/^update "export_token" t set "last_used_at" = now\(\).* where t\."token_hash" = \$1 and t\."revoked_at" is null and u\."id" = t\."user_id" and u\."status" = 'active' returning t\."user_id", t\."window_count", t\."can_write_log"$/);
   });
 });

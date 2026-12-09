@@ -517,8 +517,9 @@ export const STREAK_DEFINITION =
  * when nothing is switched off. A locked Scaler isn't listed: the person never had it.
  */
 export function hiddenSectionsLine(settings: SectionSettings): { text: string; link: string } | null {
-  // Jobs (M8a) is never counted on Insights, so hiding it changes nothing here.
-  const off = SWITCHABLE_SECTIONS.filter((s: SwitchableSection) => s !== "jobs" && !settings.sections[s] && (s !== "scaler" || settings.scalerUnlocked));
+  // Jobs (M8a) is never counted on Insights, so hiding it changes nothing here. The learning log
+  // (M10) adds only active days, with no copy of its own (design spec 13.12), so it isn't listed either.
+  const off = SWITCHABLE_SECTIONS.filter((s: SwitchableSection) => s !== "jobs" && s !== "log" && !settings.sections[s] && (s !== "scaler" || settings.scalerUnlocked));
   if (off.length === 0) return null;
   return {
     text: `Hidden sections aren't counted here: ${andList(off.map((s) => SECTION_LABELS[s]))}.`,

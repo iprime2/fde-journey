@@ -21,6 +21,7 @@ const ALLOWED = new Set([
   "lib/push-db.ts", // push_subscription (M6b)
   "lib/suggestions-db.ts", // content_suggestion, a learner's own rows (M6c)
   "lib/jobs-db.ts", // job_application and job_application_event, a person's own rows (M8a)
+  "lib/log-db.ts", // learning_topic, learning_revision, weak_area, log_request and the current focus, a person's own rows (M10)
   "scripts/lib/import-core.mjs", // npm run db:import, for the owner
   "scripts/e2e-seed.mjs", // end-to-end test data
 ]);
@@ -30,12 +31,13 @@ const SEED_FILES = new Set(["scripts/e2e-seed.mjs"]);
 const REVIEWED = new Map([
   // npm run db:migrate: before migration 0002, how many rows it will give to the owner.
   ["scripts/lib/migrate-check.mjs", ["select count(*)::int as n from progress"]],
-  // /api/export: a request carries a key, not a user, so the key's hash finds the user. Returns that
-  // user's id (and the rate-limit count) only, for an unrevoked key of an active user.
+  // /api/export and POST /api/log (M10): a request carries a key, not a user, so the key's hash
+  // finds the user. Returns that user's id, the rate-limit count and whether the key may add to the
+  // learning log only, for an unrevoked key of an active user.
   [
     "lib/export-auth.ts",
     [
-      `update "export_token" t set "last_used_at" = now(), "window_start" = case when t."window_start" is null or t."window_start" < now() - interval '1 hour' then now() else t."window_start" end, "window_count" = case when t."window_start" is null or t."window_start" < now() - interval '1 hour' then 1 else t."window_count" + 1 end from "user" u where t."token_hash" = \${tokenHash} and t."revoked_at" is null and u."id" = t."user_id" and u."status" = 'active' returning t."user_id", t."window_count"`,
+      `update "export_token" t set "last_used_at" = now(), "window_start" = case when t."window_start" is null or t."window_start" < now() - interval '1 hour' then now() else t."window_start" end, "window_count" = case when t."window_start" is null or t."window_start" < now() - interval '1 hour' then 1 else t."window_count" + 1 end from "user" u where t."token_hash" = \${tokenHash} and t."revoked_at" is null and u."id" = t."user_id" and u."status" = 'active' returning t."user_id", t."window_count", t."can_write_log"`,
     ],
   ],
   // M6b: a first publish goes to every subscribed browser, so sending reads push_subscription across
@@ -156,6 +158,10 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(tables).not.toContain("contentSuggestion");
     expect(tables).not.toContain("jobApplication");
     expect(tables).not.toContain("jobApplicationEvent");
+    expect(tables).not.toContain("learningTopic");
+    expect(tables).not.toContain("learningRevision");
+    expect(tables).not.toContain("weakArea");
+    expect(tables).not.toContain("logRequest");
   });
 
   it("would object if a filter were removed from the settings layer, or a permission check from an admin function", () => {
@@ -290,6 +296,81 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     }
   });
 
+  it("covers the learning log (M10): a removed or weakened filter, another user's id, any other file, or an admin module is caught", () => {
+    const data = readFileSync(path.join(WEB, "lib/log-db.ts"), "utf8");
+    const NO_FILTER = (keyword: string, table: string) => `${keyword} ${table} without a top-level user_id = $n condition`;
+    const probes: [string, string, string][] = [
+      // The whole-log read (one statement): topics, revision aggregates, weak areas, the focus.
+      ['from "learning_topic" where "user_id" = ${userId}) as topics', 'from "learning_topic") as topics', "from learning_topic without a where clause"],
+      ['from "learning_revision" where "user_id" = ${userId} group by "topic_id"', 'from "learning_revision" group by "topic_id"', "from learning_revision without a where clause"],
+      ['from "weak_area" where "user_id" = ${userId}) as weak', 'from "weak_area") as weak', "from weak_area without a where clause"],
+      ['from "user_settings" where "user_id" = ${userId}) as focus', 'from "user_settings" where "user_id" = ${otherId}) as focus', NO_FILTER("from", "user_settings")],
+      // The write's fingerprint guard.
+      ['from "learning_topic" where "user_id" = ${userId}), \'\') || \'|\'', 'from "learning_topic"), \'\') || \'|\'', "from learning_topic without a where clause"],
+      ['from "weak_area" where "user_id" = ${userId}), \'\'))', 'from "weak_area" where "user_id" = ${userId} or true), \'\'))', "from weak_area has a top-level or in its where clause"],
+      // One topic's revisions, the menu count, Insights' days and the export.
+      ['where "user_id" = ${userId} and "topic_id" = ${topicId}::uuid', 'where "topic_id" = ${topicId}::uuid', NO_FILTER("from", "learning_revision")],
+      ['where "user_id" = ${userId} and "next_revision" <=', 'where "user_id" = ${userId} or "next_revision" <=', "from learning_topic has a top-level or in its where clause"],
+      ['where "user_id" = ${userId} and "created_at" >= ${since', 'where "created_at" >= ${since', NO_FILTER("from", "learning_revision")],
+      ['from "learning_revision" where "user_id" = ${userId} order by "revised_on", "id"`,\n    ),', 'from "learning_revision" order by "revised_on", "id"`,\n    ),', "from learning_revision without a where clause"],
+      // The endpoint's remembered answers: the read and the 30-day prune.
+      ['from "log_request" where "user_id" = ${userId} and "ref" in', 'from "log_request" where "ref" in', NO_FILTER("from", "log_request")],
+      ['delete from "log_request" where "user_id" = ${userId} and "created_at" <', 'delete from "log_request" where "created_at" <', NO_FILTER("from", "log_request")],
+      ['values (${userId}, ${ref}, ${JSON.stringify(result)}::jsonb)', 'values (${otherId}, ${ref}, ${JSON.stringify(result)}::jsonb)', "user_id is bound to ${otherId}, not the user's id"],
+      // Writes: inserts for someone else, updates and deletes without the filter.
+      ['values (${t.id}::uuid, ${userId}, ${t.name}', 'values (${t.id}::uuid, ${otherId}, ${t.name}', "user_id is bound to ${otherId}, not the user's id"],
+      ['values (${m.topicId}::uuid, ${userId}, ${r.revisedOn}', 'values (${m.topicId}::uuid, ${otherId}, ${r.revisedOn}', "user_id is bound to ${otherId}, not the user's id"],
+      ['values (${w.id}::uuid, ${userId}, ${w.text}', 'values (${w.id}::uuid, ${otherId}, ${w.text}', "user_id is bound to ${otherId}, not the user's id"],
+      ['where "user_id" = ${userId} and "id" = ${t.id}::uuid', 'where "id" = ${t.id}::uuid', NO_FILTER("update", "learning_topic")],
+      ['where "user_id" = ${userId} and "id" = ${m.id}::uuid', 'where "id" = ${m.id}::uuid', NO_FILTER("update", "weak_area")],
+      ['delete from "learning_topic" where "user_id" = ${userId} and "id" = ${id}::uuid', 'delete from "learning_topic" where "id" = ${id}::uuid', NO_FILTER("from", "learning_topic")],
+      ['on conflict ("user_id") do update set "current_focus"', 'on conflict ("current_focus") do update set "current_focus"', "on conflict without user_id in its target"],
+      // A data function that doesn't take the user's id first.
+      ["export async function deleteTopic(userId: string, db: Db, id: string)", "export async function deleteTopic(db: Db, userId: string, id: string)", "deleteTopic must take userId: string as its required first argument"],
+    ];
+    for (const [from, to, problem] of probes) {
+      const broken = data.replace(from, to);
+      expect(broken, from).not.toBe(data);
+      expect(problems("lib/log-db.ts", broken), from).toContain(problem);
+    }
+    // Drizzle's builder on the tables is held to the same rules.
+    const builder = `import { eq } from "drizzle-orm";\nimport { learningTopic, learningRevision, weakArea, logRequest } from "@/db/schema";\nimport type { Db } from "@/db/client";\n`;
+    expect(problems("lib/log-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.select().from(learningTopic); }`)).toContain(
+      "from(learningTopic) needs one where() with eq(learningTopic.userId, userId) at its top level",
+    );
+    expect(problems("lib/log-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.delete(learningRevision).where(eq(learningRevision.topicId, userId)); }`)).toContain(
+      "delete(learningRevision) needs one where() with eq(learningRevision.userId, userId) at its top level",
+    );
+    expect(problems("lib/log-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.update(weakArea).set({ text: "x" }); }`)).toContain(
+      "update(weakArea) needs one where() with eq(weakArea.userId, userId) at its top level",
+    );
+    expect(problems("lib/log-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.select().from(logRequest); }`)).toContain(
+      "from(logRequest) needs one where() with eq(logRequest.userId, userId) at its top level",
+    );
+    // Anywhere else, the tables can't be read, imported or reached through the relational API: the
+    // endpoint and the actions go through lib/log-db.ts.
+    for (const rel of ["lib/my-log.ts", "lib/log-api.ts", "app/api/log/route.ts", "app/actions/log.ts"]) {
+      expect(files, rel).toContain(rel);
+      expect(problems(rel, "const q = sql`select * from \"learning_topic\" where \"name\" = 'x'`;"), rel).toContain("SQL that names a per-user table outside the allowed files");
+      expect(problems(rel, "const q = sql`select count(*) from weak_area where user_id = ${userId}`;"), rel).toContain("SQL that names a per-user table outside the allowed files");
+      expect(problems(rel, `import { learningRevision } from "@/db/schema";`)[0], rel).toMatch(/^imports the learningRevision table: only /);
+    }
+    expect(problems("lib/my-log.ts", "const rows = await db.query.learningTopic.findMany();")).toEqual(["reaches learningTopic through the relational API (db.query), which has no user filter"]);
+    expect(problems("lib/my-log.ts", 'const rows = await db.query["log_request"].findMany();')).toEqual(["reaches log_request through the relational API (db.query), which has no user filter"]);
+    // Admins never see the log: not even a count, not even in a reviewed admin function.
+    const admin = readFileSync(path.join(WEB, "lib/admin-db.ts"), "utf8");
+    const counted = admin.replace('from "progress" where "done" and "done_at"', 'from "learning_revision" where "result" = \'good\' and "done_at"');
+    expect(counted).not.toBe(admin);
+    expect(problems("lib/admin-db.ts", counted)).toContain("admin SQL that names the learning log");
+    const helper = `${admin}\nexport async function listAdminUsersLog() { await requirePermission("users.view"); return sql\`select count(*) from "weak_area"\`; }`;
+    expect(problems("lib/admin-db.ts", helper)).toEqual(["cross-user SQL outside the reviewed admin functions", "admin SQL that names the learning log"]);
+    const adminCode = files.filter((f) => /^(lib\/(admin|suggestions-admin|content-db)|app\/\(app\)\/admin\/|app\/actions\/(admin|content)\.ts$)/.test(f));
+    expect(adminCode.length).toBeGreaterThan(10);
+    for (const rel of adminCode) {
+      expect(readFileSync(path.join(WEB, rel), "utf8"), rel).not.toMatch(/learning_topic|learning_revision|weak_area|log_request|learningTopic|weakArea|log-db|my-log|current_focus|currentFocus/);
+    }
+  });
+
   it("every reviewed admin function exists and is exported", () => {
     for (const [file, names] of ADMIN_FILES) {
       const source = readFileSync(path.join(WEB, file), "utf8");
@@ -390,7 +471,7 @@ describe("the checker catches", () => {
   it("any other file that imports the tables or writes SQL naming them", () => {
     const page = `import { progress } from "@/db/schema";\nconst q = "select note from progress where user_id = $1";`;
     expect(problems("app/(app)/page.tsx", page)).toEqual([
-      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, lib/suggestions-db.ts, lib/jobs-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
+      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, lib/suggestions-db.ts, lib/jobs-db.ts, lib/log-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
       "SQL that names a per-user table outside the allowed files",
     ]);
   });

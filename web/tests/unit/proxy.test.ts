@@ -93,6 +93,14 @@ describe("proxy: signed out", () => {
     expect(statements).toEqual([]);
   });
 
+  it("lets POST /api/log (M10) through without a cookie: the route checks its own bearer key", async () => {
+    const res = await call("/api/log", { method: "POST", headers: { authorization: "Bearer fdej_made-up", "content-type": "application/json" } });
+    expect(passed(res)).toBe(true);
+    expect(statements).toEqual([]);
+    // Only that exact path: nothing under it, nothing like it.
+    for (const path of ["/api/log/x", "/api/logs", "/log"]) expect(passed(await call(path)), path).toBe(false);
+  });
+
   it("lets a Server Action (POST with next-action) through without a cookie, so it can answer signed-out", async () => {
     const res = await call("/roadmap", { method: "POST", headers: { "next-action": "made-up-action-id" } });
     expect(passed(res)).toBe(true);
@@ -191,7 +199,7 @@ describe("proxy status gate, capped mode", () => {
 
   it("a waitlisted user still reaches the public pages and the post-sign-in route, with no query", async () => {
     const { cookie } = await seed("wren", OTHER_ID, "waitlisted");
-    for (const path of ["/privacy", "/login", "/api/auth/get-session", "/api/export", "/auth/continue"]) {
+    for (const path of ["/privacy", "/login", "/api/auth/get-session", "/api/export", "/api/log", "/auth/continue"]) {
       expect(passed(await call(path, { headers: { cookie } })), path).toBe(true);
     }
     expect(statements).toEqual([]);

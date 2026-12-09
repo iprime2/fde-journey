@@ -25,11 +25,15 @@ export interface SettingsRow {
   career: boolean;
   /** The Jobs section (M8a). */
   jobs: boolean;
+  /** The Log section (M10). */
+  log: boolean;
   scalerUnlockedAt: Date | null;
   /** Items per week to aim for (M5b), or null for no goal. */
   weeklyGoal: number | null;
   /** The person's time zone as stored (M5c), or null when never chosen (Asia/Kolkata). */
   timeZone: string | null;
+  /** The learning log's current focus (M10), or null. */
+  currentFocus: string | null;
 }
 
 /** The user's stored choices, or null when they have never changed one (the defaults apply). */
@@ -43,9 +47,11 @@ export async function readSettingsRow(userId: string, db: Db): Promise<SettingsR
       projects: userSettings.showProjects,
       career: userSettings.showCareer,
       jobs: userSettings.showJobs,
+      log: userSettings.showLog,
       scalerUnlockedAt: userSettings.scalerUnlockedAt,
       weeklyGoal: userSettings.weeklyGoal,
       timeZone: userSettings.timeZone,
+      currentFocus: userSettings.currentFocus,
     })
     .from(userSettings)
     .where(eq(userSettings.userId, userId))
@@ -74,6 +80,9 @@ export async function setSection(userId: string, db: Db, section: Exclude<Switch
       return;
     case "jobs":
       await db.insert(userSettings).values({ userId, showJobs: on, updatedAt: now }).onConflictDoUpdate({ target: userSettings.userId, set: { showJobs: on, updatedAt: now } });
+      return;
+    case "log":
+      await db.insert(userSettings).values({ userId, showLog: on, updatedAt: now }).onConflictDoUpdate({ target: userSettings.userId, set: { showLog: on, updatedAt: now } });
       return;
   }
 }
@@ -138,7 +147,7 @@ export async function ensureOwnerSettings(userId: string, db: Db, now = new Date
   checkUserId(userId);
   await db
     .insert(userSettings)
-    .values({ userId, showReading: true, showScaler: true, showCerts: true, showProjects: true, showCareer: true, showJobs: true, scalerUnlockedAt: now, updatedAt: now })
+    .values({ userId, showReading: true, showScaler: true, showCerts: true, showProjects: true, showCareer: true, showJobs: true, showLog: true, scalerUnlockedAt: now, updatedAt: now })
     .onConflictDoUpdate({ target: userSettings.userId, set: { scalerUnlockedAt: sql`coalesce(${userSettings.scalerUnlockedAt}, excluded."scaler_unlocked_at")` } });
 }
 
@@ -180,6 +189,8 @@ export interface ExportKeyRow {
   id: string;
   createdAt: Date;
   lastUsedAt: Date | null;
+  /** M10: the key may also add to the learning log (POST /api/log). Set when made, never changed. */
+  canWriteLog: boolean;
 }
 
 /** Keys a user may hold at once. */
@@ -189,7 +200,7 @@ export const EXPORT_KEYS_MAX = 5;
 export async function listExportKeys(userId: string, db: Db): Promise<ExportKeyRow[]> {
   checkUserId(userId);
   return db
-    .select({ id: exportToken.id, createdAt: exportToken.createdAt, lastUsedAt: exportToken.lastUsedAt })
+    .select({ id: exportToken.id, createdAt: exportToken.createdAt, lastUsedAt: exportToken.lastUsedAt, canWriteLog: exportToken.canWriteLog })
     .from(exportToken)
     .where(and(eq(exportToken.userId, userId), isNull(exportToken.revokedAt)))
     .orderBy(asc(exportToken.createdAt));
@@ -199,21 +210,22 @@ export async function listExportKeys(userId: string, db: Db): Promise<ExportKeyR
  * Stores a new key's hash, unless the user already has EXPORT_KEYS_MAX working keys (then null).
  * Exact even when two keys are made at once: the count and the insert run under a lock for this
  * user (a transaction-scoped advisory lock; lib/places.ts runLocked explains why a single statement
- * isn't enough).
+ * isn't enough). `canWriteLog` (M10, off unless asked for) lets the key also add to the learning
+ * log; it is set here once and never changed.
  */
-export async function addExportKey(userId: string, db: Db, tokenHash: string): Promise<ExportKeyRow | null> {
+export async function addExportKey(userId: string, db: Db, tokenHash: string, canWriteLog = false): Promise<ExportKeyRow | null> {
   checkUserId(userId);
-  const rows = await runLocked<{ id: string; created_ms: number | string }>(
+  const rows = await runLocked<{ id: string; created_ms: number | string; can_write_log: boolean }>(
     db,
     sql`
-    insert into "export_token" ("user_id", "token_hash")
-    select ${userId}, ${tokenHash}
+    insert into "export_token" ("user_id", "token_hash", "can_write_log")
+    select ${userId}, ${tokenHash}, ${canWriteLog === true}::boolean
     where (select count(*) from "export_token" where "user_id" = ${userId} and "revoked_at" is null) < ${EXPORT_KEYS_MAX}
-    returning "id", (extract(epoch from "created_at") * 1000)::float8 as created_ms`,
+    returning "id", (extract(epoch from "created_at") * 1000)::float8 as created_ms, "can_write_log"`,
     sql`select pg_advisory_xact_lock(7243, hashtext(${userId}))`,
   );
   const row = rows[0];
-  return row ? { id: row.id, createdAt: new Date(Number(row.created_ms)), lastUsedAt: null } : null;
+  return row ? { id: row.id, createdAt: new Date(Number(row.created_ms)), lastUsedAt: null, canWriteLog: row.can_write_log } : null;
 }
 
 /** Revokes one of the user's keys. False when it isn't theirs or was already revoked. */

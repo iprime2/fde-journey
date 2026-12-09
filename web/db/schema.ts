@@ -6,6 +6,7 @@ import { bigint, boolean, check, date, foreignKey, index, integer, jsonb, pgTabl
 import { AUDIT_ACTIONS, PERMISSIONS, USER_STATUSES } from "../lib/access-types";
 import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES, SUGGESTION_STATUSES } from "../lib/content-types";
 import { JOB_SOURCES, JOB_STAGES } from "../lib/jobs-types";
+import { LOG_RESULTS, LOG_SOURCES } from "../lib/log-types";
 
 const tz = { withTimezone: true, mode: "date" } as const;
 
@@ -275,12 +276,17 @@ export const userSettings = pgTable(
     /** The Jobs section (M8a, docs/M8-DESIGN.md): off for new users; migration 0009 turns it on for the owner's row. */
     showJobs: boolean("show_jobs").notNull().default(false),
     updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+    /** The Log section (M10, docs/M10-DESIGN.md): off for new users; migration 0011 turns it on for the owner's row. */
+    showLog: boolean("show_log").notNull().default(false),
+    /** The learning log's "Current focus" line (M10-DESIGN 6): null, or one line of 1 to 200 characters. */
+    currentFocus: text("current_focus"),
   },
   (t) => [
     check("user_settings_scaler_unlocked", sql`NOT ${t.showScaler} OR ${t.scalerUnlockedAt} IS NOT NULL`),
     check("user_settings_scaler_attempts", sql`${t.scalerAttempts} >= 0`),
     check("user_settings_weekly_goal", sql`${t.weeklyGoal} IS NULL OR ${t.weeklyGoal} BETWEEN 1 AND 50`),
     check("user_settings_time_zone", sql`${t.timeZone} IS NULL OR char_length(${t.timeZone}) BETWEEN 1 AND 64`),
+    check("user_settings_current_focus", sql`${t.currentFocus} IS NULL OR char_length(${t.currentFocus}) BETWEEN 1 AND 200`),
   ],
 );
 
@@ -302,6 +308,11 @@ export const exportToken = pgTable(
     /** Requests in the current hour-long window (rate limit). */
     windowStart: timestamp("window_start", tz),
     windowCount: integer("window_count").notNull().default(0),
+    /**
+     * M10: the key may also add to the learning log (POST /api/log). Set when the key is made and
+     * never changed afterwards (make a new key instead). Off by default.
+     */
+    canWriteLog: boolean("can_write_log").notNull().default(false),
   },
   (t) => [
     uniqueIndex("export_token_hash_idx").on(t.tokenHash),
@@ -598,6 +609,143 @@ export const jobApplicationEvent = pgTable(
       "job_application_event_from_status",
       sql`${t.fromStatus} IS NULL OR (${t.fromStatus} IN ('interested', 'applied', 'screening', 'interviewing', 'offer', 'accepted', 'rejected', 'withdrawn', 'no_reply') AND ${t.fromStatus} <> ${t.toStatus})`,
     ),
+  ],
+);
+
+// ---- M10: learning log and spaced revision (docs/M10-DESIGN.md)
+
+/**
+ * A topic the person has learned, with where it stands in the spaced-revision schedule (lib/log.ts,
+ * lib/log-db.ts). Private to the person: every query filters on user_id (the isolation guard checks
+ * it), admins never read it, and it goes with the account (cascade). `stage` (0 to 2) and
+ * `next_revision` are set only by the schedule rules (M10-DESIGN 4) or moved by the person; a null
+ * `next_revision` means Learned (always at the last stage). Names are unique per person, ignoring
+ * letter case. Dates are dates in the person's time zone.
+ */
+export const learningTopic = pgTable(
+  "learning_topic",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** An item id the person could see when it was linked (`l1-3`, `r1-1-3`, `pp7`, `cr14`, `xr2-1-1`), or null. */
+    itemId: text("item_id"),
+    firstLearned: date("first_learned", { mode: "string" }).notNull(),
+    /** 1 to 5, or null when not set. */
+    confidence: smallint("confidence"),
+    stage: smallint("stage").notNull().default(0),
+    /** Null when Learned. */
+    nextRevision: date("next_revision", { mode: "string" }),
+    notes: text("notes").notNull().default(""),
+    source: text("source", { enum: LOG_SOURCES }).notNull().default("app"),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    /** Every change, revisions included; the edit form's stale-tab guard compares it (to the millisecond). */
+    updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("learning_topic_user_name_idx").on(t.userId, sql`lower(${t.name})`),
+    index("learning_topic_user_next_idx").on(t.userId, t.nextRevision),
+    // The target of learning_revision's (topic_id, user_id) key: a revision always belongs to its topic's person.
+    unique("learning_topic_id_user_key").on(t.id, t.userId),
+    check("learning_topic_name_length", sql`char_length(${t.name}) BETWEEN 1 AND 120`),
+    check("learning_topic_item_id", sql`${t.itemId} IS NULL OR ${t.itemId} ~ '^[a-z][a-z0-9-]{0,63}$'`),
+    check("learning_topic_first_learned", sql`${t.firstLearned} BETWEEN '2000-01-01' AND '2100-12-31'`),
+    check("learning_topic_confidence", sql`${t.confidence} IS NULL OR ${t.confidence} BETWEEN 1 AND 5`),
+    check("learning_topic_stage", sql`${t.stage} BETWEEN 0 AND 2`),
+    check("learning_topic_next_revision", sql`${t.nextRevision} IS NULL OR ${t.nextRevision} BETWEEN '2000-01-01' AND '2100-12-31'`),
+    // Learned (no next revision) only at the last stage.
+    check("learning_topic_learned_stage", sql`${t.nextRevision} IS NOT NULL OR ${t.stage} = 2`),
+    check("learning_topic_notes_length", sql`char_length(${t.notes}) <= 2000`),
+    check("learning_topic_source", sql`${t.source} IN ('app', 'claude')`),
+  ],
+);
+
+/**
+ * One revision (a quick self-quiz) of a topic: its date, result and optional score and one-line
+ * note. Never the questions or the answers. Per-user: every query filters on user_id, and the
+ * (topic_id, user_id) key makes a revision of another person's topic impossible. Deleted with the
+ * topic, and with the account (cascade).
+ */
+export const learningRevision = pgTable(
+  "learning_revision",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    topicId: uuid("topic_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    revisedOn: date("revised_on", { mode: "string" }).notNull(),
+    result: text("result", { enum: LOG_RESULTS }).notNull(),
+    /** Right answers; with `outOf`, or both null. */
+    score: smallint("score"),
+    outOf: smallint("out_of"),
+    note: text("note").notNull().default(""),
+    source: text("source", { enum: LOG_SOURCES }).notNull().default("app"),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("learning_revision_topic_idx").on(t.topicId),
+    foreignKey({ name: "learning_revision_topic_fk", columns: [t.topicId, t.userId], foreignColumns: [learningTopic.id, learningTopic.userId] }).onDelete("cascade"),
+    check("learning_revision_result", sql`${t.result} IN ('good', 'shaky', 'missed')`),
+    check("learning_revision_score", sql`(${t.score} IS NULL AND ${t.outOf} IS NULL) OR (${t.score} IS NOT NULL AND ${t.outOf} IS NOT NULL AND ${t.outOf} BETWEEN 1 AND 20 AND ${t.score} BETWEEN 0 AND ${t.outOf})`),
+    check("learning_revision_note_length", sql`char_length(${t.note}) <= 1000`),
+    check("learning_revision_revised_on", sql`${t.revisedOn} BETWEEN '2000-01-01' AND '2100-12-31'`),
+    check("learning_revision_source", sql`${t.source} IN ('app', 'claude')`),
+  ],
+);
+
+/**
+ * Something the person keeps getting wrong: open, or resolved on a date. Optionally tied to one of
+ * their topics; deleting the topic keeps the weak area and clears the link (set null). The code
+ * only ever ties a weak area to the same person's topic (lib/log-db.ts). Per-user: every query
+ * filters on user_id; deleted with the account (cascade).
+ */
+export const weakArea = pgTable(
+  "weak_area",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    topicId: uuid("topic_id").references(() => learningTopic.id, { onDelete: "set null" }),
+    openedOn: date("opened_on", { mode: "string" }).notNull(),
+    /** Null while open. */
+    resolvedOn: date("resolved_on", { mode: "string" }),
+    source: text("source", { enum: LOG_SOURCES }).notNull().default("app"),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("weak_area_user_resolved_idx").on(t.userId, t.resolvedOn),
+    check("weak_area_text_length", sql`char_length(${t.text}) BETWEEN 1 AND 200`),
+    check("weak_area_opened_on", sql`${t.openedOn} BETWEEN '2000-01-01' AND '2100-12-31'`),
+    check("weak_area_resolved_on", sql`${t.resolvedOn} IS NULL OR (${t.resolvedOn} >= ${t.openedOn} AND ${t.resolvedOn} <= '2100-12-31')`),
+    check("weak_area_source", sql`${t.source} IN ('app', 'claude')`),
+  ],
+);
+
+/**
+ * The answer POST /api/log sent for each operation that carried a `ref`, so a retried request is
+ * answered from here and writes nothing twice. Holds that answer only (names, dates, stages).
+ * Rows older than 30 days are deleted on the person's next write. Per-user; deleted with the account.
+ */
+export const logRequest = pgTable(
+  "log_request",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    ref: text("ref").notNull(),
+    result: jsonb("result").notNull(),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "log_request_user_ref_pk", columns: [t.userId, t.ref] }),
+    check("log_request_ref_length", sql`char_length(${t.ref}) BETWEEN 1 AND 64`),
+    check("log_request_result_object", sql`jsonb_typeof(${t.result}) = 'object'`),
   ],
 );
 

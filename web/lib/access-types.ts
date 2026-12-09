@@ -91,17 +91,17 @@ export const AUDIT_FILTERS = {
 } as const satisfies Record<string, readonly AuditAction[]>;
 export type AuditFilter = keyof typeof AUDIT_FILTERS;
 
-/** Sections a user can show or hide. Roadmap is always on and has no switch. Jobs: M8a (docs/M8-DESIGN.md). */
-export const SECTIONS = ["roadmap", "reading", "scaler", "certs", "projects", "career", "jobs"] as const;
+/** Sections a user can show or hide. Roadmap is always on and has no switch. Jobs: M8a (docs/M8-DESIGN.md). Log: M10 (docs/M10-DESIGN.md). */
+export const SECTIONS = ["roadmap", "reading", "scaler", "certs", "projects", "career", "jobs", "log"] as const;
 export type Section = (typeof SECTIONS)[number];
 export type SwitchableSection = Exclude<Section, "roadmap">;
-export const SWITCHABLE_SECTIONS: readonly SwitchableSection[] = ["reading", "scaler", "certs", "projects", "career", "jobs"];
+export const SWITCHABLE_SECTIONS: readonly SwitchableSection[] = ["reading", "scaler", "certs", "projects", "career", "jobs", "log"];
 export type SectionChoices = Record<Section, boolean>;
 
-/** New users (M4-DESIGN 5): Roadmap, Reading and Certifications on; Scaler, Projects, Career and Jobs (M8a) off. */
-export const DEFAULT_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: false, certs: true, projects: false, career: false, jobs: false };
-/** The owner keeps all seven. */
-export const OWNER_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true };
+/** New users (M4-DESIGN 5): Roadmap, Reading and Certifications on; Scaler, Projects, Career, Jobs (M8a) and Log (M10) off. */
+export const DEFAULT_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: false, certs: true, projects: false, career: false, jobs: false, log: false };
+/** The owner keeps all eight. */
+export const OWNER_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, log: true };
 
 /** Wrong Scaler access codes a user may try per hour (M4-DESIGN 10.2). */
 export const SCALER_TRIES_PER_HOUR = 5;

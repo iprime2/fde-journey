@@ -32,6 +32,7 @@ export const SECTION_LABELS: Record<keyof SectionChoices, string> = {
   projects: "Projects",
   career: "Career",
   jobs: "Jobs",
+  log: "Learning log",
 };
 
 /**
@@ -45,10 +46,12 @@ const SHORT_LABELS: Record<SwitchableSection, string> = {
   projects: "Projects",
   career: "Career",
   jobs: "Jobs",
+  /** M10 (design spec 13.2): "Want Scaler, Projects, Career, Jobs or the learning log too?" */
+  log: "the learning log",
 };
 
 /** Every section on: the owner's default, and what shows while the choices can't be read. */
-export const ALL_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true };
+export const ALL_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, log: true };
 
 /** Home plus the visible sections, in order. Roadmap and Courses are always visible. */
 export function visibleHrefs(choices: SectionChoices): NavHref[] {
