@@ -1,10 +1,13 @@
 "use client";
 
-// Values that depend on the current time: worked out in the browser in IST and refreshed every
-// minute. The server render (and the first browser render) show "–" (design spec 4, Facts).
+// Values that depend on the current time: worked out in the browser and refreshed every minute. The
+// next Scaler class is in IST; the countdowns count days in the person's time zone (M5c). The server
+// render (and the first browser render) show "–" (design spec 4, Facts), as do the countdowns until
+// the person's zone has arrived.
 import { useSyncExternalStore } from "react";
 import { CLASS_SCHEDULE, READINESS_REVIEW } from "@/content/schedule";
-import { countdownLabel, daysLeftLabel, istDate, nextClassLabel } from "@/lib/dates";
+import { countdownLabel, dateIn, daysLeftLabel, nextClassLabel } from "@/lib/dates";
+import { useUserTimeZone } from "./UserTimeZone";
 
 const listeners = new Set<() => void>();
 let timer: number | undefined;
@@ -58,11 +61,13 @@ export function NextClass() {
 
 export function Countdown() {
   const now = useCurrentMinute();
-  return now === null ? <Pending /> : <>{countdownLabel(istDate(now), READINESS_REVIEW)}</>;
+  const zone = useUserTimeZone();
+  return now === null || zone === null ? <Pending /> : <>{countdownLabel(dateIn(now, zone), READINESS_REVIEW)}</>;
 }
 
 /** Sidebar footer: "82 days left". */
 export function DaysLeft() {
   const now = useCurrentMinute();
-  return now === null ? <Pending /> : <>{daysLeftLabel(istDate(now), READINESS_REVIEW)}</>;
+  const zone = useUserTimeZone();
+  return now === null || zone === null ? <Pending /> : <>{daysLeftLabel(dateIn(now, zone), READINESS_REVIEW)}</>;
 }

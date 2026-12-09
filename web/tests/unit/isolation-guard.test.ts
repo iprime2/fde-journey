@@ -103,7 +103,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
   it("covers the Insights queries (M5a): removing or weakening their user filter is caught", () => {
     const dataLayer = readFileSync(path.join(WEB, "lib/progress-db.ts"), "utf8");
     const doneFilter = ".where(and(eq(progress.userId, userId), eq(progress.done, true)))";
-    // Saves per item and IST day (grouped in SQL), and the items noted this month.
+    // Saves per item and day in the person's zone (grouped in SQL), and the items noted this month.
     const eventFilter = ".where(and(eq(progressEvent.userId, userId), gte(progressEvent.at, since)))\n      .groupBy(";
     const noteFilter = '.where(and(eq(progressEvent.userId, userId), eq(progressEvent.kind, "note"), gte(progressEvent.at, notesSince)))';
     expect(dataLayer).toContain(doneFilter);
@@ -127,8 +127,8 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     }
     // The same counts written as raw SQL without the user filter are caught too.
     const rawCounts = dataLayer.replace(
-      "checkUserId(userId);\n  const { since, notesSince }",
-      "checkUserId(userId);\n  await db.execute(sql`select item_id, count(*) from progress_event where at >= ${since} group by item_id`);\n  const { since, notesSince }",
+      "checkUserId(userId);\n  const { since, notesSince, timeZone",
+      "checkUserId(userId);\n  await db.execute(sql`select item_id, count(*) from progress_event where at >= ${since} group by item_id`);\n  const { since, notesSince, timeZone",
     );
     expect(rawCounts).not.toBe(dataLayer);
     expect(problems("lib/progress-db.ts", rawCounts)).toContain("from progress_event without a top-level user_id = $n condition");

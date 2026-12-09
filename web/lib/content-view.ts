@@ -4,19 +4,21 @@
 // lib/content-items.ts; this file only words and arranges them, with the exact copy of spec 11.10.
 import { CONTENT_LIMITS, type ContentKind, type ContentLevel, type ContentResourceType, type ContentStatus } from "./content-types";
 import { type ContentDraftInput, type DuplicateMatch, NEW_FOR_DAYS, cleanUrl } from "./content-items";
-import { addDays, daysBetween, formatDate, formatDayMonth, formatWeekdayDate, istDate, weekStartOf } from "./dates";
+import { addDays, dateIn, daysBetween, formatDate, formatDayMonth, formatWeekdayDate, istDate, weekStartOf } from "./dates";
+import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
 
 // =====================================================================================
 // Learners: the "New" chip (11.5)
 
 /**
- * True from the IST day an item was first published through the 13th day after it (14 days in
- * all). The row also hides the chip while the person has the item ticked.
+ * True from the day an item was first published through the 13th day after it (14 days in all),
+ * counted in the person's time zone (M5c; `todayIso` is today there). The row also hides the chip
+ * while the person has the item ticked.
  */
-export function isNewOnDay(publishedAt: string | null | undefined, todayIso: string): boolean {
+export function isNewOnDay(publishedAt: string | null | undefined, todayIso: string, zone: TimeZone = DEFAULT_TIME_ZONE): boolean {
   const ms = publishedAt ? Date.parse(publishedAt) : Number.NaN;
   if (!Number.isFinite(ms)) return false;
-  const days = daysBetween(istDate(ms), todayIso);
+  const days = daysBetween(dateIn(ms, zone), todayIso);
   return days >= 0 && days < NEW_FOR_DAYS;
 }
 
@@ -35,9 +37,12 @@ export function badgeLabel(unread: number): string | null {
   return unread > 9 ? "9+" : String(Math.floor(unread));
 }
 
-/** "Today", "Yesterday", "2 days ago" to "6 days ago", then "Mon 30 Nov", or "Mon 30 Nov 2025" for another year (IST days). */
-export function notificationDay(createdAt: string, todayIso: string): string {
-  const day = istDate(Date.parse(createdAt));
+/**
+ * "Today", "Yesterday", "2 days ago" to "6 days ago", then "Mon 30 Nov", or "Mon 30 Nov 2025" for
+ * another year: days in the person's time zone (M5c; `todayIso` is today there).
+ */
+export function notificationDay(createdAt: string, todayIso: string, zone: TimeZone = DEFAULT_TIME_ZONE): string {
+  const day = dateIn(Date.parse(createdAt), zone);
   const ago = daysBetween(day, todayIso);
   if (ago <= 0) return "Today";
   if (ago === 1) return "Yesterday";

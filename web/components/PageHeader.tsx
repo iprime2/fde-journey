@@ -27,7 +27,8 @@ export function PageHeader({
 }: {
   eyebrow?: React.ReactNode;
   title: string;
-  description?: string;
+  /** Text, or text with a streamed part (a Suspense boundary of inline text). */
+  description?: React.ReactNode;
   facts?: Fact[];
   /** Facts that depend on the user, streamed in (rendered where `facts` would be). */
   factsSlot?: React.ReactNode;

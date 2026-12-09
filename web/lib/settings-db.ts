@@ -26,6 +26,8 @@ export interface SettingsRow {
   scalerUnlockedAt: Date | null;
   /** Items per week to aim for (M5b), or null for no goal. */
   weeklyGoal: number | null;
+  /** The person's time zone as stored (M5c), or null when never chosen (Asia/Kolkata). */
+  timeZone: string | null;
 }
 
 /** The user's stored choices, or null when they have never changed one (the defaults apply). */
@@ -40,6 +42,7 @@ export async function readSettingsRow(userId: string, db: Db): Promise<SettingsR
       career: userSettings.showCareer,
       scalerUnlockedAt: userSettings.scalerUnlockedAt,
       weeklyGoal: userSettings.weeklyGoal,
+      timeZone: userSettings.timeZone,
     })
     .from(userSettings)
     .where(eq(userSettings.userId, userId))
@@ -107,6 +110,21 @@ export async function setWeeklyGoal(userId: string, db: Db, goal: number | null,
     .onConflictDoUpdate({ target: userSettings.userId, set: { weeklyGoal: goal, updatedAt: now } })
     .returning({ weeklyGoal: userSettings.weeklyGoal });
   return rows[0]?.weeklyGoal ?? null;
+}
+
+/**
+ * Saves the user's time zone (M5c), an IANA name the caller has checked (lib/time-zone.ts
+ * offeredZoneOrNull). A first save creates the row with the defaults for everything else. Returns
+ * the zone as now stored.
+ */
+export async function setTimeZone(userId: string, db: Db, zone: string, now = new Date()): Promise<string | null> {
+  checkUserId(userId);
+  const rows = await db
+    .insert(userSettings)
+    .values({ userId, timeZone: zone, updatedAt: now })
+    .onConflictDoUpdate({ target: userSettings.userId, set: { timeZone: zone, updatedAt: now } })
+    .returning({ timeZone: userSettings.timeZone });
+  return rows[0]?.timeZone ?? null;
 }
 
 /** The owner's row: every section on and Scaler unlocked. Keeps any choices already made. */

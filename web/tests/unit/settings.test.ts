@@ -22,13 +22,14 @@ vi.mock("next/navigation", async (importOriginal) => ({
 import { asc, eq } from "drizzle-orm";
 import { deleteMyAccount, leaveWaitlist } from "@/app/actions/account";
 import { saveLink, saveNote, toggleDone } from "@/app/actions/progress";
-import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, setWeeklyGoal, unlockScalerSection } from "@/app/actions/settings";
+import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, setTimeZone, setWeeklyGoal, unlockScalerSection } from "@/app/actions/settings";
 import { setScalerAccessCode } from "@/lib/admin-db";
 import type { Db } from "@/db/client";
 import { account, adminAudit, exportToken, progress, progressEvent, session, user, userSettings } from "@/db/schema";
 import { DEFAULT_SECTIONS, OWNER_SECTIONS } from "@/lib/access-types";
 import { setDone, setLink, setNote } from "@/lib/progress-db";
-import { buildClaudeExport, buildMyData, getMyExportKeys, getMySettings, getMyWaitlistPlace } from "@/lib/settings";
+import { buildClaudeExport, buildMyData, getMyExportKeys, getMySettings, getMyWaitlistPlace, myDataFileName } from "@/lib/settings";
+import { TIME_ZONE_INVALID } from "@/lib/time-zone";
 import { WEEKLY_GOAL_INVALID } from "@/lib/weekly-goal";
 import { OWNER_ID, emptyDb, recordStatements, seedUser, setTestEnv } from "./support/db";
 
@@ -69,6 +70,7 @@ describe("who may use Settings", () => {
     setSectionVisible: () => setSectionVisible("projects", true),
     setWeeklyGoal: () => setWeeklyGoal(8),
     setWeeklyGoalOff: () => setWeeklyGoal(null),
+    setTimeZone: () => setTimeZone("Europe/London"),
     unlockScalerSection: () => unlockScalerSection(CODE),
     createExportKey: () => createExportKey(),
     revokeExportKey: () => revokeExportKey("00000000-0000-4000-8000-000000000000"),
@@ -97,7 +99,7 @@ describe("who may use Settings", () => {
 describe("sections", () => {
   it("new users start with the defaults; the owner with everything", async () => {
     as("a");
-    expect(await getMySettings()).toEqual({ sections: DEFAULT_SECTIONS, scalerUnlocked: false, weeklyGoal: null, githubLogin: "a-login", canDeleteAccount: true });
+    expect(await getMySettings()).toEqual({ sections: DEFAULT_SECTIONS, scalerUnlocked: false, weeklyGoal: null, timeZone: "Asia/Kolkata", githubLogin: "a-login", canDeleteAccount: true });
     as("owner");
     expect(await getMySettings()).toMatchObject({ sections: OWNER_SECTIONS, scalerUnlocked: true, canDeleteAccount: false });
   });
@@ -220,6 +222,88 @@ describe("the weekly goal (M5b)", () => {
     // B has no goal, and no row: null in both.
     expect((await buildMyData(db, "b", false)).settings.weeklyGoal).toBeNull();
     expect((await buildClaudeExport(db, "b", false)).weeklyGoal).toBeNull();
+  });
+});
+
+describe("the time zone (M5c)", () => {
+  it("India until one is chosen; choose and change, read back through getMySettings()", async () => {
+    as("a");
+    expect((await getMySettings()).timeZone).toBe("Asia/Kolkata");
+    expect(await setTimeZone("Europe/London")).toEqual({ ok: true, value: { timeZone: "Europe/London" } });
+    expect(await getMySettings()).toMatchObject({ timeZone: "Europe/London", sections: DEFAULT_SECTIONS });
+    expect(await setTimeZone("America/New_York")).toEqual({ ok: true, value: { timeZone: "America/New_York" } });
+    expect(await settingsOf("a")).toMatchObject({ timeZone: "America/New_York" });
+    // Saving the default stores the name (the row no longer says "never set").
+    expect(await setTimeZone("Asia/Kolkata")).toEqual({ ok: true, value: { timeZone: "Asia/Kolkata" } });
+    expect(await settingsOf("a")).toMatchObject({ timeZone: "Asia/Kolkata" });
+  });
+
+  it("saves an old name under today's name", async () => {
+    as("a");
+    expect(await setTimeZone("Asia/Calcutta")).toEqual({ ok: true, value: { timeZone: "Asia/Kolkata" } });
+    expect(await setTimeZone("Europe/Kiev")).toEqual({ ok: true, value: { timeZone: "Europe/Kyiv" } });
+    expect(await settingsOf("a")).toMatchObject({ timeZone: "Europe/Kyiv" });
+  });
+
+  it.each([
+    ["an unknown zone", "Mars/Olympus_Mons"],
+    ["a lower-case name", "europe/london"],
+    ["an offset", "+05:30"],
+    ["an empty string", ""],
+    ["a long string", `Europe/${"x".repeat(80)}`],
+    ["SQL", "Europe/London'; drop table user_settings; --"],
+    ["a number", 330],
+    ["null", null],
+    ["undefined", undefined],
+    ["an object", { timeZone: "Europe/London" }],
+  ])("refuses %s as 'invalid', changing nothing", async (_label, value) => {
+    as("a");
+    await setTimeZone("Europe/Paris");
+    expect(await setTimeZone(value)).toEqual({ ok: false, error: { code: "invalid", field: "timeZone", message: TIME_ZONE_INVALID } });
+    expect((await getMySettings()).timeZone).toBe("Europe/Paris");
+    // A user with no settings row doesn't get one from a refused zone.
+    as("b");
+    expect((await setTimeZone(value)).ok).toBe(false);
+    expect(await settingsOf("b")).toBeUndefined();
+  });
+
+  it("a first choice creates the row with the default sections; the owner's keeps every section on", async () => {
+    as("a");
+    expect((await setTimeZone("Asia/Tokyo")).ok).toBe(true);
+    expect(await settingsOf("a")).toMatchObject({ timeZone: "Asia/Tokyo", weeklyGoal: null, showReading: true, showScaler: false, showProjects: false, scalerUnlockedAt: null });
+    await setWeeklyGoal(5);
+    expect(await getMySettings()).toMatchObject({ timeZone: "Asia/Tokyo", weeklyGoal: 5, sections: DEFAULT_SECTIONS });
+    as("owner");
+    expect((await setTimeZone("UTC")).ok).toBe(true);
+    expect(await getMySettings()).toMatchObject({ timeZone: "UTC", sections: OWNER_SECTIONS, scalerUnlocked: true });
+  });
+
+  it("each user sets and reads only their own zone", async () => {
+    as("a");
+    await setTimeZone("Europe/Berlin");
+    as("b");
+    expect((await getMySettings()).timeZone).toBe("Asia/Kolkata");
+    await setTimeZone("Australia/Sydney");
+    as("a");
+    expect((await getMySettings()).timeZone).toBe("Europe/Berlin");
+    expect((await settingsOf("b"))?.timeZone).toBe("Australia/Sydney");
+  });
+
+  it("is in Download my data and the Claude export, and dates the download's file name", async () => {
+    as("a");
+    expect((await buildMyData(db, "a", false)).settings.timeZone).toBe("Asia/Kolkata");
+    expect((await buildClaudeExport(db, "a", false)).timeZone).toBe("Asia/Kolkata");
+    await setTimeZone("Pacific/Auckland");
+    const download = await downloadMyData();
+    if (!download.ok) throw new Error("expected data");
+    expect(JSON.parse(download.value.json).settings).toMatchObject({ timeZone: "Pacific/Auckland" });
+    expect((await buildClaudeExport(db, "a", false)).timeZone).toBe("Pacific/Auckland");
+    expect((await buildClaudeExport(db, "b", false)).timeZone).toBe("Asia/Kolkata");
+    // 1 Dec 2026, 13:00 UTC: already 2 Dec in Auckland, still 1 Dec in New York.
+    const at = new Date("2026-12-01T13:00:00Z");
+    expect(myDataFileName("Pacific/Auckland", at)).toBe("fde-journey-data-2026-12-02.json");
+    expect(myDataFileName("America/New_York", at)).toBe("fde-journey-data-2026-12-01.json");
+    expect(myDataFileName("Asia/Kolkata", new Date("2026-12-01T18:30:00Z"))).toBe("fde-journey-data-2026-12-02.json");
   });
 });
 

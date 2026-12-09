@@ -5,6 +5,7 @@ import type { CourseGroup } from "@/content/courses";
 import type { Book, Course, Paper, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
 import { isNewOnDay } from "@/lib/content-view";
+import { DEFAULT_TIME_ZONE, type TimeZone } from "@/lib/time-zone";
 import { formatDayMonth, formatRange, isInWeek } from "@/lib/dates";
 import type { FilterEntry, TagOption } from "@/lib/filter";
 import {
@@ -51,7 +52,7 @@ export interface RowModel {
   tags?: string[];
   /**
    * Admin-added items only (M6a): the first publish, ISO, never reset. The "New" chip shows for
-   * NEW_FOR_DAYS IST days from it (isNew, lib/content-view.ts isNewOnDay).
+   * NEW_FOR_DAYS days from it, in the person's time zone (isNew, lib/content-view.ts isNewOnDay).
    */
   publishedAt?: string;
   /**
@@ -186,7 +187,7 @@ export const CORE_CHIP: ChipState = { label: "Core", variant: "tag" };
  * admin resources under their task after the code resources, numbered on from them; they count in
  * the task's bar and core count like the code ones, so the soft lock includes them.
  */
-export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): CardModel[] {
+export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED, zone: TimeZone = DEFAULT_TIME_ZONE): CardModel[] {
   return c.phases.map((phase) => {
     const rows = phase.tasks.map(([title, tag], j) => {
       const id = phaseTaskId(phase.n, j);
@@ -206,7 +207,7 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
           notePlaceholder: NOTE_PLACEHOLDERS.resource,
           // The chip is searchable too, as on Courses & badges.
           ...(r.core ? { core: true, chips: [CORE_CHIP], searchExtra: CORE_CHIP.label } : {}),
-          ...(publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso) } : {}),
+          ...(publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso, zone) } : {}),
         }),
       );
       return row(progress, id, {
@@ -260,8 +261,8 @@ export function mergeByWeek<R>(code: readonly { week: string; row: R }[], added:
 }
 
 /** Reading's cards. `added` (M6a) puts published admin papers into their week, and books after the code ones. */
-export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): CardModel[] {
-  const addedFields = (publishedAt?: string) => (publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso) } : {});
+export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED, zone: TimeZone = DEFAULT_TIME_ZONE): CardModel[] {
+  const addedFields = (publishedAt?: string) => (publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso, zone) } : {});
   const paperRow = (id: string, p: Paper & { publishedAt?: string }) =>
     row(progress, id, {
       ...addedFields(p.publishedAt),

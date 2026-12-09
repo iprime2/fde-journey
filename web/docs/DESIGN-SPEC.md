@@ -1,7 +1,12 @@
-# FDE Journey web app: design spec (v0.11.1)
+# FDE Journey web app: design spec (v0.12)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data).
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+
+**Changes in v0.12** (M5c personal time zone, 2026-12-06; designed from the scope and the code, no screens yet; no new tokens or icons)
+- New subsection 10.11: a **"Time zone" card** on Settings (fourth, after Weekly goal, before Notifications on this device; anchor `#time-zone`; no chip). A native select grouped by region, options "London (UTC+00:00)" (place from the zone's id, today's offset; Asia/Kolkata shows as "India"), "Save time zone", and a line "This device is set to London (Europe/London)." with a text button "Use this device's time zone" that fills the field without saving. It appears only after the page loads, under the controls, so nothing above it moves. Results, focus and exact copy in 10.11.2 and 10.11.7.
+- **Insights description** names the person's zone: "Weeks run Monday to Sunday in your time zone, India (Asia/Kolkata)." Settings description, Your data and Claude export key texts, and four privacy page bullets name the time zone (10.11.3). The privacy page had nothing about IST to replace.
+- Days, weeks and "today" follow the person's zone everywhere their own journey is counted, with no copy change; Scaler class times and Admin pages stay in IST (10.11.3). Notes added in sections 5, 8, 10.9 and 11.5; the time zone leaves Later.
 
 **Changes in v0.11.1** (M5b build review, 2026-12-06; screenshots at 320, 390 and 1280, light and dark, made-up data; no new tokens)
 - **Week labels below 375 px with a goal:** the 56 px gutter leaves 16.5 px columns at 320 px, and two-digit labels ran together ("142128"). Below 375 px, with a goal only, the label row shows every other week counting back from this week, plus each week that starts a month; a first-column month moves one column right when its day is hidden. Totals drop their mask padding there (10.10.4, "Week labels below 375 px").
@@ -957,7 +962,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 **Suspended** (no page of its own). A suspended account can't sign in, and its sessions end at once (`M4-DESIGN.md` section 2), so the person only ever sees `/login` with an error banner above the button: "This account is suspended, so it can't sign in. If you think this is a mistake, open an issue on GitHub." The banner's action is a link "Open an issue" to the public repo's new-issue page (opens a new tab, "↗"). The same banner shows after any later sign-in attempt. If a suspension lands while they are using the app, their next save fails with the existing "signed out while using" banner (section 6), and its Sign in link leads to this message.
 
 **`/settings`** (every active user; `<title>` "Settings · FDE Journey"). The usual app frame (sidebar or bottom bar). The content column is capped at **640 px**, left-aligned in the 960 px column: switch rows across 960 px would put each label far from its switch.
-1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account."; v0.11: "Choose your sections, weekly goal and notifications, download your data or delete your account.")
+1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account."; v0.11: "Choose your sections, weekly goal and notifications, download your data or delete your account."; v0.12: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.3)
 2. Banners (offline, save failed, action results).
 3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change.
 3a. Card **Unlock Scaler course** (v0.6, as built, `M4-DESIGN.md` 10.2; shown only until Scaler is unlocked, never to the owner). `h2` "Unlock Scaler course" (the build says "Scaler course", the same words as the switch row just above it, so the two read as duplicates). Text (`small`, `muted`, `max-w-[34em]`, also the field's description): "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." A label "Access code" (`body-strong`), a 16 px text field (`autocomplete="off"`, `autocapitalize="characters"`, `spellcheck="false"`, max 64 characters) and a secondary Button "Unlock" (loading "Checking…") on one row that wraps. Enter in the field presses Unlock.
@@ -966,7 +971,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
    - **Success:** the card goes, the Scaler course row gets its switch (on), focus moves to that switch, and the info banner "Scaler course is unlocked and on." shows at the top. The navigation updates at once.
    - Offline: Unlock disabled (shared rule).
 4. Card **Your data**: `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; a secondary Button with a download icon, "Download my data" (loading "Preparing…"); then the line "Read what's stored and who can see it on the privacy page." with "privacy page" linking to `/privacy`.
-   - The file downloads as `fde-journey-data-{YYYY-MM-DD}.json` (date in IST). Failure: a `small` `danger` line under the button, "Couldn't prepare your download. Try again.", with Try again (focus to the button). Offline: the button is disabled.
+   - The file downloads as `fde-journey-data-{YYYY-MM-DD}.json` (date in IST; v0.12: in the person's time zone, 10.11.3). Failure: a `small` `danger` line under the button, "Couldn't prepare your download. Try again.", with Try again (focus to the button). Offline: the button is disabled.
 4a. Card **Claude export keys** (v0.6, as built; `M4-DESIGN.md` 10.4 placed it under Your data). `h2` "Claude export keys" (`tabindex="-1"`, the focus target when the last key goes).
    - Text (`small`, `muted`, `max-w-[34em]`), rewritten (section 8): what a key lets Claude read, that it can't change anything, that a key is shown once, and to revoke unused keys.
    - **Export address** (v0.6, should-fix): the build tells people to use "the export address" but never shows it. Under the text: the label "Export address" (`small`, `muted`), the full address (`https://{host}/api/export`, `num`, `ink`, `overflow-wrap: anywhere`) and a secondary `sm` "Copy" button (accessible name "Copy the export address"; "Copied" for 2 s; on failure select the text and say "Couldn't copy. The address is selected: copy it yourself."). Build the address from the request's host on the server. This is help text for the export endpoint already in the plan, not a new feature; the lead decides.
@@ -978,8 +983,8 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 5. Card **Delete account**: `h2` "Delete account"; text "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It can't be undone, so download your data first if you want a copy."; a `danger-secondary` Button "Delete my account".
    - It opens a typed-confirm Dialog: title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; the typed field (Dialog); buttons "Cancel" and "Delete my account" (`danger`, loading "Deleting…"). On success the person is signed out and lands on `/login?status=deleted`.
    - **The owner** (super admin) sees the card with the text "The owner's account can't be deleted here." and no button (`M4-DESIGN.md` section 2: the owner can't be deleted from the app).
-- **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. v0.11: the weekly goal is specified in 10.10 (M5b); the time zone is still Later (M5c). (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
-- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). v0.11: **Weekly goal** goes after Unlock Scaler course, before Notifications on this device, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Notifications on this device, Your data, Claude export keys, Delete account (10.10.2). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
+- **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. v0.11: the weekly goal is specified in 10.10 (M5b); the time zone is still Later (M5c). v0.12: the time zone is specified in 10.11 (M5c). (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
+- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). v0.11: **Weekly goal** goes after Unlock Scaler course, before Notifications on this device, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Notifications on this device, Your data, Claude export keys, Delete account (10.10.2). v0.12: **Time zone** goes after Weekly goal, before Notifications on this device (10.11.2). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
 - 390 px: cards full width, switch rows as specified (the description wraps under the label, the switch stays top-right, aligned with the label's first line). 1280 px: the 640 px column beside the sidebar.
 
 **`/privacy`** (public, no sign-in; `<title>` "Privacy · FDE Journey"). Same page for everyone, with no sidebar or bottom bar, because signed-out visitors and waitlisted users read it too.
@@ -1147,7 +1152,7 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 3. Messages say what happened, then what to do. No blame, no "Oops", no exclamation marks, no emoji.
 4. No internal words: not "sync", "session", "database", "server", "request", "item id" or error codes. Say "saved", "signed in", "connection".
 5. Define jargon once, where it first appears: the sign-in page spells out "Forward Deployed Engineer" beside the name "FDE Journey" (v0.4 tagline), so later screens can say "FDE". Course and roadmap content keeps its own wording.
-6. Dates like the tracker: "Mon 30 Nov", "24 Nov – 1 Dec 2026", "15 Feb 2027". Times in 24-hour IST: "09:00 IST". Numbers as digits.
+6. Dates like the tracker: "Mon 30 Nov", "24 Nov – 1 Dec 2026", "15 Feb 2027". Times in 24-hour IST: "09:00 IST". Numbers as digits. (v0.12: dates about a person's own journey, such as "today", "this week" and days left, are worked out in their time zone, with no label; times that say "IST" stay IST, 10.11.3.)
 7. Keep the tracker's labels for anything that already exists, so the owner recognises it.
 
 **Examples** (made-up content where content is needed)
@@ -1250,19 +1255,19 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Navigation | "Settings" / "Admin"; bar and sheet as today |
 | First-visit banner, when any section is off | Today's text, then: "Want Scaler, Projects or Career too? Turn them on in Settings." ("Settings" is the link; list only the sections that are off, joined with commas and "or") |
 | Hidden section opened directly (info banner, v0.6) | "You've hidden Career from your menu." Link: "Turn it back on in Settings" (to `/settings`). Only for sections the person switched off; a locked Scaler section is not-found |
-| Settings: header | `h1` "Settings"; description "Choose your sections, download your data or delete your account." |
+| Settings: header | `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.12, current: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.7) |
 | Settings: Sections card | `h2` "Sections"; sub "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." |
 | Settings: section descriptions | Roadmap "Phases, tasks and learning resources." + "Always on"; Reading "Research papers and books."; Scaler course "Classes for the Scaler course. Turn on if you're taking it."; Certifications "Certifications in a suggested order."; Projects "Three portfolio projects, step by step."; Career "Career milestones and your Weekly notes." |
 | Settings: switch failed | "Couldn't save this change." + "Try again" |
 | Settings: Scaler row while locked (v0.6) | Right column "Locked" (lock icon); line under the description "Enter your access code below to unlock it." The build's "Needs the Scaler access code first (below)." is rewritten: it starts with what to do, and drops the bracket |
 | Settings: Unlock Scaler course card (v0.6) | `h2` "Unlock Scaler course" (build: "Scaler course"); text "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." (build: "The Scaler section is for people taking the Scaler course. Enter the access code you were given to unlock it. You only need to do this once."; rewritten so it doesn't assume everyone reading has a code); label "Access code"; button "Unlock", loading "Checking…" (approved) |
 | Settings: Scaler code messages (v0.6, approved as built) | Empty "Enter the access code." / wrong "That code isn't right. 4 tries left this hour." ("1 try left this hour.") / last wrong "That code isn't right. Try again in an hour." / limited "Too many tries. Try again in an hour." / no code set "There's no Scaler access code yet. Ask the owner for one." / connection "Couldn't check the code. Check your connection and try again." / success banner "Scaler course is unlocked and on." |
-| Settings: Claude export keys card (v0.6) | (v0.11: the first sentence adds "and weekly goal", 10.10.9.) `h2` "Claude export keys" (approved). Text, rewritten: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links and section choices. It can't change anything. Give Claude the key and the export address below. Each key is shown once, so copy it when you create it, and revoke any key you no longer use." (build: "A key lets a Claude session read your progress (ticks, notes, links and section choices) from the export address, and nothing else. Each key is shown once, so copy it when you create it. Revoke a key you no longer use."; it named an address it never showed, and "Claude session" is undefined for people who don't use Claude Code). Address: label "Export address", button "Copy" ("Copied"; failed "Couldn't copy. The address is selected: copy it yourself.") |
+| Settings: Claude export keys card (v0.6) | (v0.11: the first sentence adds "and weekly goal", 10.10.9; v0.12: "…, weekly goal and time zone", 10.11.7.) `h2` "Claude export keys" (approved). Text, rewritten: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links and section choices. It can't change anything. Give Claude the key and the export address below. Each key is shown once, so copy it when you create it, and revoke any key you no longer use." (build: "A key lets a Claude session read your progress (ticks, notes, links and section choices) from the export address, and nothing else. Each key is shown once, so copy it when you create it. Revoke a key you no longer use."; it named an address it never showed, and "Claude session" is undefined for people who don't use Claude Code). Address: label "Export address", button "Copy" ("Copied"; failed "Couldn't copy. The address is selected: copy it yourself.") |
 | Settings: export key rows (v0.6) | "Key created 26 Nov 2026, 14:05 IST" (build drops the time; add it); "Last used today" / "Last used yesterday" / "Last used on 3 Dec" / "Never used" (approved); button "Revoke" (accessible "Revoke the key created 26 Nov 2026, 14:05 IST"); none "No keys yet."; button "Create a key", loading "Creating…"; limit "You already have 5 keys. Revoke one first." (approved) |
 | Settings: new export key (v0.6, approved as built) | Label "Your new key"; line "Copy it now and keep it somewhere safe. It won't be shown again."; buttons "Copy" ("Copied") and "Done"; status "Copied to the clipboard." / "Couldn't copy. The key is selected: copy it yourself." |
 | Settings: revoke a key (v0.6) | Title "Revoke this key?"; body "The key created 26 Nov 2026, 14:05 IST stops working at once, so any Claude session using it can't read your data any more. This can't be undone." (approved, with the time added); buttons "Cancel" / "Revoke"; loading "Revoking…"; result "Key revoked. Anything using it can't read your data any more." (approved) |
 | Settings: Weekly goal card (v0.11) | All copy in 10.10.9 |
-| Settings: Your data card | (v0.11 text in 10.10.9.) `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; button "Download my data", loading "Preparing…"; failed "Couldn't prepare your download. Try again."; line "Read what's stored and who can see it on the privacy page." |
+| Settings: Your data card | (v0.11 text in 10.10.9; v0.12 text in 10.11.7.) `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; button "Download my data", loading "Preparing…"; failed "Couldn't prepare your download. Try again."; line "Read what's stored and who can see it on the privacy page." |
 | Settings: Delete card | `h2` "Delete account"; text "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It can't be undone, so download your data first if you want a copy."; button "Delete my account". Owner: "The owner's account can't be deleted here." |
 | Settings: delete dialog | Title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; label "To confirm, type your GitHub username: sam-example"; mismatch "That doesn't match your username. Type sam-example."; empty "Type your GitHub username to confirm."; buttons "Cancel" / "Delete my account"; loading "Deleting…"; failed "Couldn't delete your account. Nothing was deleted. Try again." |
 | Admin: header (every tab) | Eyebrow "Admin"; `h1` the tab name; description "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here." |
@@ -1380,7 +1385,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 
 ## 10. Insights (M5a, v0.8)
 
-Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as every app page; usual app frame. Scope and counting rules are `M5-DESIGN.md` (weeks start Monday in IST; a completion is an item done **now**, in the week of its `done_at`; activity comes from `progress_event`, and up to and including 26 Nov 2026 also from `done_at` (the larger of the two per day); hidden or locked sections are left out everywhere). This section decides how it looks and reads.
+Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as every app page; usual app frame. Scope and counting rules are `M5-DESIGN.md` (weeks start Monday in IST, v0.12: in the person's time zone, 10.11; a completion is an item done **now**, in the week of its `done_at`; activity comes from `progress_event`, and up to and including 26 Nov 2026 also from `done_at` (the larger of the two per day); hidden or locked sections are left out everywhere). This section decides how it looks and reads.
 
 **Kinds.** One list, used in the same order everywhere (stack order bottom to top, legend order, "By kind" order). A kind shows only while its section is on; Scaler only once unlocked.
 
@@ -1398,7 +1403,7 @@ Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as 
 
 Order is the same at every width (and in the DOM):
 
-1. **PageHeader**: `h1` "Insights"; description "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)."; facts **"This week" "Mon 23 Nov – Sun 29 Nov"** (one fact; `formatWeekdayDate` both ends). The fact depends on today, so it streams like Home's facts (Suspense, "–" until ready). The header renders at once.
+1. **PageHeader**: `h1` "Insights"; description "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)." (v0.12: "… in your time zone, {zone name}.", 10.11.3); facts **"This week" "Mon 23 Nov – Sun 29 Nov"** (one fact; `formatWeekdayDate` both ends). The fact depends on today, so it streams like Home's facts (Suspense, "–" until ready). The header renders at once.
 2. **Banners** (offline etc., as on every page).
 3. **At a glance**: three plain tiles, then the streak definition line and, if any section is hidden, the hidden-sections line (10.2 A).
 4. **Done per week** card (10.2 B).
@@ -1647,7 +1652,7 @@ Each chart block has this structure:
 | Where | Copy |
 |---|---|
 | Nav, `<title>`, `h1` | "Insights"; `<title>` "Insights · FDE Journey" |
-| Description | "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)." |
+| Description | "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)." v0.12: "How your learning is going, week by week. Weeks run Monday to Sunday in your time zone, {zone name}." (10.11.7) |
 | Fact | "This week" "Mon 23 Nov – Sun 29 Nov" |
 | Tiles | "5" "done this week · 7 last week"; "3" "weeks in your current streak" (1: "week in your current streak"); "6" "weeks in your longest streak"; hints "Mark something done this week to keep it going." / "Mark something done this week to start one." |
 | Streak definition (once) | "A streak counts the weeks in a row, Monday to Sunday, in which you marked at least one item done. This week joins your streak as soon as you do." |
@@ -1666,6 +1671,7 @@ Each chart block has this structure:
 | Certifications | `h2` "Certifications"; sub "Prep steps done, in the order to take them."; head count hidden text "1 of 7 passed"; row line: the `/certs` date text; with a target date later: " · 35 days left" / " · today" / " · date passed"; passed: the "Passed" chip and the date text alone (no "Passed on {date}") |
 | Home link | "This week: 5 done · 3-week streak" / "1-week streak" / "This week: 0 done · no streak yet"; then "Insights →" |
 | Weekly goal (v0.11) | Tile, chart, table, Home link and Settings card: 10.10.9 |
+| Time zone (v0.12) | Settings card, Insights description, Settings and privacy texts: 10.11.7 |
 
 Numbers as digits; "1 item", "1 week", "1 day" in the singular. "Saves" is the plain word for activity events: every tick, untick, or note or link save is one save.
 
@@ -1674,7 +1680,7 @@ Questions 1 to 3 were settled by the lead on 2026-11-26, during the M5a build:
 1. **Certification days left: settled.** The back end parses the free-text date into `targetDate` (the last day it names: "December 2026" is 31 Dec 2026, "February–March 2027" is 31 Mar 2027) and `daysLeft` (`M5-DESIGN.md`, rule 9). A row shows " · N days left" when `daysLeft` isn't null, the date text alone when it is ("After joining…"), and "Passed" once the last step is done. The original concern stands as a known limit: a month-only date counts down to the month's last day.
 2. **Pace for the projection: settled.** Roadmap tasks of the current phase only, as above.
 3. **"Notes saved" counts items, not saves: settled.** Each item counts once a month, from its note-saved events (`M5-DESIGN.md`, rule 6); already built.
-4. **Week labels** use the IST Monday's date; with personal time zones (M5c, Later; moved out of M5b on 2026-12-06) they'd follow the person's zone. Nothing to do now.
+4. **Week labels** use the IST Monday's date; with personal time zones (M5c, Later; moved out of M5b on 2026-12-06) they'd follow the person's zone. Nothing to do now. v0.12: settled, they follow the person's zone (10.11.3).
 5. **"Days left" for an open-ended date (new, build review).** The rule in 1 also counts down to dates that are a floor or a maybe, not a target: "April 2027 or later, when practice exams say ready · 155 days left" reads as a deadline the text itself says isn't one. Suggestion: no days left when the date text contains "or later" (the row shows the text alone, as for "After joining…"). "February–March 2027, after Phase 7, if time allows · 125 days left" is a softer case and can keep its count. The parse rule is the back end's (`M5-DESIGN.md`, rule 9), so this is the lead's call.
 
 ### 10.10 Weekly goal (M5b, v0.11)
@@ -1972,6 +1978,227 @@ Numbers as digits; "1 item", "1 to go" in the singular. "Items" everywhere, as o
 8. ~~Week labels run together at 320 px with a goal~~ Decided: every other week label below 375 px, with a goal only (build review, 2026-12-06; 10.10.4).
 9. ~~"Not yet" wraps at 390 px~~ Accepted; the column stays 56 px (build review, 2026-12-06; 10.10.4, "The table").
 
+### 10.11 Personal time zone (M5c, v0.12)
+
+Scope and rules: the section "M5c: personal time zone" at the end of `M5-DESIGN.md`. In short: each person picks an IANA time zone (the "Area/City" names, such as "Europe/London"), stored as `user_settings.time_zone` (null = Asia/Kolkata). Every date about **their own** journey follows it, all together: Home, the sidebar's "days left", Roadmap's "This phase" and "This week" chips, the "New" chip, Notifications' "Today" and "Yesterday", Insights, the weekly goal, the midnight refresh and the date in the download's file name. Scaler class times, Admin pages and content dates an admin picks stay in IST. Nothing changes until the person saves, and the app never switches zones on its own. The whole history is counted in today's zone (no zone history). Written on 2026-12-06 from the scope and the code; no screens yet. **No new tokens and no new icons.**
+
+**Words.** People see "time zone" (two words, never "timezone" or "TZ"), "this device" and the zone's name (below). "UTC" is defined once, in the field's hint. "IANA" never appears in the interface.
+
+#### 10.11.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where the card goes | **Fourth on Settings**: after Weekly goal, **before** Notifications on this device. The order is Sections, Unlock Scaler course (until unlocked), Weekly goal, **Time zone**, Notifications on this device, Your data, Claude export keys, Delete account | The lead's placement. The two journey preferences (how much to aim for, when the week starts) sit together |
+| Chip in the card head | **None** | A zone isn't on or off, and the StatusChip variants mean status. The select already shows the saved zone, and the status line names it after a save. A long place ("Rio Gallegos, Argentina") in a chip would wrap the head at 390 px. Calm: one less thing to read |
+| Field | A native **`<select>`** with **`<optgroup>`** per region | About 420 options. Phones open their own picker (a wheel on iPhone, a list on Android), desktops get type-to-find. No search box to build, no new dependency |
+| Option label | **"{place} ({offset today})"**: "London (UTC+00:00)", "Buenos Aires, Argentina (UTC−03:00)", "India (UTC+05:30)". UTC itself is just "UTC" | Place first, so typing "Lon" on a desktop jumps to London (native selects match the start of the label), and people know their city before their offset. The offset helps tell neighbours apart. The hint says it is today's offset, because daylight saving changes it |
+| Where the place comes from | **The zone's id**, not the browser's time-zone names. The last part, underscores as spaces; with three parts, "City, Middle" ("America/Indiana/Knox" is "Knox, Indiana", "America/North_Dakota/Center" is "Center, North Dakota"). Two overrides: **Asia/Kolkata is "India"**, Antarctica/DumontDUrville is "Dumont d'Urville". (The build's `zoneCity` gives the last part only; the label needs this fuller form, 10.11.8) | The browser's names ("United Kingdom Time", "Central European Time", "GST") differ between browsers and versions, so a label made in the browser wouldn't match the server's HTML. Country names would need a data file the app doesn't have. India is the default and every current user is in India; the plan itself calls it "India". It has one zone, so "India" can't be ambiguous |
+| The zone's name in sentences | **"{place} ({id})"**: "India (Asia/Kolkata)", "London (Europe/London)". UTC is "UTC" | One form everywhere (status line, device line, Insights). The id is the exact name other apps and the Claude export use, so the person can check it |
+| Groups | **"UTC" first, on its own** (an `<option>` before the first group), then one `<optgroup>` per first part of the id (`zoneRegion`), in this order, with these labels: **Africa, Americas, Antarctica, Arctic, Asia, Atlantic Ocean, Australia, Europe, Indian Ocean, Pacific Ocean**. Options sorted by place inside each group | "America", "Atlantic", "Indian" and "Pacific" are the database's words; "Americas", "Atlantic Ocean", "Indian Ocean" and "Pacific Ocean" say what they are. Node's list has one "Arctic" zone (Longyearbyen), which the build keeps; it gets its own group, so the rule stays "the first part of the id" (10.11.9, question 3). UTC first, as the build's `offeredZones()` already orders it; a group holding only "UTC" would add a label that says nothing new |
+| Save on change? | **Never.** Only "Save time zone" saves | On a desktop, arrow keys on a closed select change the value at once. Saving on change would save every zone the person stepped past |
+| Device suggestion | A line and a text button under the controls; the button **selects** the device's zone in the field and **does not save** | The same pattern as "Use my location" filling an address field: the person sees the choice, with its offset, before it counts. One save path means one set of results and failures. A work laptop set to UTC or a phone abroad can report a zone the person doesn't live in, so it shouldn't take effect on one tap |
+| Confirm before saving a change | **No** | Nothing is lost: counts are worked out from the stored times, so choosing the old zone again puts every day and week back. The history line in the card says what a change does |
+| Saving the same zone again | Allowed; saves and confirms ("Saved. Your time zone is …") | No special case, as for the weekly goal |
+| Where results show | **The status line and the error line in the card** | As 10.10 and 11.13: at 390 px the page banners are screens above this card |
+
+#### 10.11.2 Settings: the "Time zone" card
+
+Built like the Weekly goal card (10.10.2, `components/settings/WeeklyGoalCard.tsx`): a `<section id="time-zone" aria-labelledby>` with `CARD_STYLES` and `scroll-mt-4` (a fixed id is safe: only Settings renders this card, once), `CardHead` with `title` "Time zone" and **no chip**, then a `<form noValidate class="grid justify-items-start gap-3 px-4 pb-4">`. The `h2` gets `tabindex="-1"`: it's the fallback focus target. The card shows for every active user, the owner included, and renders on the server with the saved zone and the list, so it has no loading state of its own (the page's `CardsSkeleton` covers it). Nothing links to `#time-zone` yet, so the card needs no arrival behaviour (Later).
+
+```
+390 px, never set, on a device in London        1280 px (the 640 px column), never set, device in India
++------------------------------------+          +----------------------------------------------------------+
+| Time zone                          |          | Time zone                                                |
+| Your days and weeks start at       |          | Your days and weeks start at midnight in this time zone. |
+| midnight in this time zone. Today  |          | Today on Home, the weeks on Insights, your weekly goal   |
+| on Home, the weeks on Insights,    |          | and the days left in countdowns all follow it. Scaler    |
+| your weekly goal and the days left |          | class times stay in India Standard Time (IST).           |
+| in countdowns all follow it.       |          | Past activity is counted in the zone you choose now, so  |
+| Scaler class times stay in India   |          | a change can move something you did earlier into the     |
+| Standard Time (IST).               |          | next or previous day or week.                            |
+| Past activity is counted in the    |          | Time zone                                                |
+| zone you choose now, so a change   |          | In brackets: the difference from UTC (the world's        |
+| can move something you did earlier |          | reference time) today. In some zones it changes when the |
+| into the next or previous day or   |          | clocks go forward or back.                               |
+| week.                              |          | [ India (UTC+05:30)          v ] [ Save time zone ]      |
+| Time zone                    (lbl) |          | (status line, empty)                                     |
+| In brackets: the difference from   |          +----------------------------------------------------------+
+| UTC (the world's reference time)   |          (No device line: this device's zone is the saved one.)
+| today. In some zones it changes    |
+| when the clocks go forward or      |
+| back.                       (hint) |
+| [ India (UTC+05:30)            v ] |
+| [ Save time zone ]                 |
+| This device is set to London       |
+| (Europe/London). Use this device's |
+| time zone             (text button)|
+| (status line, empty)               |
++------------------------------------+
+```
+
+**Parts, in DOM order:**
+1. **Head:** `CardHead`, title "Time zone", no chip.
+2. **Text** (`type-small max-w-[34em] text-muted`, its own `id`): "Your days and weeks start at midnight in this time zone. Today on Home, the weeks on Insights, your weekly goal and the days left in countdowns all follow it. Scaler class times stay in India Standard Time (IST)."
+3. **History line** (same style, its own `id`, a separate `<p>` so it reads as its own point): "Past activity is counted in the zone you choose now, so a change can move something you did earlier into the next or previous day or week."
+4. **Field group** (`grid max-w-full gap-1.5`, as the Weekly goal card):
+   - Label "Time zone" (`type-body-strong w-fit`, `htmlFor` the select). The card title and the label are the same words; that's fine, the label is what the select is called in a forms list.
+   - Hint (`type-small text-muted max-w-[34em]`, its own `id`): "In brackets: the difference from UTC (the world's reference time) today. In some zones it changes when the clocks go forward or back."
+   - A row `flex flex-wrap items-start gap-2`:
+     - **The select:** `type-input h-11 min-w-0 flex-[0_1_26rem] rounded-md border border-line-strong bg-surface px-3 text-ink` (the same look as the Content form's selects, `SELECT` in `components/admin/ContentForm.tsx`). Basis 26 rem (416 px), so from 768 px it sits beside the button and below that it takes the whole row and the button wraps under it. 16 px text (`type-input`), so iPhone doesn't zoom in. `aria-describedby` = text, history line, hint and, when shown, the error. Holds the saved zone (Asia/Kolkata when never set). No empty "Choose…" option: there is always a zone.
+     - **"Save time zone"**: `type="submit"`, `buttonStyles.secondary`.
+   - The error line, when there is one (below).
+5. **Device line** (only in the browser, only when it applies; below). Under the controls on purpose: it appears after the page has loaded, and in this place nothing above it moves.
+6. **Status line:** `<p role="status" class="type-small max-w-[34em] text-ink empty:sr-only">`, in the DOM from the first render and empty (10.10.2, part 4: `empty:sr-only`, never `empty:hidden`).
+
+**The list.** One `<option value="{id}">` per zone, its text the option label from 10.11.1. Groups and order as in 10.11.1. The server builds the list and the labels once per request (offsets are "today"), and passes them to the card as props; **the browser never rebuilds labels with its own time-zone data**, so the server's HTML and the hydrated page match. The list always contains the saved zone. Old names map to today's (`M5-DESIGN.md`, "Names"): the list shows "Asia/Kolkata", never "Asia/Calcutta" (Node's own list still says Calcutta), and never both.
+- **Offsets:** "UTC+05:30", "UTC−03:00", "UTC+00:00", "UTC+13:45": always sign, two-digit hours, colon, two-digit minutes, with a real minus sign (U+2212), which screen readers read as "minus". The zone's offset at the moment the page was made.
+- **Examples** (December): "UTC" at the very top; "India (UTC+05:30)" under Asia, between "Hovd" and "Irkutsk" (there is no "Kolkata" option); "London (UTC+00:00)" and "Berlin (UTC+01:00)" under Europe; "New York (UTC−05:00)", "Buenos Aires, Argentina (UTC−03:00)" and "Knox, Indiana (UTC−06:00)" under Americas; "Kathmandu (UTC+05:45)" under Asia; "Chatham (UTC+13:45)" under Pacific Ocean.
+- **Longest label:** "Rio Gallegos, Argentina (UTC−03:00)", 35 characters, about 290 px at 16 px. It fits the select at 390 px (326 px inside the card, 10.11.4). At 320 px the closed select cuts the end of long labels; the open list shows them whole.
+- **Size:** about 420 options, roughly 20 KB of HTML and the same again in the page data before compression (a few KB after). Acceptable for one Settings page.
+
+**The device line.** Shown when **this device's time zone** (from `Intl.DateTimeFormat().resolvedOptions().timeZone`), mapped to today's name with the same function the server uses, is on the list **and** differs from the saved zone **and** differs from the zone selected in the field right now.
+- **"On the list"** means among the option ids the server sent the card, **not** the browser's own `Intl.supportedValuesOf` (browsers' lists differ from the server's). Map the device's name with `canonicalZone` first: Chrome has long reported India as "Asia/Calcutta", and without the mapping every Indian user would be offered their own zone.
+- Markup: `<p id class="type-small max-w-[34em] text-muted">This device is set to London (Europe/London). <InlineButton>Use this device's time zone</InlineButton></p>`, using the existing underlined text button with a 44 px tall hit area (`InlineButton` in `components/save/SaveLines.tsx`), `accent`, described by the line (`aria-describedby` = the `<p>`'s text, so a screen reader hears "Use this device's time zone, button, This device is set to London (Europe/London).").
+- **Not on the server render.** The server doesn't know the device's zone. Read it once after hydration (`useSyncExternalStore` with a server snapshot of `null`, or a mount effect), so the HTML matches. It isn't watched afterwards: a laptop that changes zone while the page is open shows the new zone on the next visit.
+- **No layout jank where it matters:** the line is the last thing before the (empty) status line, so it never moves the text, the select or the Save button. It appears in the first frame after hydration, with no animation, and only pushes down the cards below, which at 390 px are off screen at that moment (the Sections card fills the first screen). Don't reserve empty space for it: most people's device and saved zone match, and they would see a gap.
+- **Pressing it:** sets the select to the device's zone, does **not** save, fills the status line with "London (Europe/London) is selected but not saved yet.", and moves focus to "Save time zone". The line then goes (the field now holds the device's zone), and the status line takes its place.
+- Hidden when the device's zone isn't on the list (for example "Etc/GMT+5"), or when the browser gives none.
+
+**States**
+
+| State | Select | Save time zone | Device line |
+|---|---|---|---|
+| Never set (default) | "India (UTC+05:30)" selected | Enabled | As the rule above (shown on a device that isn't in India) |
+| Zone saved | The saved zone selected | Enabled | As the rule above |
+| A different zone picked, not saved | The picked zone | Enabled | Shown if the device's zone is neither the saved nor the picked one |
+| Saving | Disabled | `Spinner` and "Saving…", `aria-busy`, full opacity | Its button disabled |
+| Saved | The saved zone (the server's name for it) | Enabled | Goes if the device's zone is now the saved one |
+| Save failed (connection) | Unchanged; the picked zone stays | Enabled | Unchanged |
+| Not accepted by the server | `aria-invalid="true"`, `border-danger`; the picked zone stays | Enabled | Unchanged |
+| Offline | Enabled (picking does no harm) | Disabled (`useCanWrite`, the shared rule); the page's offline banner explains | Its button enabled (it only fills the field) |
+| Signed out mid-visit | | A failed save goes through `save.markSignedOut()`, as on the other Settings cards; Save then stays disabled | |
+
+**Clearing messages:** the status line and the error line both clear when the selected zone changes and when a save starts. So "Saved. Your time zone is London…" never sits under a select that shows Tokyo.
+
+**Results and focus**
+
+| Action | Status line, or error | After | Focus |
+|---|---|---|---|
+| Save, OK | Status "Saved. Your time zone is London (Europe/London)." (the same for a zone that was already saved) | The select shows the server's name for the zone (an old name comes back as today's); the device line updates | Back on "Save time zone" once it's enabled again (after React re-renders, as the Weekly goal card does) |
+| Save, not accepted (`invalid`) | Error "That time zone can't be saved. Reload the page to get the current list, then choose again." | The select keeps the picked zone and is marked invalid | The select |
+| Save, failed | Error "Couldn't save your time zone. It's still India (Asia/Kolkata). Check your connection and try again." (the **saved** zone's name) | Unchanged; the picked zone stays | "Save time zone", so Enter or Space tries again (the select's value is fine; it's the connection). If the button is disabled (offline), the `h2` |
+| Use this device's time zone | Status "London (Europe/London) is selected but not saved yet." | The select holds the device's zone; the device line goes | "Save time zone" |
+
+The error shows under the field row: `<p role="alert" class="type-small max-w-[34em] text-danger">` with a new key per error, so the same words are announced again (as the Weekly goal card). `aria-invalid` only for `invalid`, not for a connection failure, which isn't the field's fault. Focus never drops to the page: a disabled target falls back to the `h2`.
+
+A save revalidates the whole app (the back end), so Home, the sidebar's days left, Roadmap, Insights and Notifications show the new zone's days on the next view, and the midnight refresh waits for the new zone's midnight. The Settings card itself updates from the action's answer.
+
+#### 10.11.3 Page changes elsewhere
+
+**Settings**
+- PageHeader description: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account."
+- Your data card text: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)."
+- Claude export keys card text, first sentence: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices, weekly goal and time zone." (The Claude export includes `timeZone`, `M5-DESIGN.md`.)
+- Delete account: unchanged ("settings" covers it). `CardsSkeleton`: unchanged.
+- The download's file name `fde-journey-data-{YYYY-MM-DD}.json` uses today's date in the person's zone. No copy change.
+
+**Insights**
+- PageHeader description: "How your learning is going, week by week. Weeks run Monday to Sunday in your time zone, {zone name}." Examples: "… in your time zone, India (Asia/Kolkata)." / "… in your time zone, London (Europe/London)." / "… in your time zone, UTC." `{zone name}` is the sentence form from 10.11.1, the same string the Settings card uses. Never set: India (Asia/Kolkata), as above.
+- The "This week" fact ("Mon 23 Nov – Sun 29 Nov"), week labels, the heatmap's days, "Since 1 Nov", the pace and the estimate line ("Days up to 26 Nov 2026 are estimated …") follow the zone with **no copy change** (`M5-DESIGN.md`: the 26 Nov 2026 date stays, read in the person's zone). 10.9, question 4 is settled by this.
+- No link from Insights to `#time-zone` in M5c (Later).
+
+**Everywhere else that follows the zone: no copy change.** Home (current phase, This week line, countdowns), the sidebar's "days left", Roadmap's "This phase" and "This week" chips, the "New" chip (11.5), Notifications' "Today", "Yesterday" and "3 days ago" (11.6). The words stay; the day they are counted from changes.
+
+**Stays in IST, with its label:** Scaler's "Next class" ("Today, 09:00 IST"), every Admin page, and the week an admin picks for a reading item (`M5-DESIGN.md`, "What stays in IST"). The export key and device times on Settings ("Key created 26 Nov 2026, 14:05 IST", "Added 5 Dec 2026, 14:05 IST") aren't in the plan's list either way, so they stay as they are for now: still IST, still labelled (10.11.9, question 1).
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit, the v0.6 rule). The page says nothing about IST or how dates are worked out today, so there is **nothing to replace**; three bullets gain the time zone, and one gains it in its "never" list:
+- "What's stored", the "What you add" bullet: "What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you show, your weekly goal if you set one, and your time zone if you choose one."
+- "Who can see it", the admin bullet, last sentence: "Never your notes, links, Weekly notes, time zone or email address." (A time zone hints at where someone lives, and Admin pages don't show it, `M5-DESIGN.md`. The "In short" bullet stays as it is: it summarises.)
+- "Who can see it", the export key bullet: "… your ticks, notes, links, section choices, weekly goal and time zone, until you revoke the key in Settings."
+- "Download or delete your data", Download: "… ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on …" (the rest unchanged).
+- The owner-access sentence is untouched (owner-approved wording, v0.6).
+
+#### 10.11.4 Responsive (320, 390, 768 and 1280; light and dark)
+
+| Width | Card | Select and button | Device line |
+|---|---|---|---|
+| 320 | 288 px card, 256 px inside | The select fills the row (256 px); a long label is cut at the end when closed ("Rio Gallegos, Argentina (UTC−0…"); the place stays readable. "Save time zone" on the next row | Wraps to three lines; the text button wraps inside the sentence |
+| 390 | 358 px card, 326 px inside | The select fills the row; every label fits. "Save time zone" on the next row (416 + 8 + about 150 px don't fit 326) | Two or three lines |
+| 768 | 640 px column, 608 px inside | Select 416 px and "Save time zone" (about 150 px) on one row | One or two lines |
+| 1280 | As 768, beside the sidebar | As 768 | As 768 |
+
+No sideways scrolling anywhere: the select has `min-w-0` and shrinks, and nothing has a fixed width larger than 256 px. The card text wraps at `34em`. The open list is the platform's own (picker on phones, a dropdown on desktop), so it needs no width rules. Light and dark use existing tokens; the native select follows the page's `color-scheme`, as the Content form's selects already do.
+
+#### 10.11.5 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `surface` | Select text, status line, label | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Card text, history line, hint, device line | 5.71 | 6.52 |
+| Text | `accent` | `surface` | "Use this device's time zone" | 5.25 | 8.82 |
+| UI | `line-strong` | `surface` | Select border, Save button border | 3.93 | 3.68 |
+| Text | `danger` | `surface` | Error line; `danger` select border (UI) | 6.57 | 8.11 |
+| UI | `accent` | `surface` | Focus ring on the select and both buttons (inside the card) | 5.25 | 8.82 |
+
+The open option list is drawn by the browser and the system, not by the app.
+
+#### 10.11.6 Accessibility (the checklist, applied)
+
+- **Labels:** the select has a visible label ("Time zone") and is described by the card text, the history line, the hint and any error. Each option's text names the place and the offset. `<optgroup>` labels are read by screen readers (VoiceOver and NVDA say the group as you enter it). Buttons say what they do ("Save time zone", "Use this device's time zone", the latter described by its sentence).
+- **Errors:** in words, under the field, `role="alert"`; `aria-invalid` on the select only when the server refused the zone. Focus goes to the select for that, to "Save time zone" for a connection failure.
+- **Live regions:** one `role="status"` line, present and empty from the first render, filled only after the person acts (save, or the device button). Hidden while empty with `sr-only`, never `display: none`.
+- **Focus:** never falls to the page body. After Save, "Save time zone". After the device button (which then goes away), "Save time zone". A disabled target falls back to the `h2` (`tabindex="-1"`).
+- **Keyboard:** a native form and a native select. Typing letters on a focused select finds a place ("Lon" for London), because labels start with the place. Arrow keys only change the field; nothing saves until "Save time zone" (10.11.1). Tab order: select, "Save time zone", "Use this device's time zone".
+- **Targets:** select and Save button 44 px tall; the text button has a 44 px tall hit area (`InlineButton`).
+- **Not colour alone:** nothing here uses colour to mean something; errors are words, and the invalid select also gets `aria-invalid`.
+- **Zoom and text size:** at 200% the select fills the row and the button wraps under it; the device line wraps. The select's text follows text-only zoom (it's `type-input`, in rem).
+- **Reduced motion:** only the existing spinner, `motion-safe`. The device line appears without animation.
+- **Language:** "UTC" and "IST" are each defined where they first appear on the card. "+05:30" is read with a real minus or plus sign.
+
+#### 10.11.7 Copy
+
+| Where | Copy |
+|---|---|
+| Settings: PageHeader description | "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account." |
+| Settings: card | `h2` "Time zone"; no chip; text "Your days and weeks start at midnight in this time zone. Today on Home, the weeks on Insights, your weekly goal and the days left in countdowns all follow it. Scaler class times stay in India Standard Time (IST)." |
+| Settings: history line | "Past activity is counted in the zone you choose now, so a change can move something you did earlier into the next or previous day or week." |
+| Settings: field | Label "Time zone"; hint "In brackets: the difference from UTC (the world's reference time) today. In some zones it changes when the clocks go forward or back." |
+| Settings: options | "{place} ({offset})": "India (UTC+05:30)", "London (UTC+00:00)", "Buenos Aires, Argentina (UTC−03:00)", "Knox, Indiana (UTC−06:00)"; "UTC" alone |
+| Settings: groups | "UTC" first, outside any group; then groups "Africa", "Americas", "Antarctica", "Arctic", "Asia", "Atlantic Ocean", "Australia", "Europe", "Indian Ocean", "Pacific Ocean" |
+| Settings: button | "Save time zone" (loading "Saving…") |
+| Settings: device line | "This device is set to {zone name}." then the text button "Use this device's time zone" |
+| Settings: results | Saved "Saved. Your time zone is {zone name}."; device button "{zone name} is selected but not saved yet." |
+| Settings: errors | Not accepted (the server's message) "That time zone can't be saved. Reload the page to get the current list, then choose again."; failed "Couldn't save your time zone. It's still {saved zone name}. Check your connection and try again." |
+| Settings: Your data card | "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)." |
+| Settings: Claude export keys card | First sentence: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices, weekly goal and time zone." |
+| Insights: description | "How your learning is going, week by week. Weeks run Monday to Sunday in your time zone, {zone name}." |
+| Privacy page | See 10.11.3, "Privacy page" |
+
+`{zone name}` is "{place} ({id})", for example "India (Asia/Kolkata)", "London (Europe/London)"; for UTC, "UTC". `{offset}` is today's, "UTC+05:30" style with a real minus sign.
+
+#### 10.11.8 What the back end provides (names from the build in progress, 2026-12-06)
+
+1. **Read:** `getMySettings()` has `timeZone` (`TimeZone`, an IANA name): the saved zone by today's name, or `"Asia/Kolkata"` when never set or unreadable (`zoneOrDefault`). Every page that works out dates reads it from the settings it already loads (`getMyTimeZone()`).
+2. **`lib/time-zone.ts`** (pure, safe in client components): `offeredZones()` (UTC first, then sorted ids), `canonicalZone(name)` (old names to today's, or null), `offeredZoneOrNull(name)`, `zoneRegion(id)` (the group), `zoneCity(id)` (the last part) and `zoneOffsetLabel(id, atMs)` ("UTC+05:30", real minus sign, exactly the format in 10.11.2). Added for the card (pure, unit-tested in `tests/unit/time-zone-card.test.ts`):
+   - `zonePlace(id)`: the place from 10.11.1, "City, Middle" for three-part ids, with the two overrides ("India", "Dumont d'Urville"). `zoneCity` alone would give "Center" and "Knox", which say nothing.
+   - `zoneName(id)`: the sentence form, "India (Asia/Kolkata)"; "UTC" for UTC.
+   - `timeZoneOptions(nowMs)`: `{ utc: { id, label }; groups: { label: string; options: { id: string; label: string }[] }[] }`, groups and order as in 10.11.1, labels "{place} ({offset})" with today's offsets. Built on the server and passed to the card as props.
+3. **Save:** `setTimeZone(zone)` in `app/actions/settings.ts` (built): checks with `offeredZoneOrNull`, upserts, no audit row, revalidates; returns `{ timeZone }` (today's name). Error codes the card tells apart: `invalid` (its message under the field), `signed-out`, `failed`.
+4. **The `invalid` message** (built: `TIME_ZONE_INVALID` now holds this spec's text): the first build said "Choose a time zone from the list." The card only offers the list, so a refusal means the list changed (a server update) or the server and the page disagree; the person *did* choose from the list, and those words would puzzle them. This spec's text: "That time zone can't be saved. Reload the page to get the current list, then choose again." Change the constant, so the card can show the server's message as the Weekly goal card does (10.11.9, question 8).
+5. **Exports:** Download my data and the Claude export include `timeZone` (a name; Asia/Kolkata when never set), as `M5-DESIGN.md` says. The download's file name uses the zone (`myDataFileName`, built).
+6. **Insights:** the page description takes `zoneName(settings.timeZone)`.
+
+#### 10.11.9 Open questions (for the lead)
+
+1. **Times on Settings that say "IST":** export key rows ("Key created 26 Nov 2026, 14:05 IST", "Last used today") and "Your devices" ("Added 5 Dec 2026, 14:05 IST") are on the same page as the new card, but the plan lists them neither under "follows the zone" nor "stays in IST". They're labelled, so they aren't wrong, and they're left as they are in this spec. Suggestion for later: show them in the person's zone with its offset ("14:05, UTC+00:00"), so "Last used today" agrees with "today" elsewhere.
+2. **Scaler "Next class" says "Today" in IST.** For someone in London at 23:00 on Monday, it's already Tuesday in India, so "Today, 09:00 IST" means their tomorrow (Tuesday 03:30 their time). The plan keeps class times in IST, and the "IST" label makes the time right; only the word "Today" can surprise. Suggestion: leave it for M5c (all current users are in India) and keep the idea under Later.
+3. **Group labels and the Arctic group:** "Americas", "Atlantic Ocean", "Indian Ocean" and "Pacific Ocean" instead of the database's "America", "Atlantic", "Indian" and "Pacific"; an "Arctic" group for Longyearbyen, which the brief's list didn't have (the build keeps that zone); and "UTC" as a lone first option rather than a group of its own, matching `offeredZones()`.
+4. **"India" for Asia/Kolkata** (not "Kolkata"), the one override besides a spelling fix. It matches the plan's own wording and how people in India name their time. Someone typing "K" in the closed select won't land on it; "I" will.
+5. **Insights wording:** the plan says "(India, Asia/Kolkata)"; this spec writes "in your time zone, India (Asia/Kolkata)" so the zone reads the same on Settings and Insights. Same words, different punctuation.
+6. **Device button selects, doesn't save** (10.11.1). The plan's "Nothing changes until the person saves" supports it; saving on tap would also be defensible (nothing is lost, and it can be undone). Please confirm.
+7. **The visible button text** is "Use this device's time zone", with the zone in the sentence just before it, instead of "Use this device's time zone (London)" or "…: Europe/London". The zone would otherwise be said twice in one line, and a long place ("Rio Gallegos, Argentina") would make the button wrap awkwardly at 320 px. Its screen-reader description still names the zone.
+8. **The server's `invalid` message** (10.11.8, item 4): settled in the build, which uses this spec's "That time zone can't be saved. Reload the page to get the current list, then choose again."
+
 ## 11. Admin content and notifications (M6a, v0.9)
 
 Scope and rules: `M6-DESIGN.md` v0.1 (ids, storage, validation, the notification model). This section decides how it looks, reads and behaves. Written on 2026-12-05 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (11.8). One new icon, `BellIcon` (lucide "bell"), and one optional, `PlusIcon` (lucide "plus").
@@ -2251,7 +2478,7 @@ They look and behave exactly like code items: the same ItemRow, tick, NoteButton
 **"New" chip**
 - StatusChip, `tag` variant (outlined: an attribute, not a status), label "New". First in the row-chip line, before "Core" (the v0.7 row-chip rule: `mt-1 flex flex-wrap gap-2`, `whitespace-nowrap`). "NEW" plus "CORE" is about 110 px and fits the 222 px text column at 320 px.
 - **When it shows:** from the IST day the item is published through the 13th day after it (14 days in all; `published_at`), and only while the person hasn't ticked the item. It goes at once when ticked, and comes back if unticked within the 14 days.
-  - v0.9.1, confirmed in the build: "day" means the IST calendar day for everyone (`isNewOnDay`, from `getTodayIst`), like "This week" and "This phase". It doesn't follow the person's own time zone, which the app doesn't store until M5b.
+  - v0.9.1, confirmed in the build: "day" means the IST calendar day for everyone (`isNewOnDay`, from `getTodayIst`), like "This week" and "This phase". It doesn't follow the person's own time zone, which the app doesn't store until M5b. v0.12: from M5c it counts days in the person's time zone (10.11.3).
 - It follows midnight like "This week" (`MidnightRefresh`).
 - Not searchable: it isn't in `searchExtra`, because "new" is a common word and the chip is temporary. ("Core" stays searchable.)
 
@@ -2321,7 +2548,7 @@ Desktop sidebar (second group)            Phone: More sheet (second group)      
    - **Icon:** `BookOpenIcon` for reading, `MapIcon` for resources; 20 px, `muted`, `aria-hidden`.
    - **The sentence is the link:** "New reading: {title}" for papers and books, "New resource for {task title}: {title}" for resources. `body-strong`, `accent`, underline offset 2 px, `[overflow-wrap:anywhere]`, same tab. It uses the item's current title, so a fixed typo shows fixed.
    - **Under it,** one line (`flex flex-wrap items-center gap-2`): the date in `<time dateTime="…">` (`small`, `muted`), then the "New" tag chip when unread.
-   - **Dates,** in IST days: "Today", "Yesterday", "2 days ago" to "6 days ago", then "Mon 30 Nov", and "Mon 30 Nov 2025" for another year.
+   - **Dates,** in IST days (v0.12: in the person's time zone, 10.11.3): "Today", "Yesterday", "2 days ago" to "6 days ago", then "Mon 30 Nov", and "Mon 30 Nov 2025" for another year.
    - There's no "Show more": the list is the latest 20 (scope).
 4. **Empty:** EmptyState "Nothing new yet." in place of the card.
 
@@ -2726,7 +2953,7 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 - A favicon that switches colour with the browser theme.
 
 **From M4b (v0.5), not in M4:**
-- Settings: the personal time zone (M5c). v0.11: the weekly goal is specified as M5b (10.10). The time zone waits because every date in the app (Home, Roadmap's "This phase" and "This week" chips, the midnight refresh, Insights, Admin) is worked out in IST, so a per-person zone has to change all of them together (`M5-DESIGN.md`, "M5b: weekly goal"). When it comes, it gets its own card or a row under Weekly goal, and the Insights description and week labels follow the zone (10.9, question 4).
+- Settings: the personal time zone (M5c). v0.11: the weekly goal is specified as M5b (10.10). The time zone waits because every date in the app (Home, Roadmap's "This phase" and "This week" chips, the midnight refresh, Insights, Admin) is worked out in IST, so a per-person zone has to change all of them together (`M5-DESIGN.md`, "M5b: weekly goal"). When it comes, it gets its own card or a row under Weekly goal, and the Insights description and week labels follow the zone (10.9, question 4). v0.12: specified in 10.11 (M5c); it leaves Later.
 - Google sign-in (after M4, owner decision 2026-11-26): a second full-width secondary button "Continue with Google" under the GitHub button on `/login`, with the fine print rewritten per provider; the delete confirmation would then need something other than the GitHub username (for example typing "delete").
 - Email notices (for example "You're in" when someone is let in from the waitlist). Until then the waitlist page says to check back.
 - A one-time "You're in" banner on Home for someone just let in from the waitlist.
@@ -2756,7 +2983,13 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 - v0.9.1 idea from the build review: lead resource notifications with the item, "New resource: {title}", with "For {task title}" on the date line. A long task title currently pushes the item's title to the end of a two- or three-line link at 390 px. It needs the back end's sentence builder and the Publish dialog to change together, so it waits for the owner.
 
 **From Insights (v0.8), not in M5a:**
-- M5c: a personal time zone (above, "From M4b"). The weekly goal (formerly here as M5b) is specified in 10.10.
+- M5c: a personal time zone (above, "From M4b"). The weekly goal (formerly here as M5b) is specified in 10.10. v0.12: the time zone is specified in 10.11.
+
+**From M5c (v0.12), not in M5c:**
+- A link from the Insights description to `/settings#time-zone` ("Change it in Settings"), with the arrival behaviour the Weekly goal card has (10.10.2).
+- Export key and device times on Settings in the person's zone instead of IST (10.11.9, question 1).
+- Scaler's "Next class" saying "Today" and "Tomorrow" by the person's day, while the time stays in IST (10.11.9, question 2).
+- Out of scope in the plan: picking a zone on sign-up, class times in the person's zone, a Sunday week start, time zones on Admin pages.
 - A goal history, so past weeks are compared with the goal that applied then, not today's (10.10.4, sub line). Needs a table of goal changes.
 - Hover or tap details on a heatmap day or a bar (a small popover with the date and counts). Left out because the tables already give every number and a popover needs client code and its own focus rules.
 - A phase burn-up line, if the weekly chart isn't enough (`M5-DESIGN.md`, out of scope).

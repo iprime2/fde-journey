@@ -59,7 +59,7 @@ export function YourDataCard() {
       <div className={BODY}>
         <p className={TEXT}>
           Download everything you&apos;ve saved: your GitHub profile details, ticks, notes, links, Weekly notes, section
-          choices, weekly goal, activity history and the devices you get notifications on. It comes as a JSON file (a
+          choices, weekly goal, time zone, activity history and the devices you get notifications on. It comes as a JSON file (a
           plain text format other apps can read).
         </p>
         <div className="grid gap-1">
@@ -172,8 +172,8 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
       </div>
       <div className={BODY}>
         <p className={TEXT}>
-          An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices and
-          weekly goal. It can&apos;t change anything. Give Claude the key and the export address below. Each key is shown once, so copy
+          An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices,
+          weekly goal and time zone. It can&apos;t change anything. Give Claude the key and the export address below. Each key is shown once, so copy
           it when you create it, and revoke any key you no longer use.
         </p>
         <ExportAddress address={address} />
