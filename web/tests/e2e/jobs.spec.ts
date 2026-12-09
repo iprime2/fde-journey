@@ -10,7 +10,7 @@ import { e2eSpareUser } from "../../scripts/lib/e2e-data.mjs";
 import { SESSION_COOKIE, screenOf, signedSessionCookie, userSessionToken } from "./auth";
 import { AVATAR_ROUTE, TEST_AVATAR_PNG } from "./avatar";
 import { expect, test } from "./fixtures";
-import { SIGNED_OUT_TEXT, expectNoSidewaysScroll, gotoReady, isPhone, pageHeading, replaceSessionCookie } from "./helpers";
+import { SIGNED_OUT_TEXT, expectNoSidewaysScroll, failSaves, gotoReady, isPhone, pageHeading, replaceSessionCookie, shownLine } from "./helpers";
 
 const DESCRIPTION = "The roles you're applying for: where each one stands and what to do next. Admins never see these.";
 const EMPTY = "No applications yet. Add a role you're applying for, then keep its stage and next step up to date here.";
@@ -32,6 +32,11 @@ const rowStage = (page: Page, company: string, role: string) => page.getByRole("
 const announced = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
 /** The desktop sidebar's Jobs link (the phone bar has no counts). */
 const sidebarJobs = (page: Page) => page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: /^Jobs(, \d+ open)?$/ });
+/** The Stage card on an application's page. */
+const stageCard = (page: Page) => page.getByRole("region", { name: "Stage", exact: true });
+const stageSaved = (page: Page) => stageCard(page).getByRole("status").filter({ hasText: /^Saved\.$/ });
+const history = (page: Page) => page.getByRole("region", { name: "Stage history" }).getByRole("listitem");
+const historyText = (...stages: string[]) => stages.map((stage) => `${stage}, ${formatDate(today())}`);
 const textField = (scope: Page | Locator, name: string) => scope.getByRole("textbox", { name, exact: true });
 const dateField = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 
@@ -187,8 +192,7 @@ test.describe("job applications", () => {
     await rowLink(page, "Example Corp", "AI Engineer").click();
     await expect(pageHeading(page)).toHaveText("AI Engineer at Example Corp");
     await expect(dateField(page, "Applied on (optional)")).toHaveValue(today());
-    const history = page.getByRole("region", { name: "Stage history" }).getByRole("listitem");
-    await expect(history).toHaveText(["Interested", "Applied", "Rejected"].map((stage) => `${stage}, ${formatDate(today())}`));
+    await expect(history(page)).toHaveText(historyText("Interested", "Applied", "Rejected"));
   });
 
   test("the application's page: next step, due date, stage, then the list's due wording, search and filter", async ({ page }) => {
@@ -229,11 +233,9 @@ test.describe("job applications", () => {
     const stage = page.getByRole("combobox", { name: "Stage", exact: true });
     await expect(stage).toHaveAccessibleDescription("Saves as soon as you choose. The first move to Applied or later fills in the date you applied.");
     await stage.selectOption("interviewing");
-    await expect(page.getByRole("status").filter({ hasText: /^Saved\.$/ }).first()).toBeAttached();
+    await expect(stageSaved(page)).toBeAttached();
     // Added at Applied, then Interviewing.
-    await expect(page.getByRole("region", { name: "Stage history" }).getByRole("listitem")).toHaveText(
-      ["Applied", "Interviewing"].map((stage) => `${stage}, ${formatDate(today())}`),
-    );
+    await expect(history(page)).toHaveText(historyText("Applied", "Interviewing"));
     // Its own stage change doesn't make the form stale: a second save works.
     await textField(page, "Next step (optional)").fill("Send take-home today");
     await save.click();
@@ -349,6 +351,103 @@ test.describe("job applications", () => {
     await expect(page.getByText(/it's deleted with the application\.$/)).toBeVisible();
     await expect(page.getByText(/and they don't read your notes, links, Weekly notes or job applications\.$/)).toBeVisible();
     await expect(page.getByText(/time zone and job applications \(without their contact line\), until you revoke the key in Settings\./)).toBeVisible();
+    // Search text kept in the address (?q=) reaches the host's request logs on a reload.
+    await expect(page.getByText(/These logs record page addresses, which can include what you typed in a search box\./)).toBeVisible();
+  });
+
+  test("stage saves under pressure: arrow keys, a change while one is saving, and Save at once", async ({ page }) => {
+    await gotoReady(page, "/jobs");
+    await addApplication(page, { company: "Demo Systems", role: "Solutions Engineer" });
+    const id = await idOf(page, "Demo Systems", "Solutions Engineer");
+    await gotoReady(page, `/jobs/${id}`);
+    const stage = stageCard(page).getByRole("combobox", { name: "Stage", exact: true });
+    const save = page.getByRole("button", { name: "Save changes" });
+    await expect(history(page)).toHaveText(historyText("Interested"));
+
+    // Stepping with the arrow keys saves only where it stops: one row in the history.
+    await stage.focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
+    await expect(stage).toHaveValue("interviewing");
+    // The first move past Interested fills in the date applied.
+    await expect(stageCard(page).getByRole("status")).toHaveText(`Saved. The date you applied is set to ${formatDate(today())}.`);
+    await expect(history(page)).toHaveText(historyText("Interested", "Interviewing"));
+
+    // A change made while a save runs goes when it returns, and the form stays current.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const sent: string[] = [];
+    await page.route(`**/jobs/${id}`, async (route) => {
+      const request = route.request();
+      if (request.method() === "POST" && request.headers()["next-action"]) {
+        sent.push(request.postData() ?? "");
+        if (sent.length === 1) await held;
+      }
+      await route.fallback();
+    });
+    await stage.selectOption("screening");
+    await expect.poll(() => sent.length).toBe(1);
+    await stage.selectOption("offer");
+    // Past the 500 ms wait: still one save, the first is held.
+    await page.waitForTimeout(800);
+    expect(sent).toHaveLength(1);
+    release();
+    await expect(history(page)).toHaveText(historyText("Interested", "Interviewing", "Screening", "Offer"));
+    await page.unroute(`**/jobs/${id}`);
+    const formStatus = page.locator("form").getByRole("status");
+    await textField(page, "Next step (optional)").fill("Read the offer letter");
+    await save.click();
+    await expect(formStatus).toHaveText("Saved.");
+    await expect(page.getByText(CONFLICT)).toHaveCount(0);
+
+    // A stage chosen just before "Save changes": the stage save goes first, then the form; no conflict.
+    await expect(formStatus).toBeEmpty(); // the last "Saved." has cleared
+    await textField(page, "Next step (optional)").fill("Reply to the offer");
+    await stage.selectOption("interviewing");
+    await save.click();
+    await expect(formStatus).toHaveText("Saved.");
+    await expect(page.getByText(CONFLICT)).toHaveCount(0);
+    await expect(history(page)).toHaveText(historyText("Interested", "Interviewing", "Screening", "Offer", "Interviewing"));
+    await gotoReady(page, `/jobs/${id}`);
+    await expect(stage).toHaveValue("interviewing");
+    await expect(textField(page, "Next step (optional)")).toHaveValue("Reply to the offer");
+  });
+
+  test.describe("when a stage save fails", () => {
+    test.use({ allowedConsoleErrors: [/Failed to load resource: net::ERR_FAILED/] });
+
+    test("the select goes back to the saved stage, and Try again saves it", async ({ page }) => {
+      await gotoReady(page, "/jobs");
+      const id = await idOf(page, "Demo Systems", "Solutions Engineer");
+      await gotoReady(page, `/jobs/${id}`);
+      const stage = stageCard(page).getByRole("combobox", { name: "Stage", exact: true });
+      const restore = await failSaves(page, `/jobs/${id}`);
+      await stage.selectOption("offer");
+      await expect(shownLine(stageCard(page), "Couldn't save the stage. It's still Interviewing.")).toBeVisible();
+      await expect(stage).toHaveValue("interviewing");
+      await restore();
+      await stageCard(page).getByRole("button", { name: "Try again" }).click();
+      await expect(stage).toHaveValue("offer");
+      await expect(stageSaved(page)).toBeAttached();
+      await expect(shownLine(stageCard(page), "Couldn't save the stage. It's still Interviewing.")).toHaveCount(0);
+      await expect(history(page)).toHaveText(historyText("Interested", "Interviewing", "Screening", "Offer", "Interviewing", "Offer"));
+    });
+  });
+
+  test("a row whose application was deleted in another tab says so", async ({ page, context }) => {
+    await gotoReady(page, "/jobs");
+    const id = await idOf(page, "Demo Systems", "Solutions Engineer");
+    const other = await context.newPage();
+    await gotoReady(other, `/jobs/${id}`);
+    await other.getByRole("button", { name: "Delete application" }).click();
+    await other.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(other).toHaveURL("/jobs");
+    await other.close();
+
+    const stage = rowStage(page, "Demo Systems", "Solutions Engineer");
+    await stage.selectOption("applied");
+    await expect(row(page, "Demo Systems", "Solutions Engineer").getByText("This application was deleted in another tab or on another device.")).toBeVisible();
+    await expect(stage).toBeDisabled();
+    await expect(stage).toHaveValue("offer");
   });
 
   test("another person can't open someone's application", async ({ page, browser, baseURL }, testInfo) => {
@@ -389,6 +488,14 @@ test.describe("job applications", () => {
     await expect(dialog).toBeHidden();
     await expect(remove).toBeFocused();
 
+    // The deleted application never shows as "not found" on the way to the list.
+    await page.evaluate((text) => {
+      const w = window as unknown as { sawNotFound: boolean };
+      w.sawNotFound = false;
+      new MutationObserver(() => {
+        if ([...document.querySelectorAll("h1")].some((h) => h.textContent?.includes(text) && h.getClientRects().length > 0)) w.sawNotFound = true;
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }, NOT_FOUND);
     await remove.click();
     await dialog.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(page).toHaveURL("/jobs");
@@ -396,6 +503,7 @@ test.describe("job applications", () => {
     await expect(pageHeading(page)).toHaveText("Jobs");
     await expect(pageHeading(page)).toBeFocused();
     await expect(rowLink(page, "Sample Labs", "Forward Deployed Engineer")).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { sawNotFound: boolean }).sawNotFound)).toBe(false);
     // Gone for good.
     await gotoReady(page, `/jobs/${id}`);
     await expect(page.getByRole("heading", { level: 1, name: NOT_FOUND })).toBeVisible();

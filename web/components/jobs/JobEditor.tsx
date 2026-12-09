@@ -311,7 +311,8 @@ export function JobEditor({ job, timeZone, hidden }: { job: JobApplication; time
       baseRef.current = next.updatedAt;
       setCurrent(next);
       setBase(next.updatedAt);
-      setValues(fresh);
+      // Typed while it saved: keep it (the form shows it's not saved yet).
+      setValues((v) => (sameEditValues(v, sending) ? fresh : v));
       setSaved(fresh);
       setAppliedTouched(false);
       setConflict(null);
