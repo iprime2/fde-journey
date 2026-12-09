@@ -59,8 +59,8 @@ describe("effectiveSections", () => {
   });
 
   it("keeps Roadmap on and hides Scaler until it is unlocked", () => {
-    const stored = { reading: false, scaler: true, certs: false, projects: true, career: true, scalerUnlockedAt: null };
-    expect(effectiveSections(stored, false).sections).toEqual({ roadmap: true, reading: false, scaler: false, certs: false, projects: true, career: true });
+    const stored = { reading: false, scaler: true, certs: false, projects: true, career: true, jobs: false, scalerUnlockedAt: null };
+    expect(effectiveSections(stored, false).sections).toEqual({ roadmap: true, reading: false, scaler: false, certs: false, projects: true, career: true, jobs: false });
     expect(effectiveSections({ ...stored, scalerUnlockedAt: new Date() }, false).sections.scaler).toBe(true);
     expect(effectiveSections(stored, true)).toMatchObject({ scalerUnlocked: true, sections: { scaler: true } });
   });

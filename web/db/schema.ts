@@ -1,10 +1,11 @@
 // Database schema (Drizzle, Postgres). Migrations are generated from this file with
 // `npm run db:generate` and committed in db/migrations/. Never edit a merged migration.
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 // Relative, not "@/": drizzle-kit reads this file too.
 import { AUDIT_ACTIONS, PERMISSIONS, USER_STATUSES } from "../lib/access-types";
 import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES, SUGGESTION_STATUSES } from "../lib/content-types";
+import { JOB_SOURCES, JOB_STAGES } from "../lib/jobs-types";
 
 const tz = { withTimezone: true, mode: "date" } as const;
 
@@ -261,6 +262,8 @@ export const userSettings = pgTable(
      * null means never chosen: Asia/Kolkata. Checked by lib/time-zone.ts on save. Added by migration 0007.
      */
     timeZone: text("time_zone"),
+    /** The Jobs section (M8a, docs/M8-DESIGN.md): off for new users; migration 0009 turns it on for the owner's row. */
+    showJobs: boolean("show_jobs").notNull().default(false),
     updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
   },
   (t) => [
@@ -501,6 +504,90 @@ export const contentSuggestion = pgTable(
     check("content_suggestion_item", sql`(${t.status} = 'accepted') = (${t.contentItemId} IS NOT NULL)`),
     check("content_suggestion_decided_at", sql`(${t.status} IN ('accepted', 'declined')) = (${t.decidedAt} IS NOT NULL)`),
     check("content_suggestion_decided_by", sql`${t.decidedBy} IS NULL OR ${t.status} IN ('accepted', 'declined')`),
+  ],
+);
+
+// ---- M8a: job applications (docs/M8-DESIGN.md)
+
+/**
+ * A role a person is applying for (lib/jobs-db.ts). Private to the person: every query filters on
+ * user_id (the isolation guard checks it), admins never read it, and it goes with the account
+ * (cascade). Optional text fields are '' when empty; optional choices and dates are null.
+ * Status changes go through lib/jobs-db.ts setJobStage, which writes a job_application_event row
+ * in the same statement.
+ */
+export const jobApplication = pgTable(
+  "job_application",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    company: text("company").notNull(),
+    role: text("role").notNull(),
+    /** The posting: '' or https only, tracking parameters removed (lib/content-items.ts cleanUrl). */
+    url: text("url").notNull().default(""),
+    source: text("source", { enum: JOB_SOURCES }),
+    /** A name or a profile link, nothing more (owner's choice, 2026-12-09). */
+    contact: text("contact").notNull().default(""),
+    status: text("status", { enum: JOB_STAGES }).notNull().default("interested"),
+    /** A date in the person's time zone; filled in the first time the status reaches Applied or later, and editable. */
+    appliedOn: date("applied_on", { mode: "string" }),
+    nextStep: text("next_step").notNull().default(""),
+    /** A date in the person's time zone; only with a next step. */
+    nextStepDue: date("next_step_due", { mode: "string" }),
+    notes: text("notes").notNull().default(""),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    /** Every save and stage change; the edit form's stale-tab guard compares it (to the millisecond). */
+    updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("job_application_user_status_idx").on(t.userId, t.status),
+    // The target of job_application_event's (application_id, user_id) key: an event always belongs to its application's person.
+    unique("job_application_id_user_key").on(t.id, t.userId),
+    check("job_application_company_length", sql`char_length(${t.company}) BETWEEN 1 AND 120`),
+    check("job_application_role_length", sql`char_length(${t.role}) BETWEEN 1 AND 120`),
+    check("job_application_url_https", sql`${t.url} = '' OR ${t.url} ~ '^https://[^[:space:]]+$'`),
+    check("job_application_url_length", sql`char_length(${t.url}) <= 2000`),
+    check("job_application_source", sql`${t.source} IS NULL OR ${t.source} IN ('company_site', 'job_board', 'linkedin', 'referral', 'recruiter', 'other')`),
+    check("job_application_status", sql`${t.status} IN ('interested', 'applied', 'screening', 'interviewing', 'offer', 'accepted', 'rejected', 'withdrawn', 'no_reply')`),
+    check("job_application_contact_length", sql`char_length(${t.contact}) <= 200`),
+    check("job_application_next_step_length", sql`char_length(${t.nextStep}) <= 200`),
+    check("job_application_notes_length", sql`char_length(${t.notes}) <= 4000`),
+    // A due date needs a next step.
+    check("job_application_next_step_due", sql`${t.nextStepDue} IS NULL OR ${t.nextStep} <> ''`),
+    check("job_application_applied_on", sql`${t.appliedOn} IS NULL OR ${t.appliedOn} BETWEEN '2000-01-01' AND '2100-12-31'`),
+    check("job_application_next_step_due_range", sql`${t.nextStepDue} IS NULL OR ${t.nextStepDue} BETWEEN '2000-01-01' AND '2100-12-31'`),
+  ],
+);
+
+/**
+ * An application's stage history: one row per stage change (from, to, when), and one when it is
+ * added (from null). Written in the same statement as the change (lib/jobs-db.ts). Per-user: every
+ * query filters on user_id, and the (application_id, user_id) key makes an event of another
+ * person's application impossible. Deleted with the application, and with the account (cascade).
+ */
+export const jobApplicationEvent = pgTable(
+  "job_application_event",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    applicationId: uuid("application_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Null for the row written when the application was added. */
+    fromStatus: text("from_status", { enum: JOB_STAGES }),
+    toStatus: text("to_status", { enum: JOB_STAGES }).notNull(),
+    at: timestamp("at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("job_application_event_application_idx").on(t.applicationId),
+    foreignKey({ name: "job_application_event_application_fk", columns: [t.applicationId, t.userId], foreignColumns: [jobApplication.id, jobApplication.userId] }).onDelete("cascade"),
+    check("job_application_event_to_status", sql`${t.toStatus} IN ('interested', 'applied', 'screening', 'interviewing', 'offer', 'accepted', 'rejected', 'withdrawn', 'no_reply')`),
+    check(
+      "job_application_event_from_status",
+      sql`${t.fromStatus} IS NULL OR (${t.fromStatus} IN ('interested', 'applied', 'screening', 'interviewing', 'offer', 'accepted', 'rejected', 'withdrawn', 'no_reply') AND ${t.fromStatus} <> ${t.toStatus})`,
+    ),
   ],
 );
 

@@ -38,7 +38,7 @@ describe("navigation with chosen sections (design spec 3.5)", () => {
   });
 
   it("always shows Courses: it has no switch and nothing stored", () => {
-    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false };
+    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false };
     expect(visibleHrefs(fewest)).toEqual(["/", "/roadmap", "/courses"]);
     expect(sectionOfHref("/courses")).toBeNull();
   });
@@ -47,7 +47,7 @@ describe("navigation with chosen sections (design spec 3.5)", () => {
     // Courses sits after Certifications, so the owner's and new users' bars are as before.
     expect(phoneSplit(OWNER_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/scaler"], more: ["/certs", "/courses", "/projects", "/career"] });
     expect(phoneSplit(DEFAULT_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: ["/courses"] });
-    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false };
+    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false };
     expect(phoneSplit(fewest)).toEqual({ bar: ["/", "/roadmap", "/courses"], more: [] });
   });
 
