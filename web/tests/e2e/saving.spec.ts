@@ -48,7 +48,7 @@ test.describe("ticking items", () => {
     if (!isPhone(testInfo)) {
       // The sidebar count comes from the same save (the page refreshes in the action's response).
       const nav = page.getByRole("navigation", { name: "Sections" });
-      await expect(nav.getByRole("link", { name: `Career ${before + 1} of 4 done` })).toBeVisible();
+      await expect(nav.getByRole("link", { name: `Career ${before + 1} of 6 done` })).toBeVisible();
     }
 
     await page.reload();

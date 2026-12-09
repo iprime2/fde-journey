@@ -67,7 +67,7 @@ export const trackerContent = {
      "Hands-on"
     ],
     [
-     "Write the NexusRAG one-page design doc: customer scenario, FAA dataset, success metrics. Rehearse it as a mock discovery call",
+     "Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
      "FDE craft"
     ],
     [
@@ -115,7 +115,7 @@ export const trackerContent = {
      "Portfolio v1"
     ],
     [
-     "Handover doc and 5-minute demo script for NexusRAG",
+     "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG",
      "FDE craft"
     ]
    ]
@@ -195,7 +195,7 @@ export const trackerContent = {
      "Reliability"
     ],
     [
-     "Design doc first, then handover doc and 5-minute demo script for the AI SRE agent",
+     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI SRE agent",
      "FDE craft"
     ],
     [
@@ -263,7 +263,7 @@ export const trackerContent = {
      "Certification preparation"
     ],
     [
-     "Design doc first, then handover doc and 5-minute demo script for the AI Research Agent",
+     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent",
      "FDE craft"
     ]
    ]
@@ -457,6 +457,16 @@ export const trackerContent = {
    "title": "February readiness review",
    "date": "February 10–15, 2027",
    "desc": "Review portfolio quality, interview readiness, applications and remaining certification gaps."
+  },
+  {
+   "title": "Job-post gap review",
+   "date": "December 2026",
+   "desc": "Before applying, collect 10 real FDE and Applied AI Engineer job posts. List the skills and experience they ask for, mark what your portfolio already shows, and turn the gaps into roadmap or project tasks."
+  },
+  {
+   "title": "Real-business pilot",
+   "date": "January 2027",
+   "desc": "With the owner's permission, pick one real small business or team and one painful workflow. Measure it for a week, build a small Claude fix, measure again, and write a one-page result: the problem, what you built, before and after, and what you would fix next."
   }
  ],
  "scaler": [
