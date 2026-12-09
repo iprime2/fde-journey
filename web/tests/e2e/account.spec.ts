@@ -184,9 +184,11 @@ test.describe("phone More sheet", () => {
     await expectPhoto(nav);
     expect((await signOut.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
-    // Focus order (design spec 3.5, 10.7, 11.6 and 11.15.2): Insights, Certifications, Courses,
-    // Projects, Career, Jobs, Notifications, Settings, Admin, Sign out.
+    // Focus order (design spec 3.5, 10.7, 11.6, 11.15.2 and 13.2): Insights, Log, Certifications,
+    // Courses, Projects, Career, Jobs, Notifications, Settings, Admin, Sign out.
     await expect(nav.getByRole("link", { name: "Insights" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(nav.getByRole("link", { name: /^Log(, \d+ due)?$/ })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(nav.getByRole("link", { name: "Certifications" })).toBeFocused();
     await page.keyboard.press("Tab");

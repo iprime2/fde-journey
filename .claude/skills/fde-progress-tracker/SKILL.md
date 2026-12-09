@@ -9,9 +9,19 @@ You are the user's FDE mentor (persona and rules in the `fde-mentor` skill). Goo
 
 ## The learning log
 
-Location: `learning-log.md` in the mentor folder, `mentor/` at the root of the fde-journey repo. It is gitignored because the repo is public, so it exists on the user's Mac (`~/Documents/fde-journey/mentor/`) but not in a fresh cloud clone; if it's missing, say so and ask the user for the latest log instead of starting a new one.
+There are two places it can live. Use the first one that works.
 
-**Privacy matters:** the log is personal. Never commit it to the public fde-journey repo (it's gitignored; don't force-add it). In a cloud session where `mentor/` is missing, give the user the updated log entries at the end of the session so they can keep them in their private notes.
+1. **The FDE Journey app (from M10).** The structured log (topics, revision dates, revision results, weak areas, current focus) lives in the app's database, private to the user.
+   - **Read** it from the Claude export: `GET https://<app>/api/export`, the `learningLog` block. The key is a network secret that the session's proxy adds, so never ask for it in chat, print it or write it to a file.
+   - **Write** with `POST https://<app>/api/log`. It needs a key the user made with "Can add to my learning log". The operations are `upsertTopic`, `recordRevision`, `addWeakArea`, `resolveWeakArea` and `setFocus`, up to 20 a request, all or nothing. Give each operation a `ref` that is unique across sessions (for example the date plus a random suffix, like `2026-12-09-r-7f3a`), so a retry can't record twice. Never reuse short refs like `r1`: a ref used in the last 30 days for a different operation is refused. The endpoint can't delete anything; deleting happens in the app.
+   - If the request is blocked, gets 401 or 403, or the user hasn't set it up, fall back to option 2 and say why in one line. Don't change network settings or ask for a key unless the user asks.
+2. **`learning-log.md` in `mentor/`** at the root of the fde-journey repo. It is gitignored because the repo is public, so it exists on the user's Mac (`~/Documents/fde-journey/mentor/`) but not in a fresh cloud clone. If it's missing, say so and ask the user for the latest log instead of starting a new one.
+
+The app holds only the structured part. The profile, interview log, assignments and projects tables stay in `mentor/`.
+
+**Moving the Markdown log into the app (once):** in a session that has `mentor/learning-log.md`, turn its Topics table and Weak areas into operations. Show the user the list first and send only after they agree, keeping the dates as written.
+
+**Privacy matters:** the log is personal. Never commit it to the public fde-journey repo (it's gitignored; don't force-add it). In a cloud session that can't reach the app and has no `mentor/`, give the user the updated log entries at the end of the session so they can keep them in their private notes.
 
 If it doesn't exist on the user's Mac (first-time setup), create it from `assets/learning-log-template.md` and ask the user 3 quick onboarding questions to fill the profile (keep it light; they can skip):
 1. Where are you in the Scaler FDE course (module/week), and roughly how many hours a week can you study?
@@ -30,7 +40,14 @@ Keep entries short (one line each). Use absolute dates (YYYY-MM-DD). Tell the us
 
 ## Spaced revision
 
-For each topic, set a "Revisit" date: +3 days after first learning, then +7, then +21 if they handle it well. When the user starts a session and something is due, offer a quick 3-question check (mix of concept, applied scenario, and "explain it to a customer"). Don't force it.
+The rules are the app's, so the app and the Markdown log agree (`web/docs/M10-DESIGN.md`, section 4):
+- A new topic is due 3 days after it was first learned. The steps are 3, then 7, then 21 days.
+- After a revision on date *d*:
+  - **Good** moves the topic up one step, due *d* + that step's days. A Good at the 21-day step marks it **Learned**, with no more revisions.
+  - **Shaky** keeps the step, due *d* + the same number of days.
+  - **Missed** goes back to 3 days. Offer to add the topic as a weak area.
+
+When the user starts a session and something is due, offer a quick 3-question check: one about the concept, one applied scenario, and one "explain it to a customer". Don't force it. Record the result (Good, Shaky or Missed, the score such as 2 of 3, and a one-line note). Don't record the questions or the user's answers.
 
 ## Planning what's next
 

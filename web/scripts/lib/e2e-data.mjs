@@ -56,6 +56,9 @@ const SPARE_USER_BASES = {
   // sections (Roadmap, Reading, Certifications, Courses), so Home's Starred card and Insights' In
   // progress card show only what the test marks.
   stars: { status: "active", desktop: ["Tess Starring", "tess-starring"], phone: ["Theo Starring", "theo-starring"] },
+  // M10: the learning log (tests/e2e/log.spec.ts). Starts with an empty log and the new-user
+  // sections (the Log switched off); the test turns it on, adds topics, records revisions and deletes.
+  log: { status: "active", desktop: ["Lia Logging", "lia-logging"], phone: ["Lev Logging", "lev-logging"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 

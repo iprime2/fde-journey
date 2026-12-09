@@ -138,7 +138,8 @@ test.describe("settings", () => {
     expect(await page.content()).not.toContain(value);
     // With the time, so two keys made the same day can be told apart.
     await expect(page.getByText(/^Key created \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} IST$/)).toBeVisible();
-    await expect(page.getByText("Never used")).toBeVisible();
+    // M10 (design spec 13.2): what the key can do, before the last-used words.
+    await expect(page.getByText("Read only · Never used", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: /^Revoke the key created \d.+, \d{2}:\d{2} IST$/ }).click();
     const dialog = page.getByRole("dialog", { name: "Revoke this key?" });

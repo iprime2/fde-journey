@@ -390,3 +390,71 @@ export function JobSkeleton() {
     </Wrapper>
   );
 }
+
+/**
+ * /log (design spec 13.3, "Skeleton"; the PageHeader is already there): a 16 by 320 px bar (facts),
+ * a 20 by 260 px bar (focus), a 44 by 140 px block (the button), the toolbar block, then two cards
+ * of three 88 px rows.
+ */
+export function LogSkeleton() {
+  return (
+    <Wrapper>
+      <div className="grid gap-2">
+        <Block className="h-4 w-[320px] max-w-full" />
+        <Block className="h-5 w-[260px] max-w-full" />
+      </div>
+      <Block className="h-11 w-[140px]" />
+      <Block className="h-11 w-full" />
+      {[0, 1].map((c) => (
+        <div key={c} className={SKELETON_CARD}>
+          <HeadBlocks />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="grid h-[88px] content-center gap-2 border-t border-line px-4">
+              <Block className="h-4 w-1/3" />
+              <Block className="h-3.5 w-1/4" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </Wrapper>
+  );
+}
+
+/**
+ * /log/{id} (design spec 13.9, "Page states"): the h1 (32 by 280 px), two facts bars, a card with
+ * a 44 px block, a card with five 44 px blocks and a 160 px block, a 44 by 160 px button, and a card
+ * with three 40 px rows.
+ */
+export function TopicSkeleton() {
+  return (
+    <Wrapper>
+      <div className="grid gap-2">
+        <Block className="h-8 w-[280px] max-w-full" />
+        <Block className="h-4 w-[240px] max-w-full" />
+        <Block className="h-4 w-[160px] max-w-full" />
+      </div>
+      {[1, 5].map((fields, c) => (
+        <div key={c} className={SKELETON_CARD}>
+          <div className="px-4 py-3.5">
+            <Block className="h-5 w-1/3" />
+          </div>
+          <div className="grid gap-4 px-4 pb-4">
+            {Array.from({ length: fields }, (_, i) => (
+              <Block key={i} className="h-11 w-full" />
+            ))}
+            {fields === 5 && <Block className="h-40 w-full" />}
+          </div>
+        </div>
+      ))}
+      <Block className="h-11 w-40" />
+      <div className={SKELETON_CARD}>
+        <HeadBlocks />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex h-10 items-center border-t border-line px-4">
+            <Block className="h-4 w-1/2" />
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}

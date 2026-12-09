@@ -106,7 +106,7 @@ test.describe("phone bottom bar", () => {
   });
 
   test("in phone landscape the More sheet stays on screen and every row can be reached", async ({ page }) => {
-    // 844 by 390: the owner's sheet (Insights, Certifications, Courses, Projects, Career, Jobs,
+    // 844 by 390: the owner's sheet (Insights, Log, Certifications, Courses, Projects, Career, Jobs,
     // Notifications, Settings, Admin and the account row) is taller than the space above the compact bar, so it scrolls on its own
     // (design spec 3.1, sheet height, v0.7).
     await page.setViewportSize({ width: 844, height: 390 });

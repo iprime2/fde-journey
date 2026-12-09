@@ -1531,6 +1531,15 @@ export const trackerContent = {
      "length": "~1 hr hands-on",
      "level": "intermediate",
      "why": "Builds a calendar agent in five runnable steps: one tool call, a hand-written agent loop, multiple and parallel tool calls, error handling, and finally the SDK's tool runner. Writing the loop yourself first shows what frameworks hide."
+    },
+    {
+     "title": "CMU AI Agents, lectures 1, 2, 5 and 7: what agents are, tool use, planning, computer use",
+     "url": "https://www.youtube.com/playlist?list=PLf0BEPn2BGr0",
+     "by": "CMU 11-768 AI Agents (Daniel Fried and Graham Neubig, Fall 2026)",
+     "type": "video",
+     "length": "4 lectures",
+     "level": "intermediate",
+     "why": "University lectures on the agent loop, tool calling, planning and task decomposition, and computer-use agents. Free on CMU's CS Learn channel; the playlist is still growing during the semester."
     }
    ]
   },
@@ -1633,6 +1642,15 @@ export const trackerContent = {
      "length": "~2 h hands-on",
      "level": "intermediate",
      "why": "Extra, hands-on: four notebooks, one per move (write, select, compress, isolate), built with LangGraph. Needs Python, uv and an OpenAI or Anthropic API key; do it after the LangGraph task."
+    },
+    {
+     "title": "CMU AI Agents, lectures 3 and 4: context management, memory and skills",
+     "url": "https://www.youtube.com/playlist?list=PLf0BEPn2BGr0",
+     "by": "CMU 11-768 AI Agents (Daniel Fried and Graham Neubig, Fall 2026)",
+     "type": "video",
+     "length": "2 lectures",
+     "level": "intermediate",
+     "why": "How long-running agents stay inside the context window, and how memory and skills carry knowledge across runs. Pairs with the compaction and memory docs above."
     }
    ]
   },
@@ -1998,6 +2016,15 @@ export const trackerContent = {
      "length": "~5 min, then the linked walkthrough",
      "level": "intermediate",
      "why": "From a container image and two IAM roles, Express Mode sets up a Fargate service with an HTTPS URL, load balancer, auto scaling, monitoring and networking. The page says there is no extra charge beyond the underlying resources and links to console and CLI walkthroughs. It suits a stateless API such as the FastAPI service; plan the Celery worker and databases separately."
+    },
+    {
+     "title": "CMU Machine Learning in Production, lectures 1–3 and 7: risk, requirements, planning for mistakes, deploying",
+     "url": "https://www.youtube.com/playlist?list=PLDOc_XHH9ABE",
+     "by": "CMU 17-645 Machine Learning in Production (Christian Kästner and Bogdan Vasilescu, Fall 2026)",
+     "type": "video",
+     "length": "4 lectures",
+     "level": "intermediate",
+     "why": "The FDE side of shipping a model: agree goals and requirements with the customer, plan for the model being wrong, then deploy. Free on CMU's CS Learn channel; more lectures are added during the semester."
     }
    ]
   },
@@ -2048,6 +2075,15 @@ export const trackerContent = {
      "length": "~15 min",
      "level": "intermediate",
      "why": "Defines agent metrics with formulas and Python examples: topic adherence (staying on allowed topics), tool call accuracy, tool call F1, and agent goal accuracy (whether the agent achieved what the user asked)."
+    },
+    {
+     "title": "CMU Machine Learning in Production, lectures 4–6: model quality, behavioral testing, testing in production",
+     "url": "https://www.youtube.com/playlist?list=PLDOc_XHH9ABE",
+     "by": "CMU 17-645 Machine Learning in Production (Christian Kästner and Bogdan Vasilescu, Fall 2026)",
+     "type": "video",
+     "length": "3 lectures",
+     "level": "intermediate",
+     "why": "How to judge a model beyond one accuracy number: behavioral tests and checks on live traffic. Gives you the vocabulary before you pick metrics for NexusRAG."
     }
    ]
   },
@@ -2782,6 +2818,15 @@ export const trackerContent = {
      "length": "~10 min",
      "level": "intermediate",
      "why": "Extra: the ways to give a coding agent context (instruction files such as CLAUDE.md, rules, skills, subagents, MCP) and when each one is worth it. Useful before you write your own CLAUDE.md and skills."
+    },
+    {
+     "title": "CMU AI Agents, lecture 6: agents for coding and software development",
+     "url": "https://www.youtube.com/playlist?list=PLf0BEPn2BGr0",
+     "by": "CMU 11-768 AI Agents (Daniel Fried and Graham Neubig, Fall 2026)",
+     "type": "video",
+     "length": "1 lecture",
+     "level": "intermediate",
+     "why": "How coding agents such as Claude Code and Codex work and where they fail; useful background before you set up skills and hooks."
     }
    ]
   },

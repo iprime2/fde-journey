@@ -22,13 +22,22 @@ export type ActionError =
   /**
    * Suggestions (M6c): the person already has the most suggestions waiting that are allowed (5).
    * Job applications (M8a): the person already has the most applications allowed (300).
+   * Learning log (M10): `limit` says which one: 500 topics, 50 revisions of one topic, or 50 open
+   * weak areas. Nothing was saved.
    */
-  | { code: "limit"; message: string }
+  | { code: "limit"; message: string; limit?: "topics" | "revisions" | "weakAreas" }
   /**
    * Suggestions (M6c): the link is already in the app (the message says where), or the person is
    * already waiting on a suggestion with it. Always about the link field.
    */
   | { code: "duplicate"; field: "url"; message: string }
+  /**
+   * Learning log (M10): the person already has a topic with this name, ignoring letter case.
+   * `topic` is the saved one (its name as saved), for "Open it".
+   */
+  | { code: "duplicate"; field: "name"; message: string; topic: { id: string; name: string } }
+  /** Learning log (M10): a revision of a topic that is Learned (finished elsewhere). Nothing was saved. */
+  | { code: "learned"; message: string }
   /**
    * Suggestions (M6c): the suggestion exists but is no longer waiting (an admin or the learner
    * already acted). Nothing changed; the answer is to refresh, not to retry.

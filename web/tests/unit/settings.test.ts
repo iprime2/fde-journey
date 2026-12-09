@@ -73,6 +73,7 @@ describe("who may use Settings", () => {
     setTimeZone: () => setTimeZone("Europe/London"),
     unlockScalerSection: () => unlockScalerSection(CODE),
     createExportKey: () => createExportKey(),
+    createWriteKey: () => createExportKey({ canWriteLog: true }),
     revokeExportKey: () => revokeExportKey("00000000-0000-4000-8000-000000000000"),
     downloadMyData: () => downloadMyData(),
     deleteMyAccount: () => deleteMyAccount("a-login"),
@@ -425,11 +426,26 @@ describe("Claude export keys", () => {
     expect(stored.tokenHash).toMatch(/^[0-9a-f]{64}$/);
     expect(stored.tokenHash).not.toContain(created.value.key);
     const listed = await getMyExportKeys();
-    expect(listed).toEqual([{ id: created.value.id, createdAt: created.value.createdAt, lastUsedAt: null }]);
+    expect(listed).toEqual([{ id: created.value.id, createdAt: created.value.createdAt, lastUsedAt: null, canWriteLog: false }]);
     expect(JSON.stringify(listed)).not.toContain(created.value.key);
     expect(await revokeExportKey(created.value.id)).toEqual({ ok: true, value: { revoked: true } });
     expect(await getMyExportKeys()).toEqual([]);
     expect(await revokeExportKey(created.value.id)).toMatchObject({ ok: false, error: { code: "not-found" } });
+  });
+
+  it("makes a key that can add to the learning log only when asked; it stays as made (M10)", async () => {
+    as("a");
+    const plain = await createExportKey();
+    const writer = await createExportKey({ canWriteLog: true });
+    const off = await createExportKey({ canWriteLog: false });
+    expect([plain, writer, off].map((r) => r.ok && r.value.canWriteLog)).toEqual([false, true, false]);
+    expect(await createExportKey({ canWriteLog: "yes" } as never)).toMatchObject({ ok: false, error: { code: "invalid", field: "canWriteLog" } });
+    const listed = await getMyExportKeys();
+    expect(listed.map((k) => k.canWriteLog).sort()).toEqual([false, false, true]);
+    expect((await db.select().from(exportToken).where(eq(exportToken.userId, "a"))).filter((k) => k.canWriteLog)).toHaveLength(1);
+    // Nobody else's list shows it.
+    as("b");
+    expect(await getMyExportKeys()).toEqual([]);
   });
 
   it("one user can't see or revoke another's key", async () => {

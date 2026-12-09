@@ -71,13 +71,13 @@ export type SharedUser = (typeof SHARED_USERS)[number];
  * signs in as "deleter-desktop-0" or "deleter-phone-0" by the project, and as "…-1" on the retry,
  * so neither the two screen sizes nor a retry ever share one.
  */
-export const PER_PROJECT_USERS = ["settings", "deleter", "leaver", "joiner", "insights", "push", "pushfull", "goal", "zone", "suggest", "jobs", "stars"] as const;
+export const PER_PROJECT_USERS = ["settings", "deleter", "leaver", "joiner", "insights", "push", "pushfull", "goal", "zone", "suggest", "jobs", "stars", "log"] as const;
 export type PerProjectUser = (typeof PER_PROJECT_USERS)[number];
 /**
  * Spare users used only in some projects get sessions only there, which keeps the seed under the
  * guard's limit of 160 (scripts/lib/e2e-guard.mjs). None of them is used by an @fresh test or by
- * the owner-only spec, so they all get sessions in the "desktop" and "phone" projects only (12 roles
- * × 2 projects × 3 attempts = 72 sessions, plus 6 second sessions for "push"). The Insights and goal
+ * the owner-only spec, so they all get sessions in the "desktop" and "phone" projects only (13 roles
+ * × 2 projects × 3 attempts = 78 sessions, plus 6 second sessions for "push"). The Insights and goal
  * users have saved history, so the @fresh projects must never use them.
  */
 const MAIN_PROJECTS = ["desktop", "phone"] as const;
@@ -94,6 +94,7 @@ const PER_PROJECT_USER_PROJECTS: Partial<Record<PerProjectUser, readonly string[
   suggest: MAIN_PROJECTS,
   jobs: MAIN_PROJECTS,
   stars: MAIN_PROJECTS,
+  log: MAIN_PROJECTS,
 };
 export type Screen = "desktop" | "phone";
 export type SpareUser = `${PerProjectUser}-${Screen}-${number}`;

@@ -10,6 +10,7 @@ import { Sidebar } from "@/components/nav/Sidebar";
 import { SaveStatusProvider } from "@/components/save/SaveStatusProvider";
 import { SessionKeeper } from "@/components/SessionKeeper";
 import { UserTimeZone } from "@/components/UserTimeZone";
+import { getMyDueTopicCount } from "@/lib/my-log";
 import { phoneSplit } from "@/lib/nav";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -56,7 +57,8 @@ async function SavedTimeZone() {
 }
 
 async function UserBottomBar() {
-  // The unread badge on More (design spec 11.6) comes with the sections: one cached query each.
-  const [{ sections, adminHref }, unread] = await Promise.all([getNavData(), getUnread()]);
-  return <BottomBar nav={{ ...phoneSplit(sections), adminHref, unread }} account={<SheetAccountSlot />} />;
+  // The unread badge on More (design spec 11.6) and the Log row's due count (13.2) come with the
+  // sections: one cached query each. The count is null (none shown) when it can't be read.
+  const [{ sections, adminHref }, unread, logDue] = await Promise.all([getNavData(), getUnread(), getMyDueTopicCount()]);
+  return <BottomBar nav={{ ...phoneSplit(sections), adminHref, unread, logDue }} account={<SheetAccountSlot />} />;
 }

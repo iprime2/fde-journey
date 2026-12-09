@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { BannerArea } from "@/components/BannerArea";
 import { Countdown, NextClass } from "@/components/clock";
-import { InsightsLink, NowPanel, StarredCard, StatTiles } from "@/components/home";
+import { InsightsLink, NowPanel, RevisionDueCard, StarredCard, StatTiles } from "@/components/home";
 import { mySections, mySettings } from "@/components/nav/navData";
 import { Facts } from "@/components/PageHeader";
 import { PageHeader } from "@/components/PageHeader";
@@ -18,6 +18,7 @@ import { listMarkableItems, starredCard } from "@/lib/marks";
 import { dashboardModel } from "@/lib/summary";
 import { offSectionsPrompt } from "@/lib/nav";
 import { weekGlance } from "@/lib/insights-view";
+import { getMyRevisionDue } from "@/lib/my-log";
 import { getNowMs } from "@/lib/today";
 
 const phases = trackerContent.phases;
@@ -76,7 +77,14 @@ const ALWAYS_TILES = new Set(["milestones", "learning", "resources", "courses"])
 async function HomeContent() {
   // One clock reading per request (getNowMs), so the phase and this week's line agree across
   // midnight. Both follow the person's time zone (M5c).
-  const [progress, readOnly, settings, nowMs, added] = await Promise.all([getProgress(), isReadOnly(), mySettings(), getNowMs(), getPublishedContent()]);
+  const [progress, readOnly, settings, nowMs, added, revisionDue] = await Promise.all([
+    getProgress(),
+    isReadOnly(),
+    mySettings(),
+    getNowMs(),
+    getPublishedContent(),
+    getMyRevisionDue(),
+  ]);
   const today = dateIn(nowMs, settings.timeZone);
   const { sections } = settings;
   const model = dashboardModel(trackerContent, progress, today, added);
@@ -91,6 +99,8 @@ async function HomeContent() {
       <StatTiles tiles={tiles} />
       <InsightsLink done={week.done} streak={week.currentStreak} goal={week.goal} />
       <NowPanel now={model.now} showScaler={sections.scaler} />
+      {/* Only while the learning log is on and a topic is due (design spec 13.11). */}
+      {revisionDue && <RevisionDueCard due={revisionDue} />}
       {starred && <StarredCard card={starred} />}
     </>
   );

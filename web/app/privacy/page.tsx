@@ -5,7 +5,8 @@
 // Numbers here are checked facts tied to their source (design spec 5, "Numbers on the page"): the
 // 6-hour restore history is Neon's history_retention_seconds (21,600) on the production project.
 // Vercel publishes no log retention for Hobby, so the page gives none. The owner-access sentence
-// was approved by the owner as written on 2026-11-26: change it only with their approval.
+// was approved by the owner as written on 2026-11-26, and its M10 addition ("… job applications or
+// learning log") with M10-DESIGN on 2026-12-09: change it only with their approval.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CenteredPage } from "@/components/CenteredPage";
@@ -48,7 +49,7 @@ export default function PrivacyPage() {
           <List>
             <li>FDE Journey keeps your GitHub profile and the progress you record, so you can track your journey.</li>
             <li>Nothing is sold, shared or used for ads.</li>
-            <li>Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes, job applications or email address.</li>
+            <li>Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes, job applications, learning log or email address.</li>
             <li>You can download or delete your data at any time in Settings.</li>
           </List>
         </Section>
@@ -72,6 +73,12 @@ export default function PrivacyPage() {
               it&apos;s deleted with the application.
             </li>
             <li>
+              Learning log, if you use it: the topics you add (name, linked item, when you first learned it, how sure you
+              feel, notes, and when each is next due for revision), each revision&apos;s date, result (Good, Shaky or
+              Missed), optional score and one-line note, your weak areas, your current focus, and whether you or a Claude
+              session added each one. The questions and your answers to them are never stored.
+            </li>
+            <li>
               Activity: a record of each change you make (which item, what kind of change, and when). It never includes
               the text of a note.
             </li>
@@ -81,7 +88,7 @@ export default function PrivacyPage() {
             </li>
             <li>
               Claude export keys, if you create any: a scrambled form of each key (the key itself can&apos;t be read back
-              from it), when it was created and when it was last used.
+              from it), when it was created, when it was last used, and whether it can add to your learning log.
             </li>
             <li>
               Scaler course: whether and when you unlocked it. If you type a wrong access code, that a wrong try happened
@@ -101,7 +108,7 @@ export default function PrivacyPage() {
             <li>
               The app runs on Vercel, in Singapore. Vercel keeps server logs of requests to the app for a short time and
               deletes them on its own schedule. These logs record page addresses, which can include what you typed in a
-              search box. The app never writes your notes, links, job applications, email address or keys to them.
+              search box. The app never writes your notes, links, job applications, learning log, email address or keys to them.
             </li>
             <li>Everything travels over encrypted connections (HTTPS).</li>
           </List>
@@ -128,18 +135,20 @@ export default function PrivacyPage() {
               each section; and, in the audit log, the admin actions about you and any wrong Scaler access codes you
               tried. Admins who manage content also see what you suggest, with your name and username, so they can decide
               whether to add it. Other learners never see it, and anything added from it doesn&apos;t say who suggested
-              it. Never your notes, links, Weekly notes, job applications, time zone or email address.
+              it. Never your notes, links, Weekly notes, job applications, learning log, time zone or email address.
             </li>
             <li>
               Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, stars, what&apos;s
               in progress, notes, links,
-              section choices, weekly goal, time zone and job applications (without their contact line), until you
-              revoke the key in Settings.
+              section choices, weekly goal, time zone, job applications (without their contact line) and, while it&apos;s
+              on, your learning log, until you revoke the key in Settings. A key you allowed to add to your learning log
+              can also add topics, revision results and weak areas, and set your current focus; it can&apos;t delete or
+              change anything else.
             </li>
             <li>
               The owner runs FDE Journey and its database, so they can reach everything stored, including notes. They
               only do that to keep the app running or to fix a problem, and they don&apos;t read your notes, links,
-              Weekly notes or job applications.
+              Weekly notes, job applications or learning log.
             </li>
           </List>
         </Section>
@@ -158,12 +167,13 @@ export default function PrivacyPage() {
               Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, stars,
               what&apos;s in progress, notes,
               links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get
-              notifications on (each one&apos;s name and the date you added it), your suggestions, and your job
-              applications with their stage history, as a JSON file (a plain text format other apps can read).
+              notifications on (each one&apos;s name and the date you added it), your suggestions, your job
+              applications with their stage history, and your learning log (topics with their revisions, weak areas and
+              current focus), as a JSON file (a plain text format other apps can read).
             </li>
             <li>
               Delete: Settings → &ldquo;Delete my account&rdquo; removes your account, progress, notes, activity,
-              settings, suggestions, job applications, export keys, notification devices and sign-ins at once. Anything already added to
+              settings, suggestions, job applications, learning log, export keys, notification devices and sign-ins at once. Anything already added to
               the app from your suggestions stays, without your name. The audit log keeps its entries, but they show
               &ldquo;a deleted account&rdquo; instead of your name.
             </li>

@@ -138,15 +138,25 @@ export async function unlockScalerSection(code: string): Promise<ActionResult<{ 
   });
 }
 
-/** A new Claude export key. `key` is shown once and never again (only its hash is kept). */
-export async function createExportKey(): Promise<ActionResult<{ id: string; key: string; createdAt: string }>> {
+/**
+ * A new Claude export key. `key` is shown once and never again (only its hash is kept).
+ * `canWriteLog` (M10, design spec 13.2: the "Can add to my learning log" checkbox, off unless
+ * ticked) lets the key also add to the learning log through POST /api/log; it is set now and can
+ * never be changed (make a new key instead). It can be set while the Log section is off: the
+ * endpoint refuses writes until the section is on.
+ *
+ *   const r = await createExportKey({ canWriteLog: true });
+ */
+export async function createExportKey(options?: { canWriteLog?: boolean }): Promise<ActionResult<{ id: string; key: string; createdAt: string; canWriteLog: boolean }>> {
   return guarded("Creating an export key", async () => {
     const me = await requireUser({ onSignedOut: "throw" });
+    const canWriteLog = options === undefined || options === null ? false : (options as { canWriteLog?: unknown }).canWriteLog;
+    if (canWriteLog !== undefined && typeof canWriteLog !== "boolean") return invalid("Couldn't create the key. Reload the page and try again.", "canWriteLog");
     const key = newExportKey();
-    const row = await addExportKey(me.userId, await getDb(), hashExportKey(key));
+    const row = await addExportKey(me.userId, await getDb(), hashExportKey(key), canWriteLog === true);
     if (!row) return invalid(`You already have ${EXPORT_KEYS_MAX} keys. Revoke one first.`);
     revalidatePath("/settings");
-    return ok({ id: row.id, key, createdAt: row.createdAt.toISOString() });
+    return ok({ id: row.id, key, createdAt: row.createdAt.toISOString(), canWriteLog: row.canWriteLog });
   });
 }
 
@@ -165,8 +175,8 @@ export async function revokeExportKey(keyId: string): Promise<ActionResult<{ rev
 
 /**
  * "Download my data": the user's profile (name and GitHub username), section choices and weekly goal, progress
- * (ticks, notes, links, Weekly notes), activity history, suggestions (M6c) and job applications with their stage
- * history (M8a), as pretty-printed JSON. Save `json`
+ * (ticks, notes, links, Weekly notes), activity history, suggestions (M6c), job applications with their stage
+ * history (M8a) and the learning log (M10), as pretty-printed JSON. Save `json`
  * as `fileName`.
  */
 export async function downloadMyData(): Promise<ActionResult<{ fileName: string; json: string }>> {

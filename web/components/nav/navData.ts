@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { SectionChoices } from "@/lib/access-types";
 import { type AdminHref, firstAdminHref } from "@/lib/admin-tabs";
+import { LOG_COPY } from "@/lib/log-view";
 import { ALL_SECTIONS, SECTION_LABELS } from "@/lib/nav";
 import { describeError, rethrowNextControl } from "@/lib/safe-log";
 import { getIdentity } from "@/lib/session";
@@ -56,7 +57,8 @@ export async function hiddenSectionBanner(section: Exclude<keyof SectionChoices,
   return {
     id: "hidden-section",
     tone: "info",
-    text: `You've hidden ${SECTION_LABELS[section]} from your menu.`,
+    // The learning log reads as a phrase in a sentence (design spec 13.2).
+    text: section === "log" ? LOG_COPY.hiddenBanner : `You've hidden ${SECTION_LABELS[section]} from your menu.`,
     action: { label: "Turn it back on in Settings", href: "/settings" },
   };
 }

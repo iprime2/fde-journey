@@ -15,6 +15,8 @@ import { isContentItemId } from "./content-types";
 import { dateIn } from "./dates";
 import type { ClaudeJobExport, JobExport } from "./jobs";
 import { readJobsForExport } from "./jobs-db";
+import type { LearningLogExport } from "./log";
+import { readLogForExport } from "./log-db";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
@@ -80,6 +82,8 @@ export interface ExportKeyView {
   id: string;
   createdAt: string;
   lastUsedAt: string | null;
+  /** M10: "Can add to your learning log" (POST /api/log), set when the key was made. */
+  canWriteLog: boolean;
 }
 
 /** The signed-in user's Claude export keys (never the key or its hash). */
@@ -87,7 +91,7 @@ export async function getMyExportKeys(): Promise<ExportKeyView[]> {
   const me = await requireUser();
   return withSafeErrors("Reading export keys", async () => {
     const rows = await listExportKeys(me.userId, await getDb());
-    return rows.map((r) => ({ id: r.id, createdAt: r.createdAt.toISOString(), lastUsedAt: r.lastUsedAt?.toISOString() ?? null }));
+    return rows.map((r) => ({ id: r.id, createdAt: r.createdAt.toISOString(), lastUsedAt: r.lastUsedAt?.toISOString() ?? null, canWriteLog: r.canWriteLog }));
   });
 }
 
@@ -154,6 +158,11 @@ export interface MyData {
    * history (from, to, when). No ids.
    */
   jobs: JobExport[];
+  /**
+   * The person's learning log (M10), whether or not the Log section is shown: the current focus,
+   * topics (oldest first) with their revisions, and weak areas. No ids.
+   */
+  learningLog: LearningLogExport;
 }
 
 /**
@@ -178,13 +187,14 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs, learningLog] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
     listDevices(userId, db, "oldest"),
     readSuggestionsForExport(userId, db),
     readJobsForExport(userId, db),
+    readLogForExport(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -205,6 +215,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
     suggestions,
     jobs,
+    learningLog,
   };
 }
 
@@ -215,8 +226,9 @@ export const myDataFileName = (zone: TimeZone, now = new Date()) => `fde-journey
  * What `/api/export` returns to a Claude session: the user's sections, weekly goal and progress (Scaler items
  * only once Scaler is unlocked for the user; admin-added items only while published),
  * `addedItems`, every published admin-added item's public fields, so a session can tell what an
- * `x…` id in `progress` is, and the user's job applications (M8a, owner's choice 2026-12-09) with
- * their stage history, without the Contact line or any ids. Nothing else.
+ * `x…` id in `progress` is, the user's job applications (M8a, owner's choice 2026-12-09) with
+ * their stage history, without the Contact line or any ids, and the learning log (M10) while the
+ * Log section is on. Nothing else.
  */
 export interface ClaudeExport {
   format: "fde-journey-export";
@@ -237,13 +249,22 @@ export interface ClaudeExport {
    * someone else), no ids.
    */
   jobs: ClaudeJobExport[];
+  /**
+   * The learning log (M10): the current focus, topics with their revisions, and weak areas, so a
+   * mentor session can see what is due and what keeps going wrong. Only while the Log section is
+   * on; null while it is off. No ids.
+   */
+  learningLog: LearningLogExport | null;
 }
 
 /** The Claude export for the key's user (the caller looked the key up; lib/export-auth.ts). */
 export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<ClaudeExport> {
   // One read of the published items gives both the filter for progress and addedItems.
   const [settings, published, jobs] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db), readJobsForExport(userId, db)]);
-  const progress = await progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id)));
+  const [progress, log] = await Promise.all([
+    progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id))),
+    settings.sections.log ? readLogForExport(userId, db) : Promise.resolve(null),
+  ]);
   return {
     format: "fde-journey-export",
     version: 1,
@@ -268,6 +289,25 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
       updatedAt: j.updatedAt,
       history: j.history,
     })),
+    // Field by field too, so nothing added to the log's rows later reaches Claude without a decision here.
+    learningLog: log && {
+      currentFocus: log.currentFocus,
+      topics: log.topics.map((t) => ({
+        name: t.name,
+        itemId: t.itemId,
+        firstLearned: t.firstLearned,
+        confidence: t.confidence,
+        stage: t.stage,
+        nextRevision: t.nextRevision,
+        learned: t.learned,
+        notes: t.notes,
+        source: t.source,
+        createdAt: t.createdAt,
+        updatedAt: t.updatedAt,
+        revisions: t.revisions.map((r) => ({ revisedOn: r.revisedOn, result: r.result, score: r.score, outOf: r.outOf, note: r.note, source: r.source, createdAt: r.createdAt })),
+      })),
+      weakAreas: log.weakAreas.map((w) => ({ text: w.text, topic: w.topic, openedOn: w.openedOn, resolvedOn: w.resolvedOn, source: w.source, createdAt: w.createdAt })),
+    },
   };
 }
 
@@ -276,7 +316,8 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
 /**
  * Deletes the user and, through the foreign keys, everything that is theirs: sessions, GitHub
  * account link, progress, events, settings, export keys, permissions, push devices, job
- * applications and their stage history (M8a), and suggestions (M6c; an item an admin made from one stays: it is public content and doesn't record who
+ * applications and their stage history (M8a), the learning log (M10: topics, revisions, weak areas,
+ * the endpoint's remembered answers), and suggestions (M6c; an item an admin made from one stays: it is public content and doesn't record who
  * suggested it; a suggestion an admin decided keeps its row with the admin set to null). The audit
  * log keeps its rows with the person shown as "a deleted account" (user ids set to null), and gets one more:
  * `account_deleted`, with no user on it at all. One statement, so both happen or neither does.

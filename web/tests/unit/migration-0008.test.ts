@@ -64,14 +64,17 @@ async function violation(text: string, params?: unknown[]): Promise<string> {
   throw new Error("expected the statement to fail");
 }
 
+const LATER_SETTINGS = ["show_jobs", "show_log", "current_focus"];
+
 async function fingerprint() {
   return {
     users: await rows(`select * from "user" order by id`),
     // Named columns: 0010 (M9) adds starred_at and started_at, which aren't there before.
     progress: await rows(`select user_id, item_id, done, note, link, done_at, updated_at from progress order by user_id, item_id`),
     events: await rows(`select * from progress_event order by id`),
-    // Without show_jobs, which migration 0009 (applied after this one here) adds to every row.
-    settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => column !== "show_jobs"))),
+    // Without show_jobs (0009) and show_log and current_focus (0011), which later migrations
+    // (applied after this one here) add to every row.
+    settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => !LATER_SETTINGS.includes(column)))),
     permissions: await rows(`select * from user_permission order by user_id, permission`),
     audit: await rows(`select * from admin_audit order by id`),
     appSettings: await rows(`select * from app_setting order by key`),
