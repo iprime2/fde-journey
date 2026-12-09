@@ -3346,7 +3346,7 @@ Lowest text pair: 4.61 (the "Accepted" chip, light). Every pair is already in 2.
 
 ### 11.15 Job applications (M8a, v0.14)
 
-Scope and rules: `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with their answers (one optional Contact line; applications in the Claude export; the nine stages kept). This subsection decides how it looks, reads and behaves. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (11.15.10). **One new icon**, `ClipboardListIcon` (lucide "clipboard-list"), because every menu item has an icon beside its label (3.2) and Career already uses the briefcase; two identical icons next to each other in the sidebar would tell the two apart by label alone.
+Scope and rules: `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with their answers (one optional Contact line; applications in the Claude export; the nine stages kept). This subsection decides how it looks, reads and behaves. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens**: every pair but one is already in section 2.2, and the new one (`warn` on `page`) is computed in 11.15.10. **One new icon**, `ClipboardListIcon` (lucide "clipboard-list"), because every menu item has an icon beside its label (3.2) and Career already uses the briefcase; two identical icons next to each other in the sidebar would tell the two apart by label alone.
 
 **Words.** The section is **"Jobs"** (menu, Settings, `h1`). One entry is an **"application"**. Its place in the process is its **"stage"** (never "status" on screen). An application's name in sentences and accessible names is **"{role} at {company}"** ("AI Engineer at Example Corp"), with each part wrapped in `<bdi>`. Open stages are Interested, Applied, Screening, Interviewing and Offer; closed ones are Accepted, Rejected, Withdrawn and No reply. Examples use made-up companies and people only ("Example Corp", "Sample Labs", "Pat Example").
 
@@ -3377,7 +3377,7 @@ Scope and rules: `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with t
 - **Hidden-section banner:** `hiddenSectionBanner("jobs")` gives "You've hidden Jobs from your menu." with "Turn it back on in Settings", on `/jobs` and `/jobs/{id}`, as on the other sections (section 5). No nav item is current then.
 - **First-visit banner on Home** (section 8): Jobs joins the list of sections that are off, short label "Jobs": "Want Scaler, Projects, Career or Jobs too? Turn them on in Settings." No other Home change: Jobs has no tile and no NowPanel part in M8a.
 
-**Settings, Sections card** (section 5): a seventh switch row after Career.
+**Settings, Sections card** (section 5): a new switch row after Career, the last row (after the locked Courses & badges row and the others, in menu order).
 - Label "Jobs"; description "Job applications: where each one stands and the next step." Off for new users; on for the owner (migration 0009).
 - It behaves as every switch row (section 4, Switch): changes at once, "Couldn't save this change." with Try again, disabled offline. Turning it off never deletes anything; the card's sub line already says so.
 
