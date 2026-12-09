@@ -156,10 +156,13 @@ const INSERT = `
 insert into progress (user_id, item_id, done, note, link, done_at, updated_at)
 values ($1, $2, $3, $4, $5, $6, $7)`;
 
+// The tracker has no stars or In progress (M9), so a record never changes starred_at; a record that
+// is done clears started_at, as ticking in the app does (check progress_started_not_done).
 const UPSERT = `${INSERT}
 on conflict (user_id, item_id) do update set
   done = excluded.done, note = excluded.note, link = excluded.link,
-  done_at = excluded.done_at, updated_at = excluded.updated_at
+  done_at = excluded.done_at, updated_at = excluded.updated_at,
+  started_at = case when excluded.done then null else progress.started_at end
 where progress.user_id = $1 and progress.updated_at < excluded.updated_at
 returning (xmax = 0) as inserted`;
 

@@ -19,6 +19,8 @@ const e = (id: string, text: string, extra: Partial<FilterEntry> = {}): FilterEn
   text: text.toLowerCase(),
   done: false,
   noted: false,
+  starred: false,
+  inProgress: false,
   section: "s1",
   ...extra,
 });

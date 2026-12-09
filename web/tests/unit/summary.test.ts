@@ -5,7 +5,7 @@ import { courseId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from 
 import type { ProgressMap, ProgressRecord } from "@/lib/progress";
 import { dashboardModel, learningIds, milestoneIds, navCounts, percent, readingIds, scalerIds } from "@/lib/summary";
 
-const rec = (done: boolean): ProgressRecord => ({ done, note: "", link: "", doneAt: null, updatedAt: null });
+const rec = (done: boolean): ProgressRecord => ({ done, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null });
 const done = (...ids: string[]): ProgressMap => new Map(ids.map((id) => [id, rec(true)]));
 const empty: ProgressMap = new Map();
 

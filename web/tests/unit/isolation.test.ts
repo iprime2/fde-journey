@@ -27,14 +27,14 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 
 import { asc, eq } from "drizzle-orm";
-import { saveJournal, saveLink, saveNote, toggleDone } from "@/app/actions/progress";
+import { saveJournal, saveLink, saveNote, toggleDone, toggleStar, toggleStarted } from "@/app/actions/progress";
 import type { Db } from "@/db/client";
 import { progress, progressEvent, user } from "@/db/schema";
 import { trackerContent } from "@/content/tracker-data";
 import { getInsights, getProgress } from "@/lib/data";
 import { istDate } from "@/lib/dates";
 import { phaseTaskId } from "@/lib/ids";
-import { readEvents, readProgress, setDone, setLink, setNote } from "@/lib/progress-db";
+import { readEvents, readProgress, setDone, setLink, setNote, setStarred, setStarted } from "@/lib/progress-db";
 import { requireUser } from "@/lib/session";
 import { pickCurrentPhase } from "@/lib/status";
 import { checkSqlText } from "./support/query-guard";
@@ -66,6 +66,10 @@ async function seedB() {
     await setLink(B.userId, db, id, B_LINK, B_TIME);
   }
   await setNote(B.userId, db, "journal", B_NOTE, B_TIME);
+  // M9: B's star on an item A will star, and B's star and In progress on one A will mark In progress.
+  await setStarred(B.userId, db, "l1-1", true, B_TIME);
+  await setStarred(B.userId, db, "k1", true, B_TIME);
+  await setStarted(B.userId, db, "k1", true, B_TIME);
 }
 
 const rowsOf = (who: TestUser) => db.select().from(progress).where(eq(progress.userId, who.userId)).orderBy(asc(progress.itemId));
@@ -108,6 +112,9 @@ const actions = {
   saveLink: { run: () => saveLink("l1-1", "https://example.com/a"), itemId: "l1-1", done: false },
   clearLink: { run: () => saveLink("p1-2", ""), itemId: "p1-2", done: false },
   saveJournal: { run: () => saveJournal("A's made-up weekly note."), itemId: "journal", done: false },
+  // M9: B has l1-1 ticked and starred, and k1 starred and In progress.
+  toggleStar: { run: () => toggleStar("l1-1", true), itemId: "l1-1", done: false },
+  toggleStarted: { run: () => toggleStarted("k1", true), itemId: "k1", done: false },
 };
 
 describe.each(Object.entries(actions))("%s as user A", (_name, { run, itemId, done }) => {
@@ -130,6 +137,9 @@ describe.each(Object.entries(actions))("%s as user A", (_name, { run, itemId, do
     expect(result.record.link).not.toBe(B_LINK);
     // B has these items ticked; A's first save on an item never inherits the tick.
     expect(result.record.done).toBe(done);
+    // Nor B's star or In progress times (M9).
+    expect(result.record.starredAt).not.toBe(B_TIME.toISOString());
+    expect(result.record.startedAt).not.toBe(B_TIME.toISOString());
   });
 
   it("is refused as signed out for B's session while A is the owner, and writes nothing", async () => {
@@ -169,7 +179,7 @@ describe("reads", () => {
     expect(JSON.stringify([...forA.values()])).not.toContain("B's made-up");
     actAs(B);
     const forB = await getProgress();
-    expect([...forB.keys()].sort()).toEqual(["journal", "l1-1", "p1-2", "r1-1-3", "s2-4"]);
+    expect([...forB.keys()].sort()).toEqual(["journal", "k1", "l1-1", "p1-2", "r1-1-3", "s2-4"]);
     expect(forB.has("l1-2")).toBe(false);
   });
 
@@ -234,6 +244,8 @@ describe("reads", () => {
       await expect(readProgress(bad as unknown as string, db)).rejects.toThrow("A user id is required");
       await expect(readEvents(bad as unknown as string, db)).rejects.toThrow("A user id is required");
       await expect(setDone(bad as unknown as string, db, "l1-1", true)).rejects.toThrow("A user id is required");
+      await expect(setStarred(bad as unknown as string, db, "l1-1", true)).rejects.toThrow("A user id is required");
+      await expect(setStarted(bad as unknown as string, db, "k1", false)).rejects.toThrow("A user id is required");
     }
     expect(await rowsOf(A)).toEqual([]);
   });
@@ -245,6 +257,31 @@ describe("reads", () => {
     expect(await eventsOf(B)).toEqual([]);
     expect(await rowsOf(A)).toHaveLength(1);
     expect(await eventsOf(A)).toHaveLength(1);
+  });
+});
+
+describe("stars and In progress (M9)", () => {
+  it("A clearing a star or In progress clears A's only; B's stay, and an item A never saved gets no row", async () => {
+    const bRows = await rowsOf(B);
+    // On items B has starred and started, which A never saved: nothing to clear, nothing written.
+    expect(await toggleStar("k1", false)).toMatchObject({ ok: true, record: { itemId: "k1", starredAt: null, startedAt: null } });
+    expect(await toggleStarted("k1", false)).toMatchObject({ ok: true, record: { itemId: "k1", starredAt: null, startedAt: null } });
+    expect(await rowsOf(A)).toEqual([]);
+    await toggleStar("k1", true);
+    await toggleStarted("k1", true);
+    await toggleStar("k1", false);
+    await toggleStarted("k1", false);
+    expect((await rowsOf(A)).map((r) => [r.itemId, r.starredAt, r.startedAt])).toEqual([["k1", null, null]]);
+    expect(await rowsOf(B)).toEqual(bRows);
+    expect(await eventsOf(A)).toEqual([]);
+  });
+
+  it("getProgress shows A's own star and In progress, never B's", async () => {
+    expect((await getProgress()).get("k1")).toBeUndefined();
+    await toggleStar("l1-1", true);
+    const mine = (await getProgress()).get("l1-1");
+    expect(mine).toMatchObject({ done: false, startedAt: null });
+    expect(mine?.starredAt).not.toBe(B_TIME.toISOString());
   });
 });
 

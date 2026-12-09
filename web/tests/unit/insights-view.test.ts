@@ -385,7 +385,7 @@ describe("this month and certifications (spec 10.2 E and F)", () => {
 describe("Home's line uses the Insights page's numbers", () => {
   // Thursday 26 Nov 2026, 10:00 IST. This week starts Mon 23 Nov.
   const NOW = Date.parse("2026-11-26T04:30:00Z");
-  const rec = (doneAt: string | null, done = true): ProgressRecord => ({ done, note: "", link: "", doneAt, updatedAt: doneAt });
+  const rec = (doneAt: string | null, done = true): ProgressRecord => ({ done, note: "", link: "", doneAt, updatedAt: doneAt, starredAt: null, startedAt: null });
   const progress = new Map<string, ProgressRecord>([
     ["l1-1", rec("2026-11-24T05:00:00Z")],
     ["pp1", rec("2026-11-25T05:00:00Z")],

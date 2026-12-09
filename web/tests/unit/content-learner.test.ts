@@ -22,7 +22,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { markNotificationsSeen } from "@/app/actions/notifications";
-import { saveLink, saveNote, toggleDone } from "@/app/actions/progress";
+import { saveLink, saveNote, toggleDone, toggleStar, toggleStarted } from "@/app/actions/progress";
 import { trackerContent } from "@/content/tracker-data";
 import type { TrackerContent } from "@/content/types";
 import type { Db } from "@/db/client";
@@ -170,6 +170,9 @@ describe("saving progress on admin items", () => {
     expect(await toggleDone("xr1-1-1", true)).toMatchObject({ ok: true, record: { itemId: "xr1-1-1", done: true } });
     expect(await saveNote("xp1", "A's made-up note.")).toMatchObject({ ok: true, record: { note: "A's made-up note." } });
     expect(await saveLink("xb1", "https://example.com/a-notes")).toMatchObject({ ok: true });
+    // M9: stars and In progress too.
+    expect(await toggleStar("xp1", true)).toMatchObject({ ok: true, record: { itemId: "xp1", starredAt: expect.any(String) } });
+    expect(await toggleStarted("xb1", true)).toMatchObject({ ok: true, record: { itemId: "xb1", startedAt: expect.any(String) } });
     expect([...(await getProgress()).keys()].sort()).toEqual(["xb1", "xp1", "xr1-1-1"]);
     // The task's resource bar and core count include it (the soft lock reads these).
     const task = roadmapView(trackerContent, await getProgress(), today, await getPublishedContent())[0].rows.find((r) => r.id === "l1-1")!;
@@ -182,6 +185,8 @@ describe("saving progress on admin items", () => {
       expect(await toggleDone(id, true)).toEqual({ ok: false, error: { code: "invalid", field: "itemId", message: "This item can't be saved." } });
       expect(await saveNote(id, "x")).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
       expect(await saveLink(id, "https://example.com")).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+      expect(await toggleStar(id, true)).toEqual({ ok: false, error: { code: "invalid", field: "itemId", message: "This item can't be saved." } });
+      expect(await toggleStarted(id, true)).toEqual({ ok: false, error: { code: "invalid", field: "itemId", message: "This item can't be saved." } });
     }
     expect(await toggleDone("xq1", true)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
     expect((await getProgress()).size).toBe(0);
@@ -274,7 +279,7 @@ describe("exports", () => {
     expect(Object.keys(claude).sort()).toEqual(["addedItems", "exportedAt", "format", "jobs", "progress", "sections", "timeZone", "version", "weeklyGoal"]);
     expect(claude).toMatchObject({ format: "fde-journey-export", version: 1 });
     expect(claude.progress.map((p) => p.itemId)).toEqual(["xb1", "xp1"]);
-    expect(claude.progress[1]).toEqual({ itemId: "xp1", done: true, note: "", link: "", doneAt: expect.any(String), updatedAt: expect.any(String) });
+    expect(claude.progress[1]).toEqual({ itemId: "xp1", done: true, note: "", link: "", doneAt: expect.any(String), updatedAt: expect.any(String), starredAt: null, startedAt: null });
     const mine = await buildMyData(db, "a", false);
     expect(Object.keys(mine).sort()).toEqual(["events", "exportedAt", "format", "jobs", "notifications", "profile", "progress", "settings", "suggestions", "version"]);
     expect(mine.suggestions).toEqual([]);

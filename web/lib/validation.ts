@@ -32,6 +32,11 @@ export const tickableIdSchema = idIn(ITEM_IDS);
 export const noteIdSchema = idIn(NOTE_IDS);
 
 export const doneSchema = z.boolean({ error: CANT_SAVE });
+/** The star and In progress toggles (M9): on or off. */
+export const flagSchema = z.boolean({ error: CANT_SAVE });
+
+/** In progress on a done item (M9): the UI hides the toggle there, so only a stale tab or a crafted request gets this. */
+export const STARTED_DONE_MESSAGE = "This item is done, so it can't be marked In progress. Untick it first.";
 
 /** Up to 10,000 characters. NUL characters are removed (Postgres text cannot store them). */
 export const noteSchema = z

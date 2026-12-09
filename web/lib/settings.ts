@@ -121,11 +121,16 @@ export interface ProgressItemExport {
   link: string;
   doneAt: string | null;
   updatedAt: string | null;
+  /** M9 (owner's decision 2026-12-09: in both exports): when starred, or null. */
+  starredAt: string | null;
+  /** M9: when marked In progress, or null (always null on a done item). */
+  startedAt: string | null;
 }
 
 /** Everything a user has saved, as "Download my data" gives it. Only that user's rows. */
 export interface MyData {
   format: "fde-journey-data";
+  /** Fields added later (M5b to M9) keep version 1; it changes only if a field changes meaning or goes away. */
   version: 1;
   exportedAt: string;
   profile: { name: string; githubLogin: string | null };
@@ -162,7 +167,8 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
     .filter(([itemId]) => scalerUnlocked || !isScalerItemId(itemId))
     .filter(([itemId]) => !publishedIds || !isContentItemId(itemId) || publishedIds.has(itemId))
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([itemId, r]) => ({ itemId, ...r }));
+    // Field by field, so nothing added to the progress record later reaches an export without a decision here.
+    .map(([itemId, r]) => ({ itemId, done: r.done, note: r.note, link: r.link, doneAt: r.doneAt, updatedAt: r.updatedAt, starredAt: r.starredAt, startedAt: r.startedAt }));
 }
 
 /**
@@ -214,6 +220,7 @@ export const myDataFileName = (zone: TimeZone, now = new Date()) => `fde-journey
  */
 export interface ClaudeExport {
   format: "fde-journey-export";
+  /** Fields added later (M5b to M9) keep version 1; it changes only if a field changes meaning or goes away. */
   version: 1;
   exportedAt: string;
   sections: SectionChoices;

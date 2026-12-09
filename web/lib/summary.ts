@@ -15,7 +15,7 @@ import {
   resourceId,
   scalerClassId,
 } from "@/lib/ids";
-import { type ProgressMap, countDone, isDone } from "@/lib/progress";
+import { type ProgressMap, countDone, isDone, isInProgress } from "@/lib/progress";
 import { type ChipState, phaseChip, pickCurrentPhase } from "@/lib/status";
 import { courseFacts, currentModuleNumber } from "@/lib/views";
 
@@ -94,8 +94,8 @@ export interface TileModel {
 
 export interface NowModel {
   phase: { n: number; title: string; range: string; chip: ChipState } & Fraction;
-  /** First three tasks of the phase not yet done. */
-  upNext: { id: string; title: string }[];
+  /** First three tasks of the phase not yet done. `inProgress` (M9, design spec 12.11): marked In progress. */
+  upNext: { id: string; title: string; inProgress: boolean }[];
   module: { n: number; title: string; sub: string; nextClass: string | null } & Fraction;
 }
 
@@ -150,7 +150,8 @@ export function dashboardModel(c: TrackerContent, progress: ProgressMap, todayIs
   const upNext = ids
     .map((id, j) => ({ id, title: phase.tasks[j][0] }))
     .filter((t) => !isDone(progress, t.id))
-    .slice(0, 3);
+    .slice(0, 3)
+    .map((t) => ({ ...t, inProgress: isInProgress(progress.get(t.id)) }));
   const mIds = moduleIds(mod);
   const nextClassIndex = mIds.findIndex((id) => !isDone(progress, id));
 

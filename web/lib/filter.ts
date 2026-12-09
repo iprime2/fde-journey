@@ -34,6 +34,10 @@ export interface FilterEntry {
   done: boolean;
   /** Has a note or a link. */
   noted: boolean;
+  /** Saved as starred (M9). False for the weekly notes. */
+  starred: boolean;
+  /** Saved as In progress and not done (M9). False for the weekly notes. */
+  inProgress: boolean;
   /** The card the row sits in. */
   section: string;
   /** Group of cards, for group labels ("core", "elective"). */

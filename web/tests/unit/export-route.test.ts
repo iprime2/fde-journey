@@ -8,7 +8,7 @@ import type { Db } from "@/db/client";
 import { exportToken, user, userSettings } from "@/db/schema";
 import { EXPORT_REQUESTS_PER_HOUR } from "@/lib/export-auth";
 import { hashExportKey, newExportKey } from "@/lib/export-token";
-import { setDone, setLink, setNote } from "@/lib/progress-db";
+import { setDone, setLink, setNote, setStarred, setStarted } from "@/lib/progress-db";
 import { addExportKey, revokeExportKey, setSection, setWeeklyGoal } from "@/lib/settings-db";
 import { OWNER_ID, emptyDb, seedUser, setTestEnv } from "./support/db";
 
@@ -54,11 +54,24 @@ describe("GET /api/export", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     const body = (await res.json()) as { format: string; sections: Record<string, boolean>; progress: { itemId: string; note: string }[] };
     expect(body).toMatchObject({ format: "fde-journey-export", version: 1, sections: { roadmap: true, projects: true, scaler: false } });
-    expect(body.progress).toEqual([{ itemId: "l1-1", done: true, note: A_NOTE, link: "", doneAt: expect.any(String), updatedAt: expect.any(String) }]);
+    expect(body.progress).toEqual([{ itemId: "l1-1", done: true, note: A_NOTE, link: "", doneAt: expect.any(String), updatedAt: expect.any(String), starredAt: null, startedAt: null }]);
     const text = JSON.stringify(body);
     expect(text).not.toContain(B_NOTE);
     expect(text).not.toContain("b-only");
     expect(text).not.toContain("@example.com");
+  });
+
+  it("includes each item's starredAt and startedAt (M9, owner's decision 2026-12-09), and never B's", async () => {
+    await setStarred("a", db, "l1-1", true, new Date("2026-12-03T08:00:00.000Z"));
+    await setStarted("a", db, "k1", true, new Date("2026-12-04T08:00:00.000Z"));
+    await setStarred("b", db, "k1", true, new Date("2026-12-05T08:00:00.000Z"));
+    const body = (await (await withKey("a")).json()) as { progress: Record<string, unknown>[] };
+    expect(body.progress.map((p) => [p.itemId, p.starredAt, p.startedAt])).toEqual([
+      ["k1", null, "2026-12-04T08:00:00.000Z"],
+      ["l1-1", "2026-12-03T08:00:00.000Z", null],
+    ]);
+    // Field by field: nothing else on the row reaches Claude.
+    expect(Object.keys(body.progress[0]).sort()).toEqual(["done", "doneAt", "itemId", "link", "note", "starredAt", "startedAt", "updatedAt"]);
   });
 
   it("leaves Scaler items out while Scaler is locked for the key's user; the owner always has them", async () => {

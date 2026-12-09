@@ -1,4 +1,5 @@
-// Saved progress, keyed by item id (lib/ids.ts). Same fields as the tracker's records.
+// Saved progress, keyed by item id (lib/ids.ts). The tracker's fields, plus the app-only star and
+// In progress times (M9).
 // Safe to import from client components: no database code here. The database read is
 // `getProgress()` in lib/data.ts; saving goes through the Server Actions in app/actions/progress.ts.
 
@@ -8,7 +9,15 @@ export interface ProgressRecord {
   link: string;
   /** ISO timestamp, or null when not done. */
   doneAt: string | null;
+  /**
+   * The last change to `done`, `note` or `link` (the tracker's field). Starring and In progress
+   * (M9) leave it alone; they carry their own times below.
+   */
   updatedAt: string | null;
+  /** M9, app only: ISO time the item was starred, or null when it isn't starred. */
+  starredAt: string | null;
+  /** M9, app only: ISO time the item was marked In progress, or null. Always null on a done item. */
+  startedAt: string | null;
 }
 
 /** One saved record with its item id, as returned by the save actions. */
@@ -18,8 +27,17 @@ export interface ProgressEntry extends ProgressRecord {
 
 export type ProgressMap = ReadonlyMap<string, ProgressRecord>;
 
-export const EMPTY_RECORD: ProgressRecord = { done: false, note: "", link: "", doneAt: null, updatedAt: null };
+export const EMPTY_RECORD: ProgressRecord = { done: false, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null };
 
 export const isDone = (progress: ProgressMap, id: string) => progress.get(id)?.done === true;
 
 export const countDone = (progress: ProgressMap, ids: readonly string[]) => ids.filter((id) => isDone(progress, id)).length;
+
+/** Starred (M9): the saved record has a star time. */
+export const isStarred = (record: Pick<ProgressRecord, "starredAt"> | undefined) => !!record?.starredAt;
+
+/**
+ * In progress (M9): the saved record has a start time and isn't done. The database never holds
+ * both (check progress_started_not_done), so `done` here is only a second guard.
+ */
+export const isInProgress = (record: Pick<ProgressRecord, "done" | "startedAt"> | undefined) => !!record?.startedAt && record.done !== true;

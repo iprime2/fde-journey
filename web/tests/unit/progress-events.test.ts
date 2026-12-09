@@ -104,7 +104,7 @@ describe("the change and its event", () => {
     await setDone(OWNER, db, "l1-1", true, first);
     await setNote(OWNER, db, "l1-1", NOTE, first);
     const again = await setDone(OWNER, db, "l1-1", true, new Date("2026-12-01T10:00:00.000Z"));
-    expect(again).toEqual({ itemId: "l1-1", done: true, note: NOTE, link: "", doneAt: first.toISOString(), updatedAt: first.toISOString() });
+    expect(again).toEqual({ itemId: "l1-1", done: true, note: NOTE, link: "", doneAt: first.toISOString(), updatedAt: first.toISOString(), starredAt: null, startedAt: null });
     const sameNote = await setNote(OWNER, db, "l1-1", NOTE, new Date("2026-12-02T10:00:00.000Z"));
     expect(sameNote.updatedAt).toBe(first.toISOString());
   });

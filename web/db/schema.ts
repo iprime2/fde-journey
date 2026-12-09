@@ -25,6 +25,14 @@ export const progress = pgTable(
     link: text("link").notNull().default(""),
     doneAt: timestamp("done_at", tz),
     updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+    // M9 (design spec 12), app only: the tracker artifact has neither. Null = off. Private to the
+    // person; neither writes a progress_event row, so Insights never counts them as activity.
+    // Neither changes `updated_at`, which stays the time of the last done, note or link change
+    // (the tracker's field; scripts/import-progress.mjs compares it).
+    /** When the item was starred; null when not starred. */
+    starredAt: timestamp("starred_at", tz),
+    /** When the item was marked In progress; null when not. Always null on a done item. */
+    startedAt: timestamp("started_at", tz),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.itemId] }),
@@ -33,6 +41,8 @@ export const progress = pgTable(
     check("progress_link_length", sql`char_length(${t.link}) <= 2000`),
     check("progress_link_https", sql`${t.link} = '' OR ${t.link} ~* '^https://'`),
     check("progress_done_at", sql`${t.done} OR ${t.doneAt} IS NULL`),
+    // M9: ticking done clears In progress in the same write, and a done item can't be started.
+    check("progress_started_not_done", sql`NOT ${t.done} OR ${t.startedAt} IS NULL`),
   ],
 );
 

@@ -60,7 +60,7 @@ describe("goalProgress", () => {
 
 describe("the Insights view helpers carry the goal", () => {
   const NOW = Date.parse("2026-11-26T04:30:00Z"); // Thu 26 Nov, 10:00 IST; this week starts Mon 23 Nov
-  const rec = (doneAt: string | null, done = true): ProgressRecord => ({ done, note: "", link: "", doneAt, updatedAt: doneAt });
+  const rec = (doneAt: string | null, done = true): ProgressRecord => ({ done, note: "", link: "", doneAt, updatedAt: doneAt, starredAt: null, startedAt: null });
   const progress = new Map<string, ProgressRecord>([
     ["l1-1", rec("2026-11-24T05:00:00Z")],
     ["pp1", rec("2026-11-25T05:00:00Z")],

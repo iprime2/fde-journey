@@ -171,6 +171,8 @@ describe("getProgress", () => {
       link: "",
       doneAt: "2026-11-30T10:00:00.000Z",
       updatedAt: "2026-11-30T10:00:00.000Z",
+      starredAt: null,
+      startedAt: null,
     });
     expect(progress.get("journal")?.note).toBe("Made-up weekly note.");
   });

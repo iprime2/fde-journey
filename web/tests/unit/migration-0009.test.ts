@@ -70,7 +70,8 @@ async function fingerprint() {
   return {
     users: await rows(`select * from "user" order by id`),
     accounts: await rows(`select * from account order by id`),
-    progress: await rows(`select * from progress order by user_id, item_id`),
+    // Named columns: 0010 (M9) adds starred_at and started_at, which aren't there before.
+    progress: await rows(`select user_id, item_id, done, note, link, done_at, updated_at from progress order by user_id, item_id`),
     events: await rows(`select * from progress_event order by id`),
     // Without the new column, which every row gains.
     settings: await rows(`select user_id, show_reading, show_scaler, show_certs, show_projects, show_career, scaler_unlocked_at, scaler_attempts, scaler_attempts_since, weekly_goal, time_zone, updated_at from user_settings order by user_id`),

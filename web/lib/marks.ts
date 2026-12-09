@@ -1,0 +1,315 @@
+// Stars and In progress (M9, design spec 12): what Home's "Starred" card (12.11) and Insights' "In
+// progress" card (12.8) list. Pure functions, safe to import anywhere; the caller passes the content,
+// the published admin items, the person's shown sections, their saved progress and the time.
+//
+// Rules:
+// - Only items the person can see count: sections they show (`sections`, lib/sections.ts
+//   effectiveSections, where Scaler is already off while locked), admin-added items only while
+//   published (`added`), and only ids the content knows. Roadmap and Courses & badges always show;
+//   learning resources belong to the Roadmap.
+// - Starred: open items first, then done ones; inside each, the most recently starred first.
+// - In progress: per group, oldest start first, so stale items lead. Done items never count.
+// - Ties keep content order: each page's own order, pages in navigation order.
+import type { Course, TrackerContent } from "@/content/types";
+import type { SectionChoices } from "./access-types";
+import { EMPTY_PUBLISHED, type PublishedContent } from "./content-items";
+import { dateIn, daysBetween } from "./dates";
+import { bookId, careerId, certTaskId, certsInDisplayOrder, courseId, paperId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "./ids";
+import { type ProgressMap, isInProgress, isStarred } from "./progress";
+import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
+import { mergeByWeek } from "./views";
+
+/** The section page an item lives on. */
+export type MarkPage = "roadmap" | "reading" | "scaler" | "certs" | "courses" | "projects" | "career";
+
+/** Section pages in navigation order (lib/nav.ts NAV_HREFS). */
+export const MARK_PAGES: readonly MarkPage[] = ["roadmap", "reading", "scaler", "certs", "courses", "projects", "career"];
+
+/** Page names, as the navigation says them. */
+export const PAGE_LABELS: Record<MarkPage, string> = {
+  roadmap: "Roadmap",
+  reading: "Reading",
+  scaler: "Scaler course",
+  certs: "Certifications",
+  courses: "Courses & badges",
+  projects: "Projects",
+  career: "Career",
+};
+
+/** The Insights card's groups (12.8). */
+export type MarkGroup = "courses" | "certs" | "tasks" | "resources" | "scaler" | "reading" | "projects" | "career";
+
+/** The Insights card's group order: the owner's order, then the remaining sections in navigation order. */
+export const MARK_GROUPS: readonly MarkGroup[] = ["courses", "certs", "tasks", "resources", "scaler", "reading", "projects", "career"];
+
+/** Group headings on the Insights card. */
+export const GROUP_LABELS: Record<MarkGroup, string> = {
+  courses: "Courses & badges",
+  certs: "Certifications",
+  tasks: "Roadmap tasks",
+  resources: "Learning resources",
+  scaler: "Scaler classes",
+  reading: "Reading",
+  projects: "Projects",
+  career: "Career",
+};
+
+const PAGE_OF_GROUP: Record<MarkGroup, MarkPage> = {
+  courses: "courses",
+  certs: "certs",
+  tasks: "roadmap",
+  resources: "roadmap",
+  scaler: "scaler",
+  reading: "reading",
+  projects: "projects",
+  career: "career",
+};
+
+/** The setting that shows each page; null for pages with no switch. */
+const SECTION_OF_PAGE: Record<MarkPage, keyof SectionChoices | null> = {
+  roadmap: null,
+  reading: "reading",
+  scaler: "scaler",
+  certs: "certs",
+  courses: null,
+  projects: "projects",
+  career: "career",
+};
+
+/** One item that can be starred or In progress, and where it is. */
+export interface MarkableItem {
+  id: string;
+  title: string;
+  page: MarkPage;
+  group: MarkGroup;
+  /**
+   * Home's place line, without the state (12.11): "Roadmap · Phase 2", "Roadmap · Phase 2 ·
+   * learning resource", "Reading · Paper", "Scaler course · Module 3", "Certifications · {name}",
+   * "Courses & badges", "Projects · {name}", "Career".
+   */
+  homePlace: string;
+  /**
+   * Insights' place line, without the age (12.8), or "" for Courses & badges and Career: "{name}",
+   * "Phase 2", "Phase 2 · {task title}", "Module 3", "Paper" or "Book".
+   */
+  insightsPlace: string;
+  /** The row on its page: "/roadmap#item-l2-1". */
+  href: string;
+}
+
+const item = (id: string, title: string, group: MarkGroup, homePlace: string, insightsPlace: string): MarkableItem => {
+  const page = PAGE_OF_GROUP[group];
+  return { id, title, page, group, homePlace, insightsPlace, href: `/${page}#item-${id}` };
+};
+
+/** "l2-5" → 2 (the phase of a roadmap task id), or null. */
+const phaseOfTask = (taskId: string) => {
+  const m = /^l(\d+)-\d+$/.exec(taskId);
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * Every item the person can see, in content order (pages in navigation order, each page in its own
+ * order; a task's learning resources right after it, code ones then published admin ones).
+ */
+export function listMarkableItems(c: TrackerContent, courses: readonly Course[], sections: SectionChoices, added: PublishedContent = EMPTY_PUBLISHED): MarkableItem[] {
+  const shows = (page: MarkPage) => {
+    const key = SECTION_OF_PAGE[page];
+    return key === null || sections[key] === true;
+  };
+  const out: MarkableItem[] = [];
+  for (const page of MARK_PAGES) {
+    if (!shows(page)) continue;
+    switch (page) {
+      case "roadmap":
+        for (const phase of c.phases) {
+          phase.tasks.forEach(([title], j) => {
+            const taskId = phaseTaskId(phase.n, j);
+            out.push(item(taskId, title, "tasks", `Roadmap · Phase ${phase.n}`, `Phase ${phase.n}`));
+            const resourcePlace = (n: number) => [`Roadmap · Phase ${n} · learning resource`, `Phase ${n} · ${title}`] as const;
+            c.resources[taskId]?.items.forEach((r, k) => out.push(item(resourceId(taskId, k), r.title, "resources", ...resourcePlace(phase.n))));
+            for (const r of added.resources[taskId] ?? []) {
+              const n = phaseOfTask(r.taskId);
+              if (n !== null) out.push(item(r.id, r.title, "resources", ...resourcePlace(n)));
+            }
+          });
+        }
+        break;
+      case "reading": {
+        // Papers in week order with the admin ones placed in their week, as on the page.
+        const papers = mergeByWeek(
+          c.papers.map((p, i) => ({ week: p.week, row: { id: paperId(i), title: p.title } })),
+          added.papers.map((p) => ({ week: p.week, row: { id: p.id, title: p.title } })),
+        );
+        for (const p of papers) out.push(item(p.id, p.title, "reading", "Reading · Paper", "Paper"));
+        c.books.forEach((b, i) => out.push(item(bookId(i), b.title, "reading", "Reading · Book", "Book")));
+        for (const b of added.books) out.push(item(b.id, b.title, "reading", "Reading · Book", "Book"));
+        break;
+      }
+      case "scaler":
+        for (const m of c.scaler) m.classes.forEach((title, j) => out.push(item(scalerClassId(m.n, j), title, "scaler", `Scaler course · Module ${m.n}`, `Module ${m.n}`)));
+        break;
+      case "certs":
+        for (const { cert, index } of certsInDisplayOrder(c)) {
+          cert.tasks.forEach((title, j) => out.push(item(certTaskId(index, j), title, "certs", `Certifications · ${cert.name}`, cert.name)));
+        }
+        break;
+      case "courses":
+        courses.forEach((course, i) => out.push(item(courseId(i), course.title, "courses", "Courses & badges", "")));
+        break;
+      case "projects":
+        c.projects.forEach((p, i) => p.tasks.forEach((title, j) => out.push(item(projectTaskId(i, j), title, "projects", `Projects · ${p.name}`, p.name))));
+        break;
+      case "career":
+        c.career.forEach((k, i) => out.push(item(careerId(i), k.title, "career", "Career", "")));
+        break;
+    }
+  }
+  return out;
+}
+
+// ---- Home: the Starred card (12.11)
+
+/** Entries the card shows; past this, a line links to each page's Starred filter. */
+export const STARRED_CAP = 8;
+
+export interface StarredEntry extends MarkableItem {
+  done: boolean;
+  /** In progress and not done. */
+  inProgress: boolean;
+  /** ISO. */
+  starredAt: string;
+  /** `homePlace`, then " · Done" or " · In progress" when either is true. */
+  place: string;
+}
+
+export interface StarredPageCount {
+  page: MarkPage;
+  /** "Roadmap". */
+  label: string;
+  count: number;
+  /** "/roadmap?status=starred". */
+  href: string;
+}
+
+export interface StarredCard {
+  /** Up to the cap, in order. */
+  entries: StarredEntry[];
+  /** Starred items in shown sections (the Count's "of"). */
+  total: number;
+  /** Of those, how many are done (the Count's first number). */
+  done: number;
+  /**
+   * Starred items per page, in navigation order, pages with none left out. The card shows them
+   * ("All starred: Roadmap 9 · Reading 5") only when `total` > `entries.length`.
+   */
+  pages: StarredPageCount[];
+}
+
+/** Home's Starred card, or null when nothing in a shown section is starred (the card is hidden). */
+export function starredCard(items: readonly MarkableItem[], progress: ProgressMap, cap = STARRED_CAP): StarredCard | null {
+  const starred: StarredEntry[] = [];
+  for (const it of items) {
+    const record = progress.get(it.id);
+    if (!record || !isStarred(record)) continue;
+    const done = record.done === true;
+    const inProgress = isInProgress(record);
+    const state = done ? " · Done" : inProgress ? " · In progress" : "";
+    starred.push({ ...it, done, inProgress, starredAt: record.starredAt!, place: `${it.homePlace}${state}` });
+  }
+  if (starred.length === 0) return null;
+  // Array sort is stable, so ties keep content order.
+  const ordered = [...starred].sort((a, b) => Number(a.done) - Number(b.done) || Date.parse(b.starredAt) - Date.parse(a.starredAt));
+  const pages = MARK_PAGES.map((page) => ({ page, label: PAGE_LABELS[page], count: starred.filter((s) => s.page === page).length, href: `/${page}?status=starred` })).filter(
+    (p) => p.count > 0,
+  );
+  return { entries: ordered.slice(0, Math.max(0, cap)), total: starred.length, done: starred.filter((s) => s.done).length, pages };
+}
+
+// ---- Insights: the In progress card (12.8)
+
+/** Entries per group; past this, "{n} more on {Page}". */
+export const IN_PROGRESS_CAP = 3;
+/** From this many days, an age is stale (`warn`): a roadmap phase is about 10 days. */
+export const STALE_DAYS = 14;
+
+export interface InProgressEntry extends MarkableItem {
+  /** ISO. */
+  startedAt: string;
+  /** Whole days from the start to today, in the person's zone; 0 for a start in the future. */
+  days: number;
+  /** `days` >= STALE_DAYS. */
+  stale: boolean;
+  /** "started today", "started yesterday", "started 12 days ago". */
+  age: string;
+}
+
+export interface InProgressGroup {
+  group: MarkGroup;
+  /** "Roadmap tasks". */
+  label: string;
+  /** Items in progress in the group. */
+  total: number;
+  /** Up to the cap, oldest start first. */
+  entries: InProgressEntry[];
+  /** `total` minus the entries shown; 0 means no "more" line. */
+  more: number;
+  /** "/roadmap?status=in-progress". */
+  moreHref: string;
+  /** "2 more on Roadmap" (visible). */
+  moreText: string;
+  /** "2 more in progress on Roadmap" (the link's name). */
+  moreName: string;
+}
+
+/** The age line: "started today", "started yesterday", "started 12 days ago". Negative counts as today. */
+export function startedAge(days: number): string {
+  if (days <= 0) return "started today";
+  if (days === 1) return "started yesterday";
+  return `started ${days} days ago`;
+}
+
+/** Whole days from `startedAt` (ISO) to `nowMs`, by calendar dates in `zone`; never below 0. */
+export function daysSince(startedAt: string, nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE): number {
+  const started = Date.parse(startedAt);
+  if (Number.isNaN(started)) return 0;
+  return Math.max(0, daysBetween(dateIn(started, zone), dateIn(nowMs, zone)));
+}
+
+/**
+ * Insights' In progress card: groups with at least one item, in MARK_GROUPS order. Empty when
+ * nothing in a shown section is In progress (the card then shows its empty line).
+ */
+export function inProgressGroups(items: readonly MarkableItem[], progress: ProgressMap, nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE, cap = IN_PROGRESS_CAP): InProgressGroup[] {
+  const byGroup = new Map<MarkGroup, InProgressEntry[]>();
+  for (const it of items) {
+    const record = progress.get(it.id);
+    if (!record || !isInProgress(record)) continue;
+    const startedAt = record.startedAt!;
+    const days = daysSince(startedAt, nowMs, zone);
+    const list = byGroup.get(it.group) ?? [];
+    list.push({ ...it, startedAt, days, stale: days >= STALE_DAYS, age: startedAge(days) });
+    byGroup.set(it.group, list);
+  }
+  return MARK_GROUPS.flatMap((group) => {
+    const list = byGroup.get(group);
+    if (!list) return [];
+    // Stable: equal start times keep content order.
+    const ordered = [...list].sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
+    const entries = ordered.slice(0, Math.max(0, cap));
+    const more = ordered.length - entries.length;
+    const page = PAGE_LABELS[PAGE_OF_GROUP[group]];
+    return [
+      {
+        group,
+        label: GROUP_LABELS[group],
+        total: ordered.length,
+        entries,
+        more,
+        moreHref: `/${PAGE_OF_GROUP[group]}?status=in-progress`,
+        moreText: `${more} more on ${page}`,
+        moreName: `${more} more in progress on ${page}`,
+      },
+    ];
+  });
+}

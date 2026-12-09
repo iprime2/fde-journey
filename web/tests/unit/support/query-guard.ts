@@ -33,7 +33,8 @@
 //      name with the file), and names only progress or progress_event (counts and dates), or
 //      content_suggestion (M6c: the admin queue, where admins read what learners suggested, and
 //      accepting or declining one); never note or link columns (nor email or token_hash anywhere),
-//      and never the job application tables (M8a: admins never see applications);
+//      and never the job application tables (M8a: admins never see applications), nor the star and
+//      In progress columns (M9: private to the person);
 //    - the module imports no table object for a per-user table (raw SQL only, so all of it is seen).
 import ts from "typescript";
 
@@ -542,6 +543,8 @@ export function checkSource(rel: string, source: string, { allowed, seedFiles = 
     if (/\b(note|link|token_hash|email)\b/i.test(text)) add(node, "admin SQL that names note, link, token_hash or email");
     if (/\b(user_settings|export_token|user_notification_state|push_subscription)\b/i.test(text)) add(node, "admin SQL that names user_settings, export_token, user_notification_state or push_subscription");
     if (/\bjob_application(_event)?\b/i.test(text)) add(node, "admin SQL that names job_application or job_application_event");
+    // M9 (design spec 12): stars and In progress are private; admins never see or count them.
+    if (/\b(starred_at|started_at)\b/i.test(text)) add(node, "admin SQL that names starred_at or started_at");
   }
 
   /** Rule 6: an exported function's first statement is the permission check. */

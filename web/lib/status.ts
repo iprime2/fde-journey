@@ -31,9 +31,14 @@ export function moduleChip(done: number, total: number, isCurrent: boolean): Chi
   return { label: done > 0 ? "In progress" : "Not started", variant: "neutral" };
 }
 
-/** "Passed" once the last step is ticked; otherwise the certification's priority. */
-export function certChip(priority: string, passed: boolean): ChipState {
-  return passed ? { label: "Passed", variant: "ok" } : { label: priority, variant: "neutral" };
+/**
+ * "Passed" once the last step is ticked; else "In progress" (M9, design spec 12.6) when `started`:
+ * at least one step is In progress or done (derived, nothing stored); else the certification's
+ * priority. "In progress" replaces the priority because both won't fit the card head at 320 px.
+ */
+export function certChip(priority: string, passed: boolean, started = false): ChipState {
+  if (passed) return { label: "Passed", variant: "ok" };
+  return started ? { label: "In progress", variant: "neutral" } : { label: priority, variant: "neutral" };
 }
 
 /** Complete / In progress / Not started. */

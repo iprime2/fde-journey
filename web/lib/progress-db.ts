@@ -20,7 +20,7 @@ function checkUserId(userId: string): void {
   if (typeof userId !== "string" || userId.length === 0) throw new Error("A user id is required for progress queries.");
 }
 
-export function toEntry(row: Pick<Row, "itemId" | "done" | "note" | "link" | "doneAt" | "updatedAt">): ProgressEntry {
+export function toEntry(row: Pick<Row, "itemId" | "done" | "note" | "link" | "doneAt" | "updatedAt" | "starredAt" | "startedAt">): ProgressEntry {
   return {
     itemId: row.itemId,
     done: row.done,
@@ -28,6 +28,8 @@ export function toEntry(row: Pick<Row, "itemId" | "done" | "note" | "link" | "do
     link: row.link,
     doneAt: iso(row.doneAt),
     updatedAt: iso(row.updatedAt),
+    starredAt: iso(row.starredAt),
+    startedAt: iso(row.startedAt),
   };
 }
 
@@ -150,9 +152,42 @@ interface SavedRow {
   link: string;
   done_at_ms: number | string | null;
   updated_at_ms: number | string;
+  starred_at_ms: number | string | null;
+  started_at_ms: number | string | null;
 }
 
 const fromMs = (ms: number | string | null) => (ms === null ? null : new Date(Number(ms)));
+
+/** The columns every save returns, as SavedRow names them (`source`: the row's table or CTE name). */
+const savedColumns = (source: string) => {
+  const c = (column: string) => sql.raw(`${source}."${column}"`);
+  const ms = (column: string) => sql`(extract(epoch from ${c(column)}) * 1000)::float8`;
+  return sql`${c("item_id")} as item_id, ${c("done")} as done, ${c("note")} as note, ${c("link")} as link,
+      ${ms("done_at")} as done_at_ms, ${ms("updated_at")} as updated_at_ms,
+      ${ms("starred_at")} as starred_at_ms, ${ms("started_at")} as started_at_ms`;
+};
+
+function fromSaved(saved: SavedRow, now: Date): ProgressEntry {
+  return toEntry({
+    itemId: saved.item_id,
+    done: saved.done,
+    note: saved.note,
+    link: saved.link,
+    doneAt: fromMs(saved.done_at_ms),
+    updatedAt: fromMs(saved.updated_at_ms) ?? now,
+    starredAt: fromMs(saved.starred_at_ms),
+    startedAt: fromMs(saved.started_at_ms),
+  });
+}
+
+/** The user's row for one item as it is now, or null when they never saved anything on it. */
+async function readRow(userId: string, db: Db, itemId: string): Promise<ProgressEntry | null> {
+  const [row] = await db
+    .select()
+    .from(progress)
+    .where(and(eq(progress.userId, userId), eq(progress.itemId, itemId)));
+  return row ? toEntry(row) : null;
+}
 
 async function saveField(userId: string, db: Db, itemId: string, field: Field, value: boolean | string, now: Date): Promise<ProgressEntry> {
   checkUserId(userId);
@@ -161,8 +196,11 @@ async function saveField(userId: string, db: Db, itemId: string, field: Field, v
   // has to guess a parameter's type.
   const at = now.toISOString();
   const doneAt = field === "done" && value === true ? at : null;
-  // Only the done field sets done_at; note and link saves leave it alone.
-  const setDoneAt = field === "done" ? sql`, "done_at" = excluded."done_at"` : sql``;
+  // Only the done field sets done_at; note and link saves leave it alone. Ticking also clears In
+  // progress (M9, design spec 12.4) in the same write; unticking leaves started_at null (it never
+  // comes back). A new row starts with started_at null, so the insert needs nothing.
+  const setDoneAt =
+    field === "done" ? sql`, "done_at" = excluded."done_at"${value === true ? sql`, "started_at" = null` : sql``}` : sql``;
   const query = sql`
     with up as (
       insert into "progress" ("user_id", "item_id", ${column}, "done_at", "updated_at")
@@ -176,34 +214,21 @@ async function saveField(userId: string, db: Db, itemId: string, field: Field, v
       select up.user_id, up.item_id, ${kind}, ${at}::timestamptz from up
       where up.user_id = ${userId} and not (up.inserted and ${isDefault})
     )
-    select item_id, done, note, link,
-      (extract(epoch from done_at) * 1000)::float8 as done_at_ms,
-      (extract(epoch from updated_at) * 1000)::float8 as updated_at_ms
+    select ${savedColumns("up")}
     from up where up.user_id = ${userId}`;
   const result = (await db.execute(query)) as unknown as { rows: SavedRow[] };
   const [saved] = result.rows;
-  if (saved) {
-    return toEntry({
-      itemId: saved.item_id,
-      done: saved.done,
-      note: saved.note,
-      link: saved.link,
-      doneAt: fromMs(saved.done_at_ms),
-      updatedAt: fromMs(saved.updated_at_ms) ?? now,
-    });
-  }
+  if (saved) return fromSaved(saved, now);
   // Nothing changed (same value saved again): return the row as it is.
-  const [row] = await db
-    .select()
-    .from(progress)
-    .where(and(eq(progress.userId, userId), eq(progress.itemId, itemId)));
+  const row = await readRow(userId, db, itemId);
   if (!row) throw new Error("The saved row could not be read back.");
-  return toEntry(row);
+  return row;
 }
 
 /**
- * Marks an item done or not done. Ticking sets `done_at`; ticking an item that is already done
- * changes nothing (so `done_at` keeps the first time). Unticking clears it.
+ * Marks an item done or not done. Ticking sets `done_at` and clears `started_at` (In progress, M9);
+ * ticking an item that is already done changes nothing (so `done_at` keeps the first time).
+ * Unticking clears `done_at` and leaves `started_at` null.
  */
 export function setDone(userId: string, db: Db, itemId: string, done: boolean, now = new Date()): Promise<ProgressEntry> {
   return saveField(userId, db, itemId, "done", done, now);
@@ -215,4 +240,72 @@ export function setNote(userId: string, db: Db, itemId: string, note: string, no
 
 export function setLink(userId: string, db: Db, itemId: string, link: string, now = new Date()): Promise<ProgressEntry> {
   return saveField(userId, db, itemId, "link", link, now);
+}
+
+// ---- Stars and In progress (M9, design spec 12)
+//
+// Both are a time on the progress row (`starred_at`, `started_at`; null = off), private to the
+// person. Unlike done, note and link they are not progress:
+// - no progress_event row, ever: Insights counts every event as activity (streaks, the weekly
+//   chart, the activity calendar, This month), and these must move none of it;
+// - `updated_at` doesn't change: it is the time of the last done, note or link change, the
+//   tracker's field, which the import compares (scripts/lib/import-core.mjs) and the exports give.
+//   A row created by a star or In progress gets it as any new row does (its default, now).
+// Turning one on keeps the first time if it is already on; turning it off on an item never saved
+// writes nothing (no empty row). Each is one statement, scoped to the user.
+
+/** The result of a star or In progress save. `refused`: In progress on a done item (nothing changed). */
+export type MarkResult = { ok: true; entry: ProgressEntry } | { ok: false; refused: "done" };
+
+/** The entry for an item with no saved row: every field at its default. */
+const emptyEntry = (itemId: string): ProgressEntry => ({ itemId, done: false, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null });
+
+/** Stars (`starred` true) or unstars an item. Starring an item already starred keeps its first time. */
+export async function setStarred(userId: string, db: Db, itemId: string, starred: boolean, now = new Date()): Promise<ProgressEntry> {
+  checkUserId(userId);
+  const at = now.toISOString();
+  const query = starred
+    ? sql`
+    insert into "progress" ("user_id", "item_id", "starred_at", "updated_at")
+    values (${userId}, ${itemId}, ${at}::timestamptz, ${at}::timestamptz)
+    on conflict ("user_id", "item_id") do update
+      set "starred_at" = excluded."starred_at"
+      where "progress"."user_id" = ${userId} and "progress"."starred_at" is null
+    returning ${savedColumns(`"progress"`)}`
+    : sql`
+    update "progress" set "starred_at" = null
+    where "user_id" = ${userId} and "item_id" = ${itemId} and "starred_at" is not null
+    returning ${savedColumns(`"progress"`)}`;
+  const [saved] = ((await db.execute(query)) as unknown as { rows: SavedRow[] }).rows;
+  if (saved) return fromSaved(saved, now);
+  // Nothing changed (already in that state, or never saved): the row as it is.
+  return (await readRow(userId, db, itemId)) ?? emptyEntry(itemId);
+}
+
+/**
+ * Marks an item In progress (`on` true) or clears it. A done item can't be marked: the result is
+ * `refused` and nothing changes (also when it was ticked by another tab a moment ago: the update
+ * re-checks `done` on the row as it is when it runs). Marking an item already In progress keeps its
+ * first time; clearing and marking again starts from now.
+ */
+export async function setStarted(userId: string, db: Db, itemId: string, on: boolean, now = new Date()): Promise<MarkResult> {
+  checkUserId(userId);
+  const at = now.toISOString();
+  const query = on
+    ? sql`
+    insert into "progress" ("user_id", "item_id", "started_at", "updated_at")
+    values (${userId}, ${itemId}, ${at}::timestamptz, ${at}::timestamptz)
+    on conflict ("user_id", "item_id") do update
+      set "started_at" = excluded."started_at"
+      where "progress"."user_id" = ${userId} and "progress"."started_at" is null and "progress"."done" = false
+    returning ${savedColumns(`"progress"`)}`
+    : sql`
+    update "progress" set "started_at" = null
+    where "user_id" = ${userId} and "item_id" = ${itemId} and "started_at" is not null
+    returning ${savedColumns(`"progress"`)}`;
+  const [saved] = ((await db.execute(query)) as unknown as { rows: SavedRow[] }).rows;
+  if (saved) return { ok: true, entry: fromSaved(saved, now) };
+  const row = await readRow(userId, db, itemId);
+  if (on && row?.done) return { ok: false, refused: "done" };
+  return { ok: true, entry: row ?? emptyEntry(itemId) };
 }
