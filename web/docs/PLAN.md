@@ -94,7 +94,7 @@ Later tables arrive with their features (for example `applications`, `log_entrie
 | M5 | Insights dashboard (section 13; scope in `docs/M5-DESIGN.md`) | M5a: weekly charts, streaks, active days, phase and cert progress per user, no migration. M5b: weekly goal (approved and built 2026-12-06, migration 0006). M5c: personal time zone (chosen 2026-12-06, migration 0007; scope in `docs/M5-DESIGN.md`) |
 | M6 | Admin-added resources and notifications (section 14; scope in `docs/M6-DESIGN.md`: M6a in-app, M6b push) | An admin adds a reading resource or a learning resource from the app; it appears for every user without a deploy; users get an in-app notice, and a browser push if they opted in. M6c: learners suggest items into an Admin queue (chosen 2026-12-06, migration 0008) |
 | M7 | Community: share milestones and talk (section 15). Later, after M6 | Opt-in profiles, milestone posts, a forum with replies, reporting and moderation; nothing is shared unless the person chooses to |
-| M8+ | New sections, one at a time (job applications first) | Each has its own short design note first |
+| M8+ | New sections, one at a time (job applications first) | Each has its own short design note first. M8a: job applications (chosen 2026-12-09, migration 0009; scope in `docs/M8-DESIGN.md`, approved 2026-12-09) |
 
 Carried into M2 from the M1 code review:
 - Make tick boxes and the weekly-notes field controlled components once they save (today they use default values).

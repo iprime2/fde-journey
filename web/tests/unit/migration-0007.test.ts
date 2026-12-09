@@ -104,13 +104,15 @@ describe("migration 0007", () => {
     ]);
   });
 
-  it("adds a nullable text column with no default, last in the table", async () => {
+  it("adds a nullable text column with no default, last in the table (later migrations add theirs after it)", async () => {
     await migrateAll();
     expect(await rows(`select column_name, data_type, is_nullable, column_default from information_schema.columns where table_name = 'user_settings' and column_name = 'time_zone'`)).toEqual([
       { column_name: "time_zone", data_type: "text", is_nullable: "YES", column_default: null },
     ]);
     const columns = await rows<{ column_name: string }>(`select column_name from information_schema.columns where table_name = 'user_settings' order by ordinal_position`);
-    expect(columns.map((c) => c.column_name)).toEqual([...OLD_COLUMNS, "time_zone"]);
+    expect(columns.map((c) => c.column_name).slice(0, OLD_COLUMNS.length + 1)).toEqual([...OLD_COLUMNS, "time_zone"]);
+    // Migration 0009 (M8a) adds show_jobs after it.
+    expect(columns.map((c) => c.column_name).slice(OLD_COLUMNS.length + 1)).toEqual(["show_jobs"]);
   });
 
   it("refuses an empty name or one over 64 characters (check user_settings_time_zone), and accepts zone names and null", async () => {

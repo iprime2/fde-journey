@@ -7,7 +7,7 @@ import type { SectionChoices, SwitchableSection } from "./access-types";
  * no switch (always shown). Courses sits after Certifications, so the phone bar of the owner and
  * of new users (Home and their first three sections) stays as it was.
  */
-export const NAV_HREFS = ["/", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career"] as const;
+export const NAV_HREFS = ["/", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"] as const;
 export type NavHref = (typeof NAV_HREFS)[number];
 
 /** Always shown: no Settings switch and nothing stored. */
@@ -20,6 +20,7 @@ const SECTION_OF: Record<Exclude<NavHref, "/" | "/courses">, keyof SectionChoice
   "/certs": "certs",
   "/projects": "projects",
   "/career": "career",
+  "/jobs": "jobs",
 };
 
 /** Section names as Settings and the hidden-section banner say them. */
@@ -30,19 +31,24 @@ export const SECTION_LABELS: Record<keyof SectionChoices, string> = {
   certs: "Certifications",
   projects: "Projects",
   career: "Career",
+  jobs: "Jobs",
 };
 
-/** Shorter names for the first-visit sentence ("Want Scaler, Projects or Career too?"). */
+/**
+ * Shorter names for the first-visit sentence ("Want Scaler, Projects, Career or Jobs too?"; design
+ * spec 11.15.2 settles "Jobs").
+ */
 const SHORT_LABELS: Record<SwitchableSection, string> = {
   reading: "Reading",
   scaler: "Scaler",
   certs: "Certifications",
   projects: "Projects",
   career: "Career",
+  jobs: "Jobs",
 };
 
 /** Every section on: the owner's default, and what shows while the choices can't be read. */
-export const ALL_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true };
+export const ALL_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true };
 
 /** Home plus the visible sections, in order. Roadmap and Courses are always visible. */
 export function visibleHrefs(choices: SectionChoices): NavHref[] {
@@ -73,7 +79,7 @@ export function orList(items: readonly string[]): string {
  * Projects or Career too? Turn them on in" (then the Settings link). Null when every section is on.
  */
 export function offSectionsPrompt(choices: SectionChoices): string | null {
-  const off = (Object.keys(SHORT_LABELS) as SwitchableSection[]).filter((s) => !choices[s]).map((s) => SHORT_LABELS[s]);
+  const off = (Object.keys(SHORT_LABELS) as (keyof typeof SHORT_LABELS)[]).filter((s) => !choices[s]).map((s) => SHORT_LABELS[s]);
   if (off.length === 0) return null;
   return `Want ${orList(off)} too? Turn ${off.length === 1 ? "it" : "them"} on in`;
 }

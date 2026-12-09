@@ -49,6 +49,9 @@ const SPARE_USER_BASES = {
   // M6c: learner suggestions (tests/e2e/suggestions.spec.ts). Starts with none; the test sends,
   // withdraws and reaches the limit of 5, and the owner decides some of them.
   suggest: { status: "active", desktop: ["Sia Suggesting", "sia-suggesting"], phone: ["Suki Suggesting", "suki-suggesting"] },
+  // M8a: job applications (tests/e2e/jobs.spec.ts). Starts with none and Jobs switched off (the
+  // new-user sections); the test turns it on, adds, edits, changes stages and deletes.
+  jobs: { status: "active", desktop: ["Jo Jobseeker", "jo-jobseeker"], phone: ["Jay Jobseeker", "jay-jobseeker"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 

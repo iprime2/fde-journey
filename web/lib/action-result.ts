@@ -17,9 +17,12 @@ export type ActionError =
   | { code: "rate-limited"; message: string }
   /** Push (M6b): the person already has notifications on the most devices allowed (10). */
   | { code: "device-limit"; message: string }
-  /** Someone changed the item after this form loaded it (stale tab); nothing was written. */
+  /** Someone changed the item (or job application, M8a) after this form loaded it (stale tab); nothing was written. */
   | { code: "conflict"; message: string }
-  /** Suggestions (M6c): the person already has the most suggestions waiting that are allowed (5). */
+  /**
+   * Suggestions (M6c): the person already has the most suggestions waiting that are allowed (5).
+   * Job applications (M8a): the person already has the most applications allowed (300).
+   */
   | { code: "limit"; message: string }
   /**
    * Suggestions (M6c): the link is already in the app (the message says where), or the person is

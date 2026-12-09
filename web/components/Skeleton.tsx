@@ -321,3 +321,60 @@ export function SuggestionsSkeleton() {
     </Wrapper>
   );
 }
+
+/**
+ * /jobs (design spec 11.15.3, "Skeleton"): the due line (20 by 260 px), the facts (16 by 300 px),
+ * the "Add application" button (44 by 190 px), the toolbar, then a card with four 96 px rows.
+ */
+export function JobsSkeleton() {
+  return (
+    <Wrapper>
+      <div className="grid gap-2">
+        <Block className="h-5 w-[260px] max-w-full" />
+        <Block className="h-4 w-[300px] max-w-full" />
+      </div>
+      <Block className="h-11 w-[190px]" />
+      <Block className="h-11 w-full" />
+      <div className={SKELETON_CARD}>
+        <HeadBlocks />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="grid h-24 content-center gap-2 border-t border-line px-4">
+            <Block className="h-4 w-1/3" />
+            <Block className="h-3.5 w-1/2" />
+            <Block className="h-11 w-40" />
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * /jobs/{id} (design spec 11.15.6, "Page states"): the h1 (32 by 280 px), the facts (16 by 200
+ * px), a card with the stage block, a card with two field blocks, a card with five field blocks
+ * and a 160 px block, and the 44 by 160 px button.
+ */
+export function JobSkeleton() {
+  return (
+    <Wrapper>
+      <div className="grid gap-2">
+        <Block className="h-8 w-[280px] max-w-full" />
+        <Block className="h-4 w-[200px] max-w-full" />
+      </div>
+      {[1, 2, 5].map((fields, c) => (
+        <div key={c} className={SKELETON_CARD}>
+          <div className="px-4 py-3.5">
+            <Block className="h-5 w-1/3" />
+          </div>
+          <div className="grid gap-4 px-4 pb-4">
+            {Array.from({ length: fields }, (_, i) => (
+              <Block key={i} className="h-11 w-full" />
+            ))}
+            {fields === 5 && <Block className="h-40 w-full" />}
+          </div>
+        </div>
+      ))}
+      <Block className="h-11 w-40" />
+    </Wrapper>
+  );
+}
