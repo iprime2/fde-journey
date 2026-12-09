@@ -70,7 +70,7 @@ async function fingerprint() {
     progress: await rows(`select * from progress order by user_id, item_id`),
     events: await rows(`select * from progress_event order by id`),
     // Without show_jobs, which migration 0009 (applied after this one here) adds to every row.
-    settings: (await rows(`select * from user_settings order by user_id`)).map(({ show_jobs: _later, ...row }) => row),
+    settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => column !== "show_jobs"))),
     permissions: await rows(`select * from user_permission order by user_id, permission`),
     audit: await rows(`select * from admin_audit order by id`),
     appSettings: await rows(`select * from app_setting order by key`),
