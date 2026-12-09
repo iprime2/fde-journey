@@ -28,6 +28,15 @@ export function resourceTaskOf(elementId: string): string | null {
   return m ? `l${m[1]}-${m[2]}` : null;
 }
 
+/**
+ * The Scaler module whose card holds the class row `item-s3-2` (3); null for any other element id.
+ * Home's Starred card and Insights' In progress card link to class rows (M9, design spec 12.11).
+ */
+export function scalerModuleOf(elementId: string): number | null {
+  const m = /^item-s([1-9][0-9]*)-[1-9][0-9]*$/.exec(elementId);
+  return m ? Number(m[1]) : null;
+}
+
 // =====================================================================================
 // Notifications (11.6)
 

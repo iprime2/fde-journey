@@ -58,7 +58,7 @@ export function YourDataCard() {
       <CardHead titleId={titleId} title="Your data" />
       <div className={BODY}>
         <p className={TEXT}>
-          Download everything you&apos;ve saved: your GitHub profile details, ticks, notes, links, Weekly notes, section
+          Download everything you&apos;ve saved: your GitHub profile details, ticks, stars, what&apos;s in progress, notes, links, Weekly notes, section
           choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions and your
           job applications. It comes as a JSON file (a plain text format other apps can read).
         </p>
@@ -172,7 +172,7 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
       </div>
       <div className={BODY}>
         <p className={TEXT}>
-          An export key lets Claude (the AI assistant) read your progress (ticks, notes, links, section choices, weekly
+          An export key lets Claude (the AI assistant) read your progress (ticks, stars, what&apos;s in progress, notes, links, section choices, weekly
           goal and time zone) and your job applications, without their contact line. It can&apos;t change anything. Give Claude the key and the export address below. Each key is shown once, so copy
           it when you create it, and revoke any key you no longer use.
         </p>

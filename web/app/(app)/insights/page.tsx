@@ -4,14 +4,18 @@
 // the route group's error card.
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ActivityCard, AtAGlance, CertsCard, MonthCard, PhaseCard, WeeklyCard } from "@/components/insights/cards";
+import { ActivityCard, AtAGlance, CertsCard, InProgressCard, MonthCard, PhaseCard, WeeklyCard } from "@/components/insights/cards";
 import { PageBanners } from "@/components/PageBanners";
 import { type Fact, Facts, PageHeader } from "@/components/PageHeader";
 import { InsightsSkeleton } from "@/components/Skeleton";
 import { mySettings } from "@/components/nav/navData";
 import { dateIn, weekStartOf } from "@/lib/dates";
-import { getInsights } from "@/lib/data";
+import { COURSES } from "@/content/courses";
+import { trackerContent } from "@/content/tracker-data";
+import { getPublishedContent } from "@/lib/content";
+import { getInsights, getProgress } from "@/lib/data";
 import { weekRangeText } from "@/lib/insights-view";
+import { inProgressGroups, listMarkableItems } from "@/lib/marks";
 import { zoneName } from "@/lib/time-zone";
 import { getNowMs } from "@/lib/today";
 
@@ -62,11 +66,15 @@ async function WeekFact() {
 async function InsightsContent() {
   // data.settings are the settings the numbers were computed with (the navigation's per-request
   // read): they tell a locked Scaler (never listed as hidden) from one the person switched off.
-  const data = await getInsights();
+  // The In progress card (M9) uses the same settings, clock reading and time zone, plus the saved
+  // progress and published admin items the request already shares (both memoised per request).
+  const [data, progress, added] = await Promise.all([getInsights(), getProgress(), getPublishedContent()]);
+  const inProgress = inProgressGroups(listMarkableItems(trackerContent, COURSES, data.settings.sections, added), progress, Date.parse(data.generatedAt), data.timeZone);
   return (
     <div className="grid gap-3">
       <AtAGlance thisWeek={data.thisWeek} settings={data.settings} />
       <WeeklyCard data={data} />
+      <InProgressCard groups={inProgress} />
       <ActivityCard data={data} />
       <div className="grid gap-3 xl:grid-cols-2">
         <PhaseCard data={data} />

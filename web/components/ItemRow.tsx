@@ -1,5 +1,6 @@
 // Every task, class, resource, paper, book and milestone (design spec 4, ItemRow).
-// Server Component. The row element, the tick box and the note controls are small client parts;
+// Server Component. The row element, the tick box, the note controls, In progress and the star
+// (M9, design spec 12.3) are small client parts;
 // the title's done style follows the tick box in CSS (.item-row in globals.css), so an optimistic
 // tick restyles the title at once.
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
 import { RowShell } from "./row/RowShell";
 import { RowChips } from "./row/RowChips";
+import { MarkErrors, StarButton, StartedToggle } from "./row/RowMarks";
 import { CoreHint, TickBox, TickError } from "./row/TickBox";
 import { ExternalLink } from "./ui";
 
@@ -28,6 +30,8 @@ export function ItemRow({
     <RowShell
       id={row.id}
       done={row.done}
+      starred={row.starred}
+      inProgress={row.inProgress}
       readOnly={readOnly}
       resources={row.resources && resourceTicks(row.resources)}
       className={cn(
@@ -59,6 +63,7 @@ export function ItemRow({
         {((row.chips && row.chips.length > 0) || row.isNew) && <RowChips chips={row.chips} isNew={row.isNew} />}
         {row.resources && <CoreHint />}
         <TickError />
+        <MarkErrors />
       </div>
       <NoteArea
         itemId={row.id}
@@ -67,6 +72,12 @@ export function ItemRow({
         link={row.link}
         placeholder={row.notePlaceholder}
         readOnly={readOnly}
+        marks={
+          <>
+            <StartedToggle title={row.title} />
+            <StarButton title={row.title} />
+          </>
+        }
       />
       {row.resources && (
         <ResourceList taskId={row.id}>

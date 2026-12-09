@@ -515,6 +515,11 @@ test.describe("a note that fails to save", () => {
     await page.keyboard.press("Escape");
     await expect(shownLine(row, "Not saved.")).toBeVisible();
     // Focus on Try again when it goes away (offline): focus moves to the note button, not the page.
+    // From the note button, Tab passes In progress and the star (M9, design spec 12.10) first.
+    await page.keyboard.press("Tab");
+    await expect(row.getByRole("button", { name: `In progress: ${item.title}` })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(row.getByRole("button", { name: `Star: ${item.title}` })).toBeFocused();
     await page.keyboard.press("Tab");
     const tryAgain = row.getByRole("button", { name: "Try again" });
     await expect(tryAgain).toBeFocused();

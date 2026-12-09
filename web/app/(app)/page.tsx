@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { BannerArea } from "@/components/BannerArea";
 import { Countdown, NextClass } from "@/components/clock";
-import { InsightsLink, NowPanel, StatTiles } from "@/components/home";
+import { InsightsLink, NowPanel, StarredCard, StatTiles } from "@/components/home";
 import { mySections, mySettings } from "@/components/nav/navData";
 import { Facts } from "@/components/PageHeader";
 import { PageHeader } from "@/components/PageHeader";
 import { HomeSkeleton } from "@/components/Skeleton";
+import { COURSES } from "@/content/courses";
 import { CLASS_SCHEDULE_LABEL, READINESS_REVIEW } from "@/content/schedule";
 import { trackerContent } from "@/content/tracker-data";
 import { pageBanners } from "@/lib/banners";
@@ -13,6 +14,7 @@ import { dateIn, formatDate } from "@/lib/dates";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getPublishedContent } from "@/lib/content";
+import { listMarkableItems, starredCard } from "@/lib/marks";
 import { dashboardModel } from "@/lib/summary";
 import { offSectionsPrompt } from "@/lib/nav";
 import { weekGlance } from "@/lib/insights-view";
@@ -81,12 +83,15 @@ async function HomeContent() {
   // This week's line: the Insights page's numbers, from the same progress rows and hidden-section rule.
   const week = weekGlance(progress, settings, nowMs, added.ids);
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);
+  // Stars in shown sections and published admin items only (design spec 12.11); null hides the card.
+  const starred = starredCard(listMarkableItems(trackerContent, COURSES, sections, added), progress);
   return (
     <>
       <BannerArea banners={pageBanners({ readOnly, isHome: true, hasProgress: model.hasProgress, offPrompt: offSectionsPrompt(sections) })} />
       <StatTiles tiles={tiles} />
       <InsightsLink done={week.done} streak={week.currentStreak} goal={week.goal} />
       <NowPanel now={model.now} showScaler={sections.scaler} />
+      {starred && <StarredCard card={starred} />}
     </>
   );
 }

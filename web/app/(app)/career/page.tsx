@@ -5,6 +5,7 @@ import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { PageHeader } from "@/components/PageHeader";
+import { ScrollToHash } from "@/components/ScrollToHash";
 import { JournalCard, SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { SEARCH_PLACEHOLDERS } from "@/content/page-copy";
@@ -49,6 +50,8 @@ async function CareerContent({ searchParams }: Pick<PageProps<"/career">, "searc
         <JournalCard note={journalNote} sub={JOURNAL_SUB} readOnly={readOnly} />
         <FilterEmpty />
       </div>
+      {/* Home's Starred card and Insights' In progress card link to /career#item-…: scroll there once the cards are in (design spec 12.11). */}
+      <ScrollToHash path="/career" />
     </FilterProvider>
   );
 }

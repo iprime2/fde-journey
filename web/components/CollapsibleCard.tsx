@@ -39,6 +39,8 @@ export function CollapsibleCard({
     defaults: [String(currentModule)],
     matchInside: f.visibility.sections.has(section),
     asNumbers: true,
+    // Home's and Insights' links to a class open its module first (ScrollToHash, design spec 12.11).
+    revealable: true,
   });
   return (
     <section

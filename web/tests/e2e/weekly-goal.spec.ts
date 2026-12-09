@@ -408,13 +408,13 @@ test.describe("the weekly goal elsewhere in Settings and on the privacy page", (
     await gotoReady(page, "/settings");
     await expect(page.getByText("Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.")).toBeVisible();
     await expect(page.getByText(/section choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions and your job applications\. It comes as a JSON file/)).toBeVisible();
-    await expect(page.getByText(/^An export key lets Claude \(the AI assistant\) read your progress \(ticks, notes, links, section choices, weekly goal and time zone\) and your job applications, without their contact line\./)).toBeVisible();
+    await expect(page.getByText(/^An export key lets Claude \(the AI assistant\) read your progress \(ticks, stars, what's in progress, notes, links, section choices, weekly goal and time zone\) and your job applications, without their contact line\./)).toBeVisible();
   });
 
   test("the privacy page says it's stored, exported and downloaded", async ({ page }) => {
     await gotoReady(page, "/privacy");
-    await expect(page.getByText("What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you show, your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning resources you suggest.")).toBeVisible();
-    await expect(page.getByText(/your ticks, notes, links, section choices, weekly goal, time zone and job applications \(without their contact line\), until you revoke the key in Settings\./)).toBeVisible();
-    await expect(page.getByText(/ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on/)).toBeVisible();
+    await expect(page.getByText("What you add: what you mark done and when, the items you star or mark in progress and when, your notes and links, your Weekly notes, which sections you show, your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning resources you suggest.")).toBeVisible();
+    await expect(page.getByText(/your ticks, stars, what's in progress, notes, links, section choices, weekly goal, time zone and job applications \(without their contact line\), until you revoke the key in Settings\./)).toBeVisible();
+    await expect(page.getByText(/ticks, stars, what's in progress, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on/)).toBeVisible();
   });
 });

@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { Fragment, useId } from "react";
 import { homeWeekLine } from "@/lib/insights-view";
+import type { StarredCard as StarredCardModel } from "@/lib/marks";
 import type { NowModel, TileModel } from "@/lib/summary";
 import { percent } from "@/lib/summary";
 import type { WeeklyGoal } from "@/lib/weekly-goal";
-import { CARD_STYLES } from "./Card";
+import { CARD_STYLES, CardHead } from "./Card";
 import { cn } from "./cn";
 import { ChartColumnIcon } from "./icons";
-import { ProgressBar, StatusChip } from "./ui";
+import { MarkEntry } from "./MarkEntry";
+import { NameWithCode, ProgressBar, StatusChip } from "./ui";
 
 export function StatTile({ tile }: { tile: TileModel }) {
   return (
@@ -122,7 +124,11 @@ export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler
                   <span aria-hidden="true" className="font-mono text-accent">
                     →
                   </span>
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{t.title}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    {t.title}
+                    {/* M9 (design spec 12.11): which of the next three are already started. */}
+                    {t.inProgress && <span className="type-small text-muted"> · In progress</span>}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -160,5 +166,46 @@ export function InsightsLink({ done, streak, goal }: { done: number; streak: num
         <span className="underline underline-offset-2">Insights</span> <span aria-hidden="true">→</span>
       </span>
     </Link>
+  );
+}
+
+/**
+ * Home's "Starred" card (design spec 12.11), after the NowPanel; the page leaves it out when
+ * nothing in a shown section is starred. Up to 8 entries, open items first, then done ones; past
+ * that, one link per section to its Starred filter. Read-only: the item's page acts on it.
+ */
+export function StarredCard({ card }: { card: StarredCardModel }) {
+  const titleId = useId();
+  const { entries, total, done, pages } = card;
+  return (
+    <section aria-labelledby={titleId} className={CARD_STYLES}>
+      <CardHead titleId={titleId} title="Starred" sub="Open items first, then done ones." done={done} total={total} />
+      <div className="px-4 pb-4">
+        {/* From md two columns, filled row by row. */}
+        <ul className="-mt-1 grid gap-x-6 gap-y-1 md:grid-cols-2">
+          {entries.map((e) => (
+            <MarkEntry key={e.id} href={e.href} title={e.title} done={e.done}>
+              {/* A certification's "(CODE)" never breaks inside; the state follows in words. */}
+              <NameWithCode name={e.homePlace} />
+              {e.place.slice(e.homePlace.length)}
+            </MarkEntry>
+          ))}
+        </ul>
+        {total > entries.length && (
+          <p className="type-small mt-2 max-w-[34em] text-muted">
+            <span className="type-num">{entries.length}</span> of <span className="type-num">{total}</span> shown. All starred:{" "}
+            {pages.map((p, i) => (
+              <Fragment key={p.page}>
+                {i > 0 && <span aria-hidden="true"> · </span>}
+                <Link href={p.href} className="font-semibold whitespace-nowrap text-accent underline underline-offset-2">
+                  {p.label} <span className="type-num">{p.count}</span>
+                  <span className="sr-only"> starred</span>
+                </Link>
+              </Fragment>
+            ))}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

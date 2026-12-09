@@ -37,12 +37,14 @@ import {
   weeklySub,
   weeklySummary,
 } from "@/lib/insights-view";
+import type { InProgressGroup } from "@/lib/marks";
 import type { SectionSettings } from "@/lib/sections";
 import { phaseChip } from "@/lib/status";
 import { WEEKLY_GOAL_HREF } from "@/lib/weekly-goal-card";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { CheckIcon } from "../icons";
+import { MarkEntry } from "../MarkEntry";
 import { Facts } from "../PageHeader";
 import { Tile } from "../Tile";
 import { Count, NameWithCode, ProgressBar, StatusChip } from "../ui";
@@ -195,6 +197,61 @@ export function WeeklyCard({ data }: { data: Insights }) {
         </p>
       )}
     </InsightCard>
+  );
+}
+
+// ---- B2. In progress (M9, design spec 12.8)
+
+/**
+ * What the person has started and not finished, by section, oldest first: at most 3 per group, then
+ * "{n} more on {Page}" to that page's In progress filter. From 14 days the age is `warn`; the words
+ * carry it. Read-only: each entry links to its row.
+ */
+export function InProgressCard({ groups }: { groups: readonly InProgressGroup[] }) {
+  return (
+    <InsightCard title="In progress" sub="Oldest first. Ticking an item done takes it off.">
+      {groups.length === 0 ? (
+        <p className={MUTED_LINE}>Nothing in progress. Use In progress on an item you&apos;ve started, and it shows here with how long it&apos;s been going.</p>
+      ) : (
+        <div className="grid gap-3">
+          {groups.map((g) => (
+            <InProgressGroupBlock key={g.group} group={g} />
+          ))}
+        </div>
+      )}
+    </InsightCard>
+  );
+}
+
+function InProgressGroupBlock({ group }: { group: InProgressGroup }) {
+  const headingId = useId();
+  return (
+    <div>
+      <h3 id={headingId} className="type-label text-muted">
+        {group.label}
+      </h3>
+      {/* From md two columns, filled row by row. */}
+      <ul aria-labelledby={headingId} className="grid gap-x-6 md:grid-cols-2">
+        {group.entries.map((e) => (
+          <MarkEntry key={e.id} href={e.href} title={e.title}>
+            {e.insightsPlace && (
+              <>
+                <NameWithCode name={e.insightsPlace} />
+                {" · "}
+              </>
+            )}
+            <span className={e.stale ? "font-medium text-warn" : undefined}>{e.age}</span>
+          </MarkEntry>
+        ))}
+      </ul>
+      {group.more > 0 && (
+        <p className="type-small">
+          <Link href={group.moreHref} aria-label={group.moreName} className={cn(TEXT_LINK, "inline-flex min-h-6 items-center")}>
+            {group.moreText}
+          </Link>
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -5,6 +5,7 @@ import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { PageHeader } from "@/components/PageHeader";
+import { ScrollToHash } from "@/components/ScrollToHash";
 import { SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { CERTS_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
@@ -52,6 +53,8 @@ async function CertsContent({ searchParams }: Pick<PageProps<"/certs">, "searchP
           <FilterEmpty />
         </div>
       </div>
+      {/* Home's Starred card and Insights' In progress card link to /certs#item-…: scroll there once the cards are in (design spec 12.11). */}
+      <ScrollToHash path="/certs" />
     </FilterProvider>
   );
 }

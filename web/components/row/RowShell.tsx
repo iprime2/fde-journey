@@ -9,9 +9,15 @@
 // Soft lock (v0.8.3, lib/core-lock.ts): ticking the task on while some core resources are unticked
 // asks first; nothing is saved until the learner chooses "Mark done anyway". A nudge only: the
 // server accepts every tick, so there is no server-side check.
+//
+// Stars and In progress (M9, design spec 12.3 to 12.5) live here too, saved like the tick
+// (optimistic, back to the saved value with an inline failure line and the page's banner). Ticking
+// done hides In progress in the same optimistic step, because the tick's save also clears it; if
+// that save fails, both go back.
 import { createContext, startTransition, use, useCallback, useId, useOptimistic, useRef, useState } from "react";
-import { toggleDone } from "@/app/actions/progress";
+import { toggleDone, toggleStar, toggleStarted } from "@/app/actions/progress";
 import { type CoreCount, askBeforeDone, coreHint } from "@/lib/core-lock";
+import type { SaveResult } from "@/lib/save-result";
 import { type ResourceProgress, type ResourceTick, resourceProgress, withResourceTick } from "@/lib/views";
 import { useFilter } from "../filter/FilterProvider";
 import { safeCall } from "../save/safeCall";
@@ -38,7 +44,22 @@ interface RowState {
   hint: string | null;
   /** The hint line's id: the tick box is described by it. */
   hintId: string;
+  /** Starred, as shown (optimistic). */
+  starred: boolean;
+  /** In progress, as shown (optimistic); always false while the row shows as done. */
+  inProgress: boolean;
+  saveStar(next: boolean): void;
+  saveStarted(next: boolean): void;
+  /** Set after a failed star save: the value it tried to save. */
+  starFailed: boolean | null;
+  /** Set after a failed In progress save: the value it tried to save. */
+  startedFailed: boolean | null;
+  retryStar(): void;
+  retryStarted(): void;
 }
+
+/** The row's own controls in its action cell (the nested resource rows have their own). */
+const ACTION_CELL = ":scope > .action-cell";
 
 const NO_RESOURCES: ResourceTick[] = [];
 
@@ -47,6 +68,8 @@ const RowContext = createContext<RowState | null>(null);
 export function RowShell({
   id,
   done,
+  starred = false,
+  inProgress = false,
   readOnly,
   resources,
   className,
@@ -55,6 +78,10 @@ export function RowShell({
   id: string;
   /** Saved value from the server. */
   done: boolean;
+  /** Saved star (M9). */
+  starred?: boolean;
+  /** Saved In progress (M9); never true with `done`. */
+  inProgress?: boolean;
   readOnly: boolean;
   /** A roadmap task's learning resources and their saved done state, in list order. */
   resources?: ResourceTick[];
@@ -78,24 +105,61 @@ export function RowShell({
   const progress = resources ? resourceProgress(shownResources) : null;
   const core: CoreCount = { done: progress?.coreDone ?? 0, total: progress?.coreTotal ?? 0 };
   const [asking, setAsking] = useState(false);
+  const [shownStarred, setShownStarred] = useOptimistic(starred);
+  const [shownStarted, setShownStarted] = useOptimistic(inProgress);
+  const [starFailed, setStarFailed] = useState<boolean | null>(null);
+  const [startedFailed, setStartedFailed] = useState<boolean | null>(null);
+  const starKey = `star:${id}`;
+  const startedKey = `started:${id}`;
+
+  /** After a save returns: clear its failure, show the signed-out banner, or keep its Try again. */
+  function settle(result: SaveResult, key: string, setFailed: (target: boolean | null) => void, next: boolean) {
+    if (result.ok) {
+      setFailed(null);
+      page.clearFailure(key);
+    } else if (result.error.code === "signed-out") {
+      // The signed-out banner explains it; the control goes back to its saved value.
+      setFailed(null);
+      page.markSignedOut();
+    } else {
+      setFailed(next);
+      page.reportFailure(key);
+    }
+  }
 
   function toggle(next: boolean) {
     startTransition(async () => {
       setShownDone(next);
+      // The tick's save clears In progress on the server too (one write); a failure brings both back.
+      if (next) setShownStarted(false);
       reportResourceTick?.(id, next);
       const result = await safeCall(() => toggleDone(id, next));
-      if (result.ok) {
-        setFailedTarget(null);
-        page.clearFailure(failureKey);
-      } else if (result.error.code === "signed-out") {
-        // The signed-out banner explains it; the box goes back to its saved value.
-        setFailedTarget(null);
-        page.markSignedOut();
-      } else {
-        setFailedTarget(next);
-        page.reportFailure(failureKey);
+      settle(result, failureKey, setFailedTarget, next);
+      if (result.ok && next) {
+        // Done clears In progress, so an old In progress failure has nothing left to retry.
+        setStartedFailed(null);
+        page.clearFailure(startedKey);
       }
     });
+  }
+
+  function saveStar(next: boolean) {
+    startTransition(async () => {
+      setShownStarred(next);
+      settle(await safeCall(() => toggleStar(id, next)), starKey, setStarFailed, next);
+    });
+  }
+
+  function saveStarted(next: boolean) {
+    startTransition(async () => {
+      setShownStarted(next);
+      settle(await safeCall(() => toggleStarted(id, next)), startedKey, setStartedFailed, next);
+    });
+  }
+
+  /** Try again moves focus to the control first: the failure line and its button go once it saves. */
+  function focusMark(mark: "star" | "started") {
+    rowRef.current?.querySelector<HTMLButtonElement>(`${ACTION_CELL} [data-mark="${mark}"]`)?.focus();
   }
 
   const state: RowState = {
@@ -121,6 +185,23 @@ export function RowShell({
       // The message and its Try again go once the tick saves, so focus moves to the box first.
       rowRef.current?.querySelector<HTMLInputElement>(":scope > .tick-cell > input")?.focus();
       toggle(failedTarget);
+    },
+    starred: shownStarred,
+    inProgress: shownStarted && !shownDone,
+    saveStar,
+    saveStarted,
+    starFailed,
+    // A done row has no toggle to retry: its line goes with it (the tick's save cleared In progress).
+    startedFailed: shownDone ? null : startedFailed,
+    retryStar: () => {
+      if (starFailed === null) return;
+      focusMark("star");
+      saveStar(starFailed);
+    },
+    retryStarted: () => {
+      if (startedFailed === null) return;
+      focusMark("started");
+      saveStarted(startedFailed);
     },
   };
 

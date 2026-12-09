@@ -44,6 +44,9 @@ interface FilterContextValue {
   visibility: Visibility;
   anyNotes: boolean;
   anyDone: boolean;
+  /** Any row saved as In progress or starred (M9): the empty states of those filters (design spec 12.7). */
+  anyInProgress: boolean;
+  anyStarred: boolean;
   /** Id of the search field, so focus can return to it (after "Clear search and filter"). */
   searchId: string;
   setQuery(q: string): void;
@@ -126,6 +129,8 @@ export function FilterProvider({
   const visibility = useMemo(() => computeVisibility(entries, applied), [entries, applied]);
   const anyNotes = useMemo(() => entries.some((e) => e.noted), [entries]);
   const anyDone = useMemo(() => entries.some((e) => e.done && !e.journal), [entries]);
+  const anyInProgress = useMemo(() => entries.some((e) => e.inProgress), [entries]);
+  const anyStarred = useMemo(() => entries.some((e) => e.starred), [entries]);
 
   const value: FilterContextValue = {
     state,
@@ -134,6 +139,8 @@ export function FilterProvider({
     visibility,
     anyNotes,
     anyDone,
+    anyInProgress,
+    anyStarred,
     searchId,
     setQuery(q) {
       const next = { ...state, q };
@@ -169,6 +176,8 @@ const NO_FILTER: FilterContextValue = {
   visibility: { items: new Set(), sections: new Set(), groups: new Set(), openParents: new Set() },
   anyNotes: false,
   anyDone: false,
+  anyInProgress: false,
+  anyStarred: false,
   searchId: "",
   setQuery: () => {},
   setStatus: () => {},

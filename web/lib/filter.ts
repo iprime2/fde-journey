@@ -2,13 +2,17 @@
 // URL as ?q= and ?status= (see components/filter/FilterProvider.tsx). A page can add one more
 // filter of its own, a tag (Courses & badges: "With a badge", a phase), kept as ?tag=.
 
-export type StatusFilter = "all" | "open" | "done" | "noted";
+/** `in-progress` and `starred`: M9 (design spec 12.7), as `?status=in-progress` and `?status=starred`. */
+export type StatusFilter = "all" | "open" | "in-progress" | "done" | "noted" | "starred";
 
+/** In progress sits between Not done and Done, in the order things happen; Starred is last. */
 export const STATUS_OPTIONS: ReadonlyArray<{ value: StatusFilter; label: string }> = [
   { value: "all", label: "All items" },
   { value: "open", label: "Not done" },
+  { value: "in-progress", label: "In progress" },
   { value: "done", label: "Done" },
   { value: "noted", label: "With notes" },
+  { value: "starred", label: "Starred" },
 ];
 
 export interface FilterState {
@@ -105,6 +109,10 @@ export function matchesEntry(e: FilterEntry, s: FilterState): boolean {
       return e.done;
     case "noted":
       return e.noted;
+    case "in-progress":
+      return e.inProgress;
+    case "starred":
+      return e.starred;
     default:
       return true;
   }
@@ -158,14 +166,27 @@ export function syncFromUrl(sync: UrlSync, urlKey: string): { sync: UrlSync; fol
   return { sync: { seen: urlKey, pending: sync.pending }, follow: true };
 }
 
-export type EmptyKind = "no-notes" | "no-done" | "no-match";
+export type EmptyKind = "no-notes" | "no-done" | "no-in-progress" | "no-starred" | "no-match";
+
+/** What the page holds at all, whatever the search: the empty state's inputs. */
+export interface EmptyCounts {
+  anyNotes: boolean;
+  anyDone: boolean;
+  /** Any row saved as In progress (M9). Optional: false when left out. */
+  anyInProgress?: boolean;
+  /** Any row saved as starred (M9). Optional: false when left out. */
+  anyStarred?: boolean;
+}
 
 /**
  * Why nothing is shown: no notes at all under "With notes", nothing ticked at all under "Done"
- * (with no search), or simply no match.
+ * (with no search), nothing in progress or starred on the page at all under those filters (whatever
+ * the search, design spec 12.7), or simply no match.
  */
-export function emptyKind(s: FilterState, counts: { anyNotes: boolean; anyDone: boolean }): EmptyKind {
+export function emptyKind(s: FilterState, counts: EmptyCounts): EmptyKind {
   if (s.status === "noted" && !counts.anyNotes) return "no-notes";
   if (s.status === "done" && s.q.trim() === "" && !counts.anyDone) return "no-done";
+  if (s.status === "in-progress" && !counts.anyInProgress) return "no-in-progress";
+  if (s.status === "starred" && !counts.anyStarred) return "no-starred";
   return "no-match";
 }
