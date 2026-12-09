@@ -114,7 +114,7 @@ describe("tour steps (design spec 14.3)", () => {
 describe("the tour's 'closed in this visit' guard (design spec 14.2)", () => {
   const memoryStorage = () => {
     const map = new Map<string, string>();
-    return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), map };
+    return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k), map };
   };
 
   it("starts open, and stays closed once closed", () => {
@@ -144,10 +144,25 @@ describe("the tour's 'closed in this visit' guard (design spec 14.2)", () => {
       setItem: () => {
         throw new Error("blocked");
       },
+      removeItem: () => {
+        throw new Error("blocked");
+      },
     }));
     expect(throwing.wasClosed()).toBe(false);
     throwing.markClosed();
     expect(throwing.wasClosed()).toBe(true);
+    throwing.reset();
+    expect(throwing.wasClosed()).toBe(false);
+  });
+
+  it("reset (on sign-out) forgets the close, in memory and in storage", () => {
+    const storage = memoryStorage();
+    const guard = createTourGuard(() => storage);
+    guard.markClosed();
+    guard.reset();
+    expect(guard.wasClosed()).toBe(false);
+    expect(storage.map.has(TOUR_CLOSED_KEY)).toBe(false);
+    expect(createTourGuard(() => storage).wasClosed()).toBe(false);
   });
 });
 

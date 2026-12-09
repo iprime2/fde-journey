@@ -174,6 +174,7 @@ export const TOUR_CLOSED_KEY = "fdej:tour-closed";
 export interface TourGuardStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 }
 
 export function createTourGuard(storage: () => TourGuardStorage | null) {
@@ -194,6 +195,18 @@ export function createTourGuard(storage: () => TourGuardStorage | null) {
         storage()?.setItem(TOUR_CLOSED_KEY, "1");
       } catch {
         // The in-memory flag still holds.
+      }
+    },
+    /**
+     * Forget the close: on sign-out, so the next person to sign in on this tab still gets their
+     * tour. Sign-out moves to /login without a page load, so the in-memory flag goes too.
+     */
+    reset(): void {
+      closed = false;
+      try {
+        storage()?.removeItem(TOUR_CLOSED_KEY);
+      } catch {
+        // Nothing stored to forget.
       }
     },
   };

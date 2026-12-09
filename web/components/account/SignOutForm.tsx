@@ -6,11 +6,12 @@
 // stops the sign-out (lib/push-browser.ts, forgetThisDevice).
 //
 // Without JavaScript (before the page has loaded), the form still posts straight to the signOut
-// Server Action. Once loaded, the submit runs both steps in one transition, so the button says
+// Server Action. M11: it also forgets that the welcome tour was closed in this tab. Once loaded, the submit runs both steps in one transition, so the button says
 // "Signing out…" for the whole time.
 import { createContext, use, useTransition } from "react";
 import { signOut } from "@/app/actions/auth";
 import { forgetThisDevice } from "@/lib/push-browser";
+import { tourGuard } from "../tour/tourGuard";
 
 const SigningOut = createContext(false);
 
@@ -27,6 +28,8 @@ export function SignOutForm({ className, children }: { className?: string; child
         onSubmit={(event) => {
           event.preventDefault();
           if (pending) return;
+          // M11: the next person to sign in on this tab still gets their welcome tour (14.2).
+          tourGuard.reset();
           startTransition(async () => {
             await forgetThisDevice();
             await signOut();

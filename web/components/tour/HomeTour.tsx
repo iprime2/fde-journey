@@ -15,11 +15,9 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { dismissTourBanner, markTourSeen } from "@/app/actions/tour";
 import type { TourView } from "@/lib/tour";
-import { TOUR_COPY, type TourContent, createTourGuard } from "@/lib/tour-steps";
+import { TOUR_COPY, type TourContent } from "@/lib/tour-steps";
 import { type TourCloseReason, TourDialog } from "./TourDialog";
-
-/** One guard per tab: a module, so it outlives Home's unmounting between pages. */
-const guard = createTourGuard(() => (typeof window === "undefined" ? null : window.sessionStorage));
+import { tourGuard } from "./tourGuard";
 
 interface HomeTourApi {
   /** Opens the tour on step 1. `opener`: where focus goes back to on close (null: Home's h1). */
@@ -68,16 +66,16 @@ export function HomeTour({ view, children }: { view: TourView; children: React.R
   // the navigation's own focus move to the h1 (RouteFocus), so the tour's focus move wins.
   const autoOpen = view.showTour && pathname === "/";
   useEffect(() => {
-    if (!autoOpen || open || guard.wasClosed()) return;
+    if (!autoOpen || open || tourGuard.wasClosed()) return;
     const handle = requestAnimationFrame(() => {
-      if (window.location.pathname !== "/" || guard.wasClosed()) return;
+      if (window.location.pathname !== "/" || tourGuard.wasClosed()) return;
       openTour(null);
     });
     return () => cancelAnimationFrame(handle);
   }, [autoOpen, open, openTour]);
 
   function onClose(reason: TourCloseReason) {
-    guard.markClosed();
+    tourGuard.markClosed();
     setOpen(false);
     // Closing the tour sets both dates, so the one-time banner can't show after it.
     setNewBannerHidden(true);

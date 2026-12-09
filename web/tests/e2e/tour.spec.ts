@@ -84,6 +84,43 @@ test.describe("a new person", () => {
   test.describe.configure({ mode: "serial" });
   test.use({ as: "tour" });
 
+  // These two leave the tour unseen (nothing closes it), so the tests after them still find it new.
+  test("a full page load of Home opens it on step 1, its heading focused", async ({ page }) => {
+    await page.goto("/");
+    await expect(tour(page)).toBeVisible();
+    await expectStep(page, 1);
+    await expectShape(page);
+  });
+
+  test("Back while it's open: the page behind isn't left inert, and Home shows it again", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    await navigateTo(page, "Home");
+    await expectStep(page, 1);
+    await button(tour(page), "Next").click();
+    await expectStep(page, 2);
+
+    // The browser's Back button: Home is kept but hidden, and its dialog is closed, not marked seen.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/roadmap$/);
+    await expect(pageHeading(page)).toHaveText("Roadmap");
+    await expect(tour(page)).toHaveCount(0);
+    const stuck = await page.evaluate(() => ({
+      openDialogs: document.querySelectorAll("dialog[open]").length,
+      modal: document.querySelector(":modal") !== null,
+      inert: document.querySelector("main")?.closest("[inert]") !== null,
+    }));
+    expect(stuck).toEqual({ openDialogs: 0, modal: false, inert: false });
+    // The page works: a click reaches the menu, and focus can land on the page.
+    await navigateTo(page, "Home");
+
+    // Back on Home: the tour shows again (it was never closed), with focus on its heading.
+    await expect(tour(page)).toBeVisible();
+    await expect(tourHeading(page)).toBeFocused();
+    await expect(tourHeading(page)).toHaveText(/^Step [12] of 6: /);
+    await expect.poll(() => page.evaluate(() => document.querySelectorAll("dialog[open]").length)).toBe(1);
+    await expectShape(page);
+  });
+
   test("not on a deep link; opens once on Home, walks with Next and Back, Escape closes it for good", async ({ page }) => {
     const settled = trackActions(page);
     await gotoReady(page, "/roadmap");
@@ -151,6 +188,23 @@ test.describe("a new person", () => {
     await button(tour(page), "Skip tour").click();
     await expect(tour(page)).toHaveCount(0);
     await expect(take).toBeFocused();
+  });
+
+  // Last: signing out ends this person's session.
+  test("sign-out forgets that the tour was closed in this tab", async ({ page }) => {
+    await gotoReady(page, "/");
+    await expect(pageHeading(page)).toHaveText("FDE Journey");
+    await expect(tour(page)).toHaveCount(0);
+    // Closed in this tab (the replay's close sets the flag too).
+    await button(page, "Take the tour").click();
+    await button(tour(page), "Skip tour").click();
+    expect(await page.evaluate(() => sessionStorage.getItem("fdej:tour-closed"))).toBe("1");
+
+    if (isPhone(test.info())) await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "More" }).click();
+    else await page.getByRole("button", { name: /^Account: / }).click();
+    await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/login/);
+    expect(await page.evaluate(() => sessionStorage.getItem("fdej:tour-closed"))).toBeNull();
   });
 });
 
@@ -289,6 +343,20 @@ test.describe("never shown", () => {
     await expect(pageHeading(page)).toHaveText("FDE Journey");
     await expect(page.getByText(NEW_BANNER)).toHaveCount(0);
     await expect(tour(page)).toHaveCount(0);
+  });
+
+  test.describe("someone who has seen it", () => {
+    test.use({ as: "active" });
+
+    test("a full page load of Home: no tour, no New banner", async ({ page }) => {
+      await page.goto("/");
+      await expect(pageHeading(page)).toHaveText("FDE Journey");
+      // Home's data is in (the tour would open just after it), then two more frames.
+      await expect(page.getByText("This week:", { exact: false }).first()).toBeVisible();
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await expect(tour(page)).toHaveCount(0);
+      await expect(page.getByText(NEW_BANNER)).toHaveCount(0);
+    });
   });
 
   test.describe("signed out", () => {
