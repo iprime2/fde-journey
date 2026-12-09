@@ -269,6 +269,15 @@ export const COURSES: readonly Course[] = [
     phase: 1,
     topPick: "breaking a customer problem into parts and writing acceptance tests before any code",
   },
+  // cr29
+  {
+    provider: "Anthropic",
+    title: "Choosing a Claude model for work",
+    url: "https://academy.claude.com/tutorials/choosing-a-claude-model-for-work",
+    length: "Tutorial · 7 min",
+    badge: false,
+    phase: 1,
+  },
 ];
 
 /**

@@ -181,10 +181,10 @@ describe("course ids (cr…)", () => {
     expect((await readProgress("owner", db)).get("cr1")).toMatchObject({ done: true, note: NOTE });
   });
 
-  it("refuses cr29 (there are 28 courses) without writing", async () => {
-    expect(await toggleDone("cr29", true)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
-    expect(await saveNote("cr29", NOTE)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
-    expect(await saveLink("cr29", LINK)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+  it("refuses cr30 (there are 29 courses) without writing", async () => {
+    expect(await toggleDone("cr30", true)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+    expect(await saveNote("cr30", NOTE)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+    expect(await saveLink("cr30", LINK)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
     expect(await db.select().from(progress)).toEqual([]);
   });
 });

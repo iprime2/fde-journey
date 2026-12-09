@@ -16,23 +16,23 @@ const card = (page: Page, title: string) => page.locator("section", { has: page.
 
 const ticks = (scope: Page | Locator) => scope.getByRole("checkbox", { name: /^Mark done: / });
 
-/** "3 of 28" -> 3. */
+/** "3 of 29" -> 3. */
 const firstNumber = async (l: Locator) => Number((await l.textContent())?.split(" ")[0]);
 
 test.describe("courses and badges", () => {
-  test("lists all 28 courses, grouped by provider, with their chips and links", async ({ page }) => {
+  test("lists all 29 courses, grouped by provider, with their chips and links", async ({ page }) => {
     await gotoReady(page, "/courses");
     await expect(pageHeading(page)).toHaveText("Courses & badges");
     await expect(page).toHaveTitle("Courses & badges · FDE Journey");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(PROVIDER_CARDS);
-    await expect(ticks(page)).toHaveCount(28);
+    await expect(ticks(page)).toHaveCount(29);
     await expect(ticks(card(page, "OpenAI developer tracks"))).toHaveCount(3);
     await expect(ticks(card(page, "OpenAI Academy"))).toHaveCount(8);
-    await expect(ticks(card(page, "Anthropic Claude Academy"))).toHaveCount(17);
+    await expect(ticks(card(page, "Anthropic Claude Academy"))).toHaveCount(18);
 
-    // Three header facts; the stated length says how many of the 28 courses give one.
+    // Three header facts; the stated length says how many of the 29 courses give one.
     await expect(page.locator("header dl dt")).toHaveText(["Done", "Badges earned", "Stated length"]);
-    await expect(fact(page, "Stated length")).toHaveText("47–52 h (20 of 28 courses)");
+    await expect(fact(page, "Stated length")).toHaveText("47–52 h (21 of 29 courses)");
 
     // A course with a badge: the Badge tag (outlined, not a filled status chip), its phase with the
     // short name, length as meta, and a title link to a new tab.
@@ -94,13 +94,13 @@ test.describe("courses and badges", () => {
     await expect.poll(() => firstNumber(fact(page, "Badges earned"))).toBe(badgesBefore + 1);
     if (!isPhone(testInfo)) {
       const nav = page.getByRole("navigation", { name: "Sections" });
-      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 28 done` })).toBeVisible();
+      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 29 done` })).toBeVisible();
     }
 
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(tick).toBeChecked();
-    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 28`);
+    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 29`);
 
     await tick.click();
     await expect(tick).not.toBeChecked();
@@ -152,7 +152,7 @@ test.describe("courses and badges", () => {
     await expect(page.getByText("Nothing matches this search or filter.")).toBeVisible();
     await page.getByRole("button", { name: "Clear search and filter" }).click();
     await expect(search).toBeFocused();
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(28);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(29);
   });
 
   test("the badge, top pick and phase filter narrows the list and stays in the address", async ({ page }) => {
@@ -180,7 +180,7 @@ test.describe("courses and badges", () => {
     await expect(ticks(page).filter({ visible: true })).toHaveCount(6);
 
     await filter.selectOption({ label: "All courses" });
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(28);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(29);
     await expect(page).toHaveURL("/courses");
   });
 
@@ -236,7 +236,7 @@ test.describe("navigation to Courses", () => {
       await expect(nav.getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Escape");
     } else {
-      const link = nav.getByRole("link", { name: /^Courses \d+ of 28 done$/ });
+      const link = nav.getByRole("link", { name: /^Courses \d+ of 29 done$/ });
       await expect(link).toHaveAttribute("href", "/courses");
       await link.click();
       await expect(page).toHaveURL("/courses");
@@ -250,7 +250,7 @@ test.describe("navigation to Courses", () => {
     await gotoReady(page, "/");
     const tile = page.getByRole("region", { name: "Summary" }).getByRole("link", { name: /Courses done/ });
     await expect(tile).toHaveAttribute("href", "/courses");
-    await expect(tile).toHaveAccessibleName(/^\d+ of 28 done, Courses done · \d+ badges? earned$/);
+    await expect(tile).toHaveAccessibleName(/^\d+ of 29 done, Courses done · \d+ badges? earned$/);
   });
 
   test("Home's seven tiles fill every row, with the bars lined up", async ({ page }) => {
