@@ -79,7 +79,7 @@ export const JOB_MESSAGES = {
   url: CONTENT_LINK_ERROR,
   urlLength: "Links can be up to 2,000 characters.",
   urlCredentials: "Links can't include a user name or password.",
-  source: "Choose where it came from, or leave it empty.",
+  source: "Choose where you found it, or leave it empty.",
   status: "Choose a stage.",
   date: `Use a real date between ${JOB_DATE_MIN.slice(0, 4)} and ${JOB_DATE_MAX.slice(0, 4)}.`,
   contactLength: (n: number) => `The contact can be up to ${count(JOB_LIMITS.contact)} characters. This has ${count(n)}.`,
@@ -92,8 +92,9 @@ export const JOB_MESSAGES = {
   notFound: "That application isn't there any more. Reload the page.",
   /** `limit`: adding a 301st. */
   limit: `You have ${count(JOBS_MAX)} applications, the most you can keep. Delete one you no longer need, then add this one.`,
-  /** `conflict`: the stale-tab guard (edits or a stage change saved since the form loaded). Nothing was written. */
-  conflict: "This application changed after you opened it, so your edits weren't saved. Copy anything you need, then reload to see the latest version.",
+  /** `conflict`: the stale-tab guard (edits or a stage change saved since the form loaded). Nothing was written. Pairs with "Load the saved version". */
+  conflict:
+    "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version.",
   /** `invalid`: the form's `loadedUpdatedAt` isn't a date and time (only a crafted or broken form sends one). */
   badLoadedAt: "This form's copy of the application is out of date. Reload the page.",
 } as const;

@@ -216,24 +216,26 @@ export async function updateJob(userId: string, db: Db, id: string, job: JobDraf
   return { ok: true, job: toApplication(row, await readHistory(userId, db, row.id)), changed: true };
 }
 
-export type SetStageResult = { ok: true; job: JobApplication; changed: boolean } | { ok: false; reason: "not-found" };
+/** `previousUpdatedMs`: the row's `updatedAt` (epoch ms) just before this call, for the action's `stale` answer. */
+export type SetStageResult = { ok: true; job: JobApplication; changed: boolean; previousUpdatedMs: number } | { ok: false; reason: "not-found" };
 
 /**
  * Moves one of the user's applications to `stage` (any stage to any other), with a history row
  * (from, to, now) in the same statement, under the user's lock. "Applied on" is filled in with
  * `today` (the person's date) when it is empty and the new stage is Applied or later (not
  * Withdrawn). The same stage again writes nothing (`changed: false`). Not the user's, or not
- * there: "not-found".
+ * there: "not-found". Returns the row's `updatedAt` from just before, as read under the lock.
  */
 export async function setJobStage(userId: string, db: Db, id: string, stage: JobStage, today: string): Promise<SetStageResult> {
   checkUserId(userId);
   if (!isJobId(id)) return { ok: false, reason: "not-found" };
   const fills = fillsAppliedOn(stage);
-  const [row] = await runLocked<JobRow & { changed: boolean }>(
+  const [row] = await runLocked<JobRow & { changed: boolean; previous_ms: number | string }>(
     db,
     sql`
     with cur as (
-      select "id", "status" from "job_application" where "user_id" = ${userId} and "id" = ${id}::uuid
+      select "id", "status", floor(extract(epoch from "updated_at") * 1000)::float8 as previous_ms
+      from "job_application" where "user_id" = ${userId} and "id" = ${id}::uuid
     ), upd as (
       update "job_application" set "status" = ${stage}::text,
         "applied_on" = case when "applied_on" is null and ${fills}::boolean then ${today}::date else "applied_on" end,
@@ -244,15 +246,26 @@ export async function setJobStage(userId: string, db: Db, id: string, stage: Job
       insert into "job_application_event" ("application_id", "user_id", "from_status", "to_status")
       select upd."id", ${userId}, cur."status", upd."status" from upd, cur
     )
-    select upd.*, upd."id" is not null as changed from cur left join upd on true`,
+    select upd.*, upd."id" is not null as changed, cur.previous_ms from cur left join upd on true`,
     jobsLock(userId),
   );
   if (!row) return { ok: false, reason: "not-found" };
+  const previousUpdatedMs = Number(row.previous_ms);
   if (!row.changed) {
     const job = await readJob(userId, db, id);
-    return job ? { ok: true, job, changed: false } : { ok: false, reason: "not-found" };
+    return job ? { ok: true, job, changed: false, previousUpdatedMs } : { ok: false, reason: "not-found" };
   }
-  return { ok: true, job: toApplication(row, await readHistory(userId, db, row.id)), changed: true };
+  return { ok: true, job: toApplication(row, await readHistory(userId, db, row.id)), changed: true, previousUpdatedMs };
+}
+
+/** How many of the user's applications are open (Interested to Offer), for the menu count. One count on the (user_id, status) index. */
+export async function countOpenJobs(userId: string, db: Db): Promise<number> {
+  checkUserId(userId);
+  const [row] = await run<{ n: number | string }>(
+    db,
+    sql`select count(*)::int as n from "job_application" where "user_id" = ${userId} and "status" in ('interested', 'applied', 'screening', 'interviewing', 'offer')`,
+  );
+  return Number(row?.n ?? 0);
 }
 
 /** Deletes one of the user's applications for good; its history goes with it (cascade). False when it isn't theirs or isn't there. */

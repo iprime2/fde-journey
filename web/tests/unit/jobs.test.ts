@@ -286,12 +286,13 @@ describe("who may do what", () => {
     async (name) => {
       const mine = await create("alex");
       const before = await everything();
+      vi.mocked(revalidatePath).mockClear();
       for (const who of [null, "w1", "s1"]) {
         as(who);
         expect(await calls(mine.id, mine.updatedAt)[name](), String(who)).toEqual({ ok: false, error: { code: "signed-out", message: "You were signed out, so that wasn't saved." } });
       }
       expect(await everything()).toEqual(before);
-      expect(revalidatePath).toHaveBeenCalledTimes(1); // the create above only
+      expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
 
@@ -518,8 +519,9 @@ describe("editing (the stale-tab guard)", () => {
       actions.updateJob(job.id, { ...FULL, notes: "Two" }, job.updatedAt),
     ]);
     expect(both.map((r) => (r.ok ? "ok" : r.error.code)).sort()).toEqual(["conflict", "ok"]);
-    // Two saves in a row, faster than a millisecond apart, still get different updatedAt values.
-    let current = job.updatedAt;
+    const winner = both.find((r) => r.ok);
+    // Saves in a row, faster than a millisecond apart, still get different updatedAt values.
+    let current = winner?.ok ? winner.value.job.updatedAt : "";
     for (const notes of ["a", "b", "c"]) {
       const r = await actions.updateJob(job.id, { ...FULL, notes }, current);
       expect(r.ok, notes).toBe(true);
