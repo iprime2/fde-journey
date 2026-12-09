@@ -13,6 +13,8 @@ import { readPublishedItems } from "./content";
 import { type AddedItemExport, exportedItem } from "./content-items";
 import { isContentItemId } from "./content-types";
 import { dateIn } from "./dates";
+import type { ClaudeJobExport, JobExport } from "./jobs";
+import { readJobsForExport } from "./jobs-db";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
@@ -142,6 +144,11 @@ export interface MyData {
    * "by", "why", status and dates. Never which admin decided.
    */
   suggestions: SuggestionExport[];
+  /**
+   * The person's job applications (M8a), oldest first: every field they saved and each one's stage
+   * history (from, to, when). No ids.
+   */
+  jobs: JobExport[];
 }
 
 /**
@@ -165,12 +172,13 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt, devices, suggestions] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
     listDevices(userId, db, "oldest"),
     readSuggestionsForExport(userId, db),
+    readJobsForExport(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -190,6 +198,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
     notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
     suggestions,
+    jobs,
   };
 }
 
@@ -198,9 +207,10 @@ export const myDataFileName = (zone: TimeZone, now = new Date()) => `fde-journey
 
 /**
  * What `/api/export` returns to a Claude session: the user's sections, weekly goal and progress (Scaler items
- * only once Scaler is unlocked for the user; admin-added items only while published), and
+ * only once Scaler is unlocked for the user; admin-added items only while published),
  * `addedItems`, every published admin-added item's public fields, so a session can tell what an
- * `x…` id in `progress` is. Nothing else.
+ * `x…` id in `progress` is, and the user's job applications (M8a, owner's choice 2026-12-09) with
+ * their stage history, without the Contact line or any ids. Nothing else.
  */
 export interface ClaudeExport {
   format: "fde-journey-export";
@@ -214,12 +224,18 @@ export interface ClaudeExport {
   progress: ProgressItemExport[];
   /** Published admin-added items, in publish order. Public content only. */
   addedItems: AddedItemExport[];
+  /**
+   * The user's job applications (M8a), oldest first, with their stage history, so a session can
+   * help with what's next. Whether or not the Jobs section is shown. No Contact line (it may name
+   * someone else), no ids.
+   */
+  jobs: ClaudeJobExport[];
 }
 
 /** The Claude export for the key's user (the caller looked the key up; lib/export-auth.ts). */
 export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<ClaudeExport> {
   // One read of the published items gives both the filter for progress and addedItems.
-  const [settings, published] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db)]);
+  const [settings, published, jobs] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db), readJobsForExport(userId, db)]);
   const progress = await progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id)));
   return {
     format: "fde-journey-export",
@@ -230,6 +246,21 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
     timeZone: settings.timeZone,
     progress,
     addedItems: published.filter((i) => i.status === "published").map(exportedItem),
+    // Field by field, so nothing added to JobExport later reaches Claude without a decision here.
+    jobs: jobs.map((j) => ({
+      company: j.company,
+      role: j.role,
+      url: j.url,
+      source: j.source,
+      status: j.status,
+      appliedOn: j.appliedOn,
+      nextStep: j.nextStep,
+      nextStepDue: j.nextStepDue,
+      notes: j.notes,
+      createdAt: j.createdAt,
+      updatedAt: j.updatedAt,
+      history: j.history,
+    })),
   };
 }
 
@@ -237,8 +268,8 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
 
 /**
  * Deletes the user and, through the foreign keys, everything that is theirs: sessions, GitHub
- * account link, progress, events, settings, export keys, permissions, push devices and suggestions
- * (M6c; an item an admin made from one stays: it is public content and doesn't record who
+ * account link, progress, events, settings, export keys, permissions, push devices, job
+ * applications and their stage history (M8a), and suggestions (M6c; an item an admin made from one stays: it is public content and doesn't record who
  * suggested it; a suggestion an admin decided keeps its row with the admin set to null). The audit
  * log keeps its rows with the person shown as "a deleted account" (user ids set to null), and gets one more:
  * `account_deleted`, with no user on it at all. One statement, so both happen or neither does.

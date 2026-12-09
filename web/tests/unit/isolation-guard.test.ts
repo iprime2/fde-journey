@@ -20,6 +20,7 @@ const ALLOWED = new Set([
   "lib/notification-db.ts", // user_notification_state (M6a)
   "lib/push-db.ts", // push_subscription (M6b)
   "lib/suggestions-db.ts", // content_suggestion, a learner's own rows (M6c)
+  "lib/jobs-db.ts", // job_application and job_application_event, a person's own rows (M8a)
   "scripts/lib/import-core.mjs", // npm run db:import, for the owner
   "scripts/e2e-seed.mjs", // end-to-end test data
 ]);
@@ -153,6 +154,8 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(tables).not.toContain("userNotificationState");
     expect(tables).not.toContain("pushSubscription");
     expect(tables).not.toContain("contentSuggestion");
+    expect(tables).not.toContain("jobApplication");
+    expect(tables).not.toContain("jobApplicationEvent");
   });
 
   it("would object if a filter were removed from the settings layer, or a permission check from an admin function", () => {
@@ -225,6 +228,66 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     const contentDb = readFileSync(path.join(WEB, "lib/content-db.ts"), "utf8");
     const moved = `${contentDb}\nexport async function peek() { await requirePermission("content.manage"); return sql\`select count(*) from "content_suggestion"\`; }`;
     expect(problems("lib/content-db.ts", moved)).toEqual(["cross-user SQL outside the reviewed admin functions"]);
+  });
+
+  it("covers job_application and job_application_event (M8a): a removed or weakened filter, another user's id, any other file, or an admin module is caught", () => {
+    const data = readFileSync(path.join(WEB, "lib/jobs-db.ts"), "utf8");
+    const NO_FILTER = (keyword: string, table: string) => `${keyword} ${table} without a top-level user_id = $n condition`;
+    const probes: [string, string, string][] = [
+      // The list (and, being the same text, the export's first read).
+      ['from "job_application" where "user_id" = ${userId} order by "created_at", "id"`', 'from "job_application" order by "created_at", "id"`', "from job_application without a where clause"],
+      // One application, and its history.
+      ['where "user_id" = ${userId} and "id" = ${id}::uuid`);', 'where "id" = ${id}::uuid`);', NO_FILTER("from", "job_application")],
+      ['from "job_application_event" where "user_id" = ${userId} and "application_id"', 'from "job_application_event" where "application_id"', NO_FILTER("from", "job_application_event")],
+      // The 300 count, and the inserts for someone else.
+      ['select count(*)::int as n from "job_application" where "user_id" = ${userId}\n', 'select count(*)::int as n from "job_application"\n', "from job_application without a where clause"],
+      ['select ${userId}, ${job.company}::text', 'select ${otherId}, ${job.company}::text', "user_id is bound to ${otherId}, not the user's id"],
+      ['select ins."id", ${userId}, null', 'select ins."id", ${otherId}, null', "user_id is bound to ${otherId}, not the user's id"],
+      ['select upd."id", ${userId}, cur."status"', 'select upd."id", ${otherId}, cur."status"', "user_id is bound to ${otherId}, not the user's id"],
+      // The edit, the stage change and the delete.
+      ['where "user_id" = ${userId} and "id" = ${current.id}::uuid', 'where "user_id" = ${userId} or "id" = ${current.id}::uuid', "update job_application has a top-level or in its where clause"],
+      ['where "user_id" = ${userId} and "id" = ${id}::uuid and "status" <>', 'where "id" = ${id}::uuid and "status" <>', NO_FILTER("update", "job_application")],
+      ['delete from "job_application" where "user_id" = ${userId} and "id" = ${id}::uuid', 'delete from "job_application" where "id" = ${id}::uuid', NO_FILTER("from", "job_application")],
+      // The export's history read.
+      ['from "job_application_event" where "user_id" = ${userId} order by "at", "id"', 'from "job_application_event" order by "at", "id"', "from job_application_event without a where clause"],
+      // A data function that doesn't take the user's id first.
+      ["export async function deleteJob(userId: string, db: Db, id: string)", "export async function deleteJob(db: Db, userId: string, id: string)", "deleteJob must take userId: string as its required first argument"],
+    ];
+    for (const [from, to, problem] of probes) {
+      const broken = data.replace(from, to);
+      expect(broken, from).not.toBe(data);
+      expect(problems("lib/jobs-db.ts", broken), from).toContain(problem);
+    }
+    // Drizzle's builder on the tables is held to the same rules.
+    const builder = `import { eq } from "drizzle-orm";\nimport { jobApplication, jobApplicationEvent } from "@/db/schema";\nimport type { Db } from "@/db/client";\n`;
+    expect(problems("lib/jobs-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.select().from(jobApplication); }`)).toContain(
+      "from(jobApplication) needs one where() with eq(jobApplication.userId, userId) at its top level",
+    );
+    expect(problems("lib/jobs-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.delete(jobApplicationEvent).where(eq(jobApplicationEvent.applicationId, userId)); }`)).toContain(
+      "delete(jobApplicationEvent) needs one where() with eq(jobApplicationEvent.userId, userId) at its top level",
+    );
+    // Anywhere else, the tables can't be read, imported or reached through the relational API.
+    expect(problems("lib/my-jobs.ts", "const q = sql`select * from \"job_application\" where \"status\" = 'offer'`;")).toContain("SQL that names a per-user table outside the allowed files");
+    expect(problems("lib/settings.ts", "const q = sql`select count(*) from job_application_event where user_id = ${userId}`;")).toContain("SQL that names a per-user table outside the allowed files");
+    expect(problems("app/actions/jobs.ts", `import { jobApplication } from "@/db/schema";`)[0]).toMatch(/^imports the jobApplication table: only /);
+    expect(problems("app/actions/jobs.ts", `import { jobApplicationEvent } from "@/db/schema";`)[0]).toMatch(/^imports the jobApplicationEvent table: only /);
+    expect(problems("lib/my-jobs.ts", "const rows = await db.query.jobApplication.findMany();")).toEqual(["reaches jobApplication through the relational API (db.query), which has no user filter"]);
+    expect(problems("lib/my-jobs.ts", 'const rows = await db.query["job_application_event"].findMany();')).toEqual([
+      "reaches job_application_event through the relational API (db.query), which has no user filter",
+    ]);
+    // Admins never see applications: not even a count, not even in a reviewed admin function.
+    const admin = readFileSync(path.join(WEB, "lib/admin-db.ts"), "utf8");
+    const counted = admin.replace('from "progress" where "done" and "done_at"', 'from "job_application" where "status" = \'offer\' and "done_at"');
+    expect(counted).not.toBe(admin);
+    expect(problems("lib/admin-db.ts", counted)).toContain("admin SQL that names job_application or job_application_event");
+    const helper = `${admin}\nexport async function listAdminUsersJobs() { await requirePermission("users.view"); return sql\`select count(*) from "job_application_event"\`; }`;
+    expect(problems("lib/admin-db.ts", helper)).toEqual(["cross-user SQL outside the reviewed admin functions", "admin SQL that names job_application or job_application_event"]);
+    // And no admin module, page or action reads them today.
+    const adminCode = files.filter((f) => /^(lib\/(admin|suggestions-admin|content-db)|app\/\(app\)\/admin\/|app\/actions\/(admin|content)\.ts$)/.test(f));
+    expect(adminCode.length).toBeGreaterThan(10);
+    for (const rel of adminCode) {
+      expect(readFileSync(path.join(WEB, rel), "utf8"), rel).not.toMatch(/job_application|jobApplication|jobs-db|my-jobs/);
+    }
   });
 
   it("every reviewed admin function exists and is exported", () => {
@@ -325,7 +388,7 @@ describe("the checker catches", () => {
   it("any other file that imports the tables or writes SQL naming them", () => {
     const page = `import { progress } from "@/db/schema";\nconst q = "select note from progress where user_id = $1";`;
     expect(problems("app/(app)/page.tsx", page)).toEqual([
-      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, lib/suggestions-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
+      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, lib/suggestions-db.ts, lib/jobs-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
       "SQL that names a per-user table outside the allowed files",
     ]);
   });

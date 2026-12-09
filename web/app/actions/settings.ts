@@ -165,7 +165,8 @@ export async function revokeExportKey(keyId: string): Promise<ActionResult<{ rev
 
 /**
  * "Download my data": the user's profile (name and GitHub username), section choices and weekly goal, progress
- * (ticks, notes, links, Weekly notes), activity history and suggestions (M6c), as pretty-printed JSON. Save `json`
+ * (ticks, notes, links, Weekly notes), activity history, suggestions (M6c) and job applications with their stage
+ * history (M8a), as pretty-printed JSON. Save `json`
  * as `fileName`.
  */
 export async function downloadMyData(): Promise<ActionResult<{ fileName: string; json: string }>> {
