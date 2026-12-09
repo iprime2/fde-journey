@@ -75,7 +75,8 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
 
 ## Data (migration 0012, additive)
 - `user_settings.tour_seen_at timestamptz` (null means not seen) and `user_settings.tour_banner_dismissed_at timestamptz` (for the one-time "New: a short tour" banner).
-- The migration sets `tour_seen_at = now()` for every existing `user_settings` row. A person without a settings row yet (it's created on first save) also counts as seen if their account was created before the release. A `created_at` cut-off written into the migration handles this, so a row created later can't wrongly start the tour.
+- The migration sets `tour_seen_at = now()` for every existing `user_settings` row. A person without a settings row yet (it's created on first save) also counts as seen if their account was created before the release. A `created_at` cut-off written into the migration handles this, so a row created later can't wrongly start the tour. As built: the migration stores its own time once as `app_setting` key `tour_cutoff` (the key check is widened to allow it), and `lib/tour.ts` `effectiveTourSeenAt` treats an account created before it with no stored date as seen at the cut-off. No settings rows are inserted, because a row freezes a person's section choices (`lib/sections.ts`).
+- Read: `getMyTour()` in `lib/settings.ts` (pure part: `tourView` in `lib/tour.ts`). Writes: `markTourSeen()` and `dismissTourBanner()` in `app/actions/tour.ts`.
 - Old code never reads the new columns, so the usual release order holds: rehearse on a Neon branch, migrate production with the owner's separate yes, then merge.
 
 ## Out of scope for M11a (later or never)

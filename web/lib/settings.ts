@@ -24,10 +24,12 @@ import { type SectionSettings, effectiveSections, isScalerItemId } from "./secti
 import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
 import { listDevices } from "./push-db";
-import { listExportKeys, readSettingsRow } from "./settings-db";
+import { isReadOnly } from "./mode";
+import { listExportKeys, readSettingsRow, readTourFacts } from "./settings-db";
 import type { SuggestionExport } from "./suggestions";
 import { readSuggestionsForExport } from "./suggestions-db";
 import { type TimeZone, zoneOrDefault } from "./time-zone";
+import { type TourView, effectiveTourSeenAt, tourView } from "./tour";
 import { type WeeklyGoal, validGoalOrNull } from "./weekly-goal";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
@@ -77,6 +79,28 @@ export async function getMyTimeZone(): Promise<TimeZone> {
 export async function getMySections(): Promise<SectionChoices> {
   return (await getMySettings()).sections;
 }
+
+/**
+ * The welcome tour's state for the signed-in user (M11, design spec 14.13): whether it opens by
+ * itself on Home (`showTour`), whether the one-time "New" banner shows (`showTourBanner`), and what
+ * steps 4 and 6 need (sections, `logOn`, `canExport`). Redirects as requireUser() does. Read once per
+ * request (React cache); shares the settings read with the navigation and the page.
+ */
+export const getMyTour = cache(async (): Promise<TourView> => {
+  const me = await requireUser();
+  const [readOnly, settings] = await Promise.all([isReadOnly(), getMySettings()]);
+  return withSafeErrors("Reading the tour state", async () => {
+    const facts = await readTourFacts(me.userId, await getDb());
+    return tourView({
+      readOnly,
+      tourSeenAt: effectiveTourSeenAt(facts.tourSeenAt, facts.createdAt, facts.cutoff)?.toISOString() ?? null,
+      tourBannerDismissedAt: facts.tourBannerDismissedAt?.toISOString() ?? null,
+      sections: settings.sections,
+      isOwner: me.isSuperAdmin,
+      hasExportKey: facts.hasExportKey,
+    });
+  });
+});
 
 export interface ExportKeyView {
   id: string;
@@ -138,8 +162,13 @@ export interface MyData {
   version: 1;
   exportedAt: string;
   profile: { name: string; githubLogin: string | null };
-  /** `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name. */
-  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone };
+  /**
+   * `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name.
+   * `tourSeenAt` and `tourBannerDismissedAt` (M11): when the welcome tour was first closed (an
+   * account from before M11 counts as seen when M11 shipped) and when its "New" banner was
+   * dismissed, or null. Never in the Claude export.
+   */
+  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone; tourSeenAt: string | null; tourBannerDismissedAt: string | null };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
   notifications: {
@@ -187,7 +216,7 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs, learningLog] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs, learningLog, tour] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
@@ -195,6 +224,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     readSuggestionsForExport(userId, db),
     readJobsForExport(userId, db),
     readLogForExport(userId, db),
+    readTourFacts(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -209,6 +239,8 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
       scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null,
       weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null),
       timeZone: zoneOrDefault(settingsRow?.timeZone),
+      tourSeenAt: effectiveTourSeenAt(tour.tourSeenAt, tour.createdAt, tour.cutoff)?.toISOString() ?? null,
+      tourBannerDismissedAt: tour.tourBannerDismissedAt?.toISOString() ?? null,
     },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),

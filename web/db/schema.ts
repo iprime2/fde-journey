@@ -198,7 +198,9 @@ export const userPermission = pgTable(
 
 /**
  * App-wide settings, changed from the admin pages. Keys: `user_cap` (0 to 1,000, seeded 100) and
- * `scaler_code_hash` (the Scaler access code, scrypt hash only; lib/access-code.ts).
+ * `scaler_code_hash` (the Scaler access code, scrypt hash only; lib/access-code.ts). Plus
+ * `tour_cutoff` (M11), written once by migration 0012 and never changed: when 0012 ran, as an ISO
+ * time. Accounts created before it count as having seen the welcome tour (lib/tour.ts).
  */
 export const appSetting = pgTable(
   "app_setting",
@@ -209,7 +211,7 @@ export const appSetting = pgTable(
     updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
   },
   (t) => [
-    check("app_setting_key", sql`${t.key} IN ('user_cap', 'scaler_code_hash')`),
+    check("app_setting_key", sql`${t.key} IN ('user_cap', 'scaler_code_hash', 'tour_cutoff')`),
     // Nested CASE, so the cast only runs on digits (AND and OR don't promise an order).
     check(
       "app_setting_user_cap",
@@ -280,6 +282,14 @@ export const userSettings = pgTable(
     showLog: boolean("show_log").notNull().default(false),
     /** The learning log's "Current focus" line (M10-DESIGN 6): null, or one line of 1 to 200 characters. */
     currentFocus: text("current_focus"),
+    /**
+     * When the welcome tour (M11, docs/M11-DESIGN.md) was first closed, or null: not seen. Migration
+     * 0012 sets it for every existing row; accounts created before 0012 without a row count as seen
+     * through the app_setting `tour_cutoff` (lib/tour.ts effectiveTourSeenAt). Only ever set once.
+     */
+    tourSeenAt: timestamp("tour_seen_at", tz),
+    /** When the one-time "New: a short tour" banner on Home was dismissed (or the tour closed), or null. Only ever set once. */
+    tourBannerDismissedAt: timestamp("tour_banner_dismissed_at", tz),
   },
   (t) => [
     check("user_settings_scaler_unlocked", sql`NOT ${t.showScaler} OR ${t.scalerUnlockedAt} IS NOT NULL`),

@@ -16,11 +16,12 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { asc, eq } from "drizzle-orm";
 import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, setWeeklyGoal, unlockScalerSection } from "@/app/actions/settings";
+import { dismissTourBanner, markTourSeen } from "@/app/actions/tour";
 import { GET } from "@/app/api/export/route";
 import type { Db } from "@/db/client";
 import { exportToken, userSettings } from "@/db/schema";
 import { setScalerAccessCode } from "@/lib/admin-db";
-import { getMyExportKeys, getMySettings } from "@/lib/settings";
+import { getMyExportKeys, getMySettings, getMyTour } from "@/lib/settings";
 import { checkSqlText } from "./support/query-guard";
 import { OWNER_ID, emptyDb, seedUser, setTestEnv } from "./support/db";
 
@@ -65,6 +66,7 @@ describe("A and B through every settings action", () => {
     as("b");
     await setSectionVisible("career", true);
     await setWeeklyGoal(9);
+    await dismissTourBanner();
     const bKey = await createExportKey();
     if (!bKey.ok) throw new Error("expected a key");
     const bBefore = await rowsOf("b");
@@ -82,6 +84,11 @@ describe("A and B through every settings action", () => {
     const aKey = await createExportKey();
     if (!aKey.ok) throw new Error("expected a key");
     await getMyExportKeys();
+    // M11: the welcome tour's read and both writes.
+    await getMyTour();
+    await dismissTourBanner();
+    await markTourSeen();
+    await markTourSeen();
     await revokeExportKey(bKey.value.id);
     await downloadMyData();
     const exported = await GET(new Request("http://localhost/api/export", { headers: { authorization: `Bearer ${aKey.value.key}` } }));
@@ -90,6 +97,7 @@ describe("A and B through every settings action", () => {
 
     expect(await rowsOf("b")).toEqual(bBefore);
     expect(bBefore.settings[0]?.weeklyGoal).toBe(9);
+    expect(bBefore.settings[0]?.tourSeenAt).toBeNull();
     as("b");
     expect((await getMySettings()).weeklyGoal).toBe(9);
 

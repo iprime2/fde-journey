@@ -8,9 +8,10 @@
 import "server-only";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { exportToken, userSettings } from "@/db/schema";
+import { exportToken, user, userSettings } from "@/db/schema";
 import { SCALER_TRIES_PER_HOUR, type SwitchableSection } from "./access-types";
 import { runLocked } from "./places";
+import { TOUR_CUTOFF_KEY } from "./tour";
 
 /** A user id from the session: a non-empty string. Anything else is a bug, so it throws. */
 function checkUserId(userId: string): void {
@@ -181,6 +182,95 @@ export async function unlockScaler(userId: string, db: Db, now = new Date()): Pr
     .update(userSettings)
     .set({ scalerUnlockedAt: sql`coalesce(${userSettings.scalerUnlockedAt}, ${now.toISOString()}::timestamptz)`, showScaler: true, scalerAttempts: 0, scalerAttemptsSince: null, updatedAt: now })
     .where(eq(userSettings.userId, userId));
+}
+
+// ---- The welcome tour (M11)
+
+export interface TourFacts {
+  /** user_settings.tour_seen_at as stored (null without a row). */
+  tourSeenAt: Date | null;
+  /** user_settings.tour_banner_dismissed_at as stored (null without a row). */
+  tourBannerDismissedAt: Date | null;
+  /** When the account was made (null if the user is gone). */
+  createdAt: Date | null;
+  /** The app_setting `tour_cutoff` text written by migration 0012, or null. */
+  cutoff: string | null;
+  /** At least one unrevoked export key. */
+  hasExportKey: boolean;
+}
+
+/** What the tour needs from the database (lib/tour.ts turns it into the tour's state). Reads only. */
+export async function readTourFacts(userId: string, db: Db): Promise<TourFacts> {
+  checkUserId(userId);
+  const [settings, keys, account] = await Promise.all([
+    db
+      .select({ tourSeenAt: userSettings.tourSeenAt, tourBannerDismissedAt: userSettings.tourBannerDismissedAt })
+      .from(userSettings)
+      .where(eq(userSettings.userId, userId))
+      .limit(1),
+    db
+      .select({ id: exportToken.id })
+      .from(exportToken)
+      .where(and(eq(exportToken.userId, userId), isNull(exportToken.revokedAt)))
+      .limit(1),
+    db
+      .select({ createdAt: user.createdAt, cutoff: sql<string | null>`(select "value" from "app_setting" where "key" = ${TOUR_CUTOFF_KEY})` })
+      .from(user)
+      .where(eq(user.id, userId))
+      .limit(1),
+  ]);
+  return {
+    tourSeenAt: settings[0]?.tourSeenAt ?? null,
+    tourBannerDismissedAt: settings[0]?.tourBannerDismissedAt ?? null,
+    createdAt: account[0]?.createdAt ?? null,
+    cutoff: account[0]?.cutoff ?? null,
+    hasExportKey: keys.length > 0,
+  };
+}
+
+export interface TourMarks {
+  tourSeenAt: Date | null;
+  tourBannerDismissedAt: Date | null;
+}
+
+/**
+ * The tour was closed (any way): sets tour_seen_at and tour_banner_dismissed_at to `now`, each only
+ * where it is still null, in one statement. Never changes a date already set; a first call creates
+ * the row with the defaults for everything else (the caller makes the owner's row first). Leaves
+ * updated_at alone: closing the tour isn't a change of settings. Returns the dates as now stored.
+ */
+export async function markTourSeen(userId: string, db: Db, now = new Date()): Promise<TourMarks> {
+  checkUserId(userId);
+  const rows = await db
+    .insert(userSettings)
+    .values({ userId, tourSeenAt: now, tourBannerDismissedAt: now, updatedAt: now })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: {
+        tourSeenAt: sql`coalesce(${userSettings.tourSeenAt}, excluded."tour_seen_at")`,
+        tourBannerDismissedAt: sql`coalesce(${userSettings.tourBannerDismissedAt}, excluded."tour_banner_dismissed_at")`,
+      },
+    })
+    .returning({ tourSeenAt: userSettings.tourSeenAt, tourBannerDismissedAt: userSettings.tourBannerDismissedAt });
+  return rows[0] ?? { tourSeenAt: null, tourBannerDismissedAt: null };
+}
+
+/**
+ * The one-time "New" banner was dismissed ("No thanks", or "Take the tour" from it): sets
+ * tour_banner_dismissed_at to `now` only if it is null, in one statement, creating the row like
+ * markTourSeen. Never touches tour_seen_at. Returns the dates as now stored.
+ */
+export async function dismissTourBanner(userId: string, db: Db, now = new Date()): Promise<TourMarks> {
+  checkUserId(userId);
+  const rows = await db
+    .insert(userSettings)
+    .values({ userId, tourBannerDismissedAt: now, updatedAt: now })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { tourBannerDismissedAt: sql`coalesce(${userSettings.tourBannerDismissedAt}, excluded."tour_banner_dismissed_at")` },
+    })
+    .returning({ tourSeenAt: userSettings.tourSeenAt, tourBannerDismissedAt: userSettings.tourBannerDismissedAt });
+  return rows[0] ?? { tourSeenAt: null, tourBannerDismissedAt: null };
 }
 
 // ---- Claude export keys

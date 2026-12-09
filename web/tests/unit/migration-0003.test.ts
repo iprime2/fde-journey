@@ -82,7 +82,7 @@ describe("migration 0003", () => {
     expect(await rows(`select id, status, github_login, waitlisted_at, last_active_at, activated_at = created_at as activated_at_sign_up from "user"`)).toEqual([
       { id: "the-owner", status: "active", github_login: null, waitlisted_at: null, last_active_at: null, activated_at_sign_up: true },
     ]);
-    expect(await rows(`select key, value from app_setting`)).toEqual([{ key: "user_cap", value: "100" }]);
+    expect(await rows(`select key, value from app_setting where key <> 'tour_cutoff'`)).toEqual([{ key: "user_cap", value: "100" }]);
     expect(
       await rows(`select user_id, show_reading, show_scaler, show_certs, show_projects, show_career, scaler_unlocked_at is not null as unlocked from user_settings`),
     ).toEqual([{ user_id: "the-owner", show_reading: true, show_scaler: true, show_certs: true, show_projects: true, show_career: true, unlocked: true }]);

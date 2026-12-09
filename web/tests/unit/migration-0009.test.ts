@@ -77,7 +77,7 @@ async function fingerprint() {
     settings: await rows(`select user_id, show_reading, show_scaler, show_certs, show_projects, show_career, scaler_unlocked_at, scaler_attempts, scaler_attempts_since, weekly_goal, time_zone, updated_at from user_settings order by user_id`),
     permissions: await rows(`select * from user_permission order by user_id, permission`),
     audit: await rows(`select * from admin_audit order by id`),
-    appSettings: await rows(`select * from app_setting order by key`),
+    appSettings: await rows(`select * from app_setting where key <> 'tour_cutoff' order by key`),
     content: await rows(`select * from content_item order by id`),
     suggestions: await rows(`select * from content_suggestion order by id`),
     notifications: await rows(`select * from notification order by id`),
