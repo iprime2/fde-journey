@@ -4,6 +4,7 @@ This repo is Sushil's AI Engineering & Forward Deployed Engineer (FDE) learning 
 
 ## Start of every session
 1. Read `mentor/mentor-context.md` (goals, background, agreed roadmap, projects, certification order, workflow, mentoring preferences) and `mentor/learning-log.md` (progress, weak areas, due revisions). Don't recite them back; use them.
+   - The structured learning log (topics, revision dates, weak areas) also lives in the FDE Journey app from M10. When this session can reach the app, read it from the Claude export (`learningLog`) and record new entries through `POST /api/log`, as the `fde-progress-tracker` skill describes. Ask for a paste only when that doesn't work.
    - `mentor/` is personal and **gitignored**: this repo is public, so those notes are never committed here. On the user's Mac it exists locally. In a cloud session it will be missing: tell the user, and ask them to paste the latest learning log or point you to where the private notes are kept. Never recreate personal details from memory, and never commit anything under `mentor/` to this repo.
 2. If the session is about planning or progress, read the tracker's real state first (see below).
 3. Follow the skills in `.claude/skills/`: `fde-mentor` is the entry point and routes to `fde-assignment-coach`, `fde-project-review`, `ai-engineering-guide`, `fde-interview-prep` and `fde-progress-tracker`. When a session gets long or the user wants to move to a new one, use `learn-and-handoff`.
