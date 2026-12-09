@@ -14,9 +14,16 @@
 // sends `base`, and the page takes the returned `updatedAt` only when the server says this copy was
 // current (`stale: false`). A refresh that brings the version this page already has (after its own
 // stage save, say) keeps any typed values; "Applied on" takes the server's date only while the
-// person hasn't edited it.
+// person hasn't edited it. `base` is also kept in a ref, set as soon as a save returns: a stage
+// change waiting behind the one that just returned is sent before the page renders again, and
+// "Save changes" waits for any stage save to finish (`stage.settle()`) and then reads it, so
+// neither sends an `updatedAt` this page has already moved past.
+//
+// Delete: the action redirects to /jobs itself (replacing this page's history entry), so the
+// list arrives with its answer and this page never renders the deleted application as not found.
+// The result banner is handed over before the call and taken back if the action doesn't redirect.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useTransition } from "react";
 import { deleteJob, updateJob } from "@/app/actions/jobs";
 import { ACTION_FAILED } from "@/lib/action-result";
@@ -49,7 +56,7 @@ import {
 import type { TimeZone } from "@/lib/time-zone";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
-import { ConfirmDialog } from "../Dialog";
+import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { SELECT_STYLES, TEXTAREA_STYLES, fieldBorder } from "../form/fields";
 import { NoticeBanners, callAction, useNotices } from "../notices";
 import { Facts } from "../PageHeader";
@@ -57,13 +64,23 @@ import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 import { JobField, STAGE_SELECT_STYLES, StageOptions, isStage } from "./fields";
-import { handOverJobsBanner } from "./flash";
+import { handOverJobsBanner, takeJobsBanner } from "./flash";
 import { useStageSave } from "./useStageSave";
 
 const SAVED_CLEAR_MS = 2500;
 
 /** The first rendered `main h1` (Next keeps hidden pages in the document). */
 const visibleHeading = () => [...document.querySelectorAll<HTMLElement>("main h1")].find((h) => h.getClientRects().length > 0) ?? null;
+
+/** True for Next's own control errors (the redirect an action answers with). */
+function isNextNavigation(error: unknown): boolean {
+  try {
+    unstable_rethrow(error);
+    return false;
+  } catch {
+    return true;
+  }
+}
 
 type FormError = { kind: "fields"; n: number } | { kind: "text"; text: string; n: number } | { kind: "deleted"; n: number };
 
@@ -81,6 +98,10 @@ export function JobEditor({ job, timeZone, hidden }: { job: JobApplication; time
   const [source, setSource] = useState(job);
   // The `updatedAt` the form's values are based on, sent with "Save changes".
   const [base, setBase] = useState(job.updatedAt);
+  // The same, for code that runs before the next render (see the top of this file).
+  const baseRef = useRef(job.updatedAt);
+  // The application as the last save answered (stage or form), before the next render.
+  const lastSaved = useRef(job);
   const [values, setValues] = useState<EditValues>(() => toEditValues(job));
   const [saved, setSaved] = useState<EditValues>(() => toEditValues(job));
   // "Applied on" edited by the person since the last load or save: a stage save never overwrites it.
@@ -164,6 +185,14 @@ export function JobEditor({ job, timeZone, hidden }: { job: JobApplication; time
     return () => window.clearTimeout(timer);
   }, [stageLine]);
 
+  // Follow `base` and `current` as rendered (the server reading's branch above sets them in render).
+  useEffect(() => {
+    baseRef.current = base;
+  }, [base]);
+  useEffect(() => {
+    lastSaved.current = current;
+  }, [current]);
+
   // ---- Stage (11.15.5)
 
   // "Applied on" as saved when the stage was last chosen, to tell whether the server filled it in.
@@ -173,12 +202,14 @@ export function JobEditor({ job, timeZone, hidden }: { job: JobApplication; time
     jobId: current.id,
     serverStage: current.status,
     failureKey: `job-stage-${current.id}`,
-    pageUpdatedAt: () => base,
+    pageUpdatedAt: () => baseRef.current,
     onSaved: ({ job: next, stale }) => {
       // Filled in by the server: empty when the stage was chosen, set now (11.15.5).
       const filled = !appliedBefore.current && next.appliedOn;
+      lastSaved.current = next;
       setCurrent(next);
       if (!stale) {
+        baseRef.current = next.updatedAt;
         setBase(next.updatedAt);
         setSaved((s) => ({ ...s, appliedOn: next.appliedOn ?? "" }));
         if (!appliedTouched) setValues((v) => ({ ...v, appliedOn: next.appliedOn ?? "" }));
@@ -266,12 +297,18 @@ export function JobEditor({ job, timeZone, hidden }: { job: JobApplication; time
     if (firstJobProblem(problems, EDIT_FIELDS)) return showProblems(problems, n);
     setErrors({});
     setPending(true);
-    const result = await callAction(() => updateJob(current.id, editInput(values), base));
+    // A stage chosen just before: let its save finish first, then send what it returned.
+    await stage.settle();
+    // "Applied on" left alone: the server's (a stage save may have just filled it in).
+    const sending = appliedTouched ? values : { ...values, appliedOn: lastSaved.current.appliedOn ?? "" };
+    const result = await callAction(() => updateJob(current.id, editInput(sending), baseRef.current));
     setPending(false);
     focusNext.current = "save";
     if (result.ok) {
       const { job: next, removedParams } = result.value;
       const fresh = toEditValues(next);
+      lastSaved.current = next;
+      baseRef.current = next.updatedAt;
       setCurrent(next);
       setBase(next.updatedAt);
       setValues(fresh);
@@ -298,17 +335,28 @@ export function JobEditor({ job, timeZone, hidden }: { job: JobApplication; time
 
   // ---- Delete (the destructive Dialog)
 
-  async function remove() {
-    const result = await callAction(() => deleteJob(current.id));
-    if (result.ok || result.error.code === "not-found") {
-      handOverJobsBanner(result.ok ? deletedText(name) : JOBS_COPY.alreadyDeleted);
-      // Back mustn't return to a deleted page.
-      router.replace("/jobs");
-      return null;
+  async function remove(): Promise<ConfirmOutcome> {
+    // Shown on /jobs, which the action's redirect opens (taken back below if it doesn't).
+    handOverJobsBanner(deletedText(name));
+    let result: Awaited<ReturnType<typeof deleteJob>> | undefined;
+    try {
+      result = await deleteJob(current.id);
+    } catch (error) {
+      // Deleted: the router is already on its way to /jobs, so the Dialog stays busy.
+      if (isNextNavigation(error)) return new Promise<ConfirmOutcome>(() => {});
     }
-    if (result.error.code === "signed-out") {
-      save.markSignedOut();
-      return null;
+    takeJobsBanner();
+    if (result && typeof result === "object" && "ok" in result && !result.ok) {
+      if (result.error.code === "not-found") {
+        handOverJobsBanner(JOBS_COPY.alreadyDeleted);
+        // Back mustn't return to a deleted page.
+        router.replace("/jobs");
+        return null;
+      }
+      if (result.error.code === "signed-out") {
+        save.markSignedOut();
+        return null;
+      }
     }
     return { error: JOBS_COPY.deleteFailed };
   }

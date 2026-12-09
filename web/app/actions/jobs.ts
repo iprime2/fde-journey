@@ -12,6 +12,7 @@
 //   const saved = await updateJob(job.id, form, job.updatedAt);
 //   if (!saved.ok && saved.error.code === "conflict") showConflict(saved.error.message);
 import { revalidatePath } from "next/cache";
+import { RedirectType, redirect } from "next/navigation";
 import { type Db, getDb } from "@/db/client";
 import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
 import { touchActivity } from "@/lib/activity";
@@ -139,17 +140,23 @@ export async function setJobStage(id: string, stage: JobStage, updatedAt?: strin
 }
 
 /**
- * Deletes an application and its stage history for good (the page asks first; there is no undo).
+ * Deletes an application and its stage history for good (the page asks first; there is no undo),
+ * then redirects to /jobs, replacing the deleted page in the history so Back doesn't return to it.
+ * The list comes with the answer, so the page never shows the deleted application as not found.
  * `not-found` when it isn't one of the person's applications (already deleted, or someone else's).
+ *
+ *   try { await deleteJob(job.id) } catch (e) { unstable_rethrow(e) } // the redirect reaches the client as an error
  */
-export async function deleteJob(id: string): Promise<ActionResult<{ deleted: true }>> {
-  return guarded("Deleting a job application", async () => {
+export async function deleteJob(id: string): Promise<ActionResult<never>> {
+  const result = await guarded("Deleting a job application", async (): Promise<ActionResult<true>> => {
     const me = await requireUser({ onSignedOut: "throw" });
     if (!isJobId(id)) return NOT_FOUND();
     const db = await getDb();
     if (!(await removeJob(me.userId, db, id))) return NOT_FOUND();
     await touchActivity(db, me.userId);
     refresh();
-    return ok({ deleted: true });
+    return ok(true);
   });
+  if (!result.ok) return result;
+  redirect("/jobs", RedirectType.replace);
 }

@@ -18,8 +18,8 @@ vi.mock("next/headers.js", nextHeaders);
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
-  redirect: (url: string) => {
-    throw new Error(`REDIRECT ${url}`);
+  redirect: (url: string, type?: string) => {
+    throw new Error(`REDIRECT ${url}${type ? ` (${type})` : ""}`);
   },
 }));
 
@@ -345,7 +345,7 @@ describe("who may do what", () => {
     await getMyJob(job.id);
     await buildMyData(db, "alex", false);
     await buildClaudeExport(db, "alex", false);
-    await actions.deleteJob(job.id);
+    await expect(actions.deleteJob(job.id)).rejects.toThrow("REDIRECT /jobs (replace)");
     const onJobs = statements.filter((s) => /job_application/.test(s));
     expect(onJobs.length).toBeGreaterThan(8);
     for (const s of onJobs) expect(checkSqlText(s), s).toEqual([]);
@@ -434,7 +434,7 @@ describe("adding", () => {
     expect(await count("job_application", "alex")).toBe(300);
     expect((await create("sam", n(1))).company).toBe("Made-up Co 1");
     as("alex");
-    expect((await actions.deleteJob(last.id)).ok).toBe(true);
+    await expect(actions.deleteJob(last.id)).rejects.toThrow("REDIRECT /jobs (replace)");
     expect((await actions.createJob(n(302))).ok).toBe(true);
   });
 
@@ -651,13 +651,14 @@ describe("the stage and its history", () => {
 // =====================================================================================
 
 describe("deleting", () => {
-  it("removes the application and its history for good; again answers not-found", async () => {
+  it("removes the application and its history for good, then goes to the list; again answers not-found", async () => {
     const job = await create("alex", FULL);
     const keep = await create("alex", n(1));
     await create("sam", n(2));
     as("alex");
     await actions.setJobStage(job.id, "offer");
-    expect(await actions.deleteJob(job.id)).toEqual({ ok: true, value: { deleted: true } });
+    // Deleted: the list, in place of the deleted page in the history (Back doesn't return to it).
+    await expect(actions.deleteJob(job.id)).rejects.toThrow("REDIRECT /jobs (replace)");
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
     expect(await readJob("alex", db, job.id)).toBeNull();
     expect(((await db.execute(sql`select count(*)::int as n from "job_application_event" where "user_id" = 'alex' and "application_id" = ${job.id}::uuid`)) as unknown as { rows: { n: number }[] }).rows[0].n).toBe(0);
