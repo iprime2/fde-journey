@@ -12,6 +12,7 @@
 // - `flushIfPending()` sends a change still waiting for its delay: when the page is hidden or left.
 //
 //   const queue = new StageQueue({ initial: "applied", delayMs: 500, slowMs: 1000, send, onChange });
+//   // send(stage, before) => Promise<{ ok: true, saved: stage } | { ok: false }>
 //   queue.change("interviewing"); // sent 500 ms later
 //   await queue.settle();         // sent now, and finished
 
@@ -31,11 +32,15 @@ export interface StageQueueState<S extends string> {
 /** What a send came back with: the stage now saved, or a failure (the caller has shown it). */
 export type StageSendResult<S extends string> = { ok: true; saved: S } | { ok: false };
 
+/** Sends `stage`; `before` is the stage saved until now. */
+export type StageSender<S extends string> = (stage: S, before: S) => Promise<StageSendResult<S>>;
+
 export interface StageQueueOptions<S extends string> {
   initial: S;
   delayMs: number;
   slowMs: number;
-  send(stage: S): Promise<StageSendResult<S>>;
+  /** Or later, with `setSender` (before the first send). */
+  send?: StageSender<S>;
   onChange(state: StageQueueState<S>): void;
 }
 
@@ -47,10 +52,17 @@ export class StageQueue<S extends string> {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private slowTimer: ReturnType<typeof setTimeout> | undefined;
   private waiters: (() => void)[] = [];
+  private sender: StageSender<S> | undefined;
 
   constructor(private readonly options: StageQueueOptions<S>) {
     this.value = options.initial;
     this.saved = options.initial;
+    this.sender = options.send;
+  }
+
+  /** What sends a stage from now on (a component's latest callbacks). */
+  setSender(send: StageSender<S>): void {
+    this.sender = send;
   }
 
   state(): StageQueueState<S> {
@@ -128,7 +140,8 @@ export class StageQueue<S extends string> {
     this.emit();
     let result: StageSendResult<S>;
     try {
-      result = await this.options.send(stage);
+      if (!this.sender) throw new Error("StageQueue: no sender");
+      result = await this.sender(stage, this.saved);
     } catch {
       result = { ok: false };
     }

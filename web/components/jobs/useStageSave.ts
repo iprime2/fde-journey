@@ -14,7 +14,7 @@
 // A failed save puts the select back to the saved stage and keeps the stage that failed, for Try
 // again (and the page's save-failed banner). `not-found` means it was deleted elsewhere; signed out
 // marks the page signed out (every write control is disabled then).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { setJobStage } from "@/app/actions/jobs";
 import type { JobApplication, JobStage } from "@/lib/jobs";
 import { StageQueue, type StageQueueState, type StageSendResult } from "@/lib/stage-queue";
@@ -71,44 +71,31 @@ export function useStageSave({
   const save = useSaveStatus();
   const [state, setState] = useState<StageQueueState<JobStage>>(() => ({ value: serverStage, saved: serverStage, saving: false, waiting: false, slow: false }));
   const [problem, setProblem] = useState<StageProblem>(null);
+  const [queue] = useState(() => new StageQueue<JobStage>({ initial: serverStage, delayMs: STAGE_SAVE_DELAY_MS, slowMs: SLOW_SAVE_MS, onChange: setState }));
 
-  // The latest callbacks and page state, for a save that returns after later renders.
-  const latest = useRef({ jobId, failureKey, pageUpdatedAt, onSaved, onGone, save });
+  // Sends with the latest callbacks and page state (a save can return after later renders, and the
+  // one waiting behind it is sent before the next render).
   useEffect(() => {
-    latest.current = { jobId, failureKey, pageUpdatedAt, onSaved, onGone, save };
+    queue.setSender(async (stage, before): Promise<StageSendResult<JobStage>> => {
+      setProblem(null);
+      const result = await callAction(() => setJobStage(jobId, stage, pageUpdatedAt?.()));
+      if (result.ok) {
+        save.clearFailure(failureKey);
+        onSaved({ ...result.value, before });
+        return { ok: true, saved: result.value.job.status };
+      }
+      const code = result.error.code;
+      if (code === "signed-out") save.markSignedOut();
+      else if (code === "not-found") {
+        setProblem({ kind: "gone" });
+        onGone?.();
+      } else {
+        setProblem({ kind: "failed", stage });
+        save.reportFailure(failureKey);
+      }
+      return { ok: false };
+    });
   });
-
-  const [queue] = useState(
-    () =>
-      new StageQueue<JobStage>({
-        initial: serverStage,
-        delayMs: STAGE_SAVE_DELAY_MS,
-        slowMs: SLOW_SAVE_MS,
-        onChange: setState,
-        async send(stage): Promise<StageSendResult<JobStage>> {
-          const before = queue.state().saved;
-          setProblem(null);
-          const { jobId: id, pageUpdatedAt: pageAt } = latest.current;
-          const result = await callAction(() => setJobStage(id, stage, pageAt?.()));
-          const { save: status, failureKey: key, onSaved: saved, onGone: gone } = latest.current;
-          if (result.ok) {
-            status.clearFailure(key);
-            saved({ ...result.value, before });
-            return { ok: true, saved: result.value.job.status };
-          }
-          const code = result.error.code;
-          if (code === "signed-out") status.markSignedOut();
-          else if (code === "not-found") {
-            setProblem({ kind: "gone" });
-            gone?.();
-          } else {
-            setProblem({ kind: "failed", stage });
-            status.reportFailure(key);
-          }
-          return { ok: false };
-        },
-      }),
-  );
 
   // A fresh server reading (a refresh after any save, or another tab's change) while nothing is
   // waiting here: show it.
