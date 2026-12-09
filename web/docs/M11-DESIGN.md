@@ -64,14 +64,14 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
 - **Desktop:** a centred card, at most 32rem wide. **Phone:** a bottom sheet the full width of the screen. There is no sideways scroll from 320 to 1920 px, in light and dark.
 - **Controls:** "Back" (hidden on step 1), "Next" ("Done" on the last step), and "Skip tour" as a quiet text button. The close button and Escape count as Skip.
 - **Progress:** "Step 2 of 6" as text. Optional dots are decoration only (`aria-hidden`).
-- **Focus:** each step's heading gets focus when it appears, and the dialog is labelled by that heading. Closing returns focus to the page's main heading on Home, or to the button that opened the tour on Settings.
+- **Focus:** each step's heading gets focus when it appears, and the dialog is labelled by that heading. Closing returns focus to the button that opened the tour (Settings, or the first-visit banner's "Take the tour"), and otherwise to Home's main heading.
 - **Motion:** no animation between steps. A fade happens only when the dialog opens, and only with `motion-safe`.
 - **Touch targets** are at least 44 px. Text meets the 4.5:1 contrast rule.
 - **Never blocks saving:** the tour only appears on Home, and while it is open nothing behind it is reachable (it's modal). When it closes, the page is exactly as it was.
 
 ### 5. Data and privacy
 - No step-by-step tracking: the app doesn't record which steps were read or how long they took. It only records that the tour has been seen.
-- Download my data adds `tourSeenAt`. The Claude export leaves it out: it isn't learning data.
+- Download my data adds `tourSeenAt` and `tourBannerDismissedAt`. The Claude export leaves both out: they aren't learning data.
 
 ## Data (migration 0012, additive)
 - `user_settings.tour_seen_at timestamptz` (null means not seen) and `user_settings.tour_banner_dismissed_at timestamptz` (for the one-time "New: a short tour" banner).

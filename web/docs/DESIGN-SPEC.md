@@ -1,7 +1,14 @@
-# FDE Journey web app: design spec (v0.16)
+# FDE Journey web app: design spec (v0.17)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09.
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09.
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan.
+
+**Changes in v0.17** (M11 welcome tour, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens and no new icons)
+- New section 14. A **six-step tour** in a new stepped variant of the Dialog: a **bottom sheet below `md`**, a **512 px card from `md`** with a fixed top edge. Header "Step 2 of 6" (decorative dots) and **"Skip tour"** (also the close button; no "×"); icon, `h2`, two or three sentences, an optional **"Show me"** link (`/settings#sections`, `/insights`) that closes the tour; footer **Back** and **Next** ("Done" on the last step). Final copy for every step, and the per-person parts: sections on and off (step 4), the learning log and Claude export keys (step 6) (14.3).
+- It opens by itself **once, on Home only**, for people who haven't seen it; every close (Done, Skip tour, Escape, Show me) marks it seen. Focus goes to each step's heading; on close to Home's `h1`, or back to the button that opened it (14.4).
+- **Home:** the first-visit banner ends "Not sure where to start? Take the tour." (14.5); existing users get a one-time, dismissible info banner "New: a short tour of the app." with **"Take the tour"** and **"No thanks"**, the first banner with a dismiss control (14.6).
+- **Settings:** a **"Help"** card after Claude export keys, before Delete account, with "Take the welcome tour again" (14.7); the Sections card gets the `#sections` anchor with the Weekly goal card's arrival behaviour (14.4).
+- Download my data gains `tourSeenAt` and `tourBannerDismissedAt`; the Claude export leaves them out; one privacy page sentence (14.7). Ten questions for the lead (14.14).
 
 **Changes in v0.16** (M10 learning log and spaced revision, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
 - New section 13. A switchable section **Log** (`/log`, `h1` "Learning log"), after Insights in the sidebar, never in the phone bar (the second row of the More sheet), with a "Learning log" switch last in Settings' Sections card (off for new users, on for the owner), the hidden-section banner, and a menu count of topics due (hidden at 0). New icon `NotebookPenIcon`.
@@ -568,7 +575,7 @@ Shared rules:
 
 **Facts.** A `<dl>` that wraps: `dt` in `label`/`muted`, `dd` in `small` at weight 500, `ink`. Gap 8 px by 18 px. Loading: `dd` shows "–" until the client has computed it.
 
-**Banner.** Full-width strip, `md` radius, padding 10 px by 14 px, `small` text, optional action after the message: an underlined link at weight 600 when it goes to another page ("Sign in" goes to `/login?next={this page}`), an inline text button when it acts on the page. Variants: info (`ink` on `sunk`, `role="status"`), warning (`warn` on `warn-soft`, `role="status"`), error (`danger` on `danger-soft`, `role="alert"`). Banners have no close button: each goes away when its cause does ("Back online." hides itself after 4 s). Show at most two, highest first: error, warning, info.
+**Banner.** Full-width strip, `md` radius, padding 10 px by 14 px, `small` text, optional action after the message: an underlined link at weight 600 when it goes to another page ("Sign in" goes to `/login?next={this page}`), an inline text button when it acts on the page. Variants: info (`ink` on `sunk`, `role="status"`), warning (`warn` on `warn-soft`, `role="status"`), error (`danger` on `danger-soft`, `role="alert"`). Banners have no close button: each goes away when its cause does ("Back online." hides itself after 4 s). Show at most two, highest first: error, warning, info. v0.17: one exception, the one-time "New: a short tour of the app." banner on Home, which has a "No thanks" inline text button, because a new feature never goes away by itself (14.6). A banner may hold more than one action (the first-visit banner has the "Settings" link and the "Take the tour" button, 14.5).
 
 **StatTile.** A link card to its section: `surface`, `line` border, `lg` radius, padding 14 px by 16 px. Number (`num-lg`), label (`small`, `muted`), ProgressBar. Hover: border `line-strong`. Focus: ring. Loading: skeleton. Zero is not special: "0/57" and an empty bar.
 - v0.7, **bar at the bottom.** Tiles in a row stretch to the same height, but the bar followed the label, so a two-line label ("Courses done · 0 badges earned" at 1280 px, "Scaler classes · now Module 1" at 390 px) put its bar lower than its neighbours' (`home-1280-dark.png`, `home-390-light.png`). Make the tile a column and push the bar down: tile `flex flex-col gap-1` (replacing `grid content-start gap-1`), ProgressBar `mt-auto` inside a wrapper with `pt-1.5` (so the 6 px gap above it stays when the label is the longest in the row). The `li` keeps `grid` so the tile fills its cell.
@@ -822,7 +829,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 
 **`/` Home**
 1. PageHeader: eyebrow "AI Engineering & FDE · 24 Nov 2026 – 15 Feb 2027"; `h1` "FDE Journey"; facts "Scaler classes: Mon · Wed · Fri, 09:00–11:30 IST", "Next class: {value}", "Readiness review: 15 Feb 2027 · N days left". At 1280 px the facts sit on one line.
-2. Banners.
+2. Banners. v0.17: the first-visit banner ends with "Not sure where to start? Take the tour." (14.5); existing users see the one-time "New: a short tour of the app." banner (14.6). On a person's first visit to Home the welcome tour opens over the page once (section 14).
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/27", label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
@@ -1021,11 +1028,12 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
    - **The new key, shown once:** a `sunk` panel (`md` radius, 1 px `line`, padding 12 px) under the list: label "Your new key" (`body-strong`), the line "Copy it now and keep it somewhere safe. It won't be shown again.", a read-only field holding the key (`num`, selects all on focus, gets focus when the panel opens), a secondary "Copy" ("Copied" after) and a ghost "Done" (closes the panel, focus to Create a key). A status line (`role="status"`) says "Copied to the clipboard." or "Couldn't copy. The key is selected: copy it yourself."
    - **Revoke** opens a destructive Dialog: "Revoke this key?" / "The key created {date}, {time} IST stops working at once, so any Claude session using it can't read your data any more. This can't be undone." / "Cancel", "Revoke" (loading "Revoking…"). Result banner "Key revoked. Anything using it can't read your data any more." Focus moves to the next key's Revoke, or the card's `h2` when none is left.
    - Offline: Create, Copy and Revoke disabled; the list stays readable.
+4b. Card **Help** (v0.17): `h2` "Help", "A one-minute tour of what's where in the app." and a secondary "Take the welcome tour again"; focus returns to it when the tour closes (14.7). v0.17 also gives the Sections card `id="sections"`, the target of the tour's "Show me in Settings" (14.4).
 5. Card **Delete account**: `h2` "Delete account"; text "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It can't be undone, so download your data first if you want a copy."; a `danger-secondary` Button "Delete my account".
    - It opens a typed-confirm Dialog: title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; the typed field (Dialog); buttons "Cancel" and "Delete my account" (`danger`, loading "Deleting…"). On success the person is signed out and lands on `/login?status=deleted`.
    - **The owner** (super admin) sees the card with the text "The owner's account can't be deleted here." and no button (`M4-DESIGN.md` section 2: the owner can't be deleted from the app).
 - **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. v0.11: the weekly goal is specified in 10.10 (M5b); the time zone is still Later (M5c). v0.12: the time zone is specified in 10.11 (M5c). (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
-- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). v0.11: **Weekly goal** goes after Unlock Scaler course, before Notifications on this device, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Notifications on this device, Your data, Claude export keys, Delete account (10.10.2). v0.12: **Time zone** goes after Weekly goal, before Notifications on this device (10.11.2). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
+- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). v0.11: **Weekly goal** goes after Unlock Scaler course, before Notifications on this device, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Notifications on this device, Your data, Claude export keys, Delete account (10.10.2). v0.12: **Time zone** goes after Weekly goal, before Notifications on this device (10.11.2). v0.17: **Help** goes after Claude export keys, before Delete account, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Time zone, Notifications on this device, Your data, Claude export keys, Help, Delete account (14.7). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
 - 390 px: cards full width, switch rows as specified (the description wraps under the label, the switch stays top-right, aligned with the label's first line). 1280 px: the 640 px column beside the sidebar.
 
 **`/privacy`** (public, no sign-in; `<title>` "Privacy · FDE Journey"). Same page for everyone, with no sidebar or bottom bar, because signed-out visitors and waitlisted users read it too.
@@ -1152,6 +1160,7 @@ Every admin page, top to bottom: AdminTabs; PageHeader with eyebrow "Admin", `h1
 | Permission removed mid-use (v0.5) | An admin action is refused for permission | Error banner "You no longer have permission to do this." | The Dialog closes; next visit shows not-found |
 | No free places (v0.5) | Places taken equals the cap | Waitlist tab: "All 100 places are taken." with a link to Sign-up; Let in disabled | New sign-ups go to the waitlist |
 | Offline (v0.5 pages) | Browser reports offline | The usual warning banner | Settings switches, Download, Delete, Unlock, Create a key, Revoke, and every admin action are disabled; lists and text stay readable. v0.10: the notification card's buttons and Remove too (11.13) |
+| Welcome tour (v0.17) | First visit to Home, `tourSeenAt` empty, not read-only | The tour over Home (bottom sheet below `md`, card from `md`) | Opens once; any close marks it seen; replay from Settings or the first-visit banner. Existing users get the one-time "New" banner instead (section 14) |
 | Insights with little or no history (v0.8) | A new user, or nothing done in the chart's window | Each block's own empty text, never an empty or all-zero chart (section 10.2) | Tiles show zeros with a hint; charts are replaced by a sentence; the page never looks broken |
 | Scaler code wrong or limited (v0.6) | A wrong access code, or five wrong tries in an hour | The field error under "Access code" (section 8) with the tries left | Focus stays in the field. Each wrong try is counted in the audit log, never the code |
 
@@ -1213,7 +1222,7 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 | No matches | "Nothing matches this search or filter." Button: "Clear search and filter" |
 | "With notes" and no notes yet | "No notes yet. Use Add note on any item." (M1, with no note buttons: "No notes yet.") |
 | "Done", search empty, nothing on the page done | "Nothing marked done yet." No button |
-| First visit banner (Home) | "Nothing ticked yet. Tick items as you finish them and your progress will show here." |
+| First visit banner (Home) | "Nothing ticked yet. Tick items as you finish them and your progress will show here." v0.17: it ends "Not sure where to start? Take the tour." ("Take the tour" is a button that opens the welcome tour, 14.5) |
 | Read-only preview (M1) | "Read-only preview. Ticks and notes can't be saved yet." |
 | Still loading (after 3 s) | "Still loading. The first load after a quiet spell can take a few seconds." |
 | Note status | "Saving…" / "Saved" / "Not saved." + "Try again" (the full stop makes it read as two parts: "Not saved. Try again") |
@@ -1297,7 +1306,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Waitlist: leave dialog | Title "Leave the waitlist?"; body "This deletes your account and your place in line. If you sign in again later, you'll join at the back."; buttons "Cancel" / "Leave the waitlist"; loading "Leaving…" |
 | Waitlist: leave failed (dialog) | "Couldn't leave the waitlist. Check your connection and try again." |
 | Navigation | "Settings" / "Admin"; bar and sheet as today |
-| First-visit banner, when any section is off | Today's text, then: "Want Scaler, Projects or Career too? Turn them on in Settings." ("Settings" is the link; list only the sections that are off, joined with commas and "or") |
+| First-visit banner, when any section is off | Today's text, then: "Want Scaler, Projects or Career too? Turn them on in Settings." ("Settings" is the link; list only the sections that are off, joined with commas and "or"). v0.17: then "Not sure where to start? Take the tour." (14.5) |
 | Hidden section opened directly (info banner, v0.6) | "You've hidden Career from your menu." Link: "Turn it back on in Settings" (to `/settings`). Only for sections the person switched off; a locked Scaler section is not-found |
 | Settings: header | `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.12, current: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.7) |
 | Settings: Sections card | `h2` "Sections"; sub "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." |
@@ -4731,6 +4740,358 @@ Lowest text pair: 4.61 (`ok` chip, already in use). All UI pairs 3.61:1 or more.
 
 **Answered by the lead (2026-12-09):** every recommendation above is accepted, except question 3. There, the "Can add to my learning log" checkbox is **always shown**, so a key made while the log is off can still write once the log is turned on. The endpoint still refuses writes while the section is off ("The learning log is turned off in Settings."). Where 13.2 says the checkbox shows only while the section is on, this answer wins. Question 8 is accepted for M10a: editing or deleting one revision or weak area is listed under Later.
 
+## 14. Welcome tour (M11, v0.17)
+
+Scope and rules: `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with every proposed default ("Decided by the owner": build it; a stepped dialog with "Show me" links, not spotlights; existing users get a one-time banner on Home, not an interruption; six steps at most; no Getting started checklist). This section decides how it looks, reads and behaves. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens and no new icons**: every pair is already in section 2.2 (14.10), and every step icon is already in `components/icons.tsx` or `Brand.tsx` (14.3).
+
+**Words.** The feature is the **"welcome tour"** in Settings and the **"tour"** everywhere else ("Take the tour", "Skip tour"). One screen of it is a **"step"**. Nowhere says "onboarding", "walkthrough", "coach marks" or "wizard".
+
+**What it never does** (the scope, restated as rules for the build): it never changes anything the person saved; it never opens anywhere but Home by itself; it never opens again by itself once it has been closed in any way; it never records which steps were read or for how long, only that the tour was seen.
+
+### 14.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Which steps show | **All six, for everyone.** What changes per person is inside step 4 (sections on and off) and step 6 (learning log on; owner or has an export key) | None of the six steps is about one switchable section: step 4 covers every section, and Insights (step 5) can't be switched off. A six-step tour that loses a step for some people would also make "Step 4 of 5" and "Step 4 of 6" mean different things in a bug report. The step list stays a computed list, so a later step about one section can be left out with no layout change (question 1) |
+| Close button and "Skip tour" | **One control: "Skip tour"**, a ghost `sm` button at the top right of steps 1 to 5. No "×". Escape does the same. Step 6 has no Skip (Done is there) | The scope has both a close button and a quiet "Skip tour" that do exactly the same thing. Two controls for one action is one Tab stop too many, and an icon-only "×" would be the app's second icon-only control (section 7 allows only the star). Words at the top right look and work like a close button (question 2) |
+| Phone or desktop shape | **Bottom sheet below `md` (768 px); centred card from `md`** | The same breakpoint as the Dialog's stacked buttons and the typed-confirm position (section 4). Phone landscape (844×390) is 844 px wide, so it gets the card, which suits a short, wide screen better than a full-width sheet |
+| Vertical position of the card | **Fixed top edge, not vertical centring**: `margin-top: clamp(16px, 15dvh, 120px)` | Steps have different lengths. A vertically centred card moves its title and buttons on every Next, so a mouse user's pointer falls off "Next". With a fixed top edge and a minimum height, the title never moves and "Next" stays put on all but the longest steps (14.4) |
+| Back and Next on a phone | **One row, two equal columns**, "Next" always in the right one | Stacked full-width buttons (the Dialog rule below `md`) would add 52 px to every step, and "Next" would move when "Back" appears on step 2. Two short words fit in 136 px at 320 px |
+| Focus on step change | **The new step's heading**, as the scope says | A screen reader then reads the new step at once. A keyboard user reaches Next again with two or three Tabs; the tour is six steps, so that's acceptable |
+| "Show me" in step 4 | **Only when at least one section is off.** The owner, with everything on, sees none | Its job is turning sections on; with nothing off it would open a card with nothing to do |
+| The one-time "New" banner and the first-visit banner | **Never both.** While the first-visit banner shows, the "New" banner waits; the first-visit banner carries "Take the tour" itself | Same offer twice in one banner area. An existing account with nothing ticked is rare (the owner has progress), so the wait is short (question 3) |
+| Banner dismiss control | **An inline text button "No thanks"**, not a "×" | Visible words, as every other banner action; pairs with "Take the tour". The app's banners have no close buttons; this is the one exception, because its cause (a new feature) never goes away by itself (14.6) |
+| Focus after closing on Home | **The Home `h1`**, except after a replay from the first-visit banner: **its "Take the tour" button** | The scope: Home's heading. But when the person opened it from a control that's still on the page, the Dialog rule (back to the opener) is what keyboard users expect (question 4) |
+| Settings "Help" card place | **After Claude export keys, before Delete account** | Help is used rarely, like the cards around it, and Delete account stays last (it's the only destructive card) |
+
+### 14.2 When it opens, and who gets what
+
+**Opens by itself** (once, on Home only), when all of these are true:
+- the page is Home (`/`) and it is the page on screen (Cache Components keep Home mounted while hidden: check `usePathname() === "/"`, and never call `showModal()` from a hidden page);
+- the person is active (not waitlisted or suspended; those never reach Home) and the page isn't read-only;
+- `tourSeenAt` is null;
+- it hasn't already been closed during this visit (a flag in `sessionStorage`, set on close, so a failed "seen" save can't reopen it on the next client navigation back to Home).
+
+It opens **after Home's data is in** (the tour needs the person's sections and key state; render it inside Home's Suspense boundary with the rest of `HomeContent`), and **after** `RouteFocus` has moved focus to the `h1` on a client navigation, so the tour's own focus move wins. The skeleton may show for a moment behind the scrim; that's fine.
+
+It doesn't open on `/login`, `/waitlist`, `/privacy`, admin pages, or any section page reached by a deep link. Someone whose first page is `/roadmap` gets the tour when they first open Home.
+
+**Steps per person** (six for everyone; 14.1):
+
+| Person | Step 4 | Step 6 |
+|---|---|---|
+| New user, default sections (Roadmap, Reading, Certifications, Courses; the rest off) | Lists the four; off sentence "Scaler, Projects, Career, Jobs and the learning log are off. You can turn them on in Settings."; "Show me in Settings" | Base text |
+| Some sections off | Lists the visible ones; off sentence names only the off ones; "Show me in Settings" | Base text |
+| Every section on (the owner) | Lists all of them; no off sentence; no "Show me" | — |
+| Learning log on | (Log isn't in step 4's list; it has its own sentence in step 6) | Adds the log sentence |
+| The owner, or anyone with at least one unrevoked export key | — | The Settings sentence names Claude export keys |
+
+**Existing users** (signed up before the release; marked seen by migration 0012) never get the tour by itself. They get the one-time banner (14.6) instead.
+
+**Replay** (Settings "Help", the first-visit banner, the "New" banner) opens the same six steps with the same per-person text, from step 1, at any time, also while offline (nothing on the steps needs the network).
+
+### 14.3 The steps (final copy)
+
+Each step: an icon, a heading (`h2`), one paragraph of two or three sentences, and sometimes a "Show me" link. Step text is plain text, no bold, no lists. Sentences joined into one `<p>`.
+
+| # | Icon (decorative) | Heading | Body | Show me |
+|---|---|---|---|---|
+| 1 | `LogoMark` (the brand mark, `Brand.tsx`) | **Welcome to FDE Journey** | "This is your study plan for becoming an AI engineer and forward deployed engineer, and the place to track it. What you write here is private: admins see only counts and dates. The tour takes about a minute." | — |
+| 2 | `HouseIcon` | **Home shows where you are** | "The current phase and its next tasks, your progress and anything you've starred, all on one page. Start here each time you sit down to study." | — |
+| 3 | `CheckIcon` | **Tick, note, star** | "Tick an item when you finish it. Any item can hold a note and a link, such as your write-up or your code. Star what matters most, and mark what you're working on as In progress." | — |
+| 4 | `MapIcon` | **Your sections** | "Each section in your menu is a list to work through: {visible sections}. On a phone, the first few are in the bar at the bottom and the rest are under More." + when any are off: "{Off sections} {is/are} off. You can turn {it/them} on in Settings." | "Show me in Settings" → `/settings#sections`, only when any are off |
+| 5 | `ChartColumnIcon` | **See your progress** | "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's the first row under More." | "Show me Insights" → `/insights` |
+| 6 | `SettingsIcon` | **Notifications and Settings** | "Notifications tell you when new reading or learning resources are added. In Settings you choose your sections, weekly goal and time zone, and can download or delete your data." With an export key or as the owner, the second sentence reads: "In Settings you choose your sections, weekly goal and time zone, manage your Claude export keys, and can download or delete your data." With the learning log on, a third sentence: "Log, in your menu, shows which topics to revise each day." | — |
+
+Why these icons: steps 2, 4, 5 and 6 use the icon of the menu item they talk about, so the person sees the same picture in the menu (`HouseIcon` Home, `MapIcon` Roadmap, the first section, `ChartColumnIcon` Insights, `SettingsIcon` Settings). Step 1 uses the app's mark, as the sidebar lockup does. Step 3 has no menu item; `CheckIcon` is the tick the person will press.
+
+**Step 4 lists, built from the person's choices:**
+- **Visible sections:** the nav labels of the visible sections in menu order, **except Log** (it has its own sentence in step 6, and in the menu it sits above Roadmap, which reads oddly in a list that starts the plan): "Roadmap", "Reading", "Scaler course", "Certifications", "Courses", "Projects", "Career", "Jobs". Joined with commas and "and": "Roadmap, Reading, Certifications and Courses."
+- **Off sections:** the first-visit sentence's short labels (`SHORT_LABELS` in `lib/nav.ts`: "Reading", "Scaler", "Certifications", "Projects", "Career", "Jobs", "the learning log"), joined with commas and **"and"** (the first-visit sentence uses "or"; this one states a fact, so "and"). Capitalise the first letter when the list starts the sentence: "The learning log is off. You can turn it on in Settings." Plural: "Projects, Career, Jobs and the learning log are off. You can turn them on in Settings."
+- A locked Scaler course (no access code yet) counts as off, as in the first-visit sentence; Settings explains the code.
+
+**Examples** (made-up choices):
+- Defaults: "Each section in your menu is a list to work through: Roadmap, Reading, Certifications and Courses. On a phone, the first few are in the bar at the bottom and the rest are under More. Scaler, Projects, Career, Jobs and the learning log are off. You can turn them on in Settings."
+- Everything on: "Each section in your menu is a list to work through: Roadmap, Reading, Scaler course, Certifications, Courses, Projects, Career and Jobs. On a phone, the first few are in the bar at the bottom and the rest are under More."
+
+Step 4 is the one step that can reach four sentences (with sections off). That's accepted: the fourth is the short, practical one, and it's what the "Show me" link acts on.
+
+### 14.4 The dialog
+
+A new **stepped variant** of the shared Dialog (section 4): the same native `<dialog>` opened with `showModal()` (page behind inert, Tab kept inside, Escape handled through `onCancel`), the same `surface` box, 1 px `line` border, `shadow-overlay` and `--scrim` backdrop (0.3 light, 0.6 dark). Mount it only while it's open, as `ConfirmDialog`. It is not a `ConfirmDialog` (no confirm, no pending state): a separate `TourDialog` component that shares the box and backdrop classes.
+
+**Structure, top to bottom** (a flex column; header and footer fixed, the middle scrolls when it must):
+1. **Header** (`flex items-center justify-between gap-3 min-h-11`):
+   - the counter **"Step 2 of 6"** (`label`: mono, 12 px, uppercase by CSS, `muted`), `aria-hidden="true"` (the heading carries it for screen readers, below);
+   - six **dots** after the counter, 6 px circles 6 px apart (`accent` up to and including the current step, `line-strong` after), `aria-hidden="true"`, decoration only;
+   - at the right, **"Skip tour"** (`buttonStyles.ghostSm`: 36 px visible in a 44 px hit area, `muted`, hover `ink` on `hover`). Not on step 6.
+2. **Body** (`grid content-start gap-3`, `overflow-y-auto`, `min-height: 0`, 16 px under the header):
+   - the **icon**: a 40 px `accent-soft` square, `md` radius, holding the 24 px icon in `accent`, `aria-hidden="true"`;
+   - the **heading**: `h2`, `type-title` (Display 600, 18 px), `tabindex="-1"`, `w-fit`, `[overflow-wrap:anywhere]`. It starts with a visually hidden "Step 2 of 6: " so its text reads "Step 2 of 6: Home shows where you are";
+   - the **paragraph**: `type-body`, `ink`, `max-w-[34em]`;
+   - the **"Show me" link** when the step has one: `type-body-strong text-accent underline underline-offset-2`, `inline-flex min-h-11 items-center w-fit`, then " →" (`aria-hidden`). Accessible name: the visible words plus a visually hidden ", ends the tour" ("Show me Insights, ends the tour").
+3. **Footer** (20 px above it, `mt-auto` so it sits at the bottom of the box):
+   - **"Back"** (`buttonStyles.secondary`), not rendered on step 1;
+   - **"Next"** (`buttonStyles.primary`); on step 6 it reads **"Done"**.
+   - From `md`: one row, right-aligned, gap 8 px, "Next" always the right-most (so it doesn't move when "Back" appears). Below `md`: `grid grid-cols-2 gap-2`, each button full width of its column; "Next" or "Done" always in column 2, "Back" in column 1 (an empty cell on step 1).
+
+**Desktop and tablet (`md` and up): the card.**
+- Width `min(32rem, 100% - 32px)` (512 px), centred horizontally in the viewport (over the sidebar too, as every Dialog).
+- Top edge fixed: `margin-top: clamp(16px, 15dvh, 120px)`, `margin-bottom: auto` (14.1).
+- `min-height: min(22rem, calc(100dvh - clamp(16px, 15dvh, 120px) - 16px))`, `max-height: calc(100dvh - clamp(16px, 15dvh, 120px) - 16px)`. Padding 24 px, `lg` radius.
+- 22rem (352 px) holds every step at 512 px except, possibly, step 4 with everything off and the owner's step 6; those grow the card downwards, so the title still doesn't move.
+
+```
+1280 px (card 512 px; top edge at 120 px)
++------------------------------------------------------+
+| STEP 2 OF 6  ● ● ○ ○ ○ ○                  [Skip tour] |
+|                                                      |
+| +----+                                               |
+| | ⌂  |                     40 px accent-soft square  |
+| +----+                                               |
+| Home shows where you are                       (h2)  |
+| The current phase and its next tasks, your progress  |
+| and anything you've starred, all on one page. Start  |
+| here each time you sit down to study.                |
+|                                                      |
+|                                                      |
+|                                      [Back] [ Next ] |
++------------------------------------------------------+
+
+Step 5, with "Show me"
+| See your progress                              (h2)  |
+| Insights shows your week, your streak and how far    |
+| each phase has got, and you can set a weekly goal    |
+| from there. On a phone, it's the first row under     |
+| More.                                                |
+| Show me Insights →                                   |
+|                                      [Back] [ Next ] |
+```
+
+**Phone (below `md`): the bottom sheet.**
+- Full width (`width: 100%`, `max-width: none`), anchored to the bottom (`margin: auto 0 0`), `lg` radius on the top corners only, a 1 px `line` top border and no side or bottom border. It sits in the top layer, over the bottom bar (which is inert while it's open).
+- Padding: 20 px top, `max(20px, env(safe-area-inset-left))` and `-right` at the sides, `max(20px, env(safe-area-inset-bottom))` at the bottom, so the buttons clear the home indicator.
+- Height follows the step. Because the sheet is anchored at the bottom and the footer is its last part, **"Next" stays in the same place on every step**; only the top edge moves.
+- `max-height: calc(100dvh - max(16px, env(safe-area-inset-top)))`; past it, the body scrolls (`overscroll-behavior: contain`) and the header and footer stay. Override the browser's default `<dialog>` `max-height`/`max-width`.
+
+```
+390 px (sheet 390 px wide, inner 350 px)
++--------------------------------------+
+|        (Home, dimmed by the scrim)   |
+|                                      |
++--------------------------------------+   lg top corners, line top border
+| STEP 4 OF 6 ● ● ● ● ○ ○  [Skip tour] |
+|                                      |
+| +----+                               |
+| | ▢  |   MapIcon                     |
+| +----+                               |
+| Your sections                  (h2)  |
+| Each section in your menu is a list  |
+| to work through: Roadmap, Reading,   |
+| Certifications and Courses. On a     |
+| phone, the first few are in the bar  |
+| at the bottom and the rest are under |
+| More. Scaler, Projects, Career, Jobs |
+| and the learning log are off. You    |
+| can turn them on in Settings.        |
+| Show me in Settings →                |
+|                                      |
+| [     Back      ] [      Next      ] |
++--------------------------------------+   + safe-area inset below
+```
+
+**Motion.** Opening: the box and the backdrop fade in over 150 ms ease-out (`opacity`), **`motion-safe` only**; under reduced motion it appears at once. No slide-up on the phone sheet (the scope allows a fade only). Changing steps: no animation, the content is replaced at once. Closing: no animation.
+
+**Behaviour of each control**
+
+| Control or key | What happens | Focus afterwards |
+|---|---|---|
+| Open (by itself, or a replay) | The dialog opens on step 1 | Step 1's heading |
+| **Next** | The next step's content replaces this one | The new heading |
+| **Back** | The previous step | The new heading |
+| **Done** (step 6) | Closes; marks the tour seen (14.7) | Home: the `h1`. Settings: "Take the welcome tour again". From the first-visit banner: its "Take the tour" button |
+| **Skip tour** | Same as Done | As Done |
+| **Escape** | Same as Done (handled in `onCancel` with `preventDefault`, then the same close path, so the "seen" save runs) | As Done |
+| **Show me …** (a link) | Closes the dialog, marks the tour seen, then the client navigation runs. The tour doesn't resume | The destination's own rule: Insights' `h1` (`RouteFocus`); the Settings Sections card's `h2` (arrival, below) |
+| Click on the backdrop | Nothing, as every Dialog | Unchanged |
+| Enter on the heading | Nothing | Unchanged |
+
+No arrow-key or swipe navigation between steps: Back and Next are the only way, so nothing moves by accident.
+
+**Arriving at `/settings#sections`.** The Sections card gets `id="sections"` and the arrival behaviour of the Weekly goal card (10.10.2, "Arriving from Insights", as built in v0.11.1): on mount and on `hashchange`, when the address is `/settings#sections`, scroll the card into view and focus its `h2` (`tabindex="-1"`) with `preventScroll`. No `visibilitychange` listener. The same known limit applies (a full load keeps the hash).
+
+**Tab order inside the dialog:** Skip tour, the heading (only programmatically; `tabindex="-1"` keeps it out of the Tab sequence), Show me (when there), Back (from step 2), Next or Done. Tab wraps inside the dialog (native modal; check Safari and Firefox as for every Dialog).
+
+### 14.5 Home: the first-visit banner gains "Take the tour"
+
+The first-visit banner (section 6, section 8) ends with one more sentence: **"Not sure where to start? Take the tour."** "Take the tour" is an **inline text button** (it acts on the page: section 4, Banner): underlined, weight 600, `ink` (the banner's colour), `inline-flex min-h-11 items-center`, followed by the full stop outside the button.
+
+Full text, with sections off: "Nothing ticked yet. Tick items as you finish them and your progress will show here. Want Scaler, Projects or Career too? Turn them on in Settings. Not sure where to start? Take the tour." With every section on: "Nothing ticked yet. Tick items as you finish them and your progress will show here. Not sure where to start? Take the tour."
+
+- Pressing it opens the tour on step 1 (a replay: it doesn't change `tourSeenAt` if it's set; it sets it if it's null). Closing returns focus to the button (14.1), which is still there: the banner goes only once something is saved.
+- The banner keeps its rules: Home only, never with the read-only banner, gone once anything is saved. Its "Settings" link is unchanged.
+- At 390 px the banner grows by about one line (to six or seven lines with the off sentence). Accepted: it's shown only until the first tick.
+
+### 14.6 Home: the one-time "New" banner for existing users
+
+```
+390 px                                        1280 px
++------------------------------------+        +-----------------------------------------------------------+
+| New: a short tour of the app.      |        | New: a short tour of the app.  Take the tour   No thanks  |
+| Take the tour   No thanks          |        +-----------------------------------------------------------+
++------------------------------------+
+```
+
+- **Variant:** info (`ink` on `sunk`, `role="status"`), in Home's banner area, under the PageHeader, as every banner. A new **dismissible** form of the info banner: message, then an actions group (`inline-flex flex-wrap gap-x-4`, 8 px after the message); at 390 px the actions wrap under the message.
+- **Text:** "New: a short tour of the app." Actions: **"Take the tour"** (inline text button, underlined, weight 600) and **"No thanks"** (inline text button, underlined, weight 400). Both `inline-flex min-h-11 items-center` (44 px rule). Accessible names are the visible words; the banner text before them gives the context.
+- **When:** Home only; `tourSeenAt` is set; `tourBannerDismissedAt` is null; not read-only; and the first-visit banner isn't showing (14.1). New users never see it: closing their first tour sets both dates (14.7).
+- **Order:** it's an info banner, so it follows the rule "at most two, highest first: error, warning, info". It comes after the first-visit banner in the list (they never show together anyway). On a visit with an error and a warning (save failed and offline), it isn't shown and waits for a later visit; nothing is lost.
+- **"Take the tour":** the banner is removed (sets `tourBannerDismissedAt`, optimistic), the tour opens on step 1. Closing the tour focuses Home's `h1` (the button is gone).
+- **"No thanks":** the banner is removed at once (optimistic) and the dismiss saves. Focus moves to Home's `h1` first (a control that removes itself moves focus, section 4). A visually hidden polite announcement: **"Dismissed. You can take the tour any time from Settings, under Help."**
+- **Save failed or offline:** both buttons stay enabled (nothing the person saved is at stake). The banner stays hidden for this visit; if the save didn't reach the server it shows again on a later visit. No error banner or line: a failure here costs nothing.
+- It shows only once per person in effect: after either action it never comes back.
+
+### 14.7 Settings: the "Help" card
+
+**Place:** after **Claude export keys**, before **Delete account**. New card order: Sections, Unlock Scaler course (until unlocked), Weekly goal, Time zone, Notifications on this device, Your data, Claude export keys, **Help**, Delete account.
+
+```
+390 px                                  1280 px (640 px column)
++----------------------------------+    +------------------------------------------------------+
+| Help                        (h2) |    | Help                                           (h2)  |
+|                                  |    |                                                      |
+| A one-minute tour of what's      |    | A one-minute tour of what's where in the app.        |
+| where in the app.                |    | [Take the welcome tour again]                        |
+| [Take the welcome tour again]    |    +------------------------------------------------------+
++----------------------------------+
+```
+
+- `Card`, `h2` **"Help"** (`type-title`), 12 px gap, then the text (`small`, `muted`, `max-w-[34em]`): **"A one-minute tour of what's where in the app."**, then a **secondary** Button **"Take the welcome tour again"** (`w-fit`, 44 px, no icon), 12 px under the text. At 320 px the button fits on one line (about 235 px with its padding, in a 256 px card).
+- Pressing it opens the tour on step 1. Closing it (Done, Skip tour, Escape) returns focus to this button. "Show me in Settings" lands on the Sections card on the same page (the hash changes; the arrival rule focuses its `h2`).
+- It never changes `tourSeenAt` once it's set (the scope: replaying doesn't change the "seen" mark).
+- Offline and read-only: enabled (the tour is static).
+- The Settings PageHeader description doesn't change (it lists what can be chosen, not help).
+- **Download my data:** the file gains `tourSeenAt` and `tourBannerDismissedAt` (ISO times or `null`) next to the other settings (question 5). They aren't shown on any screen. The **Claude export** leaves both out (not learning data). The Your data card text doesn't change ("everything you've saved" already covers settings).
+- **Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit): "What's stored", the "What you add" bullet ends: "… and the papers, books and learning resources you suggest. The app also notes when you first saw the welcome tour, and nothing else about it." (question 6).
+
+### 14.8 States
+
+| State | What shows |
+|---|---|
+| New user, first visit to Home | Home with zeros, the first-visit banner (with "Take the tour") under the header, and the tour open over it on step 1 |
+| New user, after closing the tour | Home as above; the tour never opens again by itself |
+| New user, first page a deep link | That page with no tour; the tour opens on their first Home visit |
+| Existing user, after release | Home with the "New" banner (or, with nothing ticked, the first-visit banner with "Take the tour") |
+| Read-only page | No tour, no "New" banner, no "Take the tour" (the first-visit banner isn't shown then either) |
+| Loading | Home's skeleton; the tour opens once Home's data is in |
+| Offline | The tour opens and works (static text); "Show me" navigates as any link does offline. The "seen" save fails quietly; `sessionStorage` stops it reopening this visit |
+| "Seen" save failed (online) | No message. The tour may open again on a later visit; better than an error about a tour |
+| Signed out while using | The tour still closes normally; the "seen" save is refused quietly. The signed-out banner comes from the next real save, not from this one |
+| Another Dialog | Can't happen on Home (no Dialog opens there). On Settings, the Help button is a normal button; it can't be pressed while another Dialog is open (the page is inert) |
+
+### 14.9 Responsive (320, 390, 768, 1280+; light and dark)
+
+| Width | Tour | "New" banner | Help card |
+|---|---|---|---|
+| 320 | Sheet, inner 280 px; the heading wraps to two lines on step 1 ("Welcome to FDE Journey"); buttons 136 px each; step 4 for a new user is about 12 lines, so the sheet is about 520 px tall on a 568 px screen and fits; on shorter screens the body scrolls | Actions wrap under the message | Button on one line, about 235 px |
+| 390 | Sheet as drawn in 14.4, inner 350 px | As drawn in 14.6 | As drawn in 14.7 |
+| 768 | Card 512 px, top edge at 120 px (15dvh of 1024 is 154, capped at 120); buttons in one row, right-aligned | One line | 640 px column |
+| 1280 to 1920 | Card 512 px, centred in the viewport (also over the sidebar), top edge at 120 px | One line | 640 px column beside the sidebar |
+| Phone landscape (844×390) | The card (844 ≥ 768): top edge at 58 px (15dvh), `max-height` 316 px; header (44) and footer (44) stay, the body scrolls in about 150 px. The bottom bar is compact and inert behind the scrim | One line | As 768 |
+
+- **No sideways scrolling, 320 to 1920:** the box is `min(32rem, 100% - 32px)` or 100% wide; the heading and paragraph use `[overflow-wrap:anywhere]`; the footer grid uses `minmax(0, 1fr)` columns.
+- **Light and dark:** existing tokens only. The sheet and card are `surface` over the scrim (0.3 light, 0.6 dark); the icon square is `accent-soft`; the dots are `accent` and `line-strong`.
+- **200% text zoom** on a 1280 px laptop: the card's width is in rem, so it grows with the text (to 1024 px, capped at the viewport minus 32 px); the body scrolls inside it and the buttons stay visible; no sideways scroll.
+
+### 14.10 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `surface` | Step heading and paragraph, "Help" card heading | 16.76 | 14.29 |
+| Text | `muted` | `surface` | "Step 2 of 6", "Skip tour", Help card text | 5.71 | 6.52 |
+| Text | `ink` | `hover` | "Skip tour" on hover | 14.94 | 12.33 |
+| Text | `accent` | `surface` | "Show me …" links | 5.25 | 8.82 |
+| Text | `accent-ink` | `accent` | "Next", "Done" | 5.25 | 8.69 |
+| Text | `accent-ink` | `accent-hover` | "Next", "Done" on hover | 6.52 | 10.08 |
+| Text | `ink` | `surface` | "Back", "Take the welcome tour again" (secondary) | 16.76 | 14.29 |
+| Text | `ink` | `sunk` | Both banners, "Take the tour", "No thanks" | 14.42 | 13.11 |
+| UI | `accent` | `accent-soft` | Step icon | 4.61 | 6.42 |
+| UI | `accent` / `line-strong` | `surface` | Dots (decorative; above 3:1 anyway) | 5.25 / 3.93 | 8.82 / 3.68 |
+| UI | `line-strong` | `surface` | Secondary button border | 3.93 | 3.68 |
+| UI | `accent` | `surface` | Focus ring in the dialog | 5.25 | 8.82 |
+| UI | `accent` | `sunk` | Focus ring on the banner buttons | 4.52 | 8.09 |
+
+Lowest text pair: 5.25 (`accent` on `surface`). All UI pairs 3.68:1 or more.
+
+### 14.11 Accessibility (the checklist, applied)
+
+- **Text contrast:** every pair in 14.10 is 5.25:1 or more.
+- **Focus:** visible ring on Skip tour, Show me, Back, Next, Done, the banner buttons and the Help button. The heading takes focus without a ring after a mouse click and with the ring after keyboard use (`:focus-visible`, as the page `h1`; `w-fit` so it hugs the text). On open and on every step change, focus goes to the step's heading. On close: Home `h1`, the first-visit banner's "Take the tour", or Settings' Help button (14.4). After "Show me", the destination's rule. Focus never falls to the page body, including after "No thanks".
+- **Keyboard:** Tab, Shift+Tab, Enter and Space on the native buttons and link; Escape skips. Nothing needs a pointer; nothing responds to swipes.
+- **Screen readers:** native modal `<dialog>`, so the page behind is out of the accessibility tree. `aria-labelledby` the step's `h2`, `aria-describedby` its paragraph; both ids stay the same across steps and their text changes. The heading's visually hidden "Step 2 of 6: " makes the position part of what's read on focus; the visible counter and the dots are `aria-hidden` so it's not read twice. The icon is `aria-hidden`. "Show me" links say they end the tour. No live region inside the tour: the focus move announces each step.
+- **Names (WCAG 2.5.3, visible text first):** "Skip tour", "Back", "Next", "Done", "Show me in Settings, ends the tour", "Show me Insights, ends the tour", "Take the tour", "No thanks", "Take the welcome tour again".
+- **Targets:** every control at least 44 px tall (Skip tour in a 44 px hit area; Show me and the banner buttons `min-h-11`); Back and Next at least 136 px wide on a phone.
+- **Reduced motion:** the opening fade is `motion-safe` only; steps never animate.
+- **Not colour alone:** the step position is in words ("Step 2 of 6"); the dots only repeat it.
+- **Structure:** the dialog has one `h2` at a time. The Help card is a `section` with `h2` "Help". The banners are `role="status"`.
+- **Zoom and reflow:** 320 px and 200% text zoom without sideways scrolling; the body scrolls inside the box while the buttons stay visible.
+
+### 14.12 Copy
+
+| Where | Copy |
+|---|---|
+| Counter | "Step 1 of 6" … "Step 6 of 6" (visually hidden prefix on the heading: "Step 2 of 6: ") |
+| Buttons | "Skip tour", "Back", "Next", "Done" |
+| Step 1 | "Welcome to FDE Journey" / "This is your study plan for becoming an AI engineer and forward deployed engineer, and the place to track it. What you write here is private: admins see only counts and dates. The tour takes about a minute." |
+| Step 2 | "Home shows where you are" / "The current phase and its next tasks, your progress and anything you've starred, all on one page. Start here each time you sit down to study." |
+| Step 3 | "Tick, note, star" / "Tick an item when you finish it. Any item can hold a note and a link, such as your write-up or your code. Star what matters most, and mark what you're working on as In progress." |
+| Step 4 | "Your sections" / "Each section in your menu is a list to work through: Roadmap, Reading, Certifications and Courses. On a phone, the first few are in the bar at the bottom and the rest are under More." + "Projects, Career, Jobs and the learning log are off. You can turn them on in Settings." / "The learning log is off. You can turn it on in Settings."; link "Show me in Settings" |
+| Step 5 | "See your progress" / "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's the first row under More."; link "Show me Insights" |
+| Step 6 | "Notifications and Settings" / "Notifications tell you when new reading or learning resources are added. In Settings you choose your sections, weekly goal and time zone, and can download or delete your data." (with a key or as the owner: "… weekly goal and time zone, manage your Claude export keys, and can download or delete your data.") + with the log on: "Log, in your menu, shows which topics to revise each day." |
+| Show me, hidden suffix | ", ends the tour" |
+| First-visit banner | "… Not sure where to start? Take the tour." ("Take the tour" is the button) |
+| "New" banner | "New: a short tour of the app." + "Take the tour", "No thanks"; after No thanks (hidden, polite): "Dismissed. You can take the tour any time from Settings, under Help." |
+| Settings | Card "Help" / "A one-minute tour of what's where in the app." / button "Take the welcome tour again" |
+| Privacy page | "The app also notes when you first saw the welcome tour, and nothing else about it." |
+
+### 14.13 What the back end provides (proposed names; nothing built yet)
+
+1. **Columns** (migration 0012, as the scope): `user_settings.tour_seen_at`, `user_settings.tour_banner_dismissed_at` (both `timestamptz`, null by default); existing rows and pre-release accounts marked seen.
+2. **Read:** `getMySettings()` adds `tourSeenAt` and `tourBannerDismissedAt`. Home needs `showTour` (`tourSeenAt === null`, active, not read-only) and `showTourBanner` (`tourSeenAt !== null && tourBannerDismissedAt === null`, not read-only; the page hides it while the first-visit banner shows). The tour content needs the section choices, whether the log is on, and **`canExport`** (the owner, or at least one unrevoked export key); Home and Settings already load the choices.
+3. **Writes:**
+   - `markTourSeen()`: sets `tour_seen_at` to now **and** `tour_banner_dismissed_at` to now, **each only if it is null** (idempotent; never changes a set date). Called on every close (Done, Skip tour, Escape, Show me), from any opener.
+   - `dismissTourBanner()`: sets `tour_banner_dismissed_at` if null. Called by "No thanks" and by "Take the tour" in the "New" banner.
+   - Both: session and active-user checks; refused quietly when read-only; no `touchActivity` (opening a tour isn't study activity, so it doesn't move "Last active" or Insights); revalidate `/`. Return `ok` or `failed`; the client ignores `failed` (14.6, 14.8).
+4. **Download my data:** `tourSeenAt`, `tourBannerDismissedAt` under the settings object. **Claude export:** neither.
+5. **Upserts:** a person with no settings row yet gets one created by either write, with their other defaults, as other first saves do.
+
+### 14.14 Questions for the lead
+
+1. **All six steps for everyone** (14.1). The scope expects steps to drop out with sections, but no step is about a single switchable section, so nothing ever drops. The counter is always "of 6". Confirm, or name a step that should depend on a section.
+2. **"Skip tour" is also the close button**, with no "×" (14.1). The scope lists both. One labelled control is simpler and avoids a second icon-only control. Confirm.
+3. **The "New" banner waits while the first-visit banner shows** (14.1, 14.6). An existing account with nothing ticked would see "New" only after its first tick. Alternative: show "New" instead of adding "Take the tour" to their first-visit banner.
+4. **Focus after closing a replay from the first-visit banner goes back to its "Take the tour" button**, not the `h1` as the scope says for Home (14.1). The scope's `h1` rule still applies to the automatic open and the "New" banner (whose button is gone).
+5. **Download my data includes `tourBannerDismissedAt` too**, not only `tourSeenAt` as the scope says, so the file holds everything stored about the person (the Your data card promises "everything you've saved").
+6. **Privacy page sentence** (14.7): the scope doesn't mention the privacy page. Two new columns are stored about the person, so the "What's stored" list should say so. Approve the wording, or leave it out as too small to mention.
+7. **The card's fixed top edge** rather than vertical centring (14.1, 14.4). The scope says "a centred card"; it is centred horizontally. Confirm the vertical choice.
+8. **"Show me" in step 4 only when a section is off** (14.1). The owner never sees it there.
+9. **The `#sections` anchor and its arrival behaviour on Settings** (14.4) are new: a small change to the Sections card, reusing the Weekly goal card's pattern.
+10. **Step 1 says "admins see only counts and dates"** rather than the draft's "everything you save here is private to you", because admins do see counts and dates (privacy page, "Who can see it"). Confirm the wording.
+
+**Answered by the lead (2026-12-09).** All ten accepted as written:
+1. All six steps show for everyone, and the counter is always "of 6".
+2. "Skip tour" is the only close control. There is no "×".
+3. The "New" banner waits while the first-visit banner shows. That banner already carries "Take the tour", so nobody misses the tour.
+4. When a replay opened from the first-visit banner closes, focus goes back to its "Take the tour" button.
+5. Download my data includes both `tourSeenAt` and `tourBannerDismissedAt`. Neither appears in the Claude export.
+6. The privacy page sentence is approved as worded.
+7. The card has a fixed top edge and is centred horizontally only.
+8. "Show me in Settings" shows in step 4 only when at least one section is off.
+9. Settings gets a `#sections` anchor that reuses the Weekly goal card's arrival pattern.
+10. Step 1's wording, "admins see only counts and dates", is approved.
+
+M11-DESIGN.md is updated to match where these differ from it (points 4 and 5).
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -4815,5 +5176,10 @@ Lowest text pair: 4.61 (`ok` chip, already in use). All UI pairs 3.61:1 or more.
 - Recording a revision from Home's "Revision due" card.
 - A searchable item picker (combobox) instead of the two selects, if the Item list is too long to scroll on a phone.
 - Remembering per device whether "Learned (N)" and "Resolved (N)" are open.
+
+**From M11 (v0.17), not in M11a:**
+- Out of scope in `M11-DESIGN.md`: spotlights that point at real controls, per-page tips ("What's this page?"), a Getting started checklist card on Home, a video or help centre, tours for admins, translating the tour.
+- A step that depends on one switchable section (for example a Jobs or learning log step that shows only when that section is on); the step list and counter already allow it (14.14, question 1).
+- A "Show me" on step 6 to Notifications or Settings, if people look for one.
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.
