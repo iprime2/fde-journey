@@ -122,6 +122,25 @@ describe("StageQueue", () => {
     expect(settled).toBe(true);
   });
 
+  it("each send gets the stage saved until then", async () => {
+    const befores: Stage[] = [];
+    const queue = new StageQueue<Stage>({
+      initial: "interested",
+      delayMs: 500,
+      slowMs: 1000,
+      send: async (stage, before) => {
+        befores.push(before);
+        return { ok: true, saved: stage };
+      },
+      onChange: () => {},
+    });
+    queue.change("applied");
+    await vi.advanceTimersByTimeAsync(500);
+    queue.change("offer");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(befores).toEqual(["interested", "applied"]);
+  });
+
   it("settle resolves at once when nothing is waiting or running", async () => {
     const { queue, sent } = setup();
     await expect(queue.settle()).resolves.toBeUndefined();

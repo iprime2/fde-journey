@@ -99,8 +99,8 @@ export default function PrivacyPage() {
             <li>The database is hosted by Neon, in Singapore.</li>
             <li>
               The app runs on Vercel, in Singapore. Vercel keeps server logs of requests to the app for a short time and
-              deletes them on its own schedule. The app never writes your notes, links, job applications, email address or
-              keys to these logs.
+              deletes them on its own schedule. These logs record page addresses, which can include what you typed in a
+              search box. The app never writes your notes, links, job applications, email address or keys to them.
             </li>
             <li>Everything travels over encrypted connections (HTTPS).</li>
           </List>
