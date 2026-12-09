@@ -72,3 +72,24 @@ export function resourcePosition(item: Pick<ContentItem, "id" | "taskId" | "stat
   if (item.status === "published" && at >= 0) return code + at + 1;
   return picker.tasks.find((t) => t.id === item.taskId)?.nextIndex ?? null;
 }
+
+/** The learner's task picker on /suggest (design spec 11.14.2): the phase groups, with no counts. */
+export interface SuggestTaskGroup {
+  label: string;
+  tasks: { id: string; label: string }[];
+}
+
+export function suggestTaskGroups(): SuggestTaskGroup[] {
+  const tasks = adminTaskRefs();
+  return trackerContent.phases.map((phase) => ({
+    label: `Phase ${phase.n} · ${phase.title}`,
+    tasks: tasks.filter((t) => t.phase === phase.n).map((t) => ({ id: t.id, label: `${t.phase}.${t.n} · ${t.title}` })),
+  }));
+}
+
+/** A roadmap task id from the address (`?task=l2-3`), or null when it isn't one. */
+export function roadmapTaskParam(value: unknown): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (typeof v !== "string") return null;
+  return adminTaskRefs().some((t) => t.id === v) ? v : null;
+}

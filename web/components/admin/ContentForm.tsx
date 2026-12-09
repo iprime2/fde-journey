@@ -24,6 +24,9 @@ import type { AdminContentItem } from "@/lib/content-db";
 import { CONTENT_KIND_LABELS, type DuplicateMatch, cleanUrl } from "@/lib/content-items";
 import type { TaskChoice, TaskGroup } from "@/lib/content-tasks";
 import { CONTENT_LIMITS, type ContentKind, type ContentLevel, type ContentResourceType, type ContentStatus } from "@/lib/content-types";
+import type { BannerSpec } from "@/lib/banners";
+import { SUGGESTION_FORM_COPY, fromSuggestionText } from "@/lib/suggest-view";
+import type { SuggestionForDraft } from "@/lib/suggestions";
 import {
   type ContentFormField,
   type ContentFormValues,
@@ -52,6 +55,7 @@ import {
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
+import { INPUT_STYLES, RadioGroup, SELECT_STYLES, fieldBorder } from "../form/fields";
 import { NoticeBanners, callAction, useNotices } from "../notices";
 import { Facts } from "../PageHeader";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
@@ -72,9 +76,9 @@ function takeFlash(id: string): { text: string; duplicates: DuplicateMatch[] } |
 
 // ---- Shared looks (design spec 11.4, "Fields, shared look")
 
-const INPUT = "type-input h-11 w-full max-w-full rounded-md border bg-surface px-3 text-ink read-only:bg-sunk";
-const SELECT = "type-input h-11 w-full max-w-full rounded-md border bg-surface px-3 text-ink";
-const border = (problem: unknown) => (problem ? "border-danger" : "border-line-strong");
+const INPUT = INPUT_STYLES;
+const SELECT = SELECT_STYLES;
+const border = fieldBorder;
 
 const TYPE_OPTIONS: { value: ContentResourceType; label: string }[] = [
   { value: "video", label: "Video" },
@@ -114,6 +118,22 @@ function coreOptions(kind: ContentKind | "") {
   ];
 }
 
+/** The add form opened from a suggestion (design spec 11.14.5): kind, task, title, link, by and why. */
+const fromSuggestion = (s: SuggestionForDraft): ContentFormValues => ({
+  ...EMPTY_FORM,
+  kind: s.kind,
+  taskId: s.kind === "resource" ? (s.taskId ?? "") : "",
+  title: s.title,
+  url: s.url,
+  by: s.by,
+  why: s.why,
+});
+
+/** Adds "The suggestion is marked accepted." to a result banner when the save used a suggestion. */
+const acceptedText = (text: string, accepted: boolean) => (accepted ? `${text} ${SUGGESTION_FORM_COPY.accepted}` : text);
+
+const MISSING_BANNER: BannerSpec = { id: "suggestion-missing", tone: "warning", text: SUGGESTION_FORM_COPY.missing };
+
 const toValues = (item: AdminContentItem): ContentFormValues => ({
   kind: item.kind,
   taskId: item.taskId ?? "",
@@ -143,6 +163,8 @@ export function ContentForm({
   fixedTask,
   previewIndex,
   todayIso,
+  suggestion = null,
+  suggestionMissing = false,
 }: {
   /** Null on the add page. */
   item: AdminContentItem | null;
@@ -153,6 +175,10 @@ export function ContentForm({
   /** An existing resource's number in its task's list ("12."). */
   previewIndex: number | null;
   todayIso: string;
+  /** The add page opened from a waiting suggestion (`?suggestion={id}`): prefilled, and saving accepts it. */
+  suggestion?: SuggestionForDraft | null;
+  /** `?suggestion=` named one that isn't waiting (or doesn't exist): the plain form with a warning. */
+  suggestionMissing?: boolean;
 }) {
   const router = useRouter();
   const notices = useNotices();
@@ -164,11 +190,16 @@ export function ContentForm({
   // The item as the server last returned it (null until the first save).
   const [current, setCurrent] = useState<AdminContentItem | null>(item);
   const [source, setSource] = useState(item);
-  const [values, setValues] = useState<ContentFormValues>(item ? toValues(item) : EMPTY_FORM);
+  const [values, setValues] = useState<ContentFormValues>(item ? toValues(item) : suggestion ? fromSuggestion(suggestion) : EMPTY_FORM);
   const [saved, setSaved] = useState<ContentFormValues>(item ? toValues(item) : EMPTY_FORM);
   // Someone saved the item after this tab loaded it: the server's message. `n` changes on every
   // refusal, so the alert is announced again when the same words come back.
   const [conflict, setConflict] = useState<{ message: string; n: number } | null>(null);
+  // Saving from a suggestion that stopped waiting meanwhile (`not-waiting`): nothing was saved; the
+  // server's message shows above the buttons and the typed values stay (design spec 11.14.5).
+  const [stale, setStale] = useState<{ message: string; n: number } | null>(null);
+  // The suggestion this add form came from, until a save uses it (null afterwards, and always on the edit page).
+  const [fromId, setFromId] = useState<string | null>(item ? null : (suggestion?.id ?? null));
   const [errors, setErrors] = useState<FormProblems>({});
   // After a failed submit: which one, for "… then publish again." / "… then save again."
   const [failed, setFailed] = useState<"publish" | "save" | null>(null);
@@ -211,10 +242,22 @@ export function ContentForm({
 
   const fieldRefs = useRef<Partial<Record<ContentFormField, HTMLElement | null>>>({});
   const publishButton = useRef<HTMLButtonElement>(null);
+  const saveButton = useRef<HTMLButtonElement>(null);
+  // Save draft gets focus back once it's enabled again, if focus fell to the page meanwhile.
+  const refocusSave = useRef(false);
+  useEffect(() => {
+    const button = saveButton.current;
+    if (!refocusSave.current || !button || button.disabled) return;
+    refocusSave.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) button.focus();
+  });
   const unhideButton = useRef<HTMLButtonElement>(null);
   const linkCheck = useRef(0);
   // Set when Publish on the add page saved a draft but publishing failed.
   const createdId = useRef<string | null>(null);
+  // That save used the suggestion, so the draft banner says it's marked accepted.
+  const createdAccepted = useRef(false);
   // The item's `updatedAt` as this tab last had it, sent with every edit (the stale-tab guard). A
   // ref, not state: Publish can save and then publish in one step, and a retry in the same dialog
   // must send what that save returned.
@@ -295,6 +338,12 @@ export function ContentForm({
     notices.info(handed.text);
   });
   useEffect(() => showFlash(), []);
+  // From a suggestion: the link was checked when it was sent, but the app may have changed since, so
+  // the duplicate check runs once on opening (a warning, never blocking).
+  const checkOnOpen = useEffectEvent(() => {
+    if (fromId) void checkLink();
+  });
+  useEffect(() => checkOnOpen(), []);
 
   function focusField(field: ContentFormField) {
     requestAnimationFrame(() => fieldRefs.current[field]?.focus());
@@ -354,6 +403,19 @@ export function ContentForm({
   /** A refused action outside a dialog: signed out, permission gone, a stale tab, a field, or the error banner. */
   function failure(error: ActionError, action: "publish" | "save") {
     if (error.code === "signed-out") return save.markSignedOut();
+    // A suggestion gone altogether (the learner deleted their account) is shown the same way as one
+    // that stopped waiting, so the typed values aren't lost to a reload.
+    if (error.code === "not-waiting" || (error.code === "not-found" && fromId)) {
+      // Nothing was saved; the typed values stay so they can be copied. Focus stays on the button
+      // pressed: Save draft was disabled while saving, so it gets focus back if it fell to the page
+      // (after Publish, the dialog returns it to Publish).
+      notices.clear();
+      setErrors({});
+      setFailed(null);
+      setStale((c) => ({ message: error.message, n: (c?.n ?? 0) + 1 }));
+      if (action === "save") refocusSave.current = true;
+      return;
+    }
     if (error.code === "conflict") {
       // Nothing was saved. The typed values stay until "Load their version"; focus stays where it is.
       notices.clear();
@@ -386,6 +448,9 @@ export function ContentForm({
   function goToItem(newId: string, text: string, found: DuplicateMatch[] = []) {
     flash = { id: newId, text, duplicates: found };
     createdId.current = null;
+    createdAccepted.current = false;
+    setFromId(null);
+    setStale(null);
     setValues(EMPTY_FORM);
     setSaved(EMPTY_FORM);
     setErrors({});
@@ -398,12 +463,13 @@ export function ContentForm({
     if (pending || !canWrite) return;
     if (showProblems(formProblems(values, saveMode), "save")) return;
     setPending("save");
+    setStale(null);
     const input = formInput(values);
-    const result = await callAction(() => (itemId ? updateContentItem(itemId, input, loadedAt.current ?? undefined) : createContentItem(input)));
+    const result = await callAction(() => (itemId ? updateContentItem(itemId, input, loadedAt.current ?? undefined) : createContentItem(input, fromId)));
     setPending(null);
     if (!result.ok) return failure(result.error, "save");
     const { item: next, duplicates: found, removedParams } = result.value;
-    if (!itemId) return goToItem(next.id, withRemoved(RESULT_TEXT.draftSaved, removedParams), found);
+    if (!itemId) return goToItem(next.id, withRemoved(acceptedText(RESULT_TEXT.draftSaved, !!fromId), removedParams), found);
     applyItem(next);
     setDuplicates(found);
     if (next.status === "published") {
@@ -421,7 +487,7 @@ export function ContentForm({
 
   /** A refused action inside a dialog: closes it (null) for signed out, permission and field problems. */
   function dialogFailure(error: ActionError): ConfirmOutcome {
-    if (error.code === "signed-out" || error.code === "forbidden" || error.code === "conflict" || (error.code === "invalid" && error.field)) {
+    if (error.code === "signed-out" || error.code === "forbidden" || error.code === "conflict" || error.code === "not-waiting" || (error.code === "not-found" && fromId) || (error.code === "invalid" && error.field)) {
       // A conflict closes the dialog too: "Load their version" is in the form.
       if (error.code === "conflict") publishConflict.current = true;
       failure(error, "publish");
@@ -434,11 +500,14 @@ export function ContentForm({
     let target = itemId ?? createdId.current;
     let removed: string[] = [];
     const input = formInput(values);
+    let accepted = createdAccepted.current;
     if (!target) {
-      const created = await callAction(() => createContentItem(input));
+      setStale(null);
+      const created = await callAction(() => createContentItem(input, fromId));
       if (!created.ok) return dialogFailure(created.error);
       target = created.value.item.id;
       createdId.current = target;
+      accepted = createdAccepted.current = !!fromId;
       loadedAt.current = created.value.item.updatedAt;
       removed = created.value.removedParams;
     } else if (changed || createdId.current) {
@@ -452,7 +521,7 @@ export function ContentForm({
     const result = await callAction(() => publishContentItem(target!));
     if (!result.ok) return dialogFailure(result.error);
     const next = result.value.item;
-    const text = withRemoved(RESULT_TEXT.published(next.title), removed);
+    const text = withRemoved(acceptedText(RESULT_TEXT.published(next.title), accepted), removed);
     if (!itemId) {
       goToItem(next.id, text);
       return null;
@@ -515,7 +584,16 @@ export function ContentForm({
           ]}
         />
       )}
-      <NoticeBanners />
+      <NoticeBanners banners={suggestionMissing && !itemId ? [MISSING_BANNER] : []} />
+      {/* The add page opened from a suggestion (design spec 11.14.5): who sent it, then the prefilled form. */}
+      {fromId && suggestion && (
+        <div className="grid gap-1 rounded-md bg-sunk px-3 py-2.5">
+          <p className="type-body-strong text-ink">{SUGGESTION_FORM_COPY.panelTitle}</p>
+          <p className="type-small max-w-[34em] text-ink [overflow-wrap:anywhere]">
+            {fromSuggestionText(suggestion.suggestedBy.name, suggestion.suggestedBy.githubLogin, formatIstDate(suggestion.createdAt))}
+          </p>
+        </div>
+      )}
       {/* Before the fields: why they can't be edited (design spec 11.4, v0.9.1). */}
       {hidden && current && <p className="type-small text-muted">{hiddenLine(current.updatedAt)}</p>}
       <form
@@ -732,7 +810,7 @@ export function ContentForm({
                 Why it&apos;s worth it
               </label>
               <p id={id("why-hint")} className="type-small text-muted">
-                One or two sentences, shown under the title.
+                One or two sentences, shown under the title.{fromId && ` ${SUGGESTION_FORM_COPY.whyHintExtra}`}
               </p>
               <textarea
                 ref={ref("why")}
@@ -759,6 +837,12 @@ export function ContentForm({
         {/* ---- Preview */}
         <ContentPreview values={values} taskTitle={taskTitle} resourceIndex={resourceIndex} todayIso={todayIso} />
 
+
+        {stale && (
+          <p key={stale.n} role="alert" className="type-small text-danger">
+            {stale.message}
+          </p>
+        )}
 
         {failed && problemCount > 0 && (
           <p role="alert" className="type-small text-danger">
@@ -801,7 +885,13 @@ export function ContentForm({
               >
                 Publish
               </button>
-              <button type="submit" disabled={!canWrite || busy} aria-busy={pending === "save" || undefined} className={cn(buttonStyles.secondary, "w-full md:w-auto")}>
+              <button
+                ref={saveButton}
+                type="submit"
+                disabled={!canWrite || busy}
+                aria-busy={pending === "save" || undefined}
+                className={cn(buttonStyles.secondary, "w-full md:w-auto")}
+              >
                 {pending === "save" && <Spinner />}
                 {pending === "save" ? "Saving…" : "Save draft"}
               </button>
@@ -857,7 +947,7 @@ export function ContentForm({
             const conflicted = publishConflict.current;
             publishConflict.current = false;
             // Publish on the add page saved a draft, then publishing failed: go to the draft.
-            if (!itemId && createdId.current) return goToItem(createdId.current, RESULT_TEXT.draftSaved);
+            if (!itemId && createdId.current) return goToItem(createdId.current, acceptedText(RESULT_TEXT.draftSaved, createdAccepted.current));
             // Refused as stale: focus stays on Publish (the dialog returned it there), by the message.
             if (reason === "done" && itemId && !conflicted) requestFocus("h1");
           }}
@@ -1023,70 +1113,5 @@ function SelectField({
         </p>
       )}
     </div>
-  );
-}
-
-/**
- * Radio rows (design spec 11.4): a fieldset and legend; each option a 44 px cell with a real radio
- * drawn as a 20 px circle, then its label and description. The whole label is clickable; arrow
- * keys move between options (native).
- */
-function RadioGroup({
-  name,
-  legend,
-  options,
-  value,
-  error,
-  errorId,
-  firstRef,
-  onChange,
-}: {
-  name: string;
-  legend: string;
-  options: { value: string; label: string; description: string }[];
-  value: string;
-  error?: string;
-  errorId?: string;
-  firstRef?: (el: HTMLInputElement | null) => void;
-  onChange(value: string): void;
-}) {
-  return (
-    <fieldset className="grid min-w-0 gap-1">
-      <legend className="type-body-strong mb-1">{legend}</legend>
-      {options.map((o, i) => {
-        const optionId = `${name}-${o.value}`;
-        return (
-          <label key={o.value} htmlFor={optionId} className="grid cursor-pointer grid-cols-[44px_minmax(0,1fr)] items-start">
-            <span className="grid size-11 place-items-center">
-              <input
-                ref={i === 0 ? firstRef : undefined}
-                id={optionId}
-                type="radio"
-                name={name}
-                value={o.value}
-                checked={value === o.value}
-                onChange={() => onChange(o.value)}
-                aria-labelledby={`${optionId}-l`}
-                aria-describedby={[`${optionId}-d`, error && errorId].filter(Boolean).join(" ")}
-                className="radio"
-              />
-            </span>
-            <span className="grid py-2.5">
-              <span id={`${optionId}-l`} className="type-body-strong">
-                {o.label}
-              </span>
-              <span id={`${optionId}-d`} className="type-small text-muted">
-                {o.description}
-              </span>
-            </span>
-          </label>
-        );
-      })}
-      {error && (
-        <p id={errorId} className="type-small text-danger">
-          {error}
-        </p>
-      )}
-    </fieldset>
   );
 }

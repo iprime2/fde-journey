@@ -173,7 +173,8 @@ describe("migration 0007", () => {
     expect(entry.when).toBeGreaterThan(previous.when);
     await migrateAll();
     const hash = createHash("sha256").update(readFileSync(path.join(MIGRATIONS, `${TAG}.sql`)).toString()).digest("hex");
-    const recorded = await rows<{ hash: string; created_at: string }>(`select hash, created_at::text from drizzle.__drizzle_migrations order by created_at desc limit 1`);
+    // Its own row (later migrations are recorded after it).
+    const recorded = await rows<{ hash: string; created_at: string }>(`select hash, created_at::text from drizzle.__drizzle_migrations where created_at = $1`, [entry.when]);
     expect(recorded).toEqual([{ hash, created_at: String(entry.when) }]);
     // A second run applies nothing.
     await migrateAll();

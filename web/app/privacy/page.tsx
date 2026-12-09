@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           <List>
             <li>FDE Journey keeps your GitHub profile and the progress you record, so you can track your journey.</li>
             <li>Nothing is sold, shared or used for ads.</li>
-            <li>Admins see counts and dates, never your notes, links, Weekly notes or email address.</li>
+            <li>Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes or email address.</li>
             <li>You can download or delete your data at any time in Settings.</li>
           </List>
         </Section>
@@ -61,7 +61,8 @@ export default function PrivacyPage() {
             </li>
             <li>
               What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you
-              show, your weekly goal if you set one, and your time zone if you choose one.
+              show, your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning
+              resources you suggest.
             </li>
             <li>
               Activity: a record of each change you make (which item, what kind of change, and when). It never includes
@@ -118,7 +119,9 @@ export default function PrivacyPage() {
               Admins, on the admin pages: your name, profile picture and username; whether your account is active,
               waitlisted or suspended; when you signed up and were last active; how many items you&apos;ve marked done in
               each section; and, in the audit log, the admin actions about you and any wrong Scaler access codes you
-              tried. Never your notes, links, Weekly notes, time zone or email address.
+              tried. Admins who manage content also see what you suggest, with your name and username, so they can decide
+              whether to add it. Other learners never see it, and anything added from it doesn&apos;t say who suggested
+              it. Never your notes, links, Weekly notes, time zone or email address.
             </li>
             <li>
               Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, notes, links,
@@ -144,13 +147,15 @@ export default function PrivacyPage() {
           <List>
             <li>
               Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, notes,
-              links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on (each
-              one&apos;s name and the date you added it), as a JSON file (a plain text format other apps can read).
+              links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get
+              notifications on (each one&apos;s name and the date you added it), and your suggestions, as a JSON file (a
+              plain text format other apps can read).
             </li>
             <li>
               Delete: Settings → &ldquo;Delete my account&rdquo; removes your account, progress, notes, activity,
-              settings, export keys, notification devices and sign-ins at once. The audit log keeps its entries, but
-              they show &ldquo;a deleted account&rdquo; instead of your name.
+              settings, suggestions, export keys, notification devices and sign-ins at once. Anything already added to
+              the app from your suggestions stays, without your name. The audit log keeps its entries, but they show
+              &ldquo;a deleted account&rdquo; instead of your name.
             </li>
             <li>
               Neon keeps a restore history of the database for 6 hours, so for up to 6 hours after you delete your

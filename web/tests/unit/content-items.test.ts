@@ -331,7 +331,8 @@ describe("admin wording", () => {
   it("has a sentence and a filter for every content action, never naming a person", () => {
     const actions = ["content_added", "content_updated", "content_published", "content_hidden", "content_unhidden"] as const;
     for (const a of actions) expect(AUDIT_ACTIONS).toContain(a);
-    expect(AUDIT_FILTERS.content).toEqual(actions);
+    // M6c: the suggestion actions show under the same Content filter.
+    expect(AUDIT_FILTERS.content).toEqual([...actions, "suggestion_accepted", "suggestion_declined"]);
     const details = { itemId: "xp1", kind: "paper", title: "A made-up paper" };
     const say = (action: (typeof actions)[number], d: Record<string, unknown> = details) => sentenceText(auditSentence({ action, target: null, targetDeleted: false, details: d }));
     expect(say("content_added")).toBe("Added the paper “A made-up paper” as a draft.");

@@ -1,7 +1,13 @@
-# FDE Journey web app: design spec (v0.12)
+# FDE Journey web app: design spec (v0.13)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+
+**Changes in v0.13** (M6c learner suggestions, 2026-12-06; designed from the scope, the code and the back end's draft migration, no screens yet; no new tokens or icons)
+- New subsection 11.14. A **`/suggest` page** ("Suggestions"), not in the menu: a "New suggestion" form (What is it?, Roadmap task for resources, Title, Link, By (optional), Why it's worth it; "Send suggestion") and "Your suggestions" with the chips Waiting (`warn`), Accepted (`ok`), Not added and Withdrawn (`neutral`), a "See it on Reading" link once published, and a one-tap **Withdraw**. Results show in each card's status line, as on Settings. A back link ("← Roadmap" or "← Reading") stands in for the missing nav item.
+- **Entry points:** a link at the end of the Reading description ("Missing a good one? Suggest a paper or book."), and "+ Suggest a resource for this task" under each task's resource list box, shown only while the list is open, so closed task rows at 390 px don't change (`/suggest?task=l2-3`).
+- **Admin:** the Content tab shows the waiting count ("Content 3", hidden at 0), `/admin/content` gets a "Suggestions" link beside "Add content", and `/admin/content/suggestions` lists cards (two parts from 1280 px) under "Waiting" (oldest first) and "Decided", with the person cell from the Users tab, the full link as text, "Use as draft" and a destructive **Decline** dialog (it can't be undone). The add form from a suggestion shows a "From a suggestion" panel, prefills six fields, and its result banner adds "The suggestion is marked accepted."
+- Privacy page (four bullets, plus a recommended "In short" change), Download my data (`suggestions`), the Your data and Delete account texts, and two audit sentences (11.14.6). One error code beyond the brief, `not-waiting` (11.14.11). Nine open questions (11.14.12).
 
 **Changes in v0.12** (M5c personal time zone, 2026-12-06; designed from the scope and the code, no screens yet; no new tokens or icons)
 - New subsection 10.11: a **"Time zone" card** on Settings (fourth, after Weekly goal, before Notifications on this device; anchor `#time-zone`; no chip). A native select grouped by region, options "London (UTC+00:00)" (place from the zone's id, today's offset; Asia/Kolkata shows as "India"), "Save time zone", and a line "This device is set to London (Europe/London)." with a text button "Use this device's time zone" that fills the field without saving. It appears only after the page loads, under the controls, so nothing above it moves. Results, focus and exact copy in 10.11.2 and 10.11.7.
@@ -798,6 +804,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 2. Banners. 3. Toolbar.
 4. Eight phase Cards in order: `h2` "Phase {n} · {title}", sub line date range (`num`), StatusChip, Count. Rows: tasks with their tag as meta; a ResourceList under each task that has resources.
    - v0.8.2: arriving with `#item-{id}` (Home's "Up next" links) scrolls to that row once the cards are in, after a client navigation too (a small client part after the cards, `ScrollToHash`; it only acts on `/roadmap`'s own address, as hidden pages stay mounted).
+   - v0.13: each open resource list ends with the link "Suggest a resource for this task" to `/suggest?task={id}` (11.14.3).
 5. EmptyState when the filter hides everything.
 
 **`/reading`**
@@ -805,6 +812,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 2. Banners. 3. Toolbar.
 4. Card "Research papers" (sub line as today, Count): rows with index "Week of {date}", linked title, meta "{authors} · Core or Optional", and the why line. Add " · This week" to the meta only while today (Asia/Kolkata) falls within the 7 days that start on that paper's week date. Outside those windows no paper is marked. The tracker kept marking the latest past week, even after the last paper week had ended.
 5. Card "Books" (sub line as today, Count): linked title, meta "{by} · Core or Optional", why line.
+- v0.13: the description ends "Missing a good one? Suggest a paper or book.", the last four words a link to `/suggest` (11.14.3).
 
 **`/scaler`**
 1. PageHeader: `h1` "Scaler course"; description "14 modules: 10 core and 4 electives."; facts "Classes: Mon · Wed · Fri, 09:00–11:30 IST" and "Next class: {value}".
@@ -1004,7 +1012,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 | Waitlist | `/admin/waitlist` | `waitlist.manage` | "Waitlist · Admin · FDE Journey" |
 | Sign-up | `/admin/sign-up` | `settings.manage` | "Sign-up · Admin · FDE Journey" |
 | Admins | `/admin/admins` | `admins.manage` | "Admins · Admin · FDE Journey" |
-| Content (v0.9, section 11) | `/admin/content`, `/admin/content/new`, `/admin/content/{id}` | `content.manage` | "Content · Admin · FDE Journey" (add and edit pages: section 11.2) |
+| Content (v0.9, section 11) | `/admin/content`, `/admin/content/new`, `/admin/content/{id}`; v0.13: `/admin/content/suggestions` (11.14.4) | `content.manage` | "Content · Admin · FDE Journey" (add and edit pages: section 11.2; Suggestions: "Suggestions · Admin · FDE Journey") |
 | Audit log | `/admin/audit` | `audit.view` | "Audit log · Admin · FDE Journey" |
 
 The tab for the user cap is called "Sign-up", not "Settings", so it is never confused with the person's own `/settings`.
@@ -2932,6 +2940,401 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 5. **New icon files** (`notification-icon.png`, `notification-badge.png`) versus reusing `/apple-icon.png` with no badge.
 6. **Device limit:** 10 per person is a proposal; the draft schema has none. The test limit follows the draft schema (one a minute).
 
+### 11.14 Learner suggestions (M6c, v0.13)
+
+Scope and rules: the section "M6c: learner suggestions" of `M6-DESIGN.md` (who, limits, server checks, duplicates, storage, audit, privacy). This subsection decides how it looks, reads and behaves. Written on 2026-12-06 from the scope, the code and the back end's draft migration `0008_m6c_suggestions.sql`; no screens yet. **No new colour tokens and no new icons**: every pair is already in section 2.2 (11.14.9), and the only icon used, `PlusIcon`, exists since M6a.
+
+**Words.** Learners see "suggest", "suggestion", "paper", "book" and "learning resource" (the 11 rule: never "content item"). The four statuses read **Waiting**, **Accepted**, **Not added** and **Withdrawn** for learners; admins see **Declined** for the third, because "Decline" is the button they pressed. Nobody sees "queue", "status" or "draft" in learner copy.
+
+**Privacy rule for every screen here:** what a learner writes is seen by that learner and by admins with `content.manage`, and by nobody else. A published item made from a suggestion never says who suggested it.
+
+#### 11.14.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Is `/suggest` in the sidebar or the More sheet? | **No.** Reached only from its two entry points (Reading and each task's resource list) | Suggesting is rare and happens in context: you notice a gap while looking at a list. The entry on the roadmap preselects the task, which a menu link can't. The owner's sidebar already has twelve links and the More sheet needs its own scroll in landscape (3.1, 11.6). Cost: a learner checking a suggestion's status goes back through Reading or a task. Under Later if people look for it |
+| Page title | `h1` **"Suggestions"**, cards **"New suggestion"** and **"Your suggestions"** | The page holds both the form and the list. The entry links already start with "Suggest …", so the page doesn't need a verb |
+| Back link on `/suggest` | **Yes**: "← Roadmap" when opened with `?task=`, otherwise "← Reading" | The page sits outside the menu, so no nav item is current. The iPhone Home Screen app (M6b manifest, `standalone`) has no browser Back button |
+| Reading entry point | **A link inside the page description**: "… Missing a good one? Suggest a paper or book." | Adds no row above the list (principle 5, calm and dense). A separate 44 px line at the top would push the weekly paper down on every visit for an action taken a few times a year |
+| Roadmap entry point | **Inside each task's open resource list, under the list box** | Hidden while the list is closed, so closed task rows at 390 px don't change at all. It shows exactly when the learner is looking at that task's resources. All 57 tasks have a resource list today |
+| Withdraw asks first | **No**, one tap | Nothing is lost: the row stays (as Withdrawn) with everything the learner wrote, and the same link can be suggested again. A Dialog for this would break "everyday changes stay one tap" (section 1). Open question 2 |
+| Decline asks first | **Yes**, a destructive Dialog | It can't be undone in M6c, and the learner sees the result. "Nothing is destroyed or given away by one tap" (section 1) |
+| Admin view: table or cards | **Cards at every width** (two parts from `xl`) | Each row holds up to 600 characters of the learner's text and a full link. A table cell can't hold that readably; the Admins tab made the same call for its checkboxes (section 5) |
+| Waiting count | **On the Content tab** ("Content 3", like "Waitlist 7") **and** on the Suggestions link on `/admin/content`, **only when above 0** | The tab is seen from every admin page; the link is where the admin acts. "Content 0" would read as "no content", so no zero (the Waitlist tab keeps its "0", where zero means something) |
+| Withdrawn suggestions on the admin page | **Not shown** | There's nothing for an admin to do, and the learner took it back. Open question 3 |
+| Status chips | Waiting `warn`, Accepted `ok`, Not added / Declined `neutral`, Withdrawn `neutral` | Existing variants (4, StatusChip). `warn` already means "waiting on someone" (Waitlisted, Draft); `ok` means done and positive (Published, Active). Red stays for "not saved" |
+
+#### 11.14.2 The learner's page (`/suggest`)
+
+Route `app/(app)/suggest`, every active user (admins included); `<title>` "Suggestions · FDE Journey". The usual app frame; **no nav item is current** (as on a hidden section's page, section 6). Waitlisted people go to `/waitlist`, signed-out people to `/login?next=/suggest…` as everywhere. **Column: at most 640 px**, left-aligned in the 960 px column, as Settings and the Content form (a label and its field must not drift apart).
+
+Order (the same at every width):
+1. **Back link** (the ContentFrame look: `type-small font-semibold text-accent inline-flex min-h-11 items-center gap-1`, leading "←" `aria-hidden`): "Roadmap" to `/roadmap#item-{task}` when the page was opened with a valid `?task=` (ScrollToHash brings the learner back to the task), otherwise "Reading" to `/reading`.
+2. **PageHeader:** `h1` "Suggestions"; description "Suggest a paper, a book or a learning resource you found useful. An admin looks at each one and may add it for everyone. Only admins see what you send, with your name."
+3. Banners (offline, signed out, page-level failures only).
+4. Card **"New suggestion"** (the form).
+5. Card **"Your suggestions"** (the list).
+
+```
+390 px (opened from a task)                 1280 px: the same column, 640 px wide, left-aligned in 960
++------------------------------------+
+| ← Roadmap                          |
+| Suggestions                  (h1)  |
+| Suggest a paper, a book or a       |
+| learning resource you found …      |
+| +--------------------------------+ |
+| | New suggestion                 | |
+| | WHAT IS IT?                    | |
+| | ( ) Paper                      | |
+| | ( ) Book                       | |
+| | (o) Learning resource          | |
+| | Roadmap task                   | |
+| | [2.3 · Embeddings and vect… v] | |
+| | Title / Link / By (optional)   | |
+| | Why it's worth it              | |
+| | [                            ] | |
+| | 0 of 600 characters            | |
+| | [ Send suggestion ]            | |
+| | (status line, empty)           | |
+| +--------------------------------+ |
+| | Your suggestions               | |
+| | Only you and the admins see …  | |
+| | Example Guide to Evals WAITING | |
+| | Learning resource for “Embed…” | |
+| | example.com · Sent 4 Dec 2026  | |
+| | [ Withdraw ]                   | |
+| | ------------------------------ | |
+| | Example Paper on …    ACCEPTED | |
+| | Paper                          | |
+| | arxiv.org · Sent 1 Dec 2026    | |
+| | Accepted on 3 Dec 2026.        | |
+| | See it on Reading →            | |
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**Card "New suggestion"** (`section aria-labelledby`, `CARD_STYLES`, `CardHead` title "New suggestion", `h2` `tabindex="-1"`; then `<form noValidate class="grid gap-5 px-4 pb-4">`). Fields use the Content form's shared look (11.4, "Fields, shared look"): label `body-strong`, hint `small muted` between label and field, `type-input h-11 w-full max-w-full`, `aria-describedby` = hint, then the error. In this order:
+
+0. **Limit line** (only when the learner already has 5 waiting, known at render and after each send or withdraw): first in the form, `type-small text-warn max-w-[34em]`: "You have 5 suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them." Not a live region (it's there on load); it's in the Send button's `aria-describedby`. The fields stay usable and Send stays enabled (a disabled button can't say why; section 4, Dialog, typed confirm): pressing it gets the server's `limit` answer.
+1. **"What is it?"**: radio rows exactly as 11.4 ("Radio rows"), `<fieldset>` with that legend, no default:
+   - "Paper": "A research paper, for Reading."
+   - "Book": "A book, for Reading."
+   - "Learning resource": "A video, article, docs page or course for one roadmap task."
+   - Opened with a valid `?task=`, "Learning resource" is checked and the task selected.
+2. **"Roadmap task"** (only while "Learning resource" is checked; inserted under the radios, nothing above moves). Hint "The task it helps with." The Content form's task select (11.4): "Choose a task", one `<optgroup label="Phase 2 · RAG and retrieval">` per phase, options "2.3 · {task title}", `w-full max-w-full` (the longest task title is 125 characters; the closed select cuts it, the page never scrolls sideways). **No context line**: the counts and "becomes number 12" are for admins.
+3. **"Title"**. Hint "As it appears on the page. Up to 200 characters."
+4. **"Link"**. Hint "Starts with https://. Tracking parts such as utm_source are removed." `type="url"`, `inputmode="url"`, `autocomplete="off"`, `spellcheck="false"`, placeholder "https://…". No duplicate check on blur: duplicates come back from the server on Send (below).
+5. **"By (optional)"**: "(optional)" in the label in `font-normal text-muted`; the only optional field, so it's the only one marked. Hint by kind, as 11.4: paper "Authors and year, for example “Example and Sample, 2024”."; book "Author or publisher, for example “Sam Example”."; resource "Who made it, for example “Example Labs”."; no kind yet "Who made it."
+6. **"Why it's worth it"**. Hint "What it covers and why it helped you, for the admins. Up to 600 characters." Textarea (`min-h-[120px] resize-y`), then the counter "212 of 600 characters" (`type-num text-muted`, `danger` when over; in `aria-describedby`, not live), as 11.4.
+7. The **form error line** (only after a failed Send): `<p role="alert" class="type-small text-danger">`.
+8. **"Send suggestion"**: primary, `w-fit`, the form's only `type="submit"` (Enter in a text field sends; Enter in the textarea is a new line). Loading "Sending…" with `Spinner`, `aria-busy`, full opacity.
+9. **Status line:** `<p role="status" class="type-small text-ink empty:sr-only">`, in the DOM from the first render and empty (10.10.2, part 4).
+
+**When fields are checked** (as 11.4): format and length rules on blur when the field isn't empty; "required" only on Send. On a failed Send nothing is sent, focus moves to the first field with a problem, and the form error line reads "Fix the 2 problems above, then send again." ("1 problem"). The server checks everything again and answers with the same words (11.14.8).
+
+**Field messages** (the client uses the server's rules and words; the M6a messages where the rule is the same):
+
+| Field | Problem | Message |
+|---|---|---|
+| What is it? | Not chosen | "Choose paper, book or learning resource." |
+| Roadmap task | Not chosen, or not on the roadmap (server) | "Choose the roadmap task it helps with." |
+| Title | Empty / over 200 | "Add a title." / "Titles can be up to 200 characters. This has 214." |
+| Link | Empty / not https / over 2,000 / user name or password | "Add the link." / "Use a link that starts with https://" / "Links can be up to 2,000 characters." / "Links can't include a user name or password." |
+| Link | Already in the app, published or in code (`duplicate`, server) | "This is already in the app: “{title}”, on Reading, week of 30 Nov." Places as 11.4: "on Reading, in Books", "under “{task title}” on the Roadmap", "on Courses & badges" |
+| Link | An admin has it as a draft (`duplicate`, server) | "An admin is already adding this link." **Never the draft's title or place**: a draft is admin-only (open question 4) |
+| Link | The same person has it waiting (`duplicate`, server) | "You've already suggested this link, and it's still waiting." |
+| By | Over 120 | "“By” can be up to 120 characters. This has 131." |
+| Why it's worth it | Empty / over 600 | "Add a sentence on why it's worth it." / "“Why it's worth it” can be up to 600 characters. This has 640." |
+
+A link another learner is waiting on is accepted with no message (the plan: the admin sees both). Hidden admin items don't count as duplicates (as 11.4).
+
+**Results and focus** (in the card, not the page banners: at 390 px the banners are a screen above the button, the Settings card rule of 11.13)
+
+| Action | Status line (`role="status"`) or error line (`role="alert"`) | After | Focus |
+|---|---|---|---|
+| Send, OK | Status "Thanks. An admin will look at it." | The form empties (kind and task go back to what the address preselected); the new row appears at the top of Your suggestions as Waiting; the limit line appears if this was the fifth | Stays on "Send suggestion" |
+| Send, field problem (client, or `invalid` / `duplicate` from the server) | The field's message; the form error line "Fix the 1 problem above, then send again." | Typed values stay | The field |
+| Send, `limit` | Error "You have 5 suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them." | Typed values stay | Stays on "Send suggestion" |
+| Send, `limit` (daily cap, added after review) | Error "You've sent 20 suggestions in the last day, the most for now. Try again tomorrow." It stays after a Withdraw (withdrawing doesn't free a place); no limit line in the form | Typed values stay | Stays on "Send suggestion" |
+| Send, `failed` | Error "Couldn't send your suggestion. Check your connection and try again." | Typed values stay | Stays on "Send suggestion" |
+| Send, `signed-out` | `save.markSignedOut()` (the error banner with "Sign in") | Typed values stay, readable | Unchanged |
+
+Status and error lines clear when the next Send starts. Offline: "Send suggestion" is disabled (the shared rule); the fields stay editable; the page's offline banner explains.
+
+**Card "Your suggestions"** (`section aria-labelledby`, `CardHead` title "Your suggestions", sub line "Newest first. Only you and the admins see these."; `h2` `tabindex="-1"`, a focus target). Every suggestion the person has, newest sent first, no paging (five can wait at once; a person adds a few a month at most).
+
+- **Rows:** `<ul class="grid">`, each `<li class="grid gap-1 border-t border-line py-3 first:border-t-0">`, like the device rows (11.13):
+  - **Head** (`flex flex-wrap items-start justify-between gap-x-3 gap-y-1`): the title, `type-body-strong text-ink [overflow-wrap:anywhere]`, plain text (not a link); then the StatusChip, which wraps under the title when there's no room (the Card head rule).
+  - **Kind line** (`type-small text-muted max-w-[34em] [overflow-wrap:anywhere]`): "Paper", "Book", or "Learning resource for “{task title}”".
+  - **Sent line** (`type-small text-muted`): "{host} · Sent 4 Dec 2026" (host as on the Content list, `www.` dropped, plain text; the date in the person's time zone, M5c).
+  - **Outcome line** (`type-small text-ink max-w-[34em]`), by status:
+    - Waiting: none.
+    - Accepted, item published: "Accepted on 3 Dec 2026." then, on its own line, a link **"See it on Reading"** or **"See it on the Roadmap"** with a trailing "→" (`aria-hidden`), `type-small font-semibold text-accent inline-flex min-h-11 items-center gap-1`, to `/reading#item-{id}` or `/roadmap#item-{id}` (`contentItemHref`; the Roadmap opens the task's list and scrolls to the row, 11.5). Accessible name "See it on Reading: “{title}”" (the visible text first, then the title; set with `aria-label`).
+    - Accepted, item still a draft: "Accepted on 3 Dec 2026. An admin is getting it ready."
+    - Accepted, item hidden (or gone): "Accepted on 3 Dec 2026. It isn't in the app at the moment."
+    - Not added: "An admin looked at it on 3 Dec 2026 and didn't add it."
+    - Withdrawn: "You withdrew it." (the table stores no withdrawal date).
+  - **"Withdraw"** (Waiting only): `buttonStyles.secondarySm`, `w-fit`, after the sent line, loading "Withdrawing…". Accessible name "Withdraw “{title}”" (visually hidden suffix). Disabled offline.
+- **Chips:** "Waiting" (`warn`), "Accepted" (`ok`), "Not added" (`neutral`), "Withdrawn" (`neutral`). The widest, "NOT ADDED", is about 90 px.
+- **Empty:** "Nothing suggested yet." (`type-small text-muted`).
+- The card has its own status line and error line, as the form card (part 9 and part 7 above), under the list.
+
+| Action | Status line or error | After | Focus |
+|---|---|---|---|
+| Withdraw, OK | Status "Withdrew “{title}”." | Chip "Withdrawn", outcome "You withdrew it.", the button goes; the limit line goes if it showed | The next row's Withdraw below; else the nearest one above; else the card's `h2` |
+| Withdraw, `not-waiting` (an admin decided it a moment ago) | Error "An admin already looked at “{title}”, so it can't be withdrawn." | The row refreshes to its real status | As the row above |
+| Withdraw, `failed` | Error "Couldn't withdraw “{title}”. Try again." | Unchanged | Stays on that Withdraw |
+| Withdraw, `signed-out` | `save.markSignedOut()` | Unchanged | Unchanged |
+
+**Page states**
+
+| State | What shows |
+|---|---|
+| Loading | Back link, PageHeader at once. Skeleton: a form card (a 20 by 120 px bar, three 44 px radio rows, three 44 px field blocks, a 120 px block, a 44 by 170 px button) and a list card with three 72 px rows. `aria-busy="true"` on the wrapper, as the other skeletons |
+| First visit | Empty form; "Nothing suggested yet." |
+| At the limit | The limit line at the top of the form (above) |
+| Offline | Offline banner; Send and Withdraw disabled; fields editable; the list readable |
+| Signed out mid-visit | The error banner with "Sign in"; buttons disabled; typed text stays readable and copyable |
+| Page error | The page error card (section 6) |
+| `?task=` unknown or malformed | Ignored: no kind checked, back link "Reading". No message (it can only come from an edited address) |
+
+**URL and kept pages.** `?task=` is read on the server (`searchParams`) and passed in as a prop; the form is keyed by it, so arriving from a second task's link starts a fresh form with that task, even when Next shows the kept page (the Cache Components rule in the conventions skill: never read it with `useSearchParams` in the client).
+
+#### 11.14.3 Entry points
+
+**Reading** (`/reading`): the PageHeader description gains one sentence with a link (`READING_DESCRIPTION` becomes a ReactNode or the page appends it):
+
+> One core paper a week, plus books. Tracked separately from roadmap progress. Missing a good one? [Suggest a paper or book](/suggest).
+
+- The link: `text-accent underline underline-offset-2`, same tab, no arrow. A text link in a sentence, so WCAG 2.5.8 spacing applies (section 4, shared rules); it's the only target on that line.
+- Height: 390 px, the description goes from two lines to three (+19 px); 1280 px, from two to two or three. Nothing else moves.
+- Shown for everyone with Reading open, including people who hid Reading from their menu and open it directly.
+
+**Roadmap** (`/roadmap`, each task's ResourceList body, `components/ItemRow.tsx`): after the `sunk` list box, inside the body that `hidden` controls, so it shows only while the list is open:
+
+```
+|      › Learning resources 4/11 · core 3/4                    |
+|        [=========---------]                                  |
+|        Start here: …                                         |
+|        +--------------------------------------------------+  |
+|        | [ ] 1. Example resource ↗                        |  |
+|        | …                                                |  |
+|        +--------------------------------------------------+  |
+|        + Suggest a resource for this task                    |   44 px tall, on `surface`
+```
+
+- `<Link href="/suggest?task={taskId}" prefetch={false}>`: a 16 px `PlusIcon` (`aria-hidden`) and "Suggest a resource for this task", `type-small font-semibold text-accent underline underline-offset-2 inline-flex min-h-11 w-fit items-center gap-1.5 mt-1`. The plus tells it apart from the resource titles, which carry "↗" and open a new tab; this one stays in the app.
+- **Accessible name:** "Suggest a resource for this task, {task title}" (visually hidden suffix), so 57 links aren't 57 identical names in a links list (7, "Buttons in repeated rows"). It contains the visible text (WCAG 2.5.3).
+- Not a row, so search and the status filter don't hide it; it shows whenever the list body does. Tab order: after the last resource's controls, before the next task.
+- Closed lists are unchanged, so the 390 px task rows keep today's height. Open, the list grows by 48 px (4 px gap and the 44 px link).
+
+#### 11.14.4 The admin "Suggestions" view (`/admin/content/suggestions`)
+
+Permission `content.manage` (not-found otherwise, as every admin page). `<title>` "Suggestions · Admin · FDE Journey". The Content tab is current (`currentAdminTab` matches by prefix). A static segment, so it wins over `/admin/content/[id]` (content ids are `xp…`, `xb…`, `xr…`, never "suggestions").
+
+**Getting there**
+- **Content tab count** (AdminTabs): when at least one suggestion is waiting, "Content" is followed by the count, exactly as Waitlist's (`type-num text-muted`; visible "3", `aria-hidden`; visually hidden ", 3 suggestions waiting", "1 suggestion"). Nothing at 0. The count comes from `getWaitingSuggestionCount()` in the admin layout, only for admins with `content.manage`, cached per request, and failing quietly like the waitlist count.
+- **On `/admin/content`**, the first row becomes `flex flex-wrap gap-2`: "Add content" (primary, unchanged), then a **"Suggestions"** link styled `buttonStyles.secondary`, `w-fit`, with the count after the label when above 0 (`type-num text-muted`; name "Suggestions, 3 waiting"). It navigates, so it's a link. At 320 px the two wrap to two rows.
+
+**Frame** (the Content pages' frame, 11.4, but at the full 960 px width: the cards use it from `xl`):
+1. AdminTabs.
+2. Back link "← All content" to `/admin/content`.
+3. AdminHeader: eyebrow "Admin", `h1` "Suggestions", description **"Papers, books and learning resources that learners suggested, with who sent them. Their progress, notes and email addresses are never shown here."** (A new constant beside `CONTENT_HEADER_LINE`. The admin privacy line would be false here, because the page shows learner-written text and links.)
+4. Banners (results, offline, failures).
+5. `h2` **"Waiting"** (`type-title`, `tabindex="-1"`) with the count beside it (`type-num text-muted`, "3"), and the sub line "Oldest first. Use one as a draft to add it, or decline it." (`type-small text-muted`). Then the waiting cards in a `<ul class="grid gap-3">`, **on the page, not inside a card** (as the Waitlist queue), oldest sent first, all of them.
+   - Empty: EmptyState "Nothing waiting. When learners suggest something, it shows up here."
+6. `h2` **"Decided"** (`tabindex="-1"`), sub line "Newest first." Accepted and declined cards, most recently decided first, 50 at a time with a secondary "Show 50 more" (focus to the first new card's `h3`). Withdrawn suggestions are not listed (11.14.1).
+   - Empty: "Nothing decided yet." (`type-small text-muted`, no box: it's the lesser list).
+
+**The card** (`surface`, 1 px `line`, `lg` radius, padding 14 px 16 px; `<li>` holding an `<article aria-labelledby>`):
+
+```
+390 px (waiting)                          1280 px (waiting): two parts from xl
++------------------------------------+    +----------------------------------------------------------------------+
+| Example Guide to Evals     WAITING |    | Example Guide to Evals                 WAITING | SUGGESTED BY        |
+| Learning resource for Phase 2,     |    | Learning resource for Phase 2, task 3:         | (SE) Sam Example    |
+| task 3: Embeddings and vector      |    | Embeddings and vector databases                |      @sam-example ↗ |
+| databases                          |    | https://example.com/guides/evals ↗             | SENT                |
+| https://example.com/guides/evals ↗ |    | BY                                             | 4 Dec 2026,         |
+| BY                                 |    | Example Labs                                   | 14:05 IST           |
+| Example Labs                       |    | WHY IT'S WORTH IT                              |                     |
+| WHY IT'S WORTH IT                  |    | A short, clear walkthrough of building an      | [Use as draft]      |
+| A short, clear walkthrough of      |    | eval set, with worked examples. It helped me … | [Decline]           |
+| building an eval set …             |    |                                                |                     |
+| SUGGESTED BY                       |    +----------------------------------------------------------------------+
+| (SE) Sam Example                   |      main column 1fr, side column 240 px, gap 24 px, 1 px `line` between
+|      @sam-example ↗                |
+| SENT  4 Dec 2026, 14:05 IST        |
+| [ Use as draft ] [ Decline ]       |
++------------------------------------+
+```
+
+- **Head:** `h3` the title (`type-body-strong text-ink [overflow-wrap:anywhere]`, plain text) and the chip (Waiting `warn`, Accepted `ok`, Declined `neutral`), wrapping under the title when there's no room.
+- **Kind line** (`type-small text-muted`): "Paper", "Book", or "Learning resource for Phase 2, task 3: {task title}" (the task title wraps).
+- **Link:** the full cleaned URL as the visible text, so the admin sees where it goes before opening it. `ExternalLink` (`type-small`, `accent`, underline, "↗", "(opens in a new tab)"), with `rel="noopener noreferrer nofollow"` (the plan; `ExternalLink` needs a `rel` option, as it sets "noopener noreferrer" today) and `dir="ltr"`. `[overflow-wrap:anywhere]`, never cut short: a cut link could hide where it really goes.
+- **Facts**, a `<dl class="grid gap-2">` with stacked terms (`type-label text-muted`) and values (`type-small text-ink max-w-[34em] [overflow-wrap:anywhere]`):
+  - "By": the text, or "Not given" (`text-muted`).
+  - "Why it's worth it": the text with `whitespace-pre-line`, so the learner's line breaks show (never HTML).
+- **Side part** (below the facts under `xl`; the right column from `xl`, `xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-6`, with `xl:border-l xl:border-line xl:pl-6` on the side):
+  - "Suggested by": the **person cell** from the Users tab (`PersonCell`: Avatar, name, "@username" linking to the GitHub profile, "↗"). Suggestions are deleted with the account, so there's no "deleted account" case.
+  - "Sent": "4 Dec 2026, 14:05 IST" (`type-num`; Admin pages stay in IST, 10.11.3).
+  - **Decided cards only:** "Accepted 5 Dec 2026 by Alex Example" or "Declined 5 Dec 2026 by Alex Example" (`type-small text-muted`; "by a deleted account" when `decided_by` is null). Accepted cards add a link "Open the item" to `/admin/content/{itemId}` (`type-small font-semibold text-accent inline-flex min-h-11`; name "Open the item made from “{title}”"); none when the item id is null.
+  - **Waiting cards only, actions** (a `flex flex-wrap gap-2` row; stacked below 360 px):
+    - **"Use as draft"**: a link styled `buttonStyles.secondarySm` to `/admin/content/new?suggestion={id}`. Name "Use as draft: “{title}”" (the visible text first, then the title; set with `aria-label`).
+    - **"Decline"**: `buttonStyles.dangerSecondarySm`, opens the Dialog. Name "Decline “{title}”". Disabled offline.
+- **Escaping:** every learner-written string (title, by, why, the link text) renders as a React text node, never `dangerouslySetInnerHTML`. Where a learner's title sits inside a sentence (banner, Dialog title, accessible names) wrap it in `<bdi>`, so right-to-left or control characters in it can't reorder the words around it.
+
+**Decline** (destructive Dialog, 4; focus starts on Cancel):
+- Title "Decline “{title}”?"
+- Body "{name} will see it as “Not added” in their suggestions, with no reason given. This can't be undone."
+- Buttons "Cancel", "Decline" (`danger`, loading "Declining…").
+- **Success:** the Dialog closes; the card moves to the top of Decided; info banner "Declined “{title}”. {name} sees it as Not added."; focus to the next waiting card's "Use as draft", else the previous one's, else the "Waiting" `h2`.
+- **`not-waiting`** (another admin acted, or the learner withdrew it): the Dialog closes, the page refreshes, and the info banner reads "That suggestion isn't waiting any more, so nothing changed." Focus as on success.
+- **`failed`:** the Dialog stays open with "That didn't work, and nothing was changed. Try again." (`role="alert"`). **`forbidden`:** "You no longer have permission to do this." (the admin rule, section 6).
+
+**Page states:** loading (tabs, back link and header at once; the skeleton of two 220 px cards under the "Waiting" heading); page error card; offline (warning banner, Decline disabled, the list readable; "Use as draft" still navigates).
+
+#### 11.14.5 The add form from a suggestion (`/admin/content/new?suggestion={id}`)
+
+The M6a add page (11.4) with four changes. Everything else (fields, checks, Preview, Publish dialog, stale-tab guard) is unchanged.
+
+1. **Back link** "← Suggestions" to `/admin/content/suggestions` (instead of "← All content"). `ContentFrame` takes the back link as a prop.
+2. **"From a suggestion" panel**, after the banners and before "What it is": `<div class="grid gap-1 rounded-md bg-sunk px-3 py-2.5">`, with `type-body-strong text-ink` "From a suggestion", then `type-small text-ink max-w-[34em]`: "Sam Example (@sam-example) suggested this on 4 Dec 2026. Their kind, task, title, link, by and reason are filled in below. Check them, then set the rest. Saving marks the suggestion accepted." (The username as plain text here, no profile link: the Suggestions card has it.)
+3. **Prefilled:** Kind (checked, still changeable: the learner may have called a book a paper), the task for resources (with its usual context line), Title, Link, By and "Why it's worth it". Not filled: the week (papers), Type, Length, Level; Core or optional stays "Optional". The Preview shows the prefilled values at once.
+   - The "Why it's worth it" hint gains a sentence while the form came from a suggestion: "One or two sentences, shown under the title. This is the learner's note to admins: edit it into a line for everyone."
+   - The duplicate-link check (11.4) runs once when the page opens, because the link was checked when sent, and the app may have changed since. A warning shows as usual and never blocks.
+4. **Saving** (Save draft, or Publish straight away) sends the suggestion id with `createContentItem`; the server marks it accepted in the same transaction. The page then moves to `/admin/content/{id}` as in 11.4, with the usual banner plus one sentence: "Draft saved. Learners won't see it until you publish. The suggestion is marked accepted." / "Published. Everyone can see “{title}” now, and it's in their notifications. The suggestion is marked accepted." Focus as in 11.4. The learner sees "Accepted" on their next visit and, once published, gets the same "New reading" or "New resource" notification as everyone (nothing personal).
+
+**When the suggestion can't be used**
+- **On opening** (unknown id, or not waiting any more): the plain, empty add form with the back link "← Suggestions" and a warning banner "That suggestion isn't waiting any more, so nothing was filled in." No panel.
+- **On saving** (it stopped waiting while the form was open: `not-waiting`): nothing is saved. The message shows in the form error line's place, above the buttons (`role="alert"`): "Nothing was saved: this suggestion isn't waiting any more. Another admin may have used it, or the learner withdrew it. Check Suggestions before adding it." The typed values stay so they can be copied; focus stays on the button pressed (after Publish, back on "Publish", as the stale-tab rule). Open question 6.
+
+**Kept pages:** read `?suggestion=` on the server and key the form by it, so opening a second suggestion while Next keeps the add page mounted starts from that suggestion, and the plain "Add content" link (no id) starts empty.
+
+#### 11.14.6 Privacy page, Download my data and Settings
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit, the v0.6 rule):
+- "What's stored", the "What you add" bullet ends: "… your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning resources you suggest."
+- "Who can see it", the admin bullet, a sentence before its last one: "Admins who manage content also see what you suggest, with your name and username, so they can decide whether to add it. Other learners never see it, and anything added from it doesn't say who suggested it." (The last sentence, "Never your notes, links, Weekly notes, time zone or email address.", stays.)
+- "Download or delete your data", Download: "… and the devices you get notifications on (each one's name and the date you added it), and your suggestions, as a JSON file …"
+- Delete: "… removes your account, progress, notes, activity, settings, suggestions, export keys, notification devices and sign-ins at once. Anything already added to the app from your suggestions stays, without your name. The audit log keeps …" (the rest unchanged).
+- **Recommended, not in the plan's list** ("In short", third bullet): "Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes or email address." Without it the summary says admins see only counts and dates, which stops being true. Open question 7.
+
+**Download my data:** a top-level `suggestions` array, oldest first, with the person's own words and the outcome only:
+```json
+"suggestions": [
+  { "kind": "resource", "taskId": "l2-3", "title": "Example Guide to Evals", "url": "https://example.com/guides/evals",
+    "by": "Example Labs", "why": "A short, clear walkthrough …", "status": "accepted",
+    "createdAt": "2026-12-04T08:35:00.000Z", "decidedAt": "2026-12-05T10:00:00.000Z" }
+]
+```
+`taskId` and `decidedAt` are `null` when they don't apply; an empty list is `[]`. Never the suggestion's id, the item id or who decided (that's another person). The Claude export never includes suggestions (the plan).
+
+**Settings card texts** (the Your data and Delete account cards, `components/settings/DataCards.tsx`):
+- Your data: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on and your suggestions. It comes as a JSON file (a plain text format other apps can read)."
+- Delete account: "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, notification devices and sign-ins. It can't be undone, so download your data first if you want a copy." The Dialog body: "This deletes your progress, notes, links, Weekly notes, settings, suggestions, notification devices and sign-ins at once. It can't be undone."
+- The Settings PageHeader description doesn't change (suggestions aren't set there).
+
+**Audit log** (the back end's `AUDIT_FILTERS.content` already includes both actions, so they show under the "Content" filter; no new filter option). Sentences, with no learner name, text or link (the plan):
+- `suggestion_accepted`: "Accepted a learner's suggestion as the paper “{title}”." ("the book", "the learning resource"), `{title}` being the item's current title; "Accepted a learner's suggestion." if the item is gone.
+- `suggestion_declined`: "Declined a learner's suggestion."
+
+#### 11.14.7 Responsive (320, 390, 768, 1280; light and dark)
+
+| Width | `/suggest` | Entry points | Admin Suggestions | Add form from a suggestion |
+|---|---|---|---|---|
+| 320 | 288 px cards. Radio rows wrap their descriptions. Task select `w-full`, long titles cut by the select. List rows: the chip wraps under a long title | Reading description four lines. Roadmap link fits on one line (about 240 px of the 256 px list column, estimated) | Cards stacked; actions stacked below 360 px; the URL wraps anywhere; "Content 3" and "Suggestions 3" wrap their rows | As 11.4; the panel wraps to about eight lines |
+| 390 | 358 px cards; "Send suggestion" `w-fit`; chips beside short titles | Description three lines; link one line | Cards stacked; "Use as draft" and "Decline" on one row (about 120 + 90 px) | As 11.4 |
+| 768 | The 640 px column | As 390, wider | Cards stacked at 720 px; facts capped at `34em` | The 640 px column |
+| 1280 | 640 px, left-aligned in 960 | Description two or three lines | Two-part cards in the 960 px column (side 240 px) | The 640 px column |
+
+- **No sideways scrolling:** titles, kind lines, URLs, names and why text use `[overflow-wrap:anywhere]`; selects are `w-full max-w-full`; nothing has a fixed width over 240 px, and the side column only exists from 1280.
+- **Light and dark:** existing tokens only. The panel and the resource list box are `sunk`; everything else is `surface` or `page`.
+
+#### 11.14.8 Copy
+
+| Where | Copy |
+|---|---|
+| `/suggest` frame | `<title>` "Suggestions · FDE Journey"; back link "Roadmap" / "Reading"; `h1` "Suggestions"; description "Suggest a paper, a book or a learning resource you found useful. An admin looks at each one and may add it for everyone. Only admins see what you send, with your name." |
+| Form | Card "New suggestion"; legend "What is it?"; "Paper" ("A research paper, for Reading."), "Book" ("A book, for Reading."), "Learning resource" ("A video, article, docs page or course for one roadmap task."); "Roadmap task" + "The task it helps with." + "Choose a task"; "Title" + "As it appears on the page. Up to 200 characters."; "Link" + "Starts with https://. Tracking parts such as utm_source are removed."; "By (optional)" + the hints by kind (11.14.2); "Why it's worth it" + "What it covers and why it helped you, for the admins. Up to 600 characters."; counter "212 of 600 characters"; button "Send suggestion" ("Sending…") |
+| Form messages | The table in 11.14.2; form line "Fix the 2 problems above, then send again." ("1 problem") |
+| Form results | "Thanks. An admin will look at it." / limit "You have 5 suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them." / failed "Couldn't send your suggestion. Check your connection and try again." |
+| Your suggestions | Card "Your suggestions", "Newest first. Only you and the admins see these."; kind "Paper" / "Book" / "Learning resource for “{task title}”"; "{host} · Sent 4 Dec 2026"; chips "Waiting", "Accepted", "Not added", "Withdrawn"; "Accepted on 3 Dec 2026." + "See it on Reading" / "See it on the Roadmap" / "An admin is getting it ready." / "It isn't in the app at the moment."; "An admin looked at it on 3 Dec 2026 and didn't add it."; "You withdrew it."; button "Withdraw" ("Withdrawing…"); empty "Nothing suggested yet." |
+| Withdraw results | "Withdrew “{title}”." / "An admin already looked at “{title}”, so it can't be withdrawn." / "Couldn't withdraw “{title}”. Try again." |
+| Reading | Description "One core paper a week, plus books. Tracked separately from roadmap progress. Missing a good one? Suggest a paper or book." (the last four words are the link) |
+| Roadmap | "Suggest a resource for this task" (name adds ", {task title}") |
+| Admin entry | Tab "Content 3" (", 3 suggestions waiting"); link "Suggestions 3" ("Suggestions, 3 waiting") |
+| Admin Suggestions | `<title>` "Suggestions · Admin · FDE Journey"; back link "All content"; `h1` "Suggestions"; description "Papers, books and learning resources that learners suggested, with who sent them. Their progress, notes and email addresses are never shown here."; "Waiting" + "Oldest first. Use one as a draft to add it, or decline it."; "Decided" + "Newest first."; facts "By" ("Not given"), "Why it's worth it", "Suggested by", "Sent"; "Accepted 5 Dec 2026 by Alex Example" / "Declined 5 Dec 2026 by Alex Example" / "by a deleted account"; "Open the item"; buttons "Use as draft", "Decline"; chips "Waiting", "Accepted", "Declined"; empty "Nothing waiting. When learners suggest something, it shows up here." / "Nothing decided yet."; "Show 50 more" |
+| Decline dialog | "Decline “{title}”?" / "{name} will see it as “Not added” in their suggestions, with no reason given. This can't be undone." / "Cancel", "Decline" ("Declining…") |
+| Admin results | "Declined “{title}”. {name} sees it as Not added." / "That suggestion isn't waiting any more, so nothing changed." |
+| Add form from a suggestion | Back link "Suggestions"; panel "From a suggestion" / "{name} (@{username}) suggested this on 4 Dec 2026. Their kind, task, title, link, by and reason are filled in below. Check them, then set the rest. Saving marks the suggestion accepted."; why hint "One or two sentences, shown under the title. This is the learner's note to admins: edit it into a line for everyone."; results add "The suggestion is marked accepted."; unusable on open "That suggestion isn't waiting any more, so nothing was filled in."; on save "Nothing was saved: this suggestion isn't waiting any more. Another admin may have used it, or the learner withdrew it. Check Suggestions before adding it." |
+| Audit log | "Accepted a learner's suggestion as the paper “{title}”." / "Accepted a learner's suggestion." / "Declined a learner's suggestion." |
+| Privacy, Settings, export | 11.14.6 |
+
+#### 11.14.9 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `accent` | `page` | "Suggest a paper or book" in the Reading description; the back links on `/suggest` and the admin pages | 4.83 | 9.57 |
+| Text | `accent` | `surface` | "Suggest a resource for this task" (outside the `sunk` list box), "See it on …", "Open the item", URLs on admin cards | 5.25 | 8.82 |
+| Text | `warn` | `warn-soft` | "Waiting" chip | 4.95 | 7.36 |
+| Text | `accent` | `accent-soft` | "Accepted" chip | 4.61 | 6.42 |
+| Text | `muted` | `sunk` | "Not added", "Declined", "Withdrawn" chips | 4.91 | 5.98 |
+| Text | `warn` | `surface` | The limit line | 5.67 | 9.24 |
+| Text | `danger` | `surface` | Field errors, form and card error lines, counter over its limit | 6.57 | 8.11 |
+| Text | `ink` | `surface` | Titles, status lines, outcome lines, why text | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Hints, kind and sent lines, fact labels, "Not given" | 5.71 | 6.52 |
+| Text | `ink` | `sunk` | "From a suggestion" panel | 14.42 | 13.11 |
+| Text | `muted` | `page` | Page descriptions, "Decided" and "Waiting" sub lines | 5.25 | 7.07 |
+| UI | `line-strong` | `surface` | Field and select borders, radio circles, secondary button borders | 3.93 | 3.68 |
+| UI | `accent` | `surface` / `page` | Checked radio, focus rings | 5.25 / 4.83 | 8.82 / 9.57 |
+| UI | `danger` | `surface` | "Decline" button border, invalid field border | 6.57 | 8.11 |
+
+Lowest text pair: 4.61 (the "Accepted" chip, light). Every pair is already in 2.2 or 11.8.
+
+#### 11.14.10 Accessibility (the checklist, applied)
+
+- **Live regions:** on `/suggest`, one `role="status"` line per card (`empty:sr-only`, present from the first render, filled only after Send or Withdraw) and one `role="alert"` error line per card. The limit line is not live (it's there on load); the counter is not live. Admin results use the page's info banner (`role="status"`), as every admin action; Dialog errors are `role="alert"`.
+- **Focus:** never falls to the page body. Send keeps focus on its button; a field problem moves it to the field; Withdraw moves it to the next Withdraw, the one above, or the card `h2`; Decline moves it to the next or previous "Use as draft" or the "Waiting" `h2`; saving from a suggestion follows 11.4. After a client navigation, focus goes to the page `h1` as everywhere.
+- **Keyboard:** native form controls and links, in DOM order; arrow keys inside the radio group; Enter in a text field sends; Escape closes the Decline dialog (as Cancel).
+- **Names:** every field has a visible label; hints and errors through `aria-describedby`. Repeated controls name their row: "Withdraw “{title}”", "Use as draft: “{title}”", "Decline “{title}”", "Suggest a resource for this task, {task title}", "See it on Reading: “{title}”". Visible text is always part of the name (WCAG 2.5.3).
+- **Targets:** fields, selects, radio cells, buttons and the back links 44 px; `sm` buttons have a 44 px hit area; "Suggest a resource for this task" and "See it on …" are 44 px tall; the Reading link and URLs on cards are text links in sentences or lines (WCAG 2.5.8).
+- **Headings:** `/suggest` has one `h1` and two card `h2`s. The admin page has `h1`, the `h2`s "Waiting" and "Decided", and an `h3` per card.
+- **Not colour alone:** every chip has words; the limit line and errors are sentences.
+- **Learner text:** shown as text only, never HTML; titles inside sentences are isolated with `<bdi>`; URLs are shown in full with `dir="ltr"`.
+- **Reduced motion:** only the existing button spinner (`motion-safe`).
+
+#### 11.14.11 What the back end provides (names from the brief and the draft migration, 2026-12-06)
+
+1. **Table `content_suggestion`** (draft `0008`): as the plan, with the "by" text in `by_line`. No withdrawal date is stored, which is why a withdrawn row says "You withdrew it." with no date.
+2. **`suggestContent(input)`**: `{ kind, taskId?, title, url, by, why }`. Session and active-user checks, M6a field rules (`cleanUrl`, lengths, the task must exist). Returns the new row in the `getMySuggestions()` shape. Errors:
+   - `invalid` with `field` (`kind`, `taskId`, `title`, `url`, `by`, `why`) and the 11.14.2 message;
+   - `duplicate` with `field: "url"` and a ready message for the three cases in 11.14.2 (built on the server, which knows where the match is). **A match on a draft must not send the draft's title or place to the learner**;
+   - `limit` (a sixth waiting one); `signed-out`; `failed`.
+3. **`withdrawSuggestion(id)`**: own rows only, waiting only. Returns the updated row. Errors `not-waiting` (proposed, below), `signed-out`, `failed`. No audit row.
+4. **`getMySuggestions()`**: newest first, the caller's own rows: `id`, `kind`, `taskId`, `taskTitle`, `title`, `url`, `by`, `why`, `status`, `createdAt`, `decidedAt`, and for accepted rows `item: { href, state: "published" | "draft" | "hidden" } | null` (`contentItemHref` for the link). Nothing about who decided.
+5. **`getSuggestionsForAdmin({ offset })`** (`content.manage`): `waiting` (all, oldest first) and `decided` (accepted and declined, `decided_at` newest first, 50 per page with `nextOffset`); withdrawn rows left out. Each row: the fields above, `suggestedBy` as `AdminPerson` (for `PersonCell`), `decidedBy: { name } | null`, `contentItemId`.
+6. **`getSuggestionForDraft(id)`** (proposed name; `content.manage`): the prefill values plus the suggester's name, username and `createdAt`, or `null` when unknown or not waiting.
+7. **`getWaitingSuggestionCount()`** (`content.manage`): one indexed count (`content_suggestion_status_created_idx`), cached per request, for the tab and the Suggestions link.
+8. **`declineSuggestion(id)`** (`content.manage`): waiting only; sets `declined`, `decided_at`, `decided_by`; writes `suggestion_declined`. Errors `not-waiting`, `forbidden`, `signed-out`, `failed`.
+9. **`createContentItem(input, suggestionId?)`**: with an id, in the same transaction, checks the suggestion is still waiting, sets it `accepted` with the new item's id, `decided_at`, `decided_by`, and writes `suggestion_accepted` (details: both ids only). If it isn't waiting: `not-waiting` and nothing saved. Publish straight from the add page goes through this too (it creates first, 11.4).
+10. **One error code more than the brief's list: `not-waiting`.** Withdraw, Decline and "save from a suggestion" each need to tell "someone else already acted" apart from a broken connection, because the right answer is to refresh, not to try again. `conflict` is taken by the stale-tab guard, whose form reacts with "Load their version", which would be wrong here.
+11. **Revalidation:** Send and Withdraw refresh `/suggest`; Decline and an accepting save refresh `/admin/content/suggestions`, `/admin/content` and the admin layout's count.
+12. **Download my data:** `suggestions` as in 11.14.6. **Account deletion:** rows go with the account (the cascade); items made from them stay.
+13. **Audit sentences** (11.14.6) in `lib/admin-format.ts`: the accepted one needs the item's kind and current title from its id.
+
+#### 11.14.12 Open questions (for the lead)
+
+1. **`/suggest` stays out of the menu.** Reached only from Reading and the task lists (11.14.1). A learner who wants to check a status goes through one of them. The alternative is a row in the More sheet's second group and the sidebar, which every user would see on every page.
+2. **Withdraw is one tap**, with no Dialog: nothing is lost and the link can be suggested again. Confirm.
+3. **Admins don't see withdrawn suggestions** (11.14.4). Showing them as a third chip under Decided is easy if the owner wants a full record.
+4. **Duplicate of a draft:** the plan's message names where a link already is. For a draft, learners get "An admin is already adding this link." with no title or place, because drafts are admin-only. Confirm, and the back end must build the message that way.
+5. **New error code `not-waiting`** (11.14.11, item 10). Say if the back end would rather reuse `not-found` with its own message.
+6. **Saving from a suggestion that stopped waiting is refused** (nothing saved, values kept). The alternative is to save the item anyway and ignore the suggestion, which could add a link a learner just withdrew, or one another admin just added.
+7. **"In short" on the privacy page** (11.14.6): not in the plan's list, but without it the summary under-states what admins see. Recommended.
+8. **The Reading entry is a link inside the description**, not its own line (11.14.3). If the owner wants it more visible, the fallback is a 44 px link line under the description, the same look as the roadmap's.
+9. **The Content tab count hides at 0**, unlike the Waitlist tab's "0" (11.14.1).
+
 ## Later (not M1 to M3)
 
 **M8 Job applications (sketch only; renumbered from M6 on 2026-12-04; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
@@ -2968,7 +3371,7 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 - Grouping the page filter's phase options under an `<optgroup label="Roadmap phase">`.
 
 **From M6a (v0.9), not in M6a:**
-- M6b (needs the owner's yes, `M6-DESIGN.md`): browser push, opted into from Settings ("Turn on notifications", with the iPhone Home Screen note), a per-kind on/off, and learners suggesting resources into an Admin queue. v0.10: push is specified in 11.13. Still later: the per-kind on/off and learner suggestions.
+- M6b (needs the owner's yes, `M6-DESIGN.md`): browser push, opted into from Settings ("Turn on notifications", with the iPhone Home Screen note), a per-kind on/off, and learners suggesting resources into an Admin queue. v0.10: push is specified in 11.13. Still later: the per-kind on/off and learner suggestions. v0.13: learner suggestions are specified in 11.14 (M6c).
 - Search on the Content list (by title or link), once there are enough items to need it.
 - A warning when leaving the add or edit page with unsaved changes.
 - A notification popover on desktop, if leaving the current page to read notifications turns out to annoy.
@@ -2981,6 +3384,13 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 - A line on `/notifications` pointing to Settings: "Get these on your phone too: turn on notifications in Settings."
 - Keeping the `#item-…` part through sign-in, so a signed-out tap still lands on the row.
 - v0.9.1 idea from the build review: lead resource notifications with the item, "New resource: {title}", with "For {task title}" on the date line. A long task title currently pushes the item's title to the end of a two- or three-line link at 390 px. It needs the back end's sentence builder and the Publish dialog to change together, so it waits for the owner.
+
+**From M6c (v0.13), not in M6c:**
+- Out of scope in the plan: telling admins about new suggestions (push or in-app), admin replies to learners, voting, undoing a decline, suggestions for anything but papers, books and learning resources.
+- A "Suggestions" link in the More sheet and the sidebar, if learners look for their list (11.14.12, question 1).
+- Telling a learner when something they suggested is published ("Your suggestion was added"), beyond the notification everyone gets.
+- On an admin card, "1 other person suggested this link too", grouping waiting suggestions with the same link.
+- A "Suggest something" button on a task with no resource list, if a task ever has none (all 57 have one today).
 
 **From Insights (v0.8), not in M5a:**
 - M5c: a personal time zone (above, "From M4b"). The weekly goal (formerly here as M5b) is specified in 10.10. v0.12: the time zone is specified in 10.11.

@@ -276,7 +276,8 @@ describe("exports", () => {
     expect(claude.progress.map((p) => p.itemId)).toEqual(["xb1", "xp1"]);
     expect(claude.progress[1]).toEqual({ itemId: "xp1", done: true, note: "", link: "", doneAt: expect.any(String), updatedAt: expect.any(String) });
     const mine = await buildMyData(db, "a", false);
-    expect(Object.keys(mine).sort()).toEqual(["events", "exportedAt", "format", "notifications", "profile", "progress", "settings", "version"]);
+    expect(Object.keys(mine).sort()).toEqual(["events", "exportedAt", "format", "notifications", "profile", "progress", "settings", "suggestions", "version"]);
+    expect(mine.suggestions).toEqual([]);
     expect(mine.notifications).toEqual({ seenAt: null, devices: [] });
     // Download my data is everything the user saved, including the note on the item hidden since.
     expect(mine.progress.map((p) => p.itemId)).toEqual(["xb1", "xp1", "xr1-1-1"]);

@@ -52,6 +52,29 @@ export async function readPublishedItems(db: Db): Promise<ContentItem[]> {
   return result.rows.map(rowToItem);
 }
 
+/** An admin item's link and place, for the duplicate-link check (lib/content-items.ts findDuplicates). */
+export interface LiveLink {
+  id: string;
+  title: string;
+  url: string;
+  status: ContentItem["status"];
+  kind: ContentItem["kind"];
+  taskId: string | null;
+  week: string | null;
+}
+
+/**
+ * Links (and places) of the admin items that aren't hidden: drafts and published ones, for the
+ * duplicate check on the admin form (lib/content-db.ts) and on learner suggestions (M6c). Draft
+ * titles never reach a learner: lib/suggestions.ts duplicateMessage names no draft.
+ */
+export async function readLiveLinks(db: Db): Promise<LiveLink[]> {
+  const result = (await db.execute(
+    sql`select "id", "title", "url", "status", "kind", "task_id", to_char("week", 'YYYY-MM-DD') as week from "content_item" where "status" <> 'hidden'`,
+  )) as unknown as Rows<{ id: string; title: string; url: string; status: ContentItem["status"]; kind: ContentItem["kind"]; task_id: string | null; week: string | null }>;
+  return result.rows.map((r) => ({ id: r.id, title: r.title, url: r.url, status: r.status, kind: r.kind, taskId: r.task_id, week: r.week }));
+}
+
 /**
  * True when `id` is a published admin item: what saving accepts besides code ids. One primary-key
  * lookup, and only for ids shaped like admin ids (`x…`); anything else is false without a query.

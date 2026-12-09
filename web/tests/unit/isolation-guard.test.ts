@@ -19,6 +19,7 @@ const ALLOWED = new Set([
   "lib/settings-db.ts", // user_settings and export_token
   "lib/notification-db.ts", // user_notification_state (M6a)
   "lib/push-db.ts", // push_subscription (M6b)
+  "lib/suggestions-db.ts", // content_suggestion, a learner's own rows (M6c)
   "scripts/lib/import-core.mjs", // npm run db:import, for the owner
   "scripts/e2e-seed.mjs", // end-to-end test data
 ]);
@@ -59,9 +60,14 @@ const ADMIN_FILES = new Map([
       "listAdminUsers", // done counts per section for the people on the page
     ],
   ],
-  // M6a: admin-added content. Reads no per-user table at all (none is reviewed), but every exported
-  // function must still check content.manage first. tests/unit/content-db.test.ts proves each refuses.
-  ["lib/content-db.ts", []],
+  // M6a: admin-added content. Every exported function must check content.manage first;
+  // tests/unit/content-db.test.ts proves each refuses. One reviewed function (M6c): saving a draft
+  // from a learner's suggestion marks that suggestion accepted in the same statement.
+  ["lib/content-db.ts", ["createItem"]],
+  // M6c: the admin queue of learner suggestions, behind content.manage. Admins read each
+  // suggestion's text with the suggester's name and GitHub username (never an email), count the
+  // waiting ones, and decline. tests/unit/suggestions.test.ts proves each refuses without it.
+  ["lib/suggestions-admin.ts", ["getSuggestionsForAdmin", "getSuggestionForDraft", "getWaitingSuggestionCount", "declineWaitingSuggestion"]],
 ]);
 
 function sourceFiles(rel: string): string[] {
@@ -146,6 +152,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(tables).not.toContain("exportToken");
     expect(tables).not.toContain("userNotificationState");
     expect(tables).not.toContain("pushSubscription");
+    expect(tables).not.toContain("contentSuggestion");
   });
 
   it("would object if a filter were removed from the settings layer, or a permission check from an admin function", () => {
@@ -186,9 +193,45 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(problems("app/actions/push.ts", `import { pushSubscription } from "@/db/schema";`)[0]).toMatch(/^imports the pushSubscription table: only /);
   });
 
+  it("covers content_suggestion (M6c): a removed or weakened filter, cross-user SQL outside the reviewed functions, or a missing permission check is caught", () => {
+    const data = readFileSync(path.join(WEB, "lib/suggestions-db.ts"), "utf8");
+    const NO_FILTER = "from content_suggestion without a top-level user_id = $n condition";
+    const probes: [string, string, string][] = [
+      // The person's list, the waiting links, the limit count, the export, and withdrawing.
+      ['where s."user_id" = ${userId}\n    order by (s."status"', 'where true\n    order by (s."status"', NO_FILTER],
+      ['where "user_id" = ${userId} and "status" = \'waiting\'`', 'where "status" = \'waiting\'`', NO_FILTER],
+      ['from "content_suggestion" where "user_id" = ${userId}\n    ), ins as', 'from "content_suggestion"\n    ), ins as', "from content_suggestion without a where clause"],
+      ['from "content_suggestion" where "user_id" = ${userId}\n    order by "created_at", "id"', 'from "content_suggestion" where "user_id" = ${userId} or true\n    order by "created_at", "id"', "from content_suggestion has a top-level or in its where clause"],
+      ['where "user_id" = ${userId} and "id" = ${id}::uuid', 'where "id" = ${id}::uuid', "update content_suggestion without a top-level user_id = $n condition"],
+      // The insert, for someone else.
+      ['select ${userId}, ${s.kind}::text', 'select ${otherId}, ${s.kind}::text', "user_id is bound to ${otherId}, not the user's id"],
+    ];
+    for (const [from, to, problem] of probes) {
+      const broken = data.replace(from, to);
+      expect(broken, from).not.toBe(data);
+      expect(problems("lib/suggestions-db.ts", broken)).toContain(problem);
+    }
+    // The admin queue: every export checks content.manage first, and only reviewed functions name the table.
+    const admin = readFileSync(path.join(WEB, "lib/suggestions-admin.ts"), "utf8");
+    const unchecked = admin.replace('export async function getWaitingSuggestionCount(): Promise<number> {\n  await requirePermission("content.manage");', "export async function getWaitingSuggestionCount(): Promise<number> {");
+    expect(unchecked).not.toBe(admin);
+    expect(problems("lib/suggestions-admin.ts", unchecked)).toEqual(["getWaitingSuggestionCount must start with await requirePermission(…)"]);
+    const helper = `${admin}\nasync function peek() { return sql\`select * from "content_suggestion"\`; }`;
+    expect(problems("lib/suggestions-admin.ts", helper)).toEqual(["cross-user SQL outside the reviewed admin functions"]);
+    // Anywhere else, the table can't be read or imported.
+    expect(problems("lib/my-suggestions.ts", 'const q = sql`select * from "content_suggestion" where "status" = \'waiting\'`;')).toContain("SQL that names a per-user table outside the allowed files");
+    expect(problems("app/actions/suggestions.ts", `import { contentSuggestion } from "@/db/schema";`)[0]).toMatch(/^imports the contentSuggestion table: only /);
+    // content-db reads it only inside createItem.
+    const contentDb = readFileSync(path.join(WEB, "lib/content-db.ts"), "utf8");
+    const moved = `${contentDb}\nexport async function peek() { await requirePermission("content.manage"); return sql\`select count(*) from "content_suggestion"\`; }`;
+    expect(problems("lib/content-db.ts", moved)).toEqual(["cross-user SQL outside the reviewed admin functions"]);
+  });
+
   it("every reviewed admin function exists and is exported", () => {
-    const admin = readFileSync(path.join(WEB, "lib/admin-db.ts"), "utf8");
-    for (const name of ADMIN_FILES.get("lib/admin-db.ts") ?? []) expect(admin).toContain(`export async function ${name}(`);
+    for (const [file, names] of ADMIN_FILES) {
+      const source = readFileSync(path.join(WEB, file), "utf8");
+      for (const name of names) expect(source).toContain(`export async function ${name}(`);
+    }
   });
 });
 
@@ -282,7 +325,7 @@ describe("the checker catches", () => {
   it("any other file that imports the tables or writes SQL naming them", () => {
     const page = `import { progress } from "@/db/schema";\nconst q = "select note from progress where user_id = $1";`;
     expect(problems("app/(app)/page.tsx", page)).toEqual([
-      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
+      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, lib/suggestions-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
       "SQL that names a per-user table outside the allowed files",
     ]);
   });

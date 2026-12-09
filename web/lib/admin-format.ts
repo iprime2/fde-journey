@@ -257,6 +257,12 @@ export function auditSentence(entry: AuditInput): SentencePart[] {
       return [`Hid ${contentPhrase(d)}.`];
     case "content_unhidden":
       return [`Unhid ${contentPhrase(d)}, back to a draft.`];
+    // M6c: details hold ids only, never the suggestion's text or who suggested it.
+    // The item's kind and current title are added when the log is read (lib/admin-db.ts listAuditLog).
+    case "suggestion_accepted":
+      return [typeof d.title === "string" && d.title.trim() !== "" ? `Accepted a learner's suggestion as ${contentPhrase(d)}.` : "Accepted a learner's suggestion."];
+    case "suggestion_declined":
+      return ["Declined a learner's suggestion."];
     default:
       return ["Made a change."];
   }

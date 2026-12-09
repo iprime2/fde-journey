@@ -2,8 +2,11 @@
 // Server Component. The row element, the tick box and the note controls are small client parts;
 // the title's done style follows the tick box in CSS (.item-row in globals.css), so an optimistic
 // tick restyles the title at once.
+import Link from "next/link";
+import { suggestTaskHref } from "@/lib/suggest-view";
 import { type RowModel, resourceTicks } from "@/lib/views";
 import { cn } from "./cn";
+import { PlusIcon } from "./icons";
 import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
 import { RowShell } from "./row/RowShell";
@@ -77,6 +80,17 @@ export function ItemRow({
               <ItemRow key={r.id} row={r} readOnly={readOnly} inList />
             ))}
           </ul>
+          {/* M6c (design spec 11.14.3): shows only while the list is open; not a row, so filters never hide it. */}
+          {/* Named "…, {task title}" so the 57 links aren't 57 identical names; the visible words start the name. */}
+          <Link
+            href={suggestTaskHref(row.id)}
+            prefetch={false}
+            aria-label={`Suggest a resource for this task, ${row.title}`}
+            className="type-small mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 font-semibold text-accent underline underline-offset-2"
+          >
+            <PlusIcon size={16} />
+            Suggest a resource for this task
+          </Link>
         </ResourceList>
       )}
     </RowShell>
