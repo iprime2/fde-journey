@@ -1,7 +1,15 @@
-# FDE Journey web app: design spec (v0.15)
+# FDE Journey web app: design spec (v0.16)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9).
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09.
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan.
+
+**Changes in v0.16** (M10 learning log and spaced revision, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
+- New section 13. A switchable section **Log** (`/log`, `h1` "Learning log"), after Insights in the sidebar, never in the phone bar (the second row of the More sheet), with a "Learning log" switch last in Settings' Sections card (off for new users, on for the owner), the hidden-section banner, and a menu count of topics due (hidden at 0). New icon `NotebookPenIcon`.
+- **`/log`:** facts (Due today, Learned, Open weak areas), the current focus line with Edit, "Add topic" (topic, first learned, linked item), the cards Due for revision, Topics (not due yet), Learned (N) folded, and Weak areas with Resolve, Reopen and Resolved (N); search ("Search log…") and a filter (Due, Weak area, Learned, Added by Claude).
+- **Record revision** Dialog: Good, Shaky or Missed, each showing its next date; optional score "2 of 3" and a one-line note; Missed offers "Add as a weak area". The result shows in the card's status line ("Next revision: Wed 16 Dec"), not a toast.
+- **`/log/{id}`:** Revision (Record revision, or Revise again when learned), Details (with a two-select linked item picker), Revision history, Delete (destructive Dialog). Title "Learning topic · FDE Journey".
+- **Home:** a "Revision due" card after the NowPanel, only when something is due (3 topics, "and N more", "Go to Learning log").
+- **Settings:** a "Can add to my learning log" checkbox when making an export key; key rows say "Read only" or "Can add to your learning log". Privacy page, Your data, Delete account and export key texts name the learning log (13.12).
 
 **Changes in v0.15** (stars and In progress, M9, 2026-12-09; the owner's approved scope; designed from the code, no screens yet; no new tokens, one new icon)
 - New section 12, "Stars and In progress". Every item row (roadmap tasks, learning resources, papers and books, Scaler classes, certification steps, Courses & badges, project steps, career milestones) gets two toggles in its action cell, after the note button: **In progress** (visible words, a hollow circle or a filled dot, name "In progress: {title}", `aria-pressed`) and a **star** (outline `muted` or filled `accent`, name "Star: {title}", `aria-pressed`; the app's one icon-only control).
@@ -541,6 +549,7 @@ Every user chooses which sections they see (`M4-DESIGN.md` section 5). New users
 - v0.8, **Insights** is not a section (it has no items and no count), so it never takes a bottom-bar cell. It is the **first row of the More sheet** for everyone, above the sections not in the bar, because it comes right after Home in the sidebar order. Opening the sheet now focuses Insights. More takes the current style on `/insights`. The owner's sheet grows by one 52 px row (about 474 px in all); the v0.7 sheet-height rule already scrolls it in phone landscape. Details in section 10.7.
 
 - v0.14, **Jobs** (M8a) is a switchable section after Career, off for new users and on for the owner; it follows the bar and sheet rules above (the owner's bar doesn't change; Jobs is the sheet row after Career). Details in 11.15.2.
+- v0.16, **Log** (M10) is a switchable section placed after Insights in the sidebar; like Insights it never takes a bottom-bar cell and is the More sheet's second row, after Insights. Details in 13.2.
 
 **Home and section counts.** Sidebar counts, StatTiles and the NowPanel's Scaler part follow the same choices (section 5, Home).
 
@@ -817,7 +826,8 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/27", label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
-4a. v0.15: the **Starred** card, only when something is starred; and in the NowPanel's Up next, " · In progress" after a started task (12.11).
+4a. v0.16: the **Revision due** card, only when the learning log is on and something is due (13.11), then
+4b. v0.15: the **Starred** card, only when something is starred; and in the NowPanel's Up next, " · In progress" after a started task (12.11).
 5. Footer note (`small`, `muted`): "15 Feb 2027 is a portfolio and job-readiness milestone, not a deadline to pass every certification."
 
 Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IST)", "Today, 09:00 IST", or "Mon 30 Nov, 09:00 IST". Countdown: "15 Feb 2027 · N days left", "Today", or "15 Feb 2027 (passed)". Work out "today" and both values in Asia/Kolkata time (the server runs in UTC), and refresh them every minute on the client.
@@ -995,7 +1005,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 **`/settings`** (every active user; `<title>` "Settings · FDE Journey"). The usual app frame (sidebar or bottom bar). The content column is capped at **640 px**, left-aligned in the 960 px column: switch rows across 960 px would put each label far from its switch.
 1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account."; v0.11: "Choose your sections, weekly goal and notifications, download your data or delete your account."; v0.12: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.3)
 2. Banners (offline, save failed, action results).
-3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change. v0.14: a **Jobs** switch row after Career, "Job applications: where each one stands and the next step." (11.15.2).
+3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change. v0.14: a **Jobs** switch row after Career, "Job applications: where each one stands and the next step." (11.15.2). v0.16: a **Learning log** switch row after Jobs, the last row (13.2).
 3a. Card **Unlock Scaler course** (v0.6, as built, `M4-DESIGN.md` 10.2; shown only until Scaler is unlocked, never to the owner). `h2` "Unlock Scaler course" (the build says "Scaler course", the same words as the switch row just above it, so the two read as duplicates). Text (`small`, `muted`, `max-w-[34em]`, also the field's description): "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." A label "Access code" (`body-strong`), a 16 px text field (`autocomplete="off"`, `autocapitalize="characters"`, `spellcheck="false"`, max 64 characters) and a secondary Button "Unlock" (loading "Checking…") on one row that wraps. Enter in the field presses Unlock.
    - **Field width:** at most `20em` (about 320 px). As built it stretches to 510 px at 1280 px, which suggests a long text is wanted. The same rule applies to the code field on the admin Sign-up tab.
    - Errors under the field (`small`, `danger`, `aria-invalid`, `aria-describedby`), focus stays in the field: empty, wrong code with the tries left, too many tries, no code set yet, connection (copy in section 8). Five tries an hour; the server counts them.
@@ -4143,6 +4153,584 @@ Open questions:
 3. **Stale threshold:** 14 days (12.8). Easy to change; one constant.
 4. **Up next on Home:** " · In progress" after a started task's title is recommended, not requested (12.11). Drop it if Home should not change.
 
+## 13. Learning log and spaced revision (M10, v0.16)
+
+Scope and rules: `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with every proposed default ("Decided by the owner": build it; a "Can add to my learning log" switch set when a key is made; 3, 7 and 21 days, then Learned; score and a one-line note only; off for new users, on for the owner; the menu name "Log"). This section decides how it looks, reads and behaves. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 or 11.15.10 (13.13). **One new icon**, `NotebookPenIcon` (Lucide "notebook-pen"; copy the path from `lucide-static`, check the current version on npm and note it in the comment, as for `ClipboardListIcon`), because every menu item has an icon beside its label (3.2) and no existing one says "notes about what I learned".
+
+**Words.** The section is **"Log"** in the sidebar and the More sheet, and **"Learning log"** everywhere a sentence needs the full name (Settings, `h1`, the hidden banner, privacy page). One entry is a **"topic"**. Quizzing yourself on a topic again is a **"revision"**; what you record is its **"result"**: **Good**, **Shaky** or **Missed**. A topic's place in the schedule is its **"stage"**, shown only as the gap it's on: **"3-day"**, **"7-day"**, **"21-day"**. A topic past the last stage is **"Learned"**. A **"weak area"** is a short note about something you keep getting wrong; it's **"open"** or **"resolved"**. "Spaced revision" is defined once, in the page description; nowhere else uses "spaced repetition", "SRS", "interval", "flashcard", "quiz score" or "review". Examples use made-up generic topics only ("Chunking strategies", "Reranking", "Embedding models", "Prompt caching", "Eval metrics").
+
+**Privacy rule for every screen here:** the log is seen by the person and nobody else. No admin page, count or audit sentence mentions it. Topic names, notes and weak areas never go into a page address or a page `<title>` (the Jobs rule, 11.15): `/log/{id}` uses the id, and its title is generic. Search text in `?q=` is the one exception, as on every page (11.15.14, question 7).
+
+### 13.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where "Log" sits in the menu | **Sidebar: after Insights, before Roadmap.** **Phone: never in the bottom bar; the More sheet's second row, after Insights** | The scope places it after Insights because it's about learning across sections. Taking a bar cell by being "first visible section" would push Scaler out of the owner's bar; Log is reached once or twice a day, like Insights, and Home's "Revision due" card is the daily way in (13.11) |
+| Menu count | **Topics due today, overdue included**, a single number, hidden at 0 (the Jobs variant of `NavCount`, 11.15.13 item 9). Name "Log, 3 due" | The one number worth seeing from anywhere. Hidden at 0, so a person who isn't revising sees nothing (principle 5) |
+| Due topics in two lists? | **No. A due topic shows only in "Due for revision"**; the "Topics" card lists topics that aren't due yet. Learned ones are in "Learned (N)" | The scope's Topics list is "every topic that isn't learned", which repeats every due topic a few centimetres lower on a phone. Two rows with the same name and two "Overdue by 2 days" lines read as two topics, and the filter count would double them (question 1) |
+| The "toast" after Record revision | **A status line at the top of the card the Dialog was opened from** ("Due for revision", or "Revision" on the topic page), not a floating toast | The app has no toast component, and adding one brings timing, stacking and focus rules for one message. The card's line sits where the person is looking, is a `role="status"` region, and stays until the next action, so it can be re-read (question 2) |
+| Result choice in the Dialog | **Three radio buttons, none chosen at first**, each showing what it does: "Moves to the 7-day stage. Next revision: Wed 16 Dec." | Seeing the next date before choosing makes the rules visible without a help page. No default, so an Enter can't record a Good nobody chose |
+| "Add as a weak area" after Missed | **A checkbox inside the Dialog, shown only when Missed is chosen, off by default**, with the weak area's text filled in with the topic's name (editable). One save does both, all or nothing | The scope: "the form offers it, with the topic's name filled in". A second step after the Dialog closes would be easy to miss on a phone |
+| Linked item picker | **Two native selects: "Section", then "Item"** (grouped by phase, module, paper or book), only sections the person shows. Never a typed id | People don't see ids anywhere in the app. Native selects work with every phone picker, screen reader and keyboard; a typeahead combobox would be the app's first, with its own focus rules (Later) |
+| Stage chip | **`neutral` StatusChip** "3-day", "7-day", "21-day"; **`ok`** "Learned" | Neutral is the app's "a label, not a judgement" chip. `ok` already means done (section 4, StatusChip). The chip names the gap, so it doubles as the explanation of the stage |
+| "Claude" chip | **`neutral` StatusChip** "Claude", after the stage chip, on topics, revisions and weak areas a Claude session added | As scoped. Words, not a colour or an icon. Nothing marks "You": it's the default |
+| Settings switch row | **Last row of Sections, after Jobs** | The menu order would put it above Roadmap, the locked first row. Roadmap stays first so the card still starts with what can't be turned off; Log, like Jobs, is an add-on |
+| Write-enabled key: control | **A checkbox above "Create a key"**, not a Switch | Every Switch in the app saves at once (section 4). This one only says what the next key will be able to do, so it's a form choice; a switch that "does nothing yet" breaks that rule |
+| Page `<title>` of `/log/{id}` | **"Learning topic · FDE Journey"** | As Jobs (11.15.1): titles show in tab strips while sharing a screen |
+| Revisions on a Learned topic | **Not offered.** The topic page shows "Revise again" instead of "Record revision" | The scope takes Learned topics off the due lists and gives them "Revise again". Recording a result on a topic with no schedule has no defined effect |
+
+### 13.2 The menu, the More sheet and the Settings switch
+
+**Menu.** A new switchable section `log`, `{ href: "/log", label: "Log", countKey: "log", Icon: NotebookPenIcon }`.
+- **Sidebar** (3.2, 3.5): Home, Insights, **Log**, Roadmap, … A 44 px link like the others, current on `/log` and every `/log/...` page (`isCurrentSection` matches by prefix). **Count:** topics due today, overdue included (`num`, `muted`), shown only above 0; read as "Log, 3 due" (the visible number `aria-hidden`, a visually hidden ", 3 due"). The count follows saved data and the person's time zone (M5c), and fails quietly to no count, like the Jobs count.
+- **Bottom bar:** Log **never takes a bar cell**, like Insights (3.5, v0.8). The bar is still Home and the first three visible sections that aren't Log, then More. Owner: Home, Roadmap, Reading, Scaler, More (unchanged). This needs `phoneSplit` to skip `/log` when filling the bar (13.13, item 1).
+- **More sheet:** Log is the **second row, right after Insights**, above the sections not in the bar (owner: Insights, Log, Certifications, Courses, Projects, Career, Jobs, then the divider, Notifications, Settings, Admin, the account row). Opening the sheet still focuses Insights. More takes the current style on `/log` and `/log/{id}`. The row shows the same count as the sidebar ("3", name "Log, 3 due"); the More button itself gets no badge (the unread badge is for notifications only).
+- **Height:** the owner's sidebar has 14 links; estimated about 880 px with the lockup and the foot, just under 900, so it should fit at 1280×900 (to check on the build); below that the nav part scrolls (3.5). The More sheet grows by one 52 px row (about 632 px); the sheet-height rule (3.1) scrolls it in landscape and on short phones.
+- **Hidden-section banner:** `hiddenSectionBanner("log")` gives "You've hidden the learning log from your menu." with "Turn it back on in Settings", on `/log` and `/log/{id}`. The page still works and nothing is deleted. No nav item is current then.
+- **First-visit banner on Home** (section 8): the learning log joins the list of sections that are off, short label **"the learning log"**: "Want Scaler, Projects, Career, Jobs or the learning log too? Turn them on in Settings." (`SHORT_LABELS.log = "the learning log"`; it reads right when it's the only one: "Want the learning log too? Turn it on in Settings.")
+
+**Settings, Sections card** (section 5): a new switch row, **the last one, after Jobs** (13.1).
+- Label **"Learning log"**; description **"Topics you've learned, when each one is due for revision, and your weak areas."** Off for new users; on for the owner (migration 0011).
+- It behaves as every switch row (section 4, Switch): changes at once, "Couldn't save this change." with Try again, disabled offline. Turning it off hides Log from the menu, hides the Home card, and stops Claude adding to the log; nothing is deleted (the card's sub line already says so).
+
+**Settings, Claude export keys card** (section 5, 4a): three changes.
+1. **The card text**, rewritten: "An export key lets Claude (the AI assistant) read your progress (ticks, stars, what's in progress, notes, links, section choices, weekly goal and time zone), your job applications without their contact line, and your learning log while it's on. A key can't change anything, unless you let it add to your learning log when you create it. Give Claude the key and the export address below. Each key is shown once, so copy it when you create it, and revoke any key you no longer use."
+2. **Above "Create a key"**, while the Learning log section is on: a native checkbox (`CHECKBOX_STYLES`, the 44 px tick cell) labelled **"Can add to my learning log"** (`body-strong`), with the hint under the label (`small`, `muted`, in `aria-describedby`): **"Lets Claude record topics, revision results and weak areas. It can't delete anything or change anything else. You can't turn this on later: make a new key instead."** Off every time the card loads and after each key is made. While the section is off the checkbox isn't shown (keys made then are read-only; question 3).
+3. **Key rows:** the second line names what the key can do, before the last-used words: **"Read only · Last used today"** or **"Can add to your learning log · Never used"** (`small`, `muted`). Words, no chip: the list has no chips today and the difference is a sentence, not a status. The Revoke button's name doesn't change ("Revoke the key created 9 Dec 2026, 14:05 IST").
+- **The new key panel:** for a write-enabled key, one more line under "Copy it now and keep it somewhere safe. It won't be shown again.": **"This key can also add to your learning log."** (`small`, `ink`).
+- **The Revoke Dialog** body for a write-enabled key: "The key created 9 Dec 2026, 14:05 IST stops working at once, so any Claude session using it can't read your data or add to your learning log any more. This can't be undone." (read-only keys keep today's text). Result banner unchanged.
+- Offline: the checkbox is disabled with Create (shared rule).
+
+### 13.3 The page `/log`
+
+Route `app/(app)/log`, `<title>` "Learning log · FDE Journey". The usual app frame and the 960 px column. It reads the person's settings (hidden banner, focus line) and their log in one Suspense boundary; the PageHeader renders at once. The page includes `MidnightRefresh`, so "Due tomorrow" becomes "Due today" and topics move into "Due for revision" at the person's midnight (M5c).
+
+Order (the same at every width):
+1. **PageHeader:** `h1` "Learning log"; description **"Topics you've learned and when to revise each one. Spaced revision: you revise a topic after 3 days, then 7, then 21, and a good result moves it to the next gap. Admins never see this."**
+2. **Banners** (hidden section, offline, save failed, signed out, the Delete result; section 6 order).
+3. **Summary** (only when there's at least one topic or weak area): a `Facts` list, then the current focus line (13.4).
+   - Facts: **"Due today"** "3" (with any overdue: "3 (1 overdue)"), **"Learned"** "12", **"Open weak areas"** "4". All three always show, zeros included. Counts are for the whole log, whatever the search or filter.
+4. **"Add topic"** (primary Button, 20 px `PlusIcon`, `w-fit`), its status line, and the 500 limit line (13.5). When open, the add form card takes the button's place.
+5. **Toolbar** (search and filter), hidden when there are no topics and no weak areas.
+6. **Card "Due for revision"** (13.6), when there's at least one topic that isn't learned.
+7. **Card "Topics"** (13.7), when at least one topic isn't due and isn't learned.
+8. **CollapsibleCard "Learned (N)"**, only when N is above 0.
+9. **Card "Weak areas"** (13.8), always once the log has a topic or a weak area, with its own "Add weak area" and the fold "Resolved (N)".
+10. **EmptyState** when the log is empty, or when the search and filter hide everything.
+
+```
+390 px                                        1280 px (content column 960 px)
++------------------------------------+        +--------------------------------------------------------------------------+
+| Learning log                 (h1)  |        | Learning log                                                       (h1)  |
+| Topics you've learned and when to  |        | Topics you've learned and when to revise each one. Spaced revision: you  |
+| revise each one. Spaced revision:  |        | revise a topic after 3 days, then 7, then 21, and a good result moves it |
+| you revise a topic after 3 days,   |        | to the next gap. Admins never see this.                                  |
+| then 7, then 21, and a good result |        | DUE TODAY 3 (1 overdue)   LEARNED 12   OPEN WEAK AREAS 4                 |
+| moves it to the next gap. Admins   |        | CURRENT FOCUS  RAG evaluation this week                     [Edit]      |
+| never see this.                    |        | [+ Add topic]                                                            |
+| DUE TODAY 3 (1 overdue)            |        | [Search log…                                  ] [All topics     v]       |
+| LEARNED 12  OPEN WEAK AREAS 4      |        | +----------------------------------------------------------------------+ |
+| CURRENT FOCUS                      |        | | Due for revision                                                  3  | |
+| RAG evaluation this week   [Edit]  |        | | Oldest first. Record how a quick self-quiz went.                     | |
+| [+ Add topic]                      |        | | (status line)                                                        | |
+| [Search log…      ] [All topics v] |        | |----------------------------------------------------------------------| |
+| +--------------------------------+ |        | | Reranking                  [7-DAY]           [Record revision]       | |
+| | Due for revision             3 | |        | | Overdue by 2 days                                                    | |
+| | Oldest first. Record how a     | |        | |----------------------------------------------------------------------| |
+| | quick self-quiz went.          | |        | | Chunking strategies        [3-DAY] [CLAUDE]  [Record revision]       | |
+| |--------------------------------| |        | | Due today                                                            | |
+| | Reranking            [7-DAY]   | |        | +----------------------------------------------------------------------+ |
+| | Overdue by 2 days    (danger)  | |        | +----------------------------------------------------------------------+ |
+| | [Record revision]              | |        | | Topics                                                            9  | |
+| |--------------------------------| |        | | Not due yet, soonest first. The chip shows the gap before the next   | |
+| | Chunking strategies            | |        | | revision.                                                            | |
+| | [3-DAY] [CLAUDE]               | |        | |----------------------------------------------------------------------| |
+| | Due today                      | |        | | Embedding models           [21-DAY]          Due Wed 30 Dec          | |
+| | [Record revision]              | |        | |                                              Confidence 4 of 5       | |
+| +--------------------------------+ |        | +----------------------------------------------------------------------+ |
+| +--------------------------------+ |        | +----------------------------------------------------------------------+ |
+| | Topics                       9 | |        | | › Learned (12)                                                       | |
+| | Not due yet, soonest first. …  | |        | +----------------------------------------------------------------------+ |
+| |--------------------------------| |        | +----------------------------------------------------------------------+ |
+| | Embedding models     [21-DAY]  | |        | | Weak areas                                                        4  | |
+| | Due Wed 30 Dec                 | |        | | Things you keep getting wrong. Resolve one when it stops tripping you| |
+| | Confidence 4 of 5              | |        | | Mixing up recall and precision          Opened 3 Dec   [Resolve]    | |
+| +--------------------------------+ |        | | [+ Add weak area]                                                    | |
+| | › Learned (12)                 | |        | | › Resolved (2)                                                       | |
+| +--------------------------------+ |        | +----------------------------------------------------------------------+ |
+| | Weak areas                   4 | |        +--------------------------------------------------------------------------+
+| | …                              | |
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**EmptyState, nothing in the log yet** (first visit, or after deleting everything): summary, toolbar and cards hidden; under "Add topic", the dashed EmptyState **"Nothing in your log yet. Add a topic you've just learned, and the app works out when to revise it: after 3 days, then 7, then 21."** No button inside: "Add topic" is right above it. The current focus line still shows (13.4), so it can be set before any topic.
+
+**Skeleton** (the PageHeader is already there): a 16 by 320 px bar (facts), a 20 by 260 px bar (focus), a 44 by 140 px block (the button), the toolbar block, then two cards of three 88 px rows. `aria-busy="true"`, visually hidden "Loading", pulsing only with `motion-safe` (section 4, Skeleton).
+
+### 13.4 Current focus
+
+One line under the facts, part of the summary (and shown on its own when the log is empty).
+- **Showing:** a `label`/`muted` "Current focus" (a `dt`-like label, as Facts), then the text (`body`, `ink`, `[overflow-wrap:anywhere]`, `max-w-[34em]`), then a secondary `sm` Button **"Edit"** (name "Edit current focus"). When empty: the text "Not set." (`muted`) and the button **"Set a focus"**. Below `md` the button wraps under the text; from `md` it sits at the end of the line.
+- **Editing (in place, not a Dialog):** the line becomes a small form: label "Current focus (optional)", hint "What you're concentrating on, such as “RAG evaluation this week”. Up to 200 characters. Claude sessions can see and change it.", a text field (`autocomplete="off"`, the current text, focused with its text selected), then **"Save focus"** (primary `sm`, loading "Saving…") and **"Cancel"** (secondary `sm`). Enter saves; Escape cancels here (one line, cheap to retype), returning focus to "Edit".
+- **Results:** OK: the line shows the saved text, focus to "Edit", a visually hidden polite announcement "Current focus saved." Saving an empty field clears it ("Current focus cleared."). Over 200: "The focus can be up to 200 characters. This has 214." under the field. `failed`: "Couldn't save the focus. Check your connection and try again." (`danger`, under the buttons, `role="alert"`), the text stays. `signed-out`: `save.markSignedOut()`.
+- Not guarded by `updatedAt`: one line, last save wins (as a switch). If Claude changes it, the page shows the new text on the next load.
+
+### 13.5 Add topic, and the 500 limit
+
+**The button.** "Add topic" opens the form card in its place, as "Add application" (11.15.4): focus moves to "Topic", the button returns when the form closes, with focus on it.
+
+**The form card** (`section aria-labelledby`, `CARD_STYLES`, `CardHead` "New topic", `h2` `tabindex="-1"`; `<form noValidate class="grid gap-5 px-4 pb-4">`; from `md` Topic and First learned share a row, `md:grid-cols-[minmax(0,1fr)_12rem]`, and the two linked-item selects share the next):
+1. **"Topic"**. Hint "A short name, such as “Chunking strategies”. Up to 120 characters." Text field, `autocomplete="off"`.
+2. **"First learned"**. Hint "Today, unless you learned it earlier." `type="date"`, today in the person's time zone, `max` today, `max-w-[12rem]`.
+3. **"Linked item (optional)"**: the picker of 13.9.
+4. The form error line (after a failed save), `<p role="alert" class="type-small text-danger">`.
+5. Buttons **"Save topic"** (primary, loading "Saving…") and **"Cancel"** (secondary). Below `md` stacked, full width; from `md` one row, left-aligned.
+
+Confidence and notes aren't here: they're on the topic's page (the scope's "the rest can be filled in later").
+
+| Action | Line (under the button, `role="status"`, or the form's error line) | After | Focus |
+|---|---|---|---|
+| Save, OK | "Added Chunking strategies. First revision: Sat 12 Dec." then the link **"Add details"** to `/log/{id}` (name "Add details: Chunking strategies"). When first learned is 3 or more days ago the topic is already due: "Added Chunking strategies. It's due for revision today." | The form closes and empties; the topic appears in "Topics" or "Due for revision"; facts update | "Add topic" |
+| Field problem | The field's message (13.10); form line "Fix the 1 problem above, then save again." | Typed values stay | The field |
+| Duplicate name (`duplicate`) | Under Topic: "You already have a topic called “Chunking strategies”." with the link **"Open it"** (to that topic's page; name "Open Chunking strategies") | Typed values stay | "Topic" |
+| `limit` | Form line "You have 500 topics, the most you can keep. Delete one you no longer need, then add this one." | Typed values stay | Stays on "Save topic" |
+| `failed` | Form line "Couldn't save the topic. Check your connection and try again." | Typed values stay | Stays on "Save topic" |
+| `signed-out` | `save.markSignedOut()` | Fields read-only, readable | Unchanged |
+| Cancel | Nothing | The form closes and empties | "Add topic" |
+
+The duplicate check ignores letter case: "chunking Strategies" matches "Chunking strategies". The message quotes the saved name, not the typed one. Learned topics count: a learned topic can't be added again; open it and use "Revise again".
+
+**The 500 limit.** At 500 topics (learned included), a line shows under "Add topic" from the first render: "You have 500 topics, the most you can keep. Delete one you no longer need to add another." (`type-small text-warn max-w-[34em]`, in the button's `aria-describedby`, not live). The button stays enabled (a disabled button can't say why), and saving gets the `limit` answer.
+
+### 13.6 Due for revision, and the Record revision Dialog
+
+**Card "Due for revision"** (`Card`): `h2` "Due for revision", the number on the right (`num`, `muted`, visually hidden " topics due", "1 topic due"), sub line **"Oldest first. Record how a quick self-quiz went."** Then the card's status line (empty until something is recorded; `role="status"`, `empty:sr-only`, `type-small`, padding 0 16 px 8 px). Rows in a `<ul>`, 1 px `line` dividers.
+- **Which:** topics that aren't learned and whose next revision is today or earlier, in the person's time zone.
+- **Order:** oldest next-revision date first (most overdue at the top); the same date: oldest first learned first.
+- **Empty** (topics exist, none due): one line in the card body, "Nothing due today. Next up: Reranking, Sat 12 Dec." (`small`, `muted`; the topic soonest due). The card stays, so the "toast" line above it can still be read after the last one is recorded.
+
+**Due row** (`<li>`, padding 12 px 16 px, `grid gap-1`; from `md` `md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-4`, the button in column 2 spanning the rows):
+1. **Name line:** a link to `/log/{id}` (`type-body-strong text-accent underline underline-offset-2`, `[overflow-wrap:anywhere]`), then the chips in a `flex flex-wrap gap-2` group: the stage chip ("3-day", visually hidden prefix "Stage: ") and, when Claude added the topic, the "Claude" chip (visually hidden prefix "Added by "). Below `md` the chips wrap under the name when they don't fit.
+2. **Due line**, `type-small`: the wording below.
+3. **"Record revision"**: secondary `sm` Button, name "Record revision: Reranking". Below `md` under the due line, `w-fit`; from `md` in column 2, top-aligned.
+
+**Due wording** (rows on `/log`, the Home card, the topic page; dates in the person's time zone; calendar days), as Jobs (11.15.4):
+
+| Next revision | Text | Look |
+|---|---|---|
+| Before today | "Overdue by 1 day" / "Overdue by 12 days" | `danger`, weight 500. The words carry the meaning; the colour only repeats it |
+| Today | "Due today" | `ink`, weight 500 |
+| Tomorrow | "Due tomorrow" | `ink`, weight 500 |
+| Later | "Due Sat 12 Dec"; another year "Due Mon 4 Jan 2027" | `muted` |
+| Learned | "Learned on 4 Dec" (the date of the Good that finished it) | `muted` |
+
+**The Record revision Dialog.** The shared Dialog (section 4) in a new **form variant**: same box, width `min(440px, 100% - 32px)`, `max-height` with its own scroll; not destructive, so a click on the backdrop does nothing and Escape cancels (unless pending).
+
+```
+390 px (Dialog 358 px)
++--------------------------------------+
+| Record revision                      |   title: "Record revision"
+| Reranking · now on the 7-day stage   |   sub line (small, muted)
+|                                      |
+| How did it go?                (legend)|
+| (•) Good                             |
+|     Moves to the 21-day stage.       |
+|     Next revision: Wed 30 Dec.       |
+| ( ) Shaky                            |
+|     Stays at the 7-day stage.        |
+|     Next revision: Wed 16 Dec.       |
+| ( ) Missed                           |
+|     Back to the 3-day stage.         |
+|     Next revision: Sat 12 Dec.       |
+|                                      |
+| Date                                 |
+| [09/12/2026      ]                   |
+| Score (optional)                     |
+| If you answered questions: right     |
+| answers out of how many.             |
+| [ 2 ] of [ 3 ]                       |
+| Note (optional)                      |
+| [Mixed up recall and precision     ] |
+|                                      |
+| [         Save revision           ]  |
+| [            Cancel               ]  |
++--------------------------------------+
+```
+
+- **Title** "Record revision"; **sub line** "{topic} · now on the 7-day stage" (`small`, `muted`; the name in `<bdi>`). The Dialog's accessible name is the title plus the topic: `aria-labelledby` both.
+- **Fields**, in a `<form noValidate class="grid gap-5">`:
+  1. **"How did it go?"**: a `<fieldset>` with that `<legend>` (`body-strong`), three native radios, each a 44 px row (`label` wrapping the radio and two lines): the word ("Good", "Shaky", "Missed", `body-strong`) and its effect (`small`, `muted`, in the radio's `aria-describedby`). None chosen at first. The effect lines are worked out in the browser from the topic's stage and the Date field, with the rules of `M10-DESIGN.md` section 4:
+     - Good, stage 0 or 1: "Moves to the 7-day stage. Next revision: Wed 16 Dec." ("21-day", "Wed 30 Dec"). Stage 2: **"Marks it learned. No more revisions."**
+     - Shaky: "Stays at the 3-day stage. Next revision: Sat 12 Dec."
+     - Missed: "Back to the 3-day stage. Next revision: Sat 12 Dec." (stage 0: "Stays at the 3-day stage. …")
+     - **Back-dated** (Date earlier than the topic's latest revision): the three effect lines are replaced by one line under the legend, `small`, `ink`: "This is earlier than your last revision (11 Dec), so it's added to the history without changing the schedule."
+  2. **"Add as a weak area"** (only while Missed is chosen; appears right under the radios, no animation): a native checkbox, off, label "Add as a weak area", and when ticked a text field under it, label "Weak area", hint "Up to 200 characters.", filled with the topic's name. Choosing another result hides both and the weak area isn't saved.
+  3. **"Date"**: `type="date"`, today, `max` today, `min` the first-learned date, `max-w-[12rem]`. Hint "Today, unless you revised on an earlier day."
+  4. **"Score (optional)"**: hint "If you answered questions: how many you got right, out of how many." Two number fields in a row, `inputmode="numeric"`, `w-20` each, with "of" between them (`body`, `muted`); visually hidden labels "Right answers" and "Out of" (the group is a `fieldset` with the visible legend "Score (optional)"). Both empty, or both filled.
+  5. **"Note (optional)"**: one-line text field (a single line keeps the Dialog short; long notes go on the topic), hint "One line, such as “Mixed up recall and precision”. Up to 1,000 characters."
+  6. The form error line (`role="alert"`, `small`, `danger`), above the buttons.
+  7. Buttons **"Save revision"** (primary, loading "Saving…") and **"Cancel"** (secondary). Below `md` stacked, full width; from `md` one row, right-aligned, as every Dialog.
+- **Focus:** on open, the first radio ("Good"; the fieldset is the Dialog's "field", section 4's rule). Arrow keys move between the radios and choose them (native). Cancel and Escape return focus to the "Record revision" button that opened it.
+- **Checks** (on save; formats on blur as 11.4): no result → "Choose how it went." (on the fieldset, focus to "Good"); the rest in 13.10. A failed save keeps the Dialog open with the values.
+
+**Results**
+
+| Outcome | Card status line (`role="status"`) | After | Focus |
+|---|---|---|---|
+| Saved, schedule moved | "Recorded Good for Reranking. Next revision: Wed 30 Dec." | Dialog closes; the row leaves "Due for revision" (its next date is later) and appears in Topics; facts and menu count update | The next row's "Record revision", else the previous row's, else the card's `h2` |
+| Saved, now learned | "Recorded Good for Reranking. It's learned: no more revisions." | Row moves to "Learned (N)" | As above |
+| Saved with a weak area | "Recorded Missed for Reranking. Next revision: Sat 12 Dec. Added “Reranking” to your weak areas." | The weak area appears in "Weak areas" | As above |
+| Saved, back-dated | "Added to the history of Reranking. The schedule didn't change, because a later revision is already recorded." | The row stays where it is | The row's "Record revision" |
+| Field problem | The field's message; error line "Fix the 1 problem above, then save again." | Dialog stays | The first field with a problem |
+| `limit` (50 revisions) | Error line "This topic has 50 revisions, the most one topic can keep, so this one wasn't saved." | Dialog stays | "Save revision" |
+| `limit` (50 weak areas) | Under the checkbox: "You have 50 open weak areas, the most you can keep. Resolve one, or untick “Add as a weak area”." Nothing is saved | Dialog stays | The checkbox |
+| `not-found` | The Dialog closes; card line "Reranking was deleted in another tab or on another device." | Row leaves on refresh | The next row's button, else the card's `h2` |
+| `learned` (finished in another tab) | Error line "Reranking was marked learned in another tab, so this wasn't saved. Open it to revise it again." with the link "Open Reranking" | Dialog stays | "Save revision" |
+| `failed` | Error line "Couldn't save the revision. Check your connection and try again." | Dialog stays | "Save revision" |
+| `signed-out` | Dialog closes; `save.markSignedOut()` | | The opener |
+
+The status line replaces its text on each save (a new id each time, so the same words are announced again) and is cleared when the search or filter changes. On the topic page the same lines go in the "Revision" card (13.9).
+
+### 13.7 Topics and Learned (N)
+
+**Card "Topics"**: `h2` "Topics", count on the right (visually hidden " topics"), sub line **"Not due yet, soonest first. The chip shows the gap before the next revision."** Rows in a `<ul>`.
+- **Which and order:** topics that aren't learned and aren't due; soonest next revision first; the same date, name A to Z.
+- **Row** (padding 12 px 16 px, `grid gap-1`; from `md` `md:grid-cols-[minmax(0,1fr)_12rem] md:gap-x-4`): the name link and chips (as a Due row); in column 2 from `md` (under them below `md`) the due line ("Due Sat 12 Dec") and, when set, "Confidence 4 of 5" (`small`, `muted`). No buttons: everything else is on the topic's page, so the list stays one Tab stop per topic.
+- **Empty** (none upcoming, some due or learned, no search or filter): the card is hidden.
+
+**CollapsibleCard "Learned (N)"** (section 4, CollapsibleCard): title "Learned (12)", sub line **"Off your revision lists. Open one and use Revise again to bring it back."**, closed on every visit (not stored), forced open while a search or the Learned filter has matches in it. Rows: as Topics, with the `ok` chip "Learned" in place of the stage chip and "Learned on 4 Dec" as the due line; most recently learned first.
+
+### 13.8 Weak areas
+
+**Card "Weak areas"**: `h2` "Weak areas", count of open ones on the right (visually hidden " open"), sub line **"Things you keep getting wrong. Resolve one when it stops tripping you up."**
+- **Open rows** (`<ul>`, padding 12 px 16 px; from `md` `md:grid-cols-[minmax(0,1fr)_auto]`): the text (`body`, `ink`, `[overflow-wrap:anywhere]`); under it (`small`, `muted`) "Opened 3 Dec", then " · Topic: " and a link to the tied topic ("Reranking", `accent` underline) when there is one, and the "Claude" chip when Claude added it; then **"Resolve"** (secondary `sm`, name "Resolve: Mixing up recall and precision"). Order: oldest opened first.
+- **Empty** (no open ones): one line, "No open weak areas." (`small`, `muted`).
+- **"Add weak area"**: a ghost `sm` Button with `PlusIcon` at the card's foot (padding 8 px 16px 12 px). It opens an in-card form in its place: **"Weak area"** (hint "One line, such as “Mixing up recall and precision”. Up to 200 characters."), **"Topic (optional)"** (a select: "No topic", then every topic A to Z, learned ones included), **"Save weak area"** (primary `sm`) and **"Cancel"** (secondary `sm`). Focus as "Add topic". At 50 open: the line "You have 50 open weak areas, the most you can keep. Resolve one to add another." under the button (`warn`, as the 500 line), and the save answers "You have 50 open weak areas, the most you can keep. Resolve one, then add this one."
+- **Resolve:** one tap, no Dialog (nothing is lost; Reopen undoes it). The row leaves the open list at once and goes to the top of "Resolved (N)"; a visually hidden polite announcement "Resolved: Mixing up recall and precision." Focus moves to the next open row's "Resolve", else the previous one's, else "Add weak area". Failed: the row comes back with "Couldn't resolve this. Try again." (`danger`) and Try again; the page's save-failed banner shows.
+- **CollapsibleCard-style fold "Resolved (N)"** inside the card's foot (a disclosure button, `aria-expanded`, 44 px; not a separate card, so the two lists stay together): closed on every visit, opened while a search matches a resolved area. Rows: text in `muted`, "Opened 3 Dec · Resolved 8 Dec", topic link and chip as above, and **"Reopen"** (secondary `sm`, name "Reopen: …"). Most recently resolved first. Reopen moves it back to the open list (oldest-opened order), announced "Reopened: …", focus to the next resolved row's "Reopen", else the fold button. At 50 open, Reopen answers under the row: "You have 50 open weak areas, the most you can keep. Resolve one before reopening this."
+- A weak area whose topic was deleted keeps its text and dates; its "Topic:" part simply isn't there.
+- No editing or deleting of weak areas in M10a (not in the scope; Later).
+
+### 13.9 The topic's page (`/log/{id}`)
+
+Route `app/(app)/log/[id]`, `<title>` **"Learning topic · FDE Journey"**. Scoped to the session user: an unknown, malformed or another person's id shows the in-app not-found (it never says whether the id exists). **Column at most 640 px**, left-aligned in the 960 px column, as `/jobs/{id}`. Key the form by `[id]` (the Cache Components rule).
+
+Order:
+1. **Back link** "← Learning log" (`BackLink`), to `/log`.
+2. **PageHeader:** `h1` the topic name (`[overflow-wrap:anywhere]`; updates after a save). Facts: "First learned" "1 Dec 2026", "Stage" "7-day" (or "Learned"), "Next revision" "Wed 16 Dec" (or "None"), and "Added by" "Claude" only when Claude added it.
+3. **Banners** (hidden section, offline, signed out, "Loaded the saved version…", failures that aren't the form's).
+4. **Card "Revision"** (`h2`): the due line (13.6 wording, `body`), its status line (`role="status"`), and **"Record revision"** (primary, opens the 13.6 Dialog). For a **Learned** topic: the text "Learned on 4 Dec 2026. It's off your revision lists." and **"Revise again"** (secondary) instead.
+   - **Revise again:** one tap, no Dialog (nothing is lost; the history stays). It puts the topic back at the 3-day stage, due today + 3. Status line "Back on your revision list. Next revision: Sat 12 Dec." The card switches to the Record revision look, and focus moves to "Record revision". Failed: "Couldn't bring it back. Try again." with Try again.
+5. **The form** (`<form noValidate>`), one Card **"Details"** (`h2`), then its error line, the stale-tab message, **"Save changes"** and the form's status line.
+6. **Card "Revision history"** (`h2`).
+7. **Card "Delete topic"** (`h2`).
+
+```
+390 px                                        1280 px: the same column, 640 px wide, left-aligned in 960
++------------------------------------+
+| ← Learning log                     |
+| Chunking strategies          (h1)  |
+| FIRST LEARNED 1 Dec 2026           |
+| STAGE 3-day  NEXT REVISION Today   |
+| ADDED BY Claude                    |
+| +--------------------------------+ |
+| | Revision                       | |
+| | Due today                      | |
+| | (status line)                  | |
+| | [     Record revision        ] | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Details                        | |
+| | Topic                          | |
+| | Linked item (optional)         | |   from md: [Section v] [Item v]
+| |  Section [Roadmap tasks     v] | |
+| |  Item    [Chunking and ret… v] | |
+| |  → Open: Chunking and retr…    | |
+| | First learned                  | |   from md: [First learned] [Next revision]
+| | Next revision                  | |
+| | Confidence (optional)          | |
+| | Notes (optional)               | |
+| | 312 of 2,000 characters        | |
+| +--------------------------------+ |
+| [        Save changes          ]   |
+| +--------------------------------+ |
+| | Revision history               | |
+| | Shaky · 1 of 3   4 Dec 2026    | |
+| |   Mixed up overlap and size    | |
+| | Good · Claude    9 Dec 2026    | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Delete topic                   | |
+| | [Delete topic] (danger-second.)| |
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**Fields** (the shared look of 11.4; `aria-describedby` = hint then error; 16 px text):
+
+| Field | Control | Hint |
+|---|---|---|
+| Topic | Text, `autocomplete="off"` | "Up to 120 characters." |
+| Linked item (optional) | The picker below | "An item this topic comes from, such as a roadmap task or a paper. It links from here to the item." |
+| First learned | `type="date"`, `max` today, `max-w-[12rem]` | "Changing it doesn't move the next revision." |
+| Next revision | `type="date"`, `min` today, `max-w-[12rem]`. **Not shown for a Learned topic** | "Set by your results. Change it to move this revision to another day." |
+| Confidence (optional) | Select: "Not set", "1 (not sure)", "2", "3", "4", "5 (very sure)" | "How sure you feel, from 1 to 5." |
+| Notes (optional) | Textarea (`TEXTAREA_STYLES`, `min-h-[160px]`), counter "312 of 2,000 characters" (`num`, `muted`, `danger` when over; described, not live) | "Anything worth keeping about this topic. Up to 2,000 characters." |
+
+The stage isn't a field (the scope: never typed in). It's in the facts and changes only through results and Revise again.
+
+**The linked item picker** (Add topic and the Details card):
+- A `fieldset` with the legend "Linked item (optional)" and the hint. Inside, two native selects (`SELECT_STYLES`, 44 px, `w-full max-w-full`; from `md` side by side, `md:grid-cols-2`):
+  1. **"Section"**: "No linked item" (empty), then only the sections the person shows, in menu order: "Roadmap tasks", "Learning resources", "Reading", "Scaler classes", "Certifications", "Courses & badges", "Projects", "Career". Scaler only while unlocked.
+  2. **"Item"**: shown once a section is chosen; options grouped with `<optgroup>`: Roadmap tasks and Learning resources by "Phase 2" (resources as "{task title}: {resource title}"), Reading by "Papers" and "Books", Scaler by "Module 3", Certifications and Projects by their name; Courses & badges and Career in one group. Published admin-added items are included; hidden ones aren't. First option "Choose an item" (empty).
+- Under them, when an item is chosen: a link **"Open: {item title}"** (`small`, `accent`, underlined, to `/{page}#item-{id}`, same tab; name "Open the linked item: {title}"). On the topic page this is how the person gets to the item.
+- Changing Section clears Item. Section chosen but no item: the field is treated as empty on save (no error), so a half-made choice never blocks the form.
+- **An id the picker doesn't know** (the item was unpublished, its section was hidden, or a Claude session linked something that's gone): the two selects can't show it, so they're replaced by a line (`small`, `ink`): **"Linked to an item that isn't available now (xr12)."** with the inline text button **"Choose another"** (shows the selects, empty) and **"Remove the link"** (clears it). Saving without touching it keeps the stored id (the server checks the id only when it changes).
+- **Server refusal** (the id changed and isn't one the person can see, for example an item hidden in another tab while this page was open): the field message **"That item isn't available. Choose another, or choose “No linked item”."** on the Item select; nothing is saved. From the Claude endpoint the same check answers "Operation 2: no item with the id l9-9 that you can see." (the endpoint's words; shown to the person only through the Claude session).
+
+**Save changes** (primary, `w-fit` from `md`; loading "Saving…"); the form sends the topic's `updatedAt` as the page last had it.
+
+| Action | Form status line or error line | After | Focus |
+|---|---|---|---|
+| Save, OK | "Saved." (clears after 2.5 s) | Fields show the cleaned values; `h1` and facts update | "Save changes" |
+| Field problem | The field's message; "Fix the 2 problems above, then save again." | Typed values stay | The first field with a problem |
+| Duplicate name | Under Topic: "You already have a topic called “Reranking”." + "Open it" | Typed values stay | "Topic" |
+| `conflict` | The stale-tab message below | | |
+| `not-found` | "This topic was deleted, so your changes weren't saved." + "Go to Learning log" | Typed values stay | "Save changes" |
+| `failed` | "Couldn't save your changes. Check your connection and try again." | Typed values stay | "Save changes" |
+| `signed-out` | `save.markSignedOut()` | Fields read-only | Unchanged |
+
+**Changed in another tab** (11.15.6's guard, same words adapted): "This topic was changed in another tab, on another device or by a Claude session after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version." with **"Load the saved version"**; banner after loading "Loaded the saved version. Your edits were discarded." Recording a revision or Revise again on this page sends the page's `updatedAt` and takes the returned one only when the server says the copy was current (the `stale` flag of 11.15.13 item 7), so the person's own revision never makes their next Save refuse.
+
+**Card "Revision history"** (`h2`; sub line **"Oldest first. Only the latest revision sets the schedule."**): an `<ol>`, rows `grid grid-cols-[minmax(0,1fr)_auto] gap-x-3`, 1 px `line` dividers, padding 8 px 16 px, at least 40 px tall, not interactive:
+- Line 1: the result word (`body-strong`), then " · 2 of 3" when scored (`num`), and the "Claude" chip when Claude recorded it; the date on the right (`num`, `muted`, "4 Dec 2026").
+- Line 2, when there's a note: the note (`small`, `muted`, `[overflow-wrap:anywhere]`, line breaks kept).
+- Order: by revision date, oldest first; the same date, in the order recorded. Back-dated ones land in their date's place.
+- Screen readers hear "Shaky, 1 of 3, 4 Dec 2026, Mixed up overlap and size" (visually hidden commas).
+- Empty: "No revisions yet. The first one is due Sat 12 Dec." (`small`, `muted`).
+- At 50: a line under the list, "This topic has 50 revisions, the most one topic can keep." (`small`, `warn`); "Record revision" stays enabled and answers with the limit message.
+
+**Card "Delete topic"** (`h2`): text "Deletes this topic and its revision history for good. Weak areas tied to it stay. It can't be undone." (`small`, `muted`), then a `danger-secondary` Button **"Delete topic"** (disabled offline).
+- **Destructive Dialog** (focus on Cancel; backdrop does nothing): title **"Delete Chunking strategies?"**; body **"This deletes the topic and its 4 revisions for good. A weak area tied to it stays, without the link. It can't be undone."** ("its 1 revision"; with none: "This deletes the topic for good. …"; with no tied weak area the middle sentence is left out); buttons "Cancel" / **"Delete"** (`danger`, loading "Deleting…").
+- **Success:** `router.replace("/log")`; info banner "Deleted Chunking strategies." through `useNotices`, never in the address; focus to the `h1` "Learning log".
+- `not-found`: the same move, banner "That topic was already deleted." `failed`: Dialog stays, "Couldn't delete the topic. Nothing was deleted. Try again." (`role="alert"`). `signed-out`: Dialog closes, `save.markSignedOut()`.
+
+**Page states:** as `/jobs/{id}` (11.15.6): loading skeleton (back link at once; 32 by 280 px `h1` bar, two facts bars, a card with a 44 px block, a card with five 44 px blocks and a 160 px block, a 44 by 160 px button, a card with three 40 px rows); offline (banner; Record revision, Revise again, Save changes, Delete disabled; fields editable); signed out (fields read-only, buttons disabled); hidden section (works, with the banner); not found; page error.
+
+### 13.10 Search, filter, limits and messages
+
+**Toolbar** (section 4): SearchField, placeholder **"Search log…"**, visually hidden label "Search this page"; and a filter select, visually hidden label **"Show"**: **"All topics"**, **"Due"**, **"Weak area"**, **"Learned"**, **"Added by Claude"**. Both in the address (`?q=`, `?status=due|weak|learned|claude`, tied to the page's own path, `syncFromUrl`). Live region "4 topics shown" ("1 topic shown"; with weak areas matching too: "4 topics and 2 weak areas shown"), 400 ms after the last change.
+
+| Choice | Due for revision | Topics | Learned (N) | Weak areas |
+|---|---|---|---|---|
+| Search text | Name or notes contain it (case-insensitive) | Same | Same; opens the fold if any match | Text contains it; opens "Resolved" if a resolved one matches |
+| All topics | All | All | All | All |
+| Due | All due | Hidden | Hidden | Hidden |
+| Weak area | Topics tied to an open weak area | Same | Same | Open ones only |
+| Learned | Hidden | Hidden | All, fold forced open | Hidden |
+| Added by Claude | Topics Claude added | Same | Same | Weak areas Claude added |
+
+A card with no matching rows is hidden (the Card rule). **Empty states** (EmptyState, section 4), when nothing on the page matches:
+- Due, no search: **"Nothing is due today."** (no button).
+- Weak area, no search: **"No topics have an open weak area."**
+- Learned, no search: **"No learned topics yet. A topic is learned after a Good revision at the 21-day stage."**
+- Added by Claude, no search: **"Nothing added by Claude yet."**
+- Anything else: the existing "Nothing matches this search or filter." with "Clear search and filter".
+
+**Field messages** (shared by the add form, the topic page and the Dialog; the server answers `invalid` with `field` and the same words; the client adds "This has 131."):
+
+| Field | Problem | Message |
+|---|---|---|
+| Topic | Empty | "Add the topic's name." |
+| Topic | Over 120 | "Topic names can be up to 120 characters. This has 131." |
+| Topic | Same name, ignoring case | "You already have a topic called “Chunking strategies”." + "Open it" |
+| First learned | Empty or not a real date | "Use a real date." |
+| First learned | In the future | "First learned can't be in the future." |
+| First learned | After the earliest revision (topic page) | "First learned can't be after your first revision (4 Dec 2026)." |
+| Next revision | Before today | "Choose today or a later date." |
+| Linked item | Not one the person can see | "That item isn't available. Choose another, or choose “No linked item”." |
+| Confidence | Not 1 to 5 (server only) | "Choose a confidence from 1 to 5, or Not set." |
+| Notes | Over 2,000 | "Notes can be up to 2,000 characters. This has 2,120." |
+| Result | None chosen | "Choose how it went." |
+| Revision date | In the future | "The date can't be in the future." |
+| Revision date | Before first learned | "The date can't be before you first learned this topic (1 Dec 2026)." |
+| Score | Only one number | "Fill in both numbers, such as 2 of 3, or leave both empty." |
+| Score | Out of not 1 to 20 | "The “out of” number can be from 1 to 20." |
+| Score | Right answers more than out of, or below 0 | "The score can be from 0 to 3." (the out-of number) |
+| Revision note | Over 1,000 | "The note can be up to 1,000 characters. This has 1,040." |
+| Weak area | Empty | "Add the weak area." |
+| Weak area | Over 200 | "Weak areas can be up to 200 characters. This has 214." |
+| Current focus | Over 200 | "The focus can be up to 200 characters. This has 214." |
+
+**Limits** (all on save, never by disabling a button):
+
+| Limit | Where it shows | Words |
+|---|---|---|
+| 500 topics | Line under "Add topic"; form error | "You have 500 topics, the most you can keep. Delete one you no longer need to add another." / "… Delete one you no longer need, then add this one." |
+| 50 revisions per topic | Topic page history; Dialog error | "This topic has 50 revisions, the most one topic can keep." / "… so this one wasn't saved." |
+| 50 open weak areas | Line under "Add weak area"; add error; Missed checkbox; Reopen | "You have 50 open weak areas, the most you can keep. Resolve one to add another." / "… Resolve one, then add this one." / "… Resolve one, or untick “Add as a weak area”." / "… Resolve one before reopening this." |
+| Section off (endpoint only) | Not on screen; the Claude session gets it | "The learning log is turned off in Settings." |
+
+One-line fields are cleaned as content titles are (control and direction-override characters dropped); notes keep their line breaks. Fields show the cleaned text after a save, with no message.
+
+### 13.11 Home: the "Revision due" card
+
+**Place:** after the NowPanel, **before** the Starred card (section 5, Home, new item 4a; Starred becomes 4b). It's about today, Starred is about "keep in mind", so the time-bound card goes first. It renders with the rest of `HomeContent`, has no skeleton of its own, and never pushes the tiles or NowPanel down.
+
+**When:** only when the Learning log section is on **and** at least one topic is due today or overdue. Otherwise nothing: no card, no heading, no hint (the scope: Home doesn't get louder for someone not using the log).
+
+```
+390 px                                         1280 px
++----------------------------------------+     +-----------------------------------------------------------+
+| Revision due                         5 |     | Revision due                                           5  |
+| Topics to quiz yourself on today.      |     | Topics to quiz yourself on today.                         |
+| → Reranking                            |     | → Reranking               → Chunking strategies           |
+|   Overdue by 2 days   (danger)         |     |   Overdue by 2 days         Due today                     |
+| → Chunking strategies                  |     | → Prompt caching                                          |
+|   Due today                            |     |   Due today                                               |
+| → Prompt caching                       |     | and 2 more · Go to Learning log                           |
+|   Due today                            |     +-----------------------------------------------------------+
+| and 2 more · Go to Learning log        |
++----------------------------------------+
+```
+
+- **Card:** `<section aria-labelledby>`, `CARD_STYLES`; `CardHead` `h2` **"Revision due"**, sub **"Topics to quiz yourself on today."**, the number due on the right (`num`, `muted`; visually hidden " due").
+- **Entries:** up to **3**, the same order as `/log`'s Due card (most overdue first). Each a link built like the Starred entries (12.11; `flex min-h-11 items-start gap-2 rounded-sm py-2.5`, "→" `accent` `aria-hidden`): line 1 the name (`body` 500, `ink`), line 2 the due wording (13.6). Target `/log/{id}`. One column below `md`, two from `md` (`md:grid-cols-2`, row by row).
+- **Foot line** (`small`, `muted`): with more than 3, "and 2 more · " then the link **"Go to Learning log"** (to `/log?status=due`); with 3 or fewer, only the link. The link is always there, so recording is one tap away. Name "Go to Learning log, 5 due".
+- No Record revision on Home: the Dialog lives on `/log` (Later).
+- Updates at the person's midnight with Home's existing `MidnightRefresh`.
+
+### 13.12 Privacy page, Download my data, Claude export and Settings texts
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit):
+- "In short", third bullet: "Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes, job applications, learning log or email address."
+- "What's stored", a **new bullet after the job applications bullet**: "Learning log, if you use it: the topics you add (name, linked item, when you first learned it, how sure you feel, notes, and when each is next due for revision), each revision's date, result (Good, Shaky or Missed), optional score and one-line note, your weak areas, your current focus, and whether you or a Claude session added each one. The questions and your answers to them are never stored."
+- "What's stored", the export keys bullet adds: "… when it was created, when it was last used, and whether it can add to your learning log."
+- "Where it's stored", the Vercel bullet: "… The app never writes your notes, links, job applications, learning log, email address or keys to them."
+- "Who can see it", the admin bullet's last sentence: "Never your notes, links, Weekly notes, job applications, learning log, time zone or email address."
+- "Who can see it", the export key bullet: "Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, stars, what's in progress, notes, links, section choices, weekly goal, time zone, job applications (without their contact line) and, while it's on, your learning log, until you revoke the key in Settings. A key you allowed to add to your learning log can also add topics, revision results and weak areas, and set your current focus; it can't delete or change anything else."
+- "Who can see it", the owner bullet (the scope's words, approved with M10-DESIGN on 2026-12-09): "… and they don't read your notes, links, Weekly notes, job applications or learning log."
+- "Download or delete your data", Download: "… your suggestions, your job applications with their stage history, and your learning log (topics with their revisions, weak areas and current focus), as a JSON file …"
+- Delete: "… removes your account, progress, notes, activity, settings, suggestions, job applications, learning log, export keys, notification devices and sign-ins at once. …"
+
+**Settings card texts:**
+- Your data: "Download everything you've saved: your GitHub profile details, ticks, stars, what's in progress, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions, your job applications and your learning log. It comes as a JSON file (a plain text format other apps can read)."
+- Claude export keys: 13.2.
+- Delete account: "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, job applications, learning log, notification devices and sign-ins. …"; Dialog body the same list.
+
+**Admin pages:** nothing changes. "Last active" moves with log saves (a time, not content). Insights counts a recorded revision as an active day (the scope) with no new copy: the streak and calendar already say "active days".
+
+### 13.13 Contrast (pairs from section 2.2 and 11.15.10; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `page` | Fact values, current focus text | 15.41 | 15.50 |
+| Text | `muted` | `page` | Description, fact labels, "Not set." | 5.25 | 7.07 |
+| Text | `accent` | `page` | "← Learning log", "Add details" | 4.83 | 9.57 |
+| Text | `warn` | `page` | 500 limit line | 5.21 | 10.02 |
+| Text | `accent` | `surface` | Topic links, "Open: …", "Go to Learning log", "→" | 5.25 | 8.82 |
+| Text | `ink` | `surface` | "Due today", result words, weak area text, field text | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Later due dates, confidence, hints, history dates, effect lines | 5.71 | 6.52 |
+| Text | `danger` | `surface` | "Overdue by 2 days", errors, the Delete button | 6.57 | 8.11 |
+| Text | `warn` | `surface` | 50-revision and 50-weak-area lines (in cards) | 5.67 | 9.24 |
+| Text | `muted` | `sunk` | Stage and "Claude" chips (`neutral`) | 4.91 | 5.98 |
+| Text | `accent` | `accent-soft` | "Learned" chip (`ok`) | 4.61 | 6.42 |
+| Text | `accent-ink` | `accent` | "Add topic", "Record revision" (topic page), "Save revision", "Save changes" | 5.25 | 8.69 |
+| Text | `danger-ink` | `danger` | "Delete" in the Dialog | 6.57 | 8.66 |
+| UI | `line-strong` | `surface` / `page` | Field, select, radio, checkbox borders; secondary buttons | 3.93 / 3.61 | 3.68 / 3.99 |
+| UI | `accent` | `surface` / `page` | Checked radio and checkbox, focus rings | 5.25 / 4.83 | 8.82 / 9.57 |
+| UI | `danger` | `surface` | Invalid field border, `danger-secondary` | 6.57 | 8.11 |
+
+Lowest text pair: 4.61 (`ok` chip, already in use). All UI pairs 3.61:1 or more.
+
+### 13.14 Responsive (320, 390, 768, 1280+; light and dark)
+
+| Width | `/log` | `/log/{id}` | Dialog | Home card |
+|---|---|---|---|---|
+| 320 | Card rows 254 px inside: name, chips (wrap under a long name), due line, "Record revision" under it; facts wrap to three lines; focus "Edit" under the text; toolbar on two rows (search, then the filter at natural width, about 136 px for "Added by Claude"); add form one column | 288 px cards; date fields 12 rem; pickers stacked | Box 288 px; radios' effect lines wrap to two or three lines; score fields 80 px each with "of" (about 190 px) fit; buttons stacked | One column; due lines wrap |
+| 390 | As the layout in 13.3 | As 13.9 | 358 px box, as drawn in 13.6 | As 13.11 |
+| 768 | Rows in two columns (`md`): the button or due column on the right; facts on one line; add form's Topic and First learned side by side | 640 px column; pickers and the two dates side by side | 440 px box; buttons in one row, right-aligned | Two columns of entries |
+| 1280 to 1920 | The 960 px column | 640 px, left-aligned in 960 | 440 px | Two columns, about 450 px each |
+
+- **No sideways scrolling, 320 to 1920:** names, notes, weak areas, focus, the `h1` and linked-item titles use `[overflow-wrap:anywhere]`; every field and select `w-full max-w-full` except dates (`max-w-[12rem]`) and score fields (`w-20`); grid columns `minmax(0, …)`; long Item options are clipped by the native select itself, never the page.
+- **Light and dark:** existing tokens only; chips on `sunk` and `accent-soft`; the Dialog on `surface` over the scrim (0.3 light, 0.6 dark).
+- **Phone landscape (844×390):** the Dialog's own scroll (`max-height: calc(100dvh - 32px)`) keeps "Save revision" reachable; the sheet-height rule covers the longer More sheet.
+
+### 13.15 Accessibility (the checklist, applied)
+
+- **Text contrast:** every pair in 13.13 is 4.61:1 or more; UI pairs 3.61:1 or more.
+- **Focus:** visible ring on every control, including radios, the score fields and the fold buttons. Never falls to the page body: after a revision the next row's "Record revision" (else the previous, else the card's `h2`); after Resolve or Reopen the next row's button (else the previous, else "Add weak area" or the fold button); after Revise again, "Record revision"; after Delete, the `/log` `h1`; opening an add form focuses its first field, closing it returns to its button. Below `lg`, `scroll-padding-bottom` keeps focused fields above the bottom bar.
+- **Keyboard:** native controls only. Radios: Tab into the group, arrows to choose. Enter in a one-line field submits its form; Enter in Notes is a new line. Escape closes the Dialogs (as Cancel, not while pending) and cancels the focus edit; it does nothing in the add forms (closing would throw away typing).
+- **Names (WCAG 2.5.3, visible text first):** menu "Log, 3 due"; "Add topic"; "Record revision: Reranking"; "Resolve: Mixing up recall and precision"; "Reopen: …"; "Edit current focus"; "Set a focus"; "Add weak area"; radios "Good", "Shaky", "Missed" described by their effect line; "Open the linked item: {title}"; "Revise again"; "Delete topic"; the Dialog's "Delete" (its title names the topic); fold buttons "Learned (12)", "Resolved (2)"; Home "Go to Learning log, 5 due"; the checkbox "Can add to my learning log".
+- **Labelled controls:** every field has a visible label except the toolbar (hidden "Search this page", "Show") and the two score numbers (hidden "Right answers", "Out of", inside the visible legend "Score (optional)"). Hints and errors through `aria-describedby`; errors set `aria-invalid`; the result fieldset's error is tied to the fieldset and focus goes to its first radio.
+- **Status messages:** one polite region per card for revision results (`role="status"`, a new id each time); polite hidden announcements for Resolve, Reopen and focus saves; the filter count after 400 ms; `role="alert"` for form and Dialog errors. "Saving…" is shown, never announced. Limit lines and counters are not live.
+- **Chips:** read with their hidden prefixes ("Stage: 7-day", "Added by Claude", "Learned"), so a chip never stands alone as an unexplained word.
+- **Targets:** buttons, fields, selects, radios and checkbox rows (whole label row), fold heads, Try again, "Open it", "Choose another" and "Remove the link" are at least 44 px tall; Home entries and Topic links in rows follow WCAG 2.5.8 (title links pass by spacing, as section 7).
+- **Not colour alone:** "Overdue by 2 days", "Due today", "Learned on 4 Dec" are words; the danger colour repeats them. Stages and sources are words in chips. Results are words.
+- **Structure:** `/log` has one `h1` and `h2`s "Due for revision", "Topics", "Learned (12)", "Weak areas" (and "New topic" while open); the weak-area fold is a button under the `h2`, not a heading. `/log/{id}` has `h2`s "Revision", "Details", "Revision history", "Delete topic". The history is an `<ol>`, the lists `<ul>`. Home's card is a `section` with an `h2`.
+- **User text:** text only, never HTML; topic names and weak areas inside sentences (status lines, banners, Dialog title, names) wrapped in `<bdi>`; item ids shown with `dir="ltr"`.
+- **Reduced motion:** nothing moves. Rows leave and appear without animation; folds open instantly; only the shared button spinner and skeleton pulse, both `motion-safe`.
+- **Zoom and reflow:** at 200% text zoom on a 1280 px laptop the page behaves as at 640 px (stacked rows, stacked Dialog buttons), no sideways scroll.
+
+### 13.16 Copy
+
+| Where | Copy |
+|---|---|
+| Menu | "Log"; count "3" (name "Log, 3 due"), none at 0 |
+| Settings, Sections | "Learning log" / "Topics you've learned, when each one is due for revision, and your weak areas." |
+| Home first-visit sentence | "Want Scaler, Projects, Career, Jobs or the learning log too? Turn them on in Settings." |
+| Hidden banner | "You've hidden the learning log from your menu." + "Turn it back on in Settings" |
+| Export keys | Checkbox "Can add to my learning log" + "Lets Claude record topics, revision results and weak areas. It can't delete anything or change anything else. You can't turn this on later: make a new key instead."; rows "Read only · …" / "Can add to your learning log · …"; new key "This key can also add to your learning log."; card text and Revoke body in 13.2 |
+| `/log` header | `<title>` "Learning log · FDE Journey"; `h1` "Learning log"; "Topics you've learned and when to revise each one. Spaced revision: you revise a topic after 3 days, then 7, then 21, and a good result moves it to the next gap. Admins never see this." |
+| Summary | Facts "Due today" "3 (1 overdue)", "Learned", "Open weak areas"; "Current focus" + text or "Not set."; buttons "Edit" / "Set a focus" |
+| Focus edit | "Current focus (optional)" + "What you're concentrating on, such as “RAG evaluation this week”. Up to 200 characters. Claude sessions can see and change it."; "Save focus", "Cancel"; "Current focus saved." / "Current focus cleared."; "Couldn't save the focus. Check your connection and try again." |
+| Add topic | Button "Add topic"; card "New topic"; "Topic" + "A short name, such as “Chunking strategies”. Up to 120 characters."; "First learned" + "Today, unless you learned it earlier."; "Linked item (optional)"; "Save topic", "Cancel"; results "Added Chunking strategies. First revision: Sat 12 Dec." / "Added Chunking strategies. It's due for revision today." + "Add details"; "Couldn't save the topic. Check your connection and try again." |
+| Due card | "Due for revision" + "Oldest first. Record how a quick self-quiz went."; empty "Nothing due today. Next up: Reranking, Sat 12 Dec."; button "Record revision" |
+| Due wording | "Overdue by 1 day" / "Overdue by 12 days" / "Due today" / "Due tomorrow" / "Due Sat 12 Dec" / "Due Mon 4 Jan 2027" / "Learned on 4 Dec" |
+| Chips | "3-day", "7-day", "21-day", "Learned", "Claude" (hidden "Stage: ", "Added by ") |
+| Record revision Dialog | Title "Record revision"; sub "{topic} · now on the 7-day stage"; legend "How did it go?"; "Good", "Shaky", "Missed"; effects "Moves to the 7-day stage. Next revision: Wed 16 Dec." / "Stays at the 3-day stage. Next revision: Sat 12 Dec." / "Back to the 3-day stage. Next revision: Sat 12 Dec." / "Marks it learned. No more revisions."; back-dated "This is earlier than your last revision (11 Dec), so it's added to the history without changing the schedule."; "Add as a weak area", "Weak area"; "Date" + "Today, unless you revised on an earlier day."; "Score (optional)" + "If you answered questions: how many you got right, out of how many." with "of"; "Note (optional)" + "One line, such as “Mixed up recall and precision”. Up to 1,000 characters."; "Save revision" ("Saving…"), "Cancel" |
+| Revision results | "Recorded Good for Reranking. Next revision: Wed 30 Dec." / "Recorded Good for Reranking. It's learned: no more revisions." / "… Added “Reranking” to your weak areas." / "Added to the history of Reranking. The schedule didn't change, because a later revision is already recorded." / "Reranking was deleted in another tab or on another device." / "Reranking was marked learned in another tab, so this wasn't saved. Open it to revise it again." / "Couldn't save the revision. Check your connection and try again." |
+| Topics and Learned | "Topics" + "Not due yet, soonest first. The chip shows the gap before the next revision."; "Confidence 4 of 5"; "Learned (12)" + "Off your revision lists. Open one and use Revise again to bring it back." |
+| Weak areas | "Weak areas" + "Things you keep getting wrong. Resolve one when it stops tripping you up."; "Opened 3 Dec · Topic: Reranking"; "Resolve", "Reopen"; "Resolved (2)"; "Opened 3 Dec · Resolved 8 Dec"; "No open weak areas."; "Add weak area"; "Weak area" + "One line, such as “Mixing up recall and precision”. Up to 200 characters."; "Topic (optional)", "No topic"; "Save weak area"; announcements "Resolved: …" / "Reopened: …"; "Couldn't resolve this. Try again." / "Couldn't reopen this. Try again." |
+| Toolbar | Placeholder "Search log…"; filter "All topics", "Due", "Weak area", "Learned", "Added by Claude"; live "4 topics shown" / "4 topics and 2 weak areas shown"; empties in 13.10 |
+| Empty log | "Nothing in your log yet. Add a topic you've just learned, and the app works out when to revise it: after 3 days, then 7, then 21." |
+| Topic page | `<title>` "Learning topic · FDE Journey"; back "Learning log"; facts "First learned", "Stage", "Next revision", "Added by"; cards "Revision", "Details", "Revision history", "Delete topic"; "Learned on 4 Dec 2026. It's off your revision lists."; "Revise again"; "Back on your revision list. Next revision: Sat 12 Dec."; "Couldn't bring it back. Try again." |
+| Topic fields | Hints in 13.9; Confidence options "Not set", "1 (not sure)", "2", "3", "4", "5 (very sure)"; counter "312 of 2,000 characters"; picker "Section", "Item", "No linked item", "Choose an item", "Open: {title}", "Linked to an item that isn't available now (xr12)." + "Choose another", "Remove the link" |
+| Topic results | "Saved." / "This topic was deleted, so your changes weren't saved." + "Go to Learning log" / "Couldn't save your changes. Check your connection and try again."; stale tab "This topic was changed in another tab, on another device or by a Claude session after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version." + "Load the saved version"; "Loaded the saved version. Your edits were discarded." |
+| History | "Revision history" + "Oldest first. Only the latest revision sets the schedule."; "Shaky · 1 of 3"; "No revisions yet. The first one is due Sat 12 Dec." |
+| Delete | Card "Deletes this topic and its revision history for good. Weak areas tied to it stay. It can't be undone."; "Delete topic"; Dialog "Delete Chunking strategies?" / "This deletes the topic and its 4 revisions for good. A weak area tied to it stays, without the link. It can't be undone." / "Cancel", "Delete" ("Deleting…"); "Deleted Chunking strategies." / "That topic was already deleted." / "Couldn't delete the topic. Nothing was deleted. Try again." |
+| Home | "Revision due" + "Topics to quiz yourself on today."; "and 2 more · Go to Learning log" |
+| Messages and limits | 13.10 |
+| Privacy, Settings, exports | 13.12 |
+
+### 13.17 What the back end provides (proposed names; nothing built yet)
+
+1. **Sections:** `log` in `SECTIONS`, `SWITCHABLE_SECTIONS`, `DEFAULT_SECTIONS` (off), `OWNER_SECTIONS` (on), `SECTION_LABELS` ("Learning log"), `SHORT_LABELS` ("the learning log"). `"/log"` in `NAV_HREFS` **after Home and before Roadmap**, with Insights still placed after Home by the nav components. `phoneSplit` must skip `/log` for the bar and put it first in `more` (after Insights, which the components add). The nav entry uses `NotebookPenIcon` and `countKey: "log"` (the Jobs-style single number).
+2. **Constants** (client-safe): stage intervals `[3, 7, 21]`, `nextRevision(stage, result, date)` and `isBackdated` so the Dialog's effect lines and the server agree, the limits (500, 50, 50, lengths), `LOG_MESSAGES` with the words of 13.10, and the due wording helper (reuse Jobs' `dueState`).
+3. **Reads:** `getMyLog()` → `today`, `due[]`, `upcoming[]`, `learned[]` already in the 13.6 and 13.7 orders (each with id, name, stage, nextRevision, confidence, source, learnedOn, and whether an open weak area is tied to it), `weakAreas { open[], resolved[] }`, `currentFocus`, `counts { due, overdue, learned, openWeak, topics }`, notes text for search. `getMyTopic(id)` → every field, the linked item's title, page and availability, `revisions[]` in date order, `updatedAt`. Home: `dueTopics` (first 3 and the total). Menu: the due count.
+4. **Writes:** `createTopic`, `updateTopic(id, input, loadedUpdatedAt)`, `recordRevision(id, input, loadedUpdatedAt?)` → `{ topic, stale, weakArea? }` (with the optional weak area in the same transaction), `reviseAgain(id, loadedUpdatedAt?)`, `deleteTopic`, `addWeakArea`, `resolveWeakArea`, `reopenWeakArea`, `setCurrentFocus`. Error codes: `invalid` with `field`, `duplicate` (with the saved name and id, for "Open it"), `limit` (with which limit), `learned`, `conflict`, `not-found`, `signed-out`, `failed`. `updateTopic` checks `item_id` only when it changed.
+5. **Export keys:** `createExportKey({ canWriteLog })`; the key list returns `canWriteLog`.
+6. **Every action:** session and active-user checks, own rows only, read-only refusals, `touchActivity`, revalidation of `/log`, `/log/[id]`, `/` and the layout (menu count). Log lines carry names and codes only.
+
+### 13.18 Questions for the lead
+
+1. **Due topics only in "Due for revision"** (13.1). The scope's Topics list is "every topic that isn't learned", which repeats every due topic. Recommended: Topics = not due yet. Alternative: keep the scope's list and drop the due line from Topics rows that are due.
+2. **No toast** (13.1): the app has none, so the "toast" is the card's status line. If the lead wants a real toast, it's a new shared component (stacking, timing, focus, reduced motion) and should be specified on its own.
+3. **The "Can add to my learning log" checkbox only while the section is on** (13.2). It keeps Settings quiet for people who don't use the log. The cost: a key made while the log is off can never write, and the person has to make a new key after turning the log on. The hint says keys can't be changed later, but not this. Alternative: always show it.
+4. **Log in the menu but never in the bottom bar** (13.2). The scope says "after Insights"; as the first switchable section in order it would take the owner's Scaler cell. Recommended: like Insights, never a bar cell, the second row of the More sheet.
+5. **Settings row after Jobs**, not in menu order (13.1).
+6. **Next revision can be moved only to today or later** (13.9). The scope says "editable ('Move to …')" without a range. A past date would make the topic overdue at once, which nobody means.
+7. **First learned after the earliest revision** is refused on the topic page (13.10). The scope only checks revisions against first learned at record time; without this, editing first learned later could leave revisions before it.
+8. **No way to delete or edit one revision, or edit and delete a weak area.** At 50 revisions the only way on is to delete the topic. Not in the scope (and the endpoint mustn't do it); listed under Later. Confirm that's fine for M10a.
+9. **Revise again and Resolve are one tap, no Dialog** (13.8, 13.9): both lose nothing and are undone easily (Record revision; Reopen).
+10. **The weak area from Missed saves with the revision, all or nothing** (13.6). If the 50 limit is hit, the revision isn't saved either and the checkbox explains. Alternative: save the revision and report the weak area separately.
+11. **Linked item check only when it changes** (13.9, 13.17 item 4), so a topic whose item was later hidden or unpublished can still be edited without being forced to drop the link.
+12. **Filter values in the address** (`?status=due|weak|learned|claude`) reuse the section pages' `status` name so Home's link (`/log?status=due`) works like the Starred links.
+13. **Menu count of due topics** (13.2): a small daily reminder in the sidebar and the More sheet row. The alternative is no count, like Insights.
+
+**Answered by the lead (2026-12-09):** every recommendation above is accepted, except question 3. There, the "Can add to my learning log" checkbox is **always shown**, so a key made while the log is off can still write once the log is turned on. The endpoint still refuses writes while the section is off ("The learning log is turned off in Settings."). Where 13.2 says the checkbox shows only while the section is on, this answer wins. Question 8 is accepted for M10a: editing or deleting one revision or weak area is listed under Later.
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -4220,5 +4808,12 @@ Open questions:
 - A history of In progress (today only the latest start is kept, so restarting resets the age).
 - A sign that a closed resource list or Scaler module holds starred items (for example "· 2 starred" on the Learning resources button).
 - Keeping a changed row in place under a filter it no longer matches (Starred, Not done, Done) until the filter changes, so an accidental tap can be undone on the spot. The owner chose to keep today's behaviour for M9 (12.1).
+
+**From M10 (v0.16), not in M10a:**
+- Out of scope in `M10-DESIGN.md`: reminders when a revision is due (push or in-app), a "Revise" chip on the linked item's row and adding a topic from an item's row, an Insights card for revisions (per week, Good rate, topics learned), the Weekly plan, quiz questions and answers, flashcards, the app running a quiz, importing Markdown.
+- Editing or deleting a single revision, and editing or deleting a weak area (13.18, question 8).
+- Recording a revision from Home's "Revision due" card.
+- A searchable item picker (combobox) instead of the two selects, if the Item list is too long to scroll on a phone.
+- Remembering per device whether "Learned (N)" and "Resolved (N)" are open.
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.
