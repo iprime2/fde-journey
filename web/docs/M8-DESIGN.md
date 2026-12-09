@@ -22,7 +22,7 @@ It is a working list, not a CRM: no contacts database, no email sync, no scrapin
 | Link to the posting | Optional, https only, cleaned like content links (tracking parameters removed, no user name or password), up to 2,000 characters |
 | Where it came from | Optional, one of: Company site, Job board, LinkedIn, Referral, Recruiter, Other |
 | Status | One of the stages below; starts at **Interested** |
-| Applied on | Optional date; filled in with today (in the person's time zone) the first time the status moves to Applied or later, and editable |
+| Applied on | Optional date; filled in with today (in the person's time zone) the first time the status moves to Applied or a later stage other than Withdrawn, and editable |
 | Contact | Optional, one line, up to 200 characters: a name or a profile link, nothing more (owner's choice, 2026-12-09). Hint: "A name or a profile link. Don't keep phone numbers or email addresses here." |
 | Next step | Optional, one line, up to 200 characters ("Send take-home", "Prep system design round") |
 | Next step due | Optional date; only with a next step |
@@ -30,7 +30,7 @@ It is a working list, not a CRM: no contacts database, no email sync, no scrapin
 
 **Stages**, in order: Interested → Applied → Screening → Interviewing → Offer, then the closed ones: Accepted, Rejected, Withdrawn, No reply. Any stage can move to any other (people skip and go back); the order is only for sorting and counts.
 
-**For the lead to confirm (gap found while writing the design spec, 2026-12-09):** "Applied or later" in the Applied on rule includes Withdrawn, because it sorts after Offer. People often withdraw an interest before applying, and the date would then be wrong. The design spec (DESIGN-SPEC 11.15.5, open question 3) recommends filling Applied on for Applied, Screening, Interviewing, Offer, Accepted, Rejected and No reply, and never for Withdrawn. The rule above stands until the lead decides.
+**Applied on and Withdrawn** (gap found while writing the design spec, confirmed by the lead 2026-12-09): Withdrawn never fills Applied on, because people often withdraw before applying. See decision 7 below.
 
 ### 3. The page `/jobs`
 - **At the top:** counts by stage for open applications, and "N next steps due this week" (Monday to Sunday in the person's time zone, as on Insights).
@@ -82,3 +82,6 @@ Every stage change writes a row (from, to, when). The edit page lists it ("Appli
 2. ~~Contacts?~~ One optional Contact line per application (a name or a profile link), as in the field table.
 3. ~~Claude export?~~ Include applications.
 4. ~~Stages?~~ Keep the nine as listed.
+5. The privacy page's owner bullet adds job applications: "… and they don't read your notes, links, Weekly notes or job applications." (asked after the UI spec, 2026-12-09).
+6. The Claude export leaves out each application's Contact line (a third party's name or link); everything else is included.
+7. (Lead, from the UI spec's question) Withdrawn never fills "Applied on": only Applied, Screening, Interviewing, Offer, Accepted, Rejected and No reply do.

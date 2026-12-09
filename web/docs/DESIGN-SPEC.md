@@ -5,10 +5,10 @@ Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan d
 
 **Changes in v0.14** (M8a job applications, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
 - New subsection 11.15. A switchable section **Jobs** (`/jobs`), after Career in the menu, with a "Jobs" switch on Settings (off for new users, on for the owner), the hidden-section banner, and a menu count of open applications (hidden at 0). New icon `ClipboardListIcon` (lucide "clipboard-list"), because Career already has the briefcase.
-- **`/jobs`:** a due line ("3 next steps due this week", plus "· 1 overdue from an earlier week" when needed), stage counts as Facts, "Add application" opening a four-field form in place, search ("Search jobs…") and a stage filter, a card "Open" (soonest next step first, then undated ones newest first) and a CollapsibleCard "Closed (N)". Rows: a two-line company and role link, "Next: …" with "Due today" / "Overdue by 2 days" (`danger`, in words), the stage select and the posting's host.
+- **`/jobs`:** a due line ("3 next steps due this week", plus "· 2 overdue" when needed), stage counts as Facts, "Add application" opening a four-field form in place, search ("Search jobs…") and a stage filter, a card "Open" (soonest next step first, then undated ones, most recently changed first) and a CollapsibleCard "Closed (N)". Rows: a two-line company and role link, "Next: …" with "Due today" / "Overdue by 2 days" (`danger`, in words), the stage select and the posting's host.
 - **The stage select is the stage display on rows** (no chip; open question 1). It saves 500 ms after the last change; a row that moves between Open and Closed stays in place for the visit ("Moves to Closed the next time you open Jobs."). Disabled selects keep full-contrast text in the read-only look.
 - **`/jobs/{id}`:** cards Stage (saves at once), Next step and Details (one "Save changes", the stale-tab guard as 11.4 with "Load the saved version"), Stage history, and Delete (the destructive Dialog, then back to `/jobs` with a banner; the name never goes in the address). Its `<title>` is "Job application · FDE Journey", so a shared screen doesn't show the company.
-- Every label, hint, message and accessible name (11.15.12); the 300 limit; offline and signed-out behaviour; privacy page bullets, Settings texts and the `jobApplications` export shape (11.15.9); back-end names (11.15.13); nine open questions (11.15.14). One new contrast pair, `warn` on `page` (5.21 light, 10.02 dark). The M8 sketch under Later is replaced by 11.15.
+- Every label, hint, message and accessible name (11.15.12); the 300 limit; offline and signed-out behaviour; privacy page bullets, Settings texts and the export shape, with the contact line left out of the Claude export as built (11.15.9); back-end names, as built so far, and two rewordings (11.15.13); eleven open questions (11.15.14). One new contrast pair, `warn` on `page` (5.21 light, 10.02 dark). The M8 sketch under Later is replaced by 11.15.
 
 **Changes in v0.13** (M6c learner suggestions, 2026-12-06; designed from the scope, the code and the back end's draft migration, no screens yet; no new tokens or icons)
 - New subsection 11.14. A **`/suggest` page** ("Suggestions"), not in the menu: a "New suggestion" form (What is it?, Roadmap task for resources, Title, Link, By (optional), Why it's worth it; "Send suggestion") and "Your suggestions" with the chips Waiting (`warn`), Accepted (`ok`), Not added and Withdrawn (`neutral`), a "See it on Reading" link once published, and a one-tap **Withdraw**. Results show in each card's status line, as on Settings. A back link ("← Roadmap" or "← Reading") stands in for the missing nav item.
@@ -3364,7 +3364,7 @@ Scope and rules: `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with t
 | Closed applications | **A CollapsibleCard "Closed (N)", closed on every visit**, opened automatically while a search or stage filter has matches in it | As scoped ("collapsed"). Not remembered per device: it's opened rarely, and a remembered open fold would push nothing useful above the fold |
 | The edit page's layout | **Stage first** (its own card, saves at once), then the form (Next step, then Details) with one Save, then Stage history, then Delete | The two edits made most often (stage, next step) are first at 390 px. Keeping the at-once stage select out of the form means nobody wonders whether Save is needed for it |
 | Page `<title>` of `/jobs/{id}` | **"Job application · FDE Journey"**, not the company | Screen sharing in an interview shows tab titles; browser history syncs them |
-| "N next steps due this week" | As scoped, **plus "· 1 overdue from earlier weeks"** when any open application's step is due before this Monday (open question 2) | On a Monday, a step due last Friday would otherwise leave "Nothing due this week" on screen while it's still undone |
+| "N next steps due this week" | As scoped, **plus "· 2 overdue"** when any open application's next step is past its date, this week or earlier (the back end's `overdue`; open question 2) | On a Monday, a step due last Friday would otherwise leave "Nothing due this week" on screen while it's still undone. The two numbers can share an application (due Monday, read on Wednesday); each is true on its own |
 | Menu count | **The number of open applications**, as a single number, hidden at 0 (open question 4) | Jobs has no "done of total". The open count is the size of the working list |
 
 #### 11.15.2 The menu and the Settings switch
@@ -3389,7 +3389,7 @@ Order (the same at every width):
 1. **PageHeader:** `h1` "Jobs"; description "The roles you're applying for: where each one stands and what to do next. Admins never see these."
 2. **Banners** (hidden section, offline, save failed, signed out, the Delete result; section 6 order).
 3. **Summary** (only when there's at least one application; part of the streamed content):
-   - The **due line**, `type-body-strong text-ink`: "3 next steps due this week", "1 next step due this week", or "Nothing due this week." When any open application's step is due **before this Monday**, it adds " · 1 overdue from earlier weeks" ("2 overdue from earlier weeks"; the singular is "1 overdue from an earlier week"). "This week" is Monday to Sunday in the person's time zone (M5c), as on Insights. Only open applications count.
+   - The **due line**, `type-body-strong text-ink`: "3 next steps due this week", "1 next step due this week", or "Nothing due this week." (`dueThisWeek`: due Monday to Sunday of this week, overdue days of this week included). When any open application's next step is past its date, it adds " · 2 overdue" ("1 overdue"; `overdue`, this week's and earlier). "This week" is Monday to Sunday in the person's time zone (M5c), as on Insights. Only open applications count.
    - **Stage counts**, a `Facts` list (section 4): "Interested 3", "Applied 5", "Screening 1", "Interviewing 2", "Offer 0". All five open stages always show, zeros included, so the line keeps its shape. Counts are for every application, whatever the search or filter.
 4. **"Add application"** (primary Button with the 20 px `PlusIcon`, `w-fit`), its status line, and the limit line at 300 (11.15.4). When open, the add form card takes the button's place.
 5. **Toolbar** (search and stage), hidden when there are no applications (as the Content list, 11.3).
@@ -3403,9 +3403,9 @@ Order (the same at every width):
 | Jobs                         (h1)  |        | Jobs                                                               (h1)  |
 | The roles you're applying for:     |        | The roles you're applying for: where each one stands and what to do      |
 | where each one stands and what to  |        | next. Admins never see these.                                            |
-| do next. Admins never see these.   |        | 3 next steps due this week · 1 overdue from an earlier week              |
+| do next. Admins never see these.   |        | 3 next steps due this week · 1 overdue                                   |
 | 3 next steps due this week ·       |        | INTERESTED 3  APPLIED 5  SCREENING 1  INTERVIEWING 2  OFFER 0            |
-| 1 overdue from an earlier week     |        | [+ Add application]                                                      |
+| 1 overdue                          |        | [+ Add application]                                                      |
 | INTERESTED 3  APPLIED 5            |        | [Search jobs…                                  ] [All stages   v]        |
 | SCREENING 1  INTERVIEWING 2        |        | +----------------------------------------------------------------------+ |
 | OFFER 0                            |        | | Open                                                             11  | |
@@ -3436,7 +3436,7 @@ Order (the same at every width):
 ```
 
 **Card "Open"** (`Card`): head `h2` "Open" with a Count-like number on the right (`num`, `muted`, "11"; visually hidden " applications", "1 application"), sub line "Soonest next step first." Rows in a `<ul>`, 1 px `line` dividers.
-- **Order:** by next step due, soonest first (overdue ones are therefore first); the same date, then company A to Z (case-insensitive), then role. Then the open applications with no due date, newest added first.
+- **Order** (as built in `jobsOverview`): by next step due, soonest first (overdue ones are therefore first), the same date most recently changed first; then the open applications with no due date, most recently changed first (a new one is at the top of those).
 - **Empty** (no open applications, some closed, no search or filter): one line in the card body, "No open applications. Closed ones are below." (`small`, `muted`, padding 12 px 16 px).
 
 **CollapsibleCard "Closed (N)"** (section 4, CollapsibleCard: an `h2` holding the button, `aria-expanded`, stretched hit area). Title "Closed (4)", sub line "Accepted, rejected, withdrawn or no reply.", no chip or count group (the count is in the title, as the scope words it). Closed on every visit (not stored); forced open while a search or stage filter is active and matches a closed row, as modules are. Rows: most recently changed first (`updatedAt`).
@@ -3481,16 +3481,16 @@ Order (the same at every width):
 
 | Action | Line (under the button, `role="status"`, or the form's error line) | After | Focus |
 |---|---|---|---|
-| Save, OK | Status "Added AI Engineer at Example Corp." then the link **"Add details"** to `/jobs/{id}` (`type-small font-semibold text-accent underline`, `inline-flex min-h-11`; name "Add details: AI Engineer at Example Corp"). When tracking parts were removed: "Added AI Engineer at Example Corp. Removed tracking parts from the link: utm_source." | The form closes and empties; the new row appears in its place in the list (with no date: first of the undated open rows); the summary updates | "Add application" |
+| Save, OK | Status "Added AI Engineer at Example Corp." then the link **"Add details"** to `/jobs/{id}` (`type-small font-semibold text-accent underline`, `inline-flex min-h-11`; name "Add details: AI Engineer at Example Corp"). When tracking parts were removed: "Added AI Engineer at Example Corp. Removed tracking parts from the link: utm_source." | The form closes and empties; the new row appears in its place in the list (with no date: the top of the undated open rows); the summary updates | "Add application" |
 | Save, field problem (client or `invalid`) | The field's message; the form line "Fix the 1 problem above, then save again." | Typed values stay | The field |
-| Save, `limit` | Form line "You have 300 applications, the most you can keep. Delete ones you no longer need, then add more." | Typed values stay | Stays on "Save application" |
+| Save, `limit` | Form line "You have 300 applications, the most you can keep. Delete one you no longer need, then add this one." (as built) | Typed values stay | Stays on "Save application" |
 | Save, `failed` | Form line "Couldn't save the application. Check your connection and try again." | Typed values stay | Stays on "Save application" |
 | Save, `signed-out` | `save.markSignedOut()` (the error banner with "Sign in") | Typed values stay, readable | Unchanged |
 | Cancel | Nothing | The form closes and empties | "Add application" |
 
 The status line is in the DOM from the first render, empty (`empty:sr-only`, 10.10.2 part 4); it clears when the form opens again. Escape in the form does nothing special (closing it would throw away typing).
 
-**The 300 limit.** When the person already has 300 applications (open and closed), a line shows under "Add application" from the first render: "You have 300 applications, the most you can keep. Delete ones you no longer need, then add more." (`type-small text-warn max-w-[34em]`, not live, in the button's `aria-describedby`). The button stays enabled (a disabled button can't say why; 11.14.2 did the same): the form opens, and saving gets the `limit` answer above. The line goes once one is deleted.
+**The 300 limit.** When the person already has 300 applications (open and closed), a line shows under "Add application" from the first render: "You have 300 applications, the most you can keep. Delete one you no longer need to add another." (`type-small text-warn max-w-[34em]`, not live, in the button's `aria-describedby`). The button stays enabled (a disabled button can't say why; 11.14.2 did the same): the form opens, and saving gets the `limit` answer above. The line goes once one is deleted.
 
 **Due wording** (rows only; dates in the person's time zone, from the server's "today"; days counted as calendar days):
 
@@ -3523,7 +3523,7 @@ No "this week" word on rows: the summary line counts the week. "Overdue" uses no
 - Failed: "Couldn't save the stage. It's still Applied." (`danger`) with Try again (focus to the select first).
 - After a save, the Stage history card gains its new line, and the form's "Applied on" field takes the server's date **only if the person hasn't edited that field**; edited text is never overwritten.
 
-**Applied on, filled in by the server.** The first time an application's stage is saved as Applied or later and "Applied on" is empty, the server sets it to today in the person's time zone. **Withdrawn is the exception** (open question 3): people withdraw an interest before applying, and a filled-in date would then be wrong.
+**Applied on, filled in by the server** (as built, `fillsAppliedOn`). When an application's stage is saved as Applied or later and "Applied on" is empty, the server sets it to today in the person's time zone. **Withdrawn is the exception**: people withdraw an interest before applying, and a filled-in date would then be wrong (open question 3). The page knows the date was filled in by comparing `appliedOn` before and after the save.
 
 #### 11.15.6 The application's page (`/jobs/{id}`)
 
@@ -3614,12 +3614,12 @@ Dates use the native date field: the phone's own picker, the browser's own forma
 | Link | Not https, or not a link | "Use a link that starts with https://" |
 | Link | Over 2,000 | "Links can be up to 2,000 characters." |
 | Link | Holds a user name or password | "Links can't include a user name or password." |
-| Where you found it | Not on the list (server only) | "Choose where you found it from the list." |
-| Stage | Not on the list (server only) | "Choose a stage from the list." |
-| Applied on, Next step due | Not a real date (server only; the native field gives an empty value instead) | "Choose a date, or leave it empty." |
+| Where you found it | Not on the list (server only) | "Choose where you found it, or leave it empty." (the build says "where it came from"; reword to the label's words) |
+| Stage | Not on the list (server only) | "Choose a stage." (as built) |
+| Applied on, Next step due | Not a real date, or outside 2000 to 2100 (server; the native field gives an empty value for a half-typed date) | "Use a real date between 2000 and 2100." (as built) |
 | Contact | Over 200 | "The contact can be up to 200 characters. This has 214." |
 | Next step | Over 200 | "The next step can be up to 200 characters. This has 214." |
-| Next step due | A date with no next step | "A due date needs a next step. Add the step, or clear the date." (on the date field; the date field is the one focused) |
+| Next step due | A date with no next step | "Add the next step, or clear its due date." (as built, on the date field, which is the one focused) |
 | Notes | Over 4,000 | "Notes can be up to 4,000 characters. This has 4,120." |
 
 One-line fields are cleaned as content titles are (control and direction-override characters dropped, line breaks become spaces); the fields show the cleaned text after a save, with no message.
@@ -3640,7 +3640,7 @@ One-line fields are cleaned as content titles are (control and direction-overrid
 - **What shows:** in the error line's place, above "Save changes": "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version." (`role="alert"`, announced again if it comes back), and under it a secondary **"Load the saved version"** (described by the message; full width below `md`; loading "Loading…"; disabled offline).
 - **The typed values stay**, editable, until that button is pressed. Save stays enabled and gets the same answer again. Focus stays on "Save changes", never on "Load the saved version", so a second Enter can't throw the edits away.
 - **"Load the saved version":** refreshes the page; fields, facts, the stage card and history are replaced by the saved application; the info banner reads "Loaded the saved version. Your edits were discarded."; focus moves to the `h1` (the button is gone). If the refresh fails: the error banner "That didn't work, and nothing was changed. Try again." and the edits stay.
-- **The Stage card isn't guarded** (last change wins, like a tick), but it must not hide staleness: a stage save sends the page's `updatedAt`, and the page takes the returned one only when the server says the page's copy was current (`stale: false`, 11.15.11). Otherwise the next "Save changes" is refused as above, which is right.
+- **The Stage card isn't guarded** (last change wins, like a tick), but it must not hide staleness: a stage save sends the page's `updatedAt`, and the page takes the returned one only when the server says the page's copy was current (`stale: false`, a proposed addition, 11.15.13 item 7). Otherwise the next "Save changes" is refused as above, which is right.
 
 **Card "Stage history"** (`h2`; sub line "Oldest first. Each change of stage, with its date."): an `<ol>` of rows (`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3`, 1 px `line` dividers, padding 8 px 16 px, at least 40 px tall; not interactive): the stage (`type-body-strong`) and the date (`type-num text-muted`, "6 Dec 2026", in the person's time zone). The first row is where it started: the stage it was added with, on the date it was added. Going back shows as a row too ("Applied" after "Interviewing"). Several changes on one day are separate rows. Never times (the scope: dates only). It updates after each stage save. Screen readers hear each row as "Screening, 6 Dec 2026" (the date `span` is preceded by a visually hidden comma).
 
@@ -3692,29 +3692,28 @@ Leaving the page with unsaved changes gives no warning (as the Content form; Lat
 - "What's stored", a **new bullet after "What you add"**: "Job applications, if you use Jobs: the company, role, posting link, where you found it, stage, the dates you applied and your next step is due, your next step and notes, and each change of stage with its date. The optional contact line may hold someone else's name or profile link: only you can see it, and it's deleted with the application."
 - "Where it's stored", the Vercel bullet's last sentence: "The app never writes your notes, links, job applications, email address or keys to these logs." (The back end must keep it true: no company, role or field text in log lines.)
 - "Who can see it", the admin bullet's last sentence: "Never your notes, links, Weekly notes, job applications, time zone or email address."
-- "Who can see it", the export key bullet: "… your ticks, notes, links, section choices, weekly goal, time zone and job applications, until you revoke the key in Settings."
-- "Who can see it", the owner bullet: **unchanged until the owner approves** (owner-approved wording, v0.6). Recommended: "… and they don't read your notes, links, Weekly notes or job applications." (open question 6).
+- "Who can see it", the export key bullet: "… your ticks, notes, links, section choices, weekly goal, time zone and job applications (without their contact line), until you revoke the key in Settings."
+- "Who can see it", the owner bullet: "… and they don't read your notes, links, Weekly notes or job applications." (approved by the owner on 2026-12-09, open question 6).
 - "Download or delete your data", Download: "… the devices you get notifications on (each one's name and the date you added it), your suggestions, and your job applications with their stage history, as a JSON file (a plain text format other apps can read)."
 - Delete: "… removes your account, progress, notes, activity, settings, suggestions, job applications, export keys, notification devices and sign-ins at once. …" (the rest unchanged).
 
 **Settings card texts** (`components/settings/DataCards.tsx`):
 - Your data: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions and your job applications. It comes as a JSON file (a plain text format other apps can read)."
-- Claude export keys, first sentence: "An export key lets Claude (the AI assistant) read your progress (ticks, notes, links, section choices, weekly goal and time zone) and your job applications." (The rest unchanged.)
+- Claude export keys, first sentence: "An export key lets Claude (the AI assistant) read your progress (ticks, notes, links, section choices, weekly goal and time zone) and your job applications, without their contact line." (The rest unchanged.)
 - Delete account: "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, job applications, notification devices and sign-ins. It can't be undone, so download your data first if you want a copy." Dialog body: "This deletes your progress, notes, links, Weekly notes, settings, suggestions, job applications, notification devices and sign-ins at once. It can't be undone."
 - The Settings PageHeader description doesn't change (the Sections card covers the switch).
 
-**Download my data and the Claude export** (proposed shape; the back end names it): a top-level `jobApplications` array, oldest added first, the same in both files, included whether or not the Jobs section is shown (it's the person's data either way; open question 8). No ids.
+**Download my data and the Claude export** (as built: `JobExport` and `ClaudeJobExport` in `lib/jobs.ts`): a top-level array of applications in both files, included whether or not the Jobs section is shown (it's the person's data either way; open question 8). No ids. **The Claude export leaves out `contact`** (the back end's choice, so a third party's name never leaves the app through a key; open question 10).
 ```json
-"jobApplications": [
-  { "company": "Example Corp", "role": "AI Engineer", "url": "https://jobs.example.com/123",
-    "source": "job-board", "contact": "Pat Example", "stage": "screening", "appliedOn": "2026-12-02",
-    "nextStep": "Send take-home", "nextStepDue": "2026-12-11", "notes": "Asked about evals.",
-    "createdAt": "2026-12-01T05:10:00.000Z", "updatedAt": "2026-12-06T09:00:00.000Z",
-    "stageHistory": [ { "from": "interested", "to": "applied", "at": "2026-12-02T04:00:00.000Z" },
-                      { "from": "applied", "to": "screening", "at": "2026-12-06T09:00:00.000Z" } ] }
-]
+{ "company": "Example Corp", "role": "AI Engineer", "url": "https://jobs.example.com/123",
+  "source": "job_board", "status": "screening", "appliedOn": "2026-12-02", "contact": "Pat Example",
+  "nextStep": "Send take-home", "nextStepDue": "2026-12-11", "notes": "Asked about evals.",
+  "createdAt": "2026-12-01T05:10:00.000Z", "updatedAt": "2026-12-06T09:00:00.000Z",
+  "history": [ { "from": null, "to": "interested", "at": "2026-12-01T05:10:00.000Z" },
+               { "from": "interested", "to": "applied", "at": "2026-12-02T04:00:00.000Z" },
+               { "from": "applied", "to": "screening", "at": "2026-12-06T09:00:00.000Z" } ] }
 ```
-Empty values are `null`; no applications is `[]`. Stage values: `interested`, `applied`, `screening`, `interviewing`, `offer`, `accepted`, `rejected`, `withdrawn`, `no-reply`; sources: `company-site`, `job-board`, `linkedin`, `referral`, `recruiter`, `other`.
+Empty text fields are `""`, empty dates and source `null`; no applications is `[]`. Values are the stored keys (`no_reply`, `company_site`), not the labels.
 
 **Admin pages:** nothing changes. No count, column, filter or audit sentence mentions applications. "Last active" moves with Jobs saves, as with any save (`touchActivity`); that's a time, not content.
 
@@ -3764,10 +3763,10 @@ Empty values are `null`; no applications is `[]`. Stage values: `interested`, `a
 | Home first-visit sentence | "Want Scaler, Projects, Career or Jobs too? Turn them on in Settings." (only the sections that are off) |
 | Hidden banner | "You've hidden Jobs from your menu." + "Turn it back on in Settings" |
 | `/jobs` header | `<title>` "Jobs · FDE Journey"; `h1` "Jobs"; "The roles you're applying for: where each one stands and what to do next. Admins never see these." |
-| Summary | "3 next steps due this week" / "1 next step due this week" / "Nothing due this week."; "· 1 overdue from an earlier week" / "· 2 overdue from earlier weeks"; facts "Interested", "Applied", "Screening", "Interviewing", "Offer" |
+| Summary | "3 next steps due this week" / "1 next step due this week" / "Nothing due this week."; "· 1 overdue" / "· 2 overdue"; facts "Interested", "Applied", "Screening", "Interviewing", "Offer" |
 | Add | Button "Add application"; card "New application"; "Company" + "Up to 120 characters."; "Role" + "Up to 120 characters."; "Link to the posting (optional)" + "Starts with https://. Tracking parts such as utm_source are removed when you save."; "Stage" + "Applied or later fills in today as the date you applied."; buttons "Save application" ("Saving…"), "Cancel" |
 | Add results | "Added AI Engineer at Example Corp." + "Add details"; "… Removed tracking parts from the link: utm_source."; "Couldn't save the application. Check your connection and try again." |
-| Limit | "You have 300 applications, the most you can keep. Delete ones you no longer need, then add more." |
+| Limit | Line "You have 300 applications, the most you can keep. Delete one you no longer need to add another."; error "You have 300 applications, the most you can keep. Delete one you no longer need, then add this one." |
 | Toolbar | Placeholder "Search jobs…"; stage filter "All stages", groups "Open" and "Closed"; live region "4 applications shown" / "1 application shown"; no matches "Nothing matches this search or filter." + "Clear search and filter" |
 | Lists | "Open" + "Soonest next step first."; "No open applications. Closed ones are below."; "Closed (4)" + "Accepted, rejected, withdrawn or no reply."; empty "No applications yet. Add a role you're applying for, then keep its stage and next step up to date here." |
 | Row | "Next: {step}"; "No next step yet"; "Overdue by 1 day" / "Overdue by 12 days" / "Due today" / "Due tomorrow" / "Due Fri 18 Dec" / "Due Mon 4 Jan 2027" |
@@ -3776,39 +3775,46 @@ Empty values are `null`; no applications is `[]`. Stage values: `interested`, `a
 | Edit page | `<title>` "Job application · FDE Journey"; back link "Jobs"; `h1` "{role} at {company}"; facts "Added", "Last changed"; cards "Stage", "Next step", "Details", "Stage history", "Delete application" |
 | Stage card | "Stage" + "Saves as soon as you choose. The first move to Applied or later fills in the date you applied."; "Saved." / "Saved. The date you applied is set to 9 Dec 2026." |
 | Edit fields | The hints in 11.15.6; "Where you found it" options "Not set", "Company site", "Job board", "LinkedIn", "Referral", "Recruiter", "Other"; counter "212 of 4,000 characters" |
-| Edit messages | The table in 11.15.6; "Fix the 2 problems above, then save again." ("1 problem") |
+| Edit messages | The table in 11.15.6; "Fix the 2 problems above, then save again." ("1 problem"). `not-found` copy is chosen by context (row, form, Dialog), not the server's generic "That application isn't there any more. Reload the page." |
 | Edit results | "Saved." / "Saved. Removed tracking parts from the link: utm_source." / "This application was deleted, so your changes weren't saved." + "Go to Jobs" / "Couldn't save your changes. Check your connection and try again." |
 | Stale tab | "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version."; button "Load the saved version" ("Loading…"); banner "Loaded the saved version. Your edits were discarded." |
 | Stage history | Sub line "Oldest first. Each change of stage, with its date."; rows "Screening" + "6 Dec 2026" |
 | Delete | Card text "Deletes this application, its notes and its stage history for good. It can't be undone."; button "Delete application"; Dialog "Delete AI Engineer at Example Corp?" / "This deletes the application, its notes and its stage history for good. It can't be undone." / "Cancel", "Delete" ("Deleting…"); banner "Deleted AI Engineer at Example Corp." / "That application was already deleted."; failed "Couldn't delete the application. Nothing was deleted. Try again." |
 | Privacy, Settings, exports | 11.15.9 |
 
-#### 11.15.13 What the back end provides (proposed names; the build may rename, then this section follows)
+#### 11.15.13 What the back end provides (names from the back end in progress, 2026-12-09: `lib/jobs.ts`, `lib/jobs-db.ts`, `lib/my-jobs.ts`, `app/actions/jobs.ts`)
 
-1. **Sections:** `jobs` in `SectionChoices`, `SECTIONS`, `SWITCHABLE_SECTIONS` and `SECTION_LABELS` ("Jobs"), from `user_settings.show_jobs`; `DEFAULT_SECTIONS.jobs = false`, `OWNER_SECTIONS.jobs = true`; `setSectionVisible("jobs", on)` and `hiddenSectionBanner("jobs")` as for Career. `NAV_HREFS` gains `/jobs` after `/career`.
-2. **Constants** (one module, safe for client import): `JOB_STAGES` in order, `OPEN_JOB_STAGES`, `CLOSED_JOB_STAGES`, `JOB_STAGE_LABELS`, `JOB_SOURCES` and `JOB_SOURCE_LABELS`, `JOB_LIMITS` (`company` 120, `role` 120, `url` 2,000, `contact` 200, `nextStep` 200, `notes` 4,000), `JOB_APPLICATIONS_MAX` (300), and the messages of 11.15.4 and 11.15.6 (`JOB_MESSAGES`), so client and server say the same words.
-3. **`getMyJobApplications()`** (server, cached per request): `{ today, weekStart, applications, counts, dueThisWeek, overdueEarlier, total }`. `today` and `weekStart` are ISO dates in the person's time zone. Each application: `id`, `company`, `role`, `url`, `host`, `stage`, `nextStep`, `nextStepDue`, `createdAt`, `updatedAt`. `counts` per open stage; `dueThisWeek` and `overdueEarlier` for open applications only; `total` for the limit line.
-4. **`getOpenJobCount()`** for the menu count (one indexed count on (`user_id`, `status`), cached per request, failing quietly to no count, like the unread badge).
-5. **`addJobApplication({ company, role, url, stage })`** → `{ id, company, role, removedTracking: string[] }`. Errors `invalid` with `field`, `limit`, `signed-out`, `failed`. Fills `applied_on` per 11.15.5 and writes the first stage history row (or the history read derives it; item 7).
-6. **`setJobStage(id, stage, expectedUpdatedAt?)`** → `{ stage, appliedOn, appliedOnFilled: boolean, updatedAt, stale: boolean, history }`. Never refused for staleness. `stale` is true when `expectedUpdatedAt` was sent and didn't match the row before the change. Writes a history row only when the stage really changes. Errors `invalid` (`field: "stage"`), `not-found`, `signed-out`, `failed`.
-7. **`getJobApplication(id)`** → every field, `createdAt`, `updatedAt`, and `history: { stage, at }[]` oldest first, **starting with the stage it was added with, at `createdAt`**; or `null` (the page calls `notFound()`).
-8. **`updateJobApplication(id, input, loadedUpdatedAt)`** → the saved application (cleaned values, new `updatedAt`) and `removedTracking`. The stage isn't part of `input`. Errors `invalid` with `field`, `conflict` (with the 11.15.6 message), `not-found`, `signed-out`, `failed`.
-9. **`deleteJobApplication(id)`** → ok; deletes the history too (cascade). Errors `not-found`, `signed-out`, `failed`.
-10. **Every action:** session and active-user checks, the person's own rows only (another person's id is `not-found`), read-only refusals, `touchActivity`, and nothing about applications in log lines.
-11. **Revalidation:** add, stage, update and delete refresh `/jobs`, `/jobs/{id}` and the layout (menu count).
-12. **Exports:** `jobApplications` in Download my data and in `/api/export`, shape as 11.15.9.
+1. **Sections** (built): `jobs` in `SECTIONS`, `SWITCHABLE_SECTIONS`, `DEFAULT_SECTIONS` (off), `OWNER_SECTIONS` (on) and `SECTION_LABELS` ("Jobs"). Still to do: `"/jobs"` in `NAV_HREFS` after `"/career"`, the `SECTIONS` nav entry with `ClipboardListIcon`, the Settings row's description, and **`SHORT_LABELS.jobs = "Jobs"`** for the first-visit sentence (the comment in `lib/nav.ts` leaves it to this spec: settled, "Jobs").
+2. **Constants** (built, `lib/jobs.ts`, client-safe): `JOB_STAGES`, `JOB_OPEN_STAGES`, `JOB_CLOSED_STAGES`, `JOB_STAGE_LABELS`, `JOB_SOURCES`, `JOB_SOURCE_LABELS`, `JOB_LIMITS`, `JOBS_MAX` (300), `JOB_DATE_MIN` and `JOB_DATE_MAX`, `fillsAppliedOn`, `dueState(today, due)` (for the due wording of 11.15.4), `isOpenStage`, and `JOB_MESSAGES`. The stage field is called **`status`** in data and actions; the screen says "Stage".
+3. **`getMyJobs()`** → `JobsOverview` (built): `today`, `week { start, end }`, `open` and `closed` already in the 11.15.3 order, `counts` per open stage, `dueThisWeek`, `overdue`, `total`, `max`. List rows are `JobListItem` (no contact or notes). The page builds the posting's host from `url`.
+4. **`getMyJob(id)`** → `JobApplication | null` (built): every field plus `history: { from, to, at }[]` oldest first, whose first row has `from: null` (the stage it was added with, at `createdAt`). The Stage history card shows each row's `to` and the date of `at` in the person's zone. `null` → `notFound()`.
+5. **`createJob(input)`** → `{ job, removedParams }` (built). The add form sends `{ company, role, url, status }`. Errors `invalid` with `field`, `limit`, `signed-out`, `failed`. `removedParams` feeds "Removed tracking parts from the link: …".
+6. **`updateJob(id, input, loadedUpdatedAt)`** → `{ job, removedParams }` (built; `status` in `input` is ignored). Errors `invalid` with `field`, `conflict`, `not-found`, `signed-out`, `failed`.
+7. **`setJobStage(id, stage)`** → `{ job }` (built). **Proposed addition:** an optional third argument, the page's `updatedAt`, and a `stale: boolean` in the answer (true when the row had changed since that time). The edit page takes `job.updatedAt` only when `stale` is false (11.15.6, "Changed in another tab"). Without it the page must choose between refusing its own next save (the built conflict message counts stage changes) and hiding another tab's edit. The row select on `/jobs` sends nothing extra. Writes a history row only when the stage changes (as built: `changed`).
+8. **`deleteJob(id)`** → `{ deleted: true }` (built; history goes with it). Errors `not-found`, `signed-out`, `failed`.
+9. **Menu count, still to do:** the number of open applications for the sidebar (one indexed count on (`user_id`, `status`), cached per request, failing quietly to no count, like the unread badge). `NavCount` today shows a done-of-total Count, so Jobs needs its own small variant (a single number, hidden at 0).
+10. **Every action** (built): session and active-user checks, the person's own rows only (another person's id is `not-found`), read-only refusals, `touchActivity`, revalidation of `/jobs` and `/jobs/[id]`. Add the layout, for the menu count. Log lines carry names and codes only, never field text.
+11. **Exports** (built): `JobExport` in Download my data, `ClaudeJobExport` (no `contact`) in `/api/export` (11.15.9).
+12. **Rewordings** for `JOB_MESSAGES` (the comment there invites them):
+    - `source`: "Choose where you found it, or leave it empty." (the label is "Where you found it").
+    - `conflict`: "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version." (it pairs with the "Load the saved version" button; the built text says "reload").
+    - The rest stay as built; the front end chooses its own copy for `not-found` by context (11.15.12).
 
 #### 11.15.14 Open questions (for the lead)
 
+**Decided 2026-12-09.** The lead took every recommendation below: 1 no chip, 2 yes, 3 Withdrawn never fills it, 4 open applications hidden at 0, 5 the 500 ms wait, 7 keep `?q=`, 8 include, 9 held placement, 11 the `stale` flag. The owner decided 6 (add "or job applications": "… and they don't read your notes, links, Weekly notes or job applications.") and 10 (leave the contact line out of the Claude export). The list is kept as asked.
+
 1. **No stage chip on rows** (11.15.1): the select shows the stage. If the lead wants the scope's chip anyway: a `neutral` chip in the row's head (Accepted `ok`, the only "done and positive" stage), and the row select keeps its hidden label. Recommended: no chip.
-2. **"· 1 overdue from earlier weeks"** after the scope's "N next steps due this week" (11.15.3). Recommended: yes; without it a step due last Friday disappears from the summary on Monday.
-3. **Withdrawn doesn't fill in "Applied on"** (11.15.5). The scope says "Applied or later", and Withdrawn sorts after Offer, but people withdraw interest before applying. Recommended: fill it for Applied, Screening, Interviewing, Offer, Accepted, Rejected and No reply, never for Withdrawn. Noted in `M8-DESIGN.md` for the lead to confirm.
+2. **"· 2 overdue"** after the scope's "N next steps due this week" (11.15.3), from the back end's `overdue` (already built). Recommended: yes; without it a step due last Friday disappears from the summary on Monday.
+3. **Withdrawn doesn't fill in "Applied on"** (11.15.5). The scope says "Applied or later", and Withdrawn sorts after Offer; the back end already leaves Withdrawn out (`APPLIED_ON_STAGES`). Recommended: keep it; a note in `M8-DESIGN.md` asks the lead to confirm.
 4. **Menu count** = open applications, hidden at 0 (11.15.2). The alternative is no count, like Insights.
-5. **The 500 ms wait before a stage saves** (11.15.5). Without it, arrow keys on a closed select on Windows save and record every stage passed. Confirm that "at once" allows it.
+5. **The 500 ms wait before a stage saves** (11.15.5). Without it, arrow keys on a closed select on Windows save, and record in the history, every stage passed. Confirm that "at once" allows it.
 6. **Privacy page, owner bullet:** add "or job applications" to "they don't read your notes, links or Weekly notes". It's a promise about the owner's own behaviour, so it needs their yes (11.15.9).
-7. **Search text in the address** (`?q=`): as on every page, so reload and Back keep it. On a reload it reaches the host's request logs, which may then hold a company name; the privacy page already says addresses can hold search text only implicitly. Recommended: keep it, for consistency; the alternative is to keep `?stage=` only on `/jobs`.
-8. **Exports while the section is hidden:** recommended to include applications anyway (hiding only tidies the menu; the data stays saved, as the scope says).
+7. **Search text in the address** (`?q=`), as on every page, so reload and Back keep it. On a reload it reaches the host's request logs, which may then hold a company name. Recommended: keep it, for consistency; the alternative is `?stage=` only on `/jobs`.
+8. **Exports while the section is hidden:** recommended to include applications anyway (hiding only tidies the menu; the data stays saved, as the scope says). As built, the exports don't look at the switch.
 9. **A row whose stage moved stays in place for the visit** (11.15.5): it needs a small client-side "held placement" map. The simpler alternative, letting the row move at once, loses the person's place and focus.
+10. **The Claude export leaves out the contact line** (the back end's choice). The owner chose "include applications"; leaving out a third party's name follows the scope's "as little third-party personal data as possible". Recommended: keep it, and the copy in 11.15.9 says so. Tell the owner.
+11. **`setJobStage` with a `stale` flag** (11.15.13, item 7). Recommended; the alternative is that a stage change on the edit page makes the next "Save changes" there refuse with the stale-tab message.
 
 ## Later (not M1 to M3)
 
