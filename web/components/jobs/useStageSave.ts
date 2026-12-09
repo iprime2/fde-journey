@@ -44,6 +44,7 @@ export function useStageSave({
   failureKey,
   pageUpdatedAt,
   onSaved,
+  onGone,
 }: {
   jobId: string;
   /** The stage in the latest server reading (it follows refreshes while nothing is pending here). */
@@ -53,6 +54,8 @@ export function useStageSave({
   /** The edit page sends its copy's `updatedAt`, for the `stale` flag; rows send nothing. */
   pageUpdatedAt?: () => string | undefined;
   onSaved(result: { job: JobApplication; stale: boolean; before: JobStage }): void;
+  /** `not-found`: deleted in another tab or on another device. Called before the select is disabled. */
+  onGone?(): void;
 }): StageSave {
   const save = useSaveStatus();
   const [value, setValue] = useState(serverStage);
@@ -128,6 +131,7 @@ export function useStageSave({
     }
     if (code === "not-found") {
       setProblem({ kind: "gone" });
+      onGone?.();
       return;
     }
     setProblem({ kind: "failed", stage });

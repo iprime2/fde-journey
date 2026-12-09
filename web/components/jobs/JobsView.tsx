@@ -271,25 +271,22 @@ function JobRow({
   const baseId = useId();
   const canWrite = useCanWrite(false);
   const name = jobName(job);
+  const select = useRef<HTMLSelectElement>(null);
   const stage = useStageSave({
     jobId: job.id,
     serverStage: job.status,
     failureKey: `job-stage-${job.id}`,
     onSaved: ({ job: saved }) => onSaved(stageSavedText(saved.status, jobName(saved))),
+    // Deleted in another tab: the select is about to be disabled, so focus moves on (11.15.5).
+    onGone: () => {
+      const active = document.activeElement;
+      if (!active || active === document.body || active === select.current) onGone();
+    },
   });
-  const select = useRef<HTMLSelectElement>(null);
-
-  // Deleted in another tab: say so on the row, and move focus on from the select.
-  const [goneSeen, setGoneSeen] = useState(false);
   const gone = stage.problem?.kind === "gone";
-  const onGoneEvent = useEffectEvent(onGone);
-  useEffect(() => {
-    if (!gone || goneSeen) return;
-    setGoneSeen(true);
-    if (document.activeElement === select.current || document.activeElement === document.body) onGoneEvent();
-  }, [gone, goneSeen]);
 
-  const open = listOf(job.status) === "open";
+  // Next step and due line only in the Open list (as shown: a held row keeps its list's look).
+  const open = (heldList ?? listOf(job.status)) === "open";
   const host = postingHost(job.url);
   const due = open && job.nextStepDue && job.nextStep ? dueLine(today, job.nextStepDue) : null;
   // Held in the other list than its saved stage belongs to.
@@ -312,7 +309,7 @@ function JobRow({
       </Link>
 
       {/* 2. Next step (open rows only): the step and its due line. */}
-      {heldList === "closed" || !open ? (
+      {!open ? (
         <span className="hidden md:block" />
       ) : (
         <div className="grid content-start gap-0.5">
