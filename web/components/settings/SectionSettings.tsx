@@ -27,8 +27,7 @@ const DESCRIPTIONS: Record<keyof SectionChoices, string> = {
   certs: "Certifications in a suggested order.",
   projects: "Three portfolio projects, step by step.",
   career: "Career milestones and your Weekly notes.",
-  // M8a placeholder: the design spec (11.15) gives the final wording.
-  jobs: "The roles you're applying for and your next steps.",
+  jobs: "Job applications: where each one stands and the next step.",
 };
 
 const SCALER_LOCKED = "Enter your access code below to unlock it.";

@@ -6,6 +6,7 @@ import { visibleHrefs } from "@/lib/nav";
 import { AccountSkeleton, SidebarAccount } from "../account/Account";
 import { BrandLockup } from "../Brand";
 import { DaysLeft } from "../clock";
+import { JobsNavPart } from "./JobsNavCount";
 import { NavCount } from "./NavCount";
 import { NavLink } from "./NavLink";
 import { getNavData, getUnread } from "./navData";
@@ -17,20 +18,38 @@ function SectionLinks({ hrefs }: { hrefs: readonly string[] }) {
   return (
     <ul className="grid gap-1">
       {hrefs.map((href) => {
-        const countKey = sectionFor(href)?.countKey;
+        const section = sectionFor(href);
+        const countKey = section?.countKey;
         return (
           <Fragment key={href}>
             <li>
-              <NavLink
-                href={href}
-                count={
-                  countKey && (
-                    <Suspense fallback={null}>
-                      <NavCount section={countKey} />
+              {countKey === "jobs" ? (
+                // Open applications (design spec 11.15.2): "Jobs, 5 open", nothing at 0.
+                <NavLink
+                  href={href}
+                  label={
+                    <Suspense fallback={section!.label}>
+                      <JobsNavPart part="label" label={section!.label} />
                     </Suspense>
-                  )
-                }
-              />
+                  }
+                  count={
+                    <Suspense fallback={null}>
+                      <JobsNavPart part="count" label={section!.label} />
+                    </Suspense>
+                  }
+                />
+              ) : (
+                <NavLink
+                  href={href}
+                  count={
+                    countKey && (
+                      <Suspense fallback={null}>
+                        <NavCount section={countKey} />
+                      </Suspense>
+                    )
+                  }
+                />
+              )}
             </li>
             {href === "/" && (
               <li>

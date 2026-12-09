@@ -7,7 +7,7 @@ import type { SectionChoices, SwitchableSection } from "./access-types";
  * no switch (always shown). Courses sits after Certifications, so the phone bar of the owner and
  * of new users (Home and their first three sections) stays as it was.
  */
-export const NAV_HREFS = ["/", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career"] as const;
+export const NAV_HREFS = ["/", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"] as const;
 export type NavHref = (typeof NAV_HREFS)[number];
 
 /** Always shown: no Settings switch and nothing stored. */
@@ -20,6 +20,7 @@ const SECTION_OF: Record<Exclude<NavHref, "/" | "/courses">, keyof SectionChoice
   "/certs": "certs",
   "/projects": "projects",
   "/career": "career",
+  "/jobs": "jobs",
 };
 
 /** Section names as Settings and the hidden-section banner say them. */
@@ -34,15 +35,16 @@ export const SECTION_LABELS: Record<keyof SectionChoices, string> = {
 };
 
 /**
- * Shorter names for the first-visit sentence ("Want Scaler, Projects or Career too?"). Jobs (M8a)
- * isn't in it yet: its wording is for the design spec (11.15) to settle.
+ * Shorter names for the first-visit sentence ("Want Scaler, Projects, Career or Jobs too?"; design
+ * spec 11.15.2 settles "Jobs").
  */
-const SHORT_LABELS: Record<Exclude<SwitchableSection, "jobs">, string> = {
+const SHORT_LABELS: Record<SwitchableSection, string> = {
   reading: "Reading",
   scaler: "Scaler",
   certs: "Certifications",
   projects: "Projects",
   career: "Career",
+  jobs: "Jobs",
 };
 
 /** Every section on: the owner's default, and what shows while the choices can't be read. */
