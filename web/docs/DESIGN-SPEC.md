@@ -1,7 +1,14 @@
-# FDE Journey web app: design spec (v0.13)
+# FDE Journey web app: design spec (v0.14)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`.
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09.
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan.
+
+**Changes in v0.14** (M8a job applications, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
+- New subsection 11.15. A switchable section **Jobs** (`/jobs`), after Career in the menu, with a "Jobs" switch on Settings (off for new users, on for the owner), the hidden-section banner, and a menu count of open applications (hidden at 0). New icon `ClipboardListIcon` (lucide "clipboard-list"), because Career already has the briefcase.
+- **`/jobs`:** a due line ("3 next steps due this week", plus "· 1 overdue from an earlier week" when needed), stage counts as Facts, "Add application" opening a four-field form in place, search ("Search jobs…") and a stage filter, a card "Open" (soonest next step first, then undated ones newest first) and a CollapsibleCard "Closed (N)". Rows: a two-line company and role link, "Next: …" with "Due today" / "Overdue by 2 days" (`danger`, in words), the stage select and the posting's host.
+- **The stage select is the stage display on rows** (no chip; open question 1). It saves 500 ms after the last change; a row that moves between Open and Closed stays in place for the visit ("Moves to Closed the next time you open Jobs."). Disabled selects keep full-contrast text in the read-only look.
+- **`/jobs/{id}`:** cards Stage (saves at once), Next step and Details (one "Save changes", the stale-tab guard as 11.4 with "Load the saved version"), Stage history, and Delete (the destructive Dialog, then back to `/jobs` with a banner; the name never goes in the address). Its `<title>` is "Job application · FDE Journey", so a shared screen doesn't show the company.
+- Every label, hint, message and accessible name (11.15.12); the 300 limit; offline and signed-out behaviour; privacy page bullets, Settings texts and the `jobApplications` export shape (11.15.9); back-end names (11.15.13); nine open questions (11.15.14). One new contrast pair, `warn` on `page` (5.21 light, 10.02 dark). The M8 sketch under Later is replaced by 11.15.
 
 **Changes in v0.13** (M6c learner suggestions, 2026-12-06; designed from the scope, the code and the back end's draft migration, no screens yet; no new tokens or icons)
 - New subsection 11.14. A **`/suggest` page** ("Suggestions"), not in the menu: a "New suggestion" form (What is it?, Roadmap task for resources, Title, Link, By (optional), Why it's worth it; "Send suggestion") and "Your suggestions" with the chips Waiting (`warn`), Accepted (`ok`), Not added and Withdrawn (`neutral`), a "See it on Reading" link once published, and a one-tap **Withdraw**. Results show in each card's status line, as on Settings. A back link ("← Roadmap" or "← Reading") stands in for the missing nav item.
@@ -521,6 +528,8 @@ Every user chooses which sections they see (`M4-DESIGN.md` section 5). New users
 - v0.7, **Courses** counts as a visible section that is always on. Because it comes after Certifications, the bar doesn't change for the owner (Home, Roadmap, Reading, Scaler, More) or for new users (Home, Roadmap, Reading, Certifications, More). Courses is the first row of the sheet for new users and the second for the owner, after Certifications. A user who turns off Reading and Certifications gets Home, Roadmap, Courses and More. None of these cases causes a layout problem except the sheet's height in phone landscape (section 3.1, sheet height). Courses never shows the hidden-section banner and isn't named in the first-visit sentence, because it can't be switched off.
 - v0.8, **Insights** is not a section (it has no items and no count), so it never takes a bottom-bar cell. It is the **first row of the More sheet** for everyone, above the sections not in the bar, because it comes right after Home in the sidebar order. Opening the sheet now focuses Insights. More takes the current style on `/insights`. The owner's sheet grows by one 52 px row (about 474 px in all); the v0.7 sheet-height rule already scrolls it in phone landscape. Details in section 10.7.
 
+- v0.14, **Jobs** (M8a) is a switchable section after Career, off for new users and on for the owner; it follows the bar and sheet rules above (the owner's bar doesn't change; Jobs is the sheet row after Career). Details in 11.15.2.
+
 **Home and section counts.** Sidebar counts, StatTiles and the NowPanel's Scaler part follow the same choices (section 5, Home).
 
 ## 4. Components
@@ -972,7 +981,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 **`/settings`** (every active user; `<title>` "Settings · FDE Journey"). The usual app frame (sidebar or bottom bar). The content column is capped at **640 px**, left-aligned in the 960 px column: switch rows across 960 px would put each label far from its switch.
 1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account."; v0.11: "Choose your sections, weekly goal and notifications, download your data or delete your account."; v0.12: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.3)
 2. Banners (offline, save failed, action results).
-3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change.
+3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change. v0.14: a **Jobs** switch row after Career, "Job applications: where each one stands and the next step." (11.15.2).
 3a. Card **Unlock Scaler course** (v0.6, as built, `M4-DESIGN.md` 10.2; shown only until Scaler is unlocked, never to the owner). `h2` "Unlock Scaler course" (the build says "Scaler course", the same words as the switch row just above it, so the two read as duplicates). Text (`small`, `muted`, `max-w-[34em]`, also the field's description): "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." A label "Access code" (`body-strong`), a 16 px text field (`autocomplete="off"`, `autocapitalize="characters"`, `spellcheck="false"`, max 64 characters) and a secondary Button "Unlock" (loading "Checking…") on one row that wraps. Enter in the field presses Unlock.
    - **Field width:** at most `20em` (about 320 px). As built it stretches to 510 px at 1280 px, which suggests a long text is wanted. The same rule applies to the code field on the admin Sign-up tab.
    - Errors under the field (`small`, `danger`, `aria-invalid`, `aria-describedby`), focus stays in the field: empty, wrong code with the tries left, too many tries, no code set yet, connection (copy in section 8). Five tries an hour; the server counts them.
@@ -1308,7 +1317,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Admin: generic failures | In a Dialog or a row: "That didn't work, and nothing was changed. Try again." Permission gone: "You no longer have permission to do this." |
 | Privacy page | See "Privacy page text" below |
 
-**Privacy page text (v0.6).** v0.10: add the section "Notifications on your devices" after "Where it's stored", and name devices in the Download and Delete bullets; exact text in 11.13. Plain words; "the owner" is the one person who runs FDE Journey. v0.6 replaces the v0.5 draft and the built page's text. Changes from the build, and why:
+**Privacy page text (v0.6).** v0.10: add the section "Notifications on your devices" after "Where it's stored", and name devices in the Download and Delete bullets; exact text in 11.13. v0.14: job applications, exact text in 11.15.9. Plain words; "the owner" is the one person who runs FDE Journey. v0.6 replaces the v0.5 draft and the built page's text. Changes from the build, and why:
 - Restore history: "removed automatically after a while" becomes 6 hours (Neon `history_retention_seconds` = 21,600 on the production project, read by the lead on 2026-11-26).
 - Vercel logs: no number (Hobby's retention isn't published as one); the page says they're kept for a short time on Vercel's schedule, and promises only what the app controls: it never writes notes, links, email addresses or keys to its logs. It no longer says "logs of visits" or implies the logs hold nothing personal: request logs can hold page addresses, which include search text.
 - Owner access: says plainly that the owner can reach everything, including notes, and when they would. Approved by the owner as written on 2026-11-26: it is a promise about their own behaviour, so change it only with their approval.
@@ -3335,16 +3344,482 @@ Lowest text pair: 4.61 (the "Accepted" chip, light). Every pair is already in 2.
 8. **The Reading entry is a link inside the description**, not its own line (11.14.3). If the owner wants it more visible, the fallback is a 44 px link line under the description, the same look as the roadmap's.
 9. **The Content tab count hides at 0**, unlike the Waitlist tab's "0" (11.14.1).
 
+### 11.15 Job applications (M8a, v0.14)
+
+Scope and rules: `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with their answers (one optional Contact line; applications in the Claude export; the nine stages kept). This subsection decides how it looks, reads and behaves. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (11.15.10). **One new icon**, `ClipboardListIcon` (lucide "clipboard-list"), because every menu item has an icon beside its label (3.2) and Career already uses the briefcase; two identical icons next to each other in the sidebar would tell the two apart by label alone.
+
+**Words.** The section is **"Jobs"** (menu, Settings, `h1`). One entry is an **"application"**. Its place in the process is its **"stage"** (never "status" on screen). An application's name in sentences and accessible names is **"{role} at {company}"** ("AI Engineer at Example Corp"), with each part wrapped in `<bdi>`. Open stages are Interested, Applied, Screening, Interviewing and Offer; closed ones are Accepted, Rejected, Withdrawn and No reply. Examples use made-up companies and people only ("Example Corp", "Sample Labs", "Pat Example").
+
+**Privacy rule for every screen here:** applications are seen by the person and nobody else. No admin page, count or audit sentence mentions them. Company and role never go into a page address or a page `<title>`: titles show in tab strips while sharing a screen in an interview, and addresses reach the host's request logs.
+
+#### 11.15.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| The stage on a list row | **The stage select is the stage display**; no chip beside it (a deviation from the scope's "stage as a chip"; open question 1) | A chip and a select both saying "Applied" on every row doubles the reading for no gain. With nine stages and no good colour for most of them (filled `ok` means done, `now` means current, red means a problem; section 4, StatusChip), the chip would be a grey pill repeating the select. Offline, where the select is disabled, it keeps full-contrast text (below), so the stage stays readable |
+| How the stage select saves | **At once, like a tick**: 500 ms after the last change, or on blur if sooner. The value changes on screen immediately | "Saves at once" from the scope. The short wait stops a desktop keyboard user stepping through a closed select with the arrow keys (each step fires `change` in Chrome and Firefox on Windows) from saving, and recording in the history, every stage they passed. Picking from the open list saves half a second later |
+| A row whose stage moves it to the other list | **Stays where it is for the rest of the visit**, with a line "Moves to Closed the next time you open Jobs." | A row jumping into a collapsed fold under the person's thumb loses their place and their focus. They can also change it back at once |
+| Add application | **A short form that opens in place**, under the button, not a page or a Dialog | Four fields. On a phone after spotting a posting: tap, paste, type two words, save. No focus trap, no navigation. The full form is on the application's page |
+| List layout | **Rows in a card at every width** (like the section pages), reflowing to three columns from `md`; **not** a DataTable | Each row holds a live select and up to three short lines; the section pages' row pattern already handles that at 320 px, and one DOM means one set of tests. 3.4's "tables from 1280" rule is for read-only admin lists |
+| Closed applications | **A CollapsibleCard "Closed (N)", closed on every visit**, opened automatically while a search or stage filter has matches in it | As scoped ("collapsed"). Not remembered per device: it's opened rarely, and a remembered open fold would push nothing useful above the fold |
+| The edit page's layout | **Stage first** (its own card, saves at once), then the form (Next step, then Details) with one Save, then Stage history, then Delete | The two edits made most often (stage, next step) are first at 390 px. Keeping the at-once stage select out of the form means nobody wonders whether Save is needed for it |
+| Page `<title>` of `/jobs/{id}` | **"Job application · FDE Journey"**, not the company | Screen sharing in an interview shows tab titles; browser history syncs them |
+| "N next steps due this week" | As scoped, **plus "· 1 overdue from earlier weeks"** when any open application's step is due before this Monday (open question 2) | On a Monday, a step due last Friday would otherwise leave "Nothing due this week" on screen while it's still undone |
+| Menu count | **The number of open applications**, as a single number, hidden at 0 (open question 4) | Jobs has no "done of total". The open count is the size of the working list |
+
+#### 11.15.2 The menu and the Settings switch
+
+**Menu** (3.2 and 3.5). A new section `jobs`, after Career in `NAV_HREFS` and `SECTIONS`: `{ href: "/jobs", label: "Jobs", countKey: "jobs", Icon: ClipboardListIcon }`.
+- **Icon:** `ClipboardListIcon`, lucide "clipboard-list", added to `components/icons.tsx` like the others (paths copied from `lucide-static`; check the current version on npm and note it in the comment), 1.75 px stroke, `aria-hidden`.
+- **Sidebar:** a 44 px link like the others, current on `/jobs` and every `/jobs/...` page (`isCurrentSection` already matches by prefix). **Count:** the number of open applications (`num`, `muted`), shown only when above 0; read as "Jobs, 5 open" (the visible number `aria-hidden`, a visually hidden ", 5 open"). Nothing at 0, as the Content tab's count (11.14.1).
+- **Bottom bar and More sheet:** Jobs is a visible section like Career, so the existing rule places it (3.5). Owner: the bar stays Home, Roadmap, Reading, Scaler, More; Jobs is the row after Career in the sheet. A person who turns on Jobs and turns off enough others gets it in the bar ("Jobs" fits a cell; no short label needed).
+- **Height:** the owner's sidebar has 13 links (Home, Insights, eight sections, Notifications, Settings, Admin). Estimated at about 830 px with the lockup and the foot, so it still fits at 1280×900 (to check on the build); below that the nav part scrolls (3.5, v0.7). The owner's More sheet grows by one 52 px row (about 580 px in all); the sheet-height rule (3.1) scrolls it in landscape.
+- **Hidden-section banner:** `hiddenSectionBanner("jobs")` gives "You've hidden Jobs from your menu." with "Turn it back on in Settings", on `/jobs` and `/jobs/{id}`, as on the other sections (section 5). No nav item is current then.
+- **First-visit banner on Home** (section 8): Jobs joins the list of sections that are off, short label "Jobs": "Want Scaler, Projects, Career or Jobs too? Turn them on in Settings." No other Home change: Jobs has no tile and no NowPanel part in M8a.
+
+**Settings, Sections card** (section 5): a seventh switch row after Career.
+- Label "Jobs"; description "Job applications: where each one stands and the next step." Off for new users; on for the owner (migration 0009).
+- It behaves as every switch row (section 4, Switch): changes at once, "Couldn't save this change." with Try again, disabled offline. Turning it off never deletes anything; the card's sub line already says so.
+
+#### 11.15.3 The page `/jobs`
+
+Route `app/(app)/jobs`, `<title>` "Jobs · FDE Journey". The usual app frame and the 960 px column. It reads the person's settings (for the hidden banner) and their applications inside one Suspense boundary; the PageHeader renders at once. The page includes the existing `MidnightRefresh`, so "Due today" becomes "Overdue by 1 day" at the person's midnight (M5c).
+
+Order (the same at every width):
+1. **PageHeader:** `h1` "Jobs"; description "The roles you're applying for: where each one stands and what to do next. Admins never see these."
+2. **Banners** (hidden section, offline, save failed, signed out, the Delete result; section 6 order).
+3. **Summary** (only when there's at least one application; part of the streamed content):
+   - The **due line**, `type-body-strong text-ink`: "3 next steps due this week", "1 next step due this week", or "Nothing due this week." When any open application's step is due **before this Monday**, it adds " · 1 overdue from earlier weeks" ("2 overdue from earlier weeks"; the singular is "1 overdue from an earlier week"). "This week" is Monday to Sunday in the person's time zone (M5c), as on Insights. Only open applications count.
+   - **Stage counts**, a `Facts` list (section 4): "Interested 3", "Applied 5", "Screening 1", "Interviewing 2", "Offer 0". All five open stages always show, zeros included, so the line keeps its shape. Counts are for every application, whatever the search or filter.
+4. **"Add application"** (primary Button with the 20 px `PlusIcon`, `w-fit`), its status line, and the limit line at 300 (11.15.4). When open, the add form card takes the button's place.
+5. **Toolbar** (search and stage), hidden when there are no applications (as the Content list, 11.3).
+6. **Card "Open"** with its rows.
+7. **CollapsibleCard "Closed (N)"**, only when N is above 0.
+8. **EmptyState** when there are no applications, or when the search and filter hide everything.
+
+```
+390 px                                        1280 px (content column 960 px)
++------------------------------------+        +--------------------------------------------------------------------------+
+| Jobs                         (h1)  |        | Jobs                                                               (h1)  |
+| The roles you're applying for:     |        | The roles you're applying for: where each one stands and what to do      |
+| where each one stands and what to  |        | next. Admins never see these.                                            |
+| do next. Admins never see these.   |        | 3 next steps due this week · 1 overdue from an earlier week              |
+| 3 next steps due this week ·       |        | INTERESTED 3  APPLIED 5  SCREENING 1  INTERVIEWING 2  OFFER 0            |
+| 1 overdue from an earlier week     |        | [+ Add application]                                                      |
+| INTERESTED 3  APPLIED 5            |        | [Search jobs…                                  ] [All stages   v]        |
+| SCREENING 1  INTERVIEWING 2        |        | +----------------------------------------------------------------------+ |
+| OFFER 0                            |        | | Open                                                             11  | |
+| [+ Add application]                |        | | Soonest next step first.                                             | |
+| [Search jobs…      ] [All stages v]|        | |----------------------------------------------------------------------| |
+| +--------------------------------+ |        | | Example Corp           Next: Send take-home        [Applied      v] | |
+| | Open                        11 | |        | | AI Engineer            Overdue by 2 days           jobs.example.com ↗| |
+| | Soonest next step first.       | |        | |----------------------------------------------------------------------| |
+| |--------------------------------| |        | | Sample Labs            Next: Prep system design    [Interviewing v] | |
+| | Example Corp                   | |        | | Forward Deployed Eng.  Due today                   careers.sample… ↗ | |
+| | AI Engineer                    | |        | |----------------------------------------------------------------------| |
+| | Next: Send take-home           | |        | | Demo Systems           No next step yet            [Interested   v] | |
+| | Overdue by 2 days    (danger)  | |        | | Solutions Engineer                                                   | |
+| | [Applied      v] jobs.example… ↗ |        | +----------------------------------------------------------------------+ |
+| |--------------------------------| |        | +----------------------------------------------------------------------+ |
+| | Sample Labs                    | |        | | › Closed (4)                                                         | |
+| | Forward Deployed Engineer      | |        | |   Accepted, rejected, withdrawn or no reply.                         | |
+| | Next: Prep system design round | |        | +----------------------------------------------------------------------+ |
+| | Due today                      | |        +--------------------------------------------------------------------------+
+| | [Interviewing v] careers.sam… ↗| |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | › Closed (4)                   | |
+| |   Accepted, rejected, withdrawn| |
+| |   or no reply.                 | |
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**Card "Open"** (`Card`): head `h2` "Open" with a Count-like number on the right (`num`, `muted`, "11"; visually hidden " applications", "1 application"), sub line "Soonest next step first." Rows in a `<ul>`, 1 px `line` dividers.
+- **Order:** by next step due, soonest first (overdue ones are therefore first); the same date, then company A to Z (case-insensitive), then role. Then the open applications with no due date, newest added first.
+- **Empty** (no open applications, some closed, no search or filter): one line in the card body, "No open applications. Closed ones are below." (`small`, `muted`, padding 12 px 16 px).
+
+**CollapsibleCard "Closed (N)"** (section 4, CollapsibleCard: an `h2` holding the button, `aria-expanded`, stretched hit area). Title "Closed (4)", sub line "Accepted, rejected, withdrawn or no reply.", no chip or count group (the count is in the title, as the scope words it). Closed on every visit (not stored); forced open while a search or stage filter is active and matches a closed row, as modules are. Rows: most recently changed first (`updatedAt`).
+
+**Row anatomy** (`<li>`, padding 12 px 16 px, `grid gap-1`; from `md` a three-column grid `md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_10rem] md:gap-x-4`):
+1. **Who** (column 1): one link to `/jobs/{id}` (same tab, no arrow) holding two block lines: the company (`type-body-strong text-accent underline underline-offset-2`) and the role (`type-body text-ink`), both `[overflow-wrap:anywhere]`. The whole two-line block is the target. Its name is "Example Corp, AI Engineer" (a visually hidden comma between the lines; the name is the visible text). Hover: the role underlines too.
+2. **Next step** (column 2; open rows only):
+   - "Next: Send take-home": "Next:" in `muted`, the step in `ink`, `type-small max-w-[34em] [overflow-wrap:anywhere]`. With no next step: "No next step yet" (`type-small text-muted`).
+   - The **due line** under it, `type-small`, only when there's a date (wording in 11.15.4).
+   - Closed rows have no next-step part: the step isn't due any more. It stays saved and shows on the edit page.
+3. **Stage and posting** (column 3 from `md`; below `md` a `flex flex-wrap items-center gap-x-3` row under the rest):
+   - The **stage select** (11.15.5), `w-40` (160 px; the longest option, "Interviewing", needs about 136 px), so selects line up down the list.
+   - The **posting link**, only when there's one: the host with `www.` dropped ("jobs.example.com"), `ExternalLink` style (`type-small text-accent underline`, "↗", visually hidden "(opens in a new tab)"), `dir="ltr"`, `[overflow-wrap:anywhere]`, `inline-flex min-h-11 items-center` (a 44 px target beside the select), `rel="noopener noreferrer"`. Name: "jobs.example.com, posting for AI Engineer at Example Corp (opens in a new tab)". From `md` it sits under the select.
+   - Under them, only when needed: the row's **stage lines** (11.15.5): "Saving…", the failure line with Try again, or "Moves to Closed the next time you open Jobs."
+
+**Search and stage filter** (section 4, Toolbar, with the stage select in the status filter's place):
+- SearchField, placeholder **"Search jobs…"**, matching company, role and next step only (the scope), case-insensitive.
+- **Stage** select (visually hidden label "Stage", natural width, 44 px): "All stages", then `<optgroup label="Open">` Interested, Applied, Screening, Interviewing, Offer, and `<optgroup label="Closed">` Accepted, Rejected, Withdrawn, No reply. A closed stage hides the Open card (no rows match) and opens the fold.
+- Both in the address (`?q=`, `?stage=`, `history.replaceState`, tied to the page's own path, `syncFromUrl`), as on every page. The live region says "4 applications shown" ("1 application shown"), 400 ms after the last change.
+- A card with no matching rows is hidden (Card rule). Nothing matches anywhere: EmptyState "Nothing matches this search or filter." with "Clear search and filter" (focus to the search field), the existing copy.
+- At 320 px the toolbar wraps: search on its own row, the stage select under it at its natural width (3.4).
+
+**EmptyState, no applications yet** (first visit, or after deleting the last one): summary and toolbar hidden; under "Add application", the dashed EmptyState "No applications yet. Add a role you're applying for, then keep its stage and next step up to date here." No button inside: "Add application" is right above it (as the Content list, 11.3).
+
+**Skeleton** (while the streamed part loads; the PageHeader is already there): a 20 by 260 px bar (the due line), a 16 by 300 px bar (the facts), a 44 by 190 px block (the button), the toolbar block, then a card with four 96 px rows. `aria-busy="true"` and a visually hidden "Loading", pulsing only with `motion-safe` (section 4, Skeleton).
+
+#### 11.15.4 Add application, due wording and the 300 limit
+
+**The button.** "Add application" opens the form card in its place: the button is removed after focus has moved into the form (to "Company"), and comes back when the form closes, with focus on it. One "Add application" on screen at a time, so speech input and the links list never see two. It navigates nowhere, so it's a button.
+
+**The form card** (`section aria-labelledby`, `CARD_STYLES`, `CardHead` title "New application", `h2` `tabindex="-1"`; `<form noValidate class="grid gap-5 px-4 pb-4">`; from `md` the four fields sit in two columns, `md:grid-cols-2`; the shared field look of 11.4):
+1. **"Company"**. Hint "Up to 120 characters." Text field, `autocomplete="organization"`.
+2. **"Role"**. Hint "Up to 120 characters." Text field, `autocomplete="off"`.
+3. **"Link to the posting (optional)"** ("(optional)" `font-normal text-muted`, as 11.14). Hint "Starts with https://. Tracking parts such as utm_source are removed when you save." `type="url"`, `inputmode="url"`, `autocomplete="off"`, `spellcheck="false"`, placeholder "https://…".
+4. **"Stage"**. Hint "Applied or later fills in today as the date you applied." The stage select (all nine, in their two groups), "Interested" selected.
+5. The form error line (only after a failed save), `<p role="alert" class="type-small text-danger">`.
+6. Buttons: **"Save application"** (primary, the form's only submit; Enter in a text field saves; loading "Saving…" with `Spinner`, `aria-busy`, full opacity) and **"Cancel"** (secondary). Below `md` stacked, full width, in that order; from `md` one row, left-aligned, gap 8 px.
+
+**Checks** (as 11.4: format and length on blur when the field isn't empty; "required" only on save; on a failed save nothing is saved, focus moves to the first field with a problem, and the form line reads "Fix the 2 problems above, then save again." ("1 problem")). Messages are in 11.15.6 and shared with the edit page.
+
+**Results and focus**
+
+| Action | Line (under the button, `role="status"`, or the form's error line) | After | Focus |
+|---|---|---|---|
+| Save, OK | Status "Added AI Engineer at Example Corp." then the link **"Add details"** to `/jobs/{id}` (`type-small font-semibold text-accent underline`, `inline-flex min-h-11`; name "Add details: AI Engineer at Example Corp"). When tracking parts were removed: "Added AI Engineer at Example Corp. Removed tracking parts from the link: utm_source." | The form closes and empties; the new row appears in its place in the list (with no date: first of the undated open rows); the summary updates | "Add application" |
+| Save, field problem (client or `invalid`) | The field's message; the form line "Fix the 1 problem above, then save again." | Typed values stay | The field |
+| Save, `limit` | Form line "You have 300 applications, the most you can keep. Delete ones you no longer need, then add more." | Typed values stay | Stays on "Save application" |
+| Save, `failed` | Form line "Couldn't save the application. Check your connection and try again." | Typed values stay | Stays on "Save application" |
+| Save, `signed-out` | `save.markSignedOut()` (the error banner with "Sign in") | Typed values stay, readable | Unchanged |
+| Cancel | Nothing | The form closes and empties | "Add application" |
+
+The status line is in the DOM from the first render, empty (`empty:sr-only`, 10.10.2 part 4); it clears when the form opens again. Escape in the form does nothing special (closing it would throw away typing).
+
+**The 300 limit.** When the person already has 300 applications (open and closed), a line shows under "Add application" from the first render: "You have 300 applications, the most you can keep. Delete ones you no longer need, then add more." (`type-small text-warn max-w-[34em]`, not live, in the button's `aria-describedby`). The button stays enabled (a disabled button can't say why; 11.14.2 did the same): the form opens, and saving gets the `limit` answer above. The line goes once one is deleted.
+
+**Due wording** (rows only; dates in the person's time zone, from the server's "today"; days counted as calendar days):
+
+| Due date | Text | Look |
+|---|---|---|
+| Before today | "Overdue by 1 day" / "Overdue by 12 days" | `danger`, weight 500. The words carry the meaning; the colour only repeats it |
+| Today | "Due today" | `ink`, weight 500 |
+| Tomorrow | "Due tomorrow" | `ink`, weight 500 |
+| Later | "Due Fri 18 Dec"; another year: "Due Mon 4 Jan 2027" | `muted` |
+
+No "this week" word on rows: the summary line counts the week. "Overdue" uses no icon and no chip (no new icons; the line is already unmissable in red words).
+
+#### 11.15.5 Changing the stage (row and edit page)
+
+**The select.** A native `<select>` (`SELECT_STYLES`, 44 px, 16 px text), options as the filter's minus "All stages": `<optgroup label="Open">` Interested, Applied, Screening, Interviewing, Offer; `<optgroup label="Closed">` Accepted, Rejected, Withdrawn, No reply. The groups tell people which choices move a row into Closed.
+- **Name on a row:** a visually hidden `<label>` "Stage, AI Engineer at Example Corp" (each of up to 300 selects is told apart; there is no visible label text to contain). On the edit page the label "Stage" is visible.
+- **Saving:** the value changes on screen at once. 500 ms after the last change (or on blur, if sooner) the page saves the value showing then. One save at a time per application: a change made while a save is running is saved when it returns, and only the latest value. Nothing is saved if the value is back to the saved one.
+- **Offline, signed out:** `disabled`, but **at full opacity in the read-only look** (`bg-sunk`, `text-ink`, `border-line-strong`, `cursor: not-allowed`), an exception to the shared 0.5 rule like the NoteEditor's read-only fields: the stage must stay readable. The page's banner explains why it can't change.
+
+**On a row**
+- **Saving:** no visible line unless the save takes over 1 s, then "Saving…" (`type-small text-muted`) under the select, as a closed note row (section 4, NoteEditor).
+- **Saved:** no visible line. A visually hidden polite live region for the page announces "Stage saved: Screening, AI Engineer at Example Corp." (the debounce means the save is no longer the moment of choosing, so it's worth confirming).
+- **Moved list** (open to closed, or back): the row stays in place for the rest of the visit, and a line appears under the select, `type-small text-muted`: "Moves to Closed the next time you open Jobs." ("Moves to Open …"). The same if the new stage no longer matches the stage filter: the row stays until the search or filter changes. The summary's counts and the menu count follow the saved stage at once; the fold's "(N)" counts the rows actually in it, so it matches what opens. Mechanism: the list (a client component) keeps a per-visit map of rows whose placement is held; it's cleared when the search or filter changes, when the page is shown again after leaving it (it's a kept page), and on reload.
+- **Failed:** the select goes back to the saved stage, and a line appears under it, `type-small text-danger`: "Couldn't save the stage. It's still Applied." with the "Try again" inline text button (44 px; `aria-describedby` the words). Try again moves focus to the select first, then saves the stage that failed. The page's save-failed banner shows too (section 6). Not retried by itself.
+- **`not-found`** (deleted in another tab): the line "This application was deleted in another tab or on another device." and the row leaves on the next refresh; focus moves to the next row's stage select, else the previous one's, else the "Open" `h2`.
+- **`signed-out`:** `save.markSignedOut()`; every write control on the page is disabled.
+
+**On the edit page** (Card "Stage", 11.15.6): the same save rules, with the visible label "Stage", the hint "Saves as soon as you choose. The first move to Applied or later fills in the date you applied.", and a status line under the select (`num` style as NoteEditor, at least 44 px tall so Try again fits):
+- "Saving…" (`muted`, shown, not announced), then "Saved." (`muted`, announced, clears after 2.5 s), or, when the server filled in the date you applied: "Saved. The date you applied is set to 9 Dec 2026." (stays until the next change).
+- Failed: "Couldn't save the stage. It's still Applied." (`danger`) with Try again (focus to the select first).
+- After a save, the Stage history card gains its new line, and the form's "Applied on" field takes the server's date **only if the person hasn't edited that field**; edited text is never overwritten.
+
+**Applied on, filled in by the server.** The first time an application's stage is saved as Applied or later and "Applied on" is empty, the server sets it to today in the person's time zone. **Withdrawn is the exception** (open question 3): people withdraw an interest before applying, and a filled-in date would then be wrong.
+
+#### 11.15.6 The application's page (`/jobs/{id}`)
+
+Route `app/(app)/jobs/[id]`, `<title>` "Job application · FDE Journey" (11.15.1). Scoped to the session user: an unknown id, a malformed one or another person's shows the in-app not-found (section 5; it never says whether the id exists). **Column: at most 640 px**, left-aligned in the 960 px column, as Settings and the Content form. The same layout at every width. Read `[id]` on the server and key the form by it, so going from one application to another while Next keeps the page mounted starts a fresh form (the conventions skill's Cache Components rule).
+
+Order:
+1. **Back link** "← Jobs" (`BackLink`), to `/jobs`.
+2. **PageHeader:** `h1` "AI Engineer at Example Corp" (the saved values; `[overflow-wrap:anywhere]`; updates after a save). Facts: "Added" "4 Dec 2026", "Last changed" "9 Dec 2026" (dates in the person's time zone).
+3. **Banners** (hidden section, offline, signed out, "Loaded the saved version…", failures that aren't the form's).
+4. **Card "Stage"** (`h2`): the stage select, hint and status line (11.15.5).
+5. **The form** (`<form noValidate>`), in two cards, then its error line, the stale-tab message (below), "Save changes" and the form's status line:
+   - **Card "Next step"** (`h2`): Next step, Next step due (side by side from `md`: `md:grid-cols-[minmax(0,1fr)_12rem]`).
+   - **Card "Details"** (`h2`): Company, Role, Link to the posting, Where you found it, Applied on, Contact, Notes.
+6. **Card "Stage history"** (`h2`).
+7. **Card "Delete application"** (`h2`).
+
+```
+390 px                                        1280 px: the same column, 640 px wide, left-aligned in 960
++------------------------------------+
+| ← Jobs                             |
+| AI Engineer at Example Corp  (h1)  |
+| ADDED 4 Dec 2026                   |
+| LAST CHANGED 9 Dec 2026            |
+| +--------------------------------+ |
+| | Stage                          | |
+| | Stage                    (lbl) | |
+| | Saves as soon as you choose. … | |
+| | [Screening                  v] | |
+| | (status line)                  | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Next step                      | |   from md: [Next step     ] [Due     ]
+| | Next step (optional)           | |
+| | [Send take-home              ] | |
+| | Next step due (optional)       | |
+| | [11/12/2026                  ] | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Details                        | |
+| | Company / Role                 | |
+| | Link to the posting (optional) | |
+| | Where you found it (optional)  | |
+| | Applied on (optional)          | |
+| | Contact (optional)             | |
+| | Notes (optional)               | |
+| | 212 of 4,000 characters        | |
+| +--------------------------------+ |
+| [        Save changes          ]   |
+| (status line)                      |
+| +--------------------------------+ |
+| | Stage history                  | |
+| | Interested    1 Dec 2026       | |
+| | Applied       2 Dec 2026       | |
+| | Screening     6 Dec 2026       | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Delete application             | |
+| | Deletes this application and … | |
+| | [Delete application]  (danger-secondary)
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**Fields** (the shared look of 11.4: label `body-strong`, "(optional)" in `font-normal text-muted`, hint `small muted` between label and field, `aria-describedby` = hint then error; `w-full max-w-full`; 16 px text):
+
+| Field | Control | Hint |
+|---|---|---|
+| Next step (optional) | Text, `autocomplete="off"` | "The next thing to do, such as “Send take-home” or “Prep system design round”. Up to 200 characters." |
+| Next step due (optional) | `type="date"`, `max-w-[12rem]` below `md` too | "Needs a next step." |
+| Company | Text, `autocomplete="organization"` | "Up to 120 characters." |
+| Role | Text | "Up to 120 characters." |
+| Link to the posting (optional) | `type="url"`, as the add form | "Starts with https://. Tracking parts such as utm_source are removed when you save." |
+| Where you found it (optional) | Select: "Not set" (empty), "Company site", "Job board", "LinkedIn", "Referral", "Recruiter", "Other" | None |
+| Applied on (optional) | `type="date"`, `max-w-[12rem]` | "Filled in with today the first time the stage moves to Applied or later. Change it if you applied on another day." |
+| Contact (optional) | Text, `autocomplete="off"` | "A name or a profile link. Don't keep phone numbers or email addresses here." (the scope's words) |
+| Notes (optional) | Textarea (`TEXTAREA_STYLES`, `min-h-[160px]`), then the counter "212 of 4,000 characters" (`type-num text-muted`, `danger` when over; in `aria-describedby`, not live) | "Anything worth keeping, such as what they asked or what to prepare. Up to 4,000 characters. Don't keep phone numbers or email addresses here." |
+
+Dates use the native date field: the phone's own picker, the browser's own format, and an empty value when cleared. The contact line is plain text everywhere, never turned into a link.
+
+**Field messages** (shared with the add form; the server answers `invalid` with `field` and the same words; the client adds "This has 131." because it has the text):
+
+| Field | Problem | Message |
+|---|---|---|
+| Company | Empty | "Add the company." |
+| Company | Over 120 | "Company names can be up to 120 characters. This has 131." |
+| Role | Empty | "Add the role." |
+| Role | Over 120 | "Roles can be up to 120 characters. This has 131." |
+| Link | Not https, or not a link | "Use a link that starts with https://" |
+| Link | Over 2,000 | "Links can be up to 2,000 characters." |
+| Link | Holds a user name or password | "Links can't include a user name or password." |
+| Where you found it | Not on the list (server only) | "Choose where you found it from the list." |
+| Stage | Not on the list (server only) | "Choose a stage from the list." |
+| Applied on, Next step due | Not a real date (server only; the native field gives an empty value instead) | "Choose a date, or leave it empty." |
+| Contact | Over 200 | "The contact can be up to 200 characters. This has 214." |
+| Next step | Over 200 | "The next step can be up to 200 characters. This has 214." |
+| Next step due | A date with no next step | "A due date needs a next step. Add the step, or clear the date." (on the date field; the date field is the one focused) |
+| Notes | Over 4,000 | "Notes can be up to 4,000 characters. This has 4,120." |
+
+One-line fields are cleaned as content titles are (control and direction-override characters dropped, line breaks become spaces); the fields show the cleaned text after a save, with no message.
+
+**Save changes** (primary, `w-fit` from `md`, full width below; always enabled, saving unchanged values is harmless; loading "Saving…"). The form sends the application's `updatedAt` as this page last had it (11.4's rule).
+
+| Action | Form status line (`role="status"`) or form error line (`role="alert"`) | After | Focus |
+|---|---|---|---|
+| Save, OK | "Saved." (clears after 2.5 s); with tracking removed "Saved. Removed tracking parts from the link: utm_source." (stays until the next change) | Fields show the saved, cleaned values; `h1` and facts update; the page's `updatedAt` becomes the returned one | Stays on "Save changes" |
+| Field problem | The field's message; error line "Fix the 2 problems above, then save again." | Typed values stay | The first field with a problem |
+| `conflict` (stale tab) | See "Changed in another tab" below | | |
+| `not-found` (deleted elsewhere) | Error line "This application was deleted, so your changes weren't saved." with the link "Go to Jobs" | Typed values stay, so they can be copied | Stays on "Save changes" |
+| `failed` | Error line "Couldn't save your changes. Check your connection and try again." | Typed values stay | Stays on "Save changes" |
+| `signed-out` | `save.markSignedOut()` | Fields become read-only (readable, copyable) | Unchanged |
+
+**Changed in another tab** (11.4's stale-tab guard, adapted: there is only one person, so "their version" becomes "the saved version"):
+- **When:** Save changes, after this application was saved, its stage changed or it was edited in another tab or on another device since this page got its copy. Nothing is saved.
+- **What shows:** in the error line's place, above "Save changes": "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version." (`role="alert"`, announced again if it comes back), and under it a secondary **"Load the saved version"** (described by the message; full width below `md`; loading "Loading…"; disabled offline).
+- **The typed values stay**, editable, until that button is pressed. Save stays enabled and gets the same answer again. Focus stays on "Save changes", never on "Load the saved version", so a second Enter can't throw the edits away.
+- **"Load the saved version":** refreshes the page; fields, facts, the stage card and history are replaced by the saved application; the info banner reads "Loaded the saved version. Your edits were discarded."; focus moves to the `h1` (the button is gone). If the refresh fails: the error banner "That didn't work, and nothing was changed. Try again." and the edits stay.
+- **The Stage card isn't guarded** (last change wins, like a tick), but it must not hide staleness: a stage save sends the page's `updatedAt`, and the page takes the returned one only when the server says the page's copy was current (`stale: false`, 11.15.11). Otherwise the next "Save changes" is refused as above, which is right.
+
+**Card "Stage history"** (`h2`; sub line "Oldest first. Each change of stage, with its date."): an `<ol>` of rows (`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3`, 1 px `line` dividers, padding 8 px 16 px, at least 40 px tall; not interactive): the stage (`type-body-strong`) and the date (`type-num text-muted`, "6 Dec 2026", in the person's time zone). The first row is where it started: the stage it was added with, on the date it was added. Going back shows as a row too ("Applied" after "Interviewing"). Several changes on one day are separate rows. Never times (the scope: dates only). It updates after each stage save. Screen readers hear each row as "Screening, 6 Dec 2026" (the date `span` is preceded by a visually hidden comma).
+
+**Card "Delete application"** (`h2`): text "Deletes this application, its notes and its stage history for good. It can't be undone." (`small`, `muted`), then a `danger-secondary` Button "Delete application" (disabled offline).
+- It opens the **destructive Dialog** (section 4; focus starts on Cancel; a backdrop click does nothing): title "Delete AI Engineer at Example Corp?"; body "This deletes the application, its notes and its stage history for good. It can't be undone."; buttons "Cancel" / "Delete" (`danger`, loading "Deleting…"; Cancel disabled and Escape ignored while pending).
+- **Success:** the Dialog closes and the page moves to `/jobs` with `router.replace` (so Back doesn't return to a deleted page). There, the info banner (`role="status"`) reads "Deleted AI Engineer at Example Corp." Pass it through the app's client notices (`useNotices`), **never in the address** (company and role would reach the request logs). Focus goes to the `h1` "Jobs", as after any client navigation.
+- **`not-found`** (already deleted in another tab): the same move to `/jobs`, with the banner "That application was already deleted."
+- **`failed`:** the Dialog stays open with "Couldn't delete the application. Nothing was deleted. Try again." (`role="alert"`); focus stays on "Delete".
+- **`signed-out`:** the Dialog closes; `save.markSignedOut()`.
+
+Leaving the page with unsaved changes gives no warning (as the Content form; Later).
+
+**Page states**
+
+| State | What shows |
+|---|---|
+| Loading | Back link at once. Skeleton: a 32 by 280 px bar (the `h1`), a 16 by 200 px bar (facts), a card with a 44 px block (stage), a card with two 44 px blocks (next step), a card with five 44 px blocks and a 160 px block, a 44 by 160 px button. `aria-busy="true"` |
+| Offline | Offline banner. Stage select disabled in the read-only look; "Save changes", "Load the saved version" and "Delete application" disabled; fields stay editable (nothing is lost, and Save works once back online). Nothing saves by itself on return: this form has an explicit Save |
+| Signed out mid-visit | The error banner with "Sign in"; fields `readonly` with full-contrast text (NoteEditor's read-only look); buttons disabled |
+| Hidden section | The page works; the hidden-section banner shows |
+| Not found | The in-app not-found card (section 5) |
+| Page error | The page error card (section 6) |
+
+#### 11.15.7 Read-only and offline on `/jobs`
+
+| State | `/jobs` |
+|---|---|
+| Offline | The offline banner (section 8). Stage selects disabled in the read-only look; "Add application" still opens the form, its fields work, "Save application" is disabled; posting links, search, filter, the fold and the links to each application all work |
+| Signed out mid-visit | The error banner with "Sign in" (section 6). Every write control disabled; an open add form's fields become `readonly`, still readable and copyable |
+| Read-only (not an active user) | Doesn't happen in practice: the gate sends such visitors to `/login` or `/waitlist`, and applications are only ever the session user's own, so there is nothing to show. Every Jobs action refuses on the server as the others do |
+| Save failed (stage) | The row's line with Try again and the page's save-failed banner (section 6) |
+
+#### 11.15.8 Responsive (320, 390, 768, 1280; light and dark)
+
+| Width | `/jobs` | `/jobs/{id}` |
+|---|---|---|
+| 320 | Card rows 254 px inside; the stage select (160 px) and the host link wrap to two lines; summary facts wrap to three lines; toolbar on two rows; add form one column | 288 px cards; Next step and its date stacked; date fields 12 rem; Dialog buttons stacked |
+| 390 | As in the layout above: rows stacked, select and host on one line when the host is short | As above |
+| 768 | Rows in three columns (`md`); facts on one or two lines; add form fields in two columns | The 640 px column; Next step and its date side by side |
+| 1280 | The 960 px column, three-column rows, facts on one line | 640 px, left-aligned in 960 |
+
+- **No sideways scrolling, 320 to 1920:** company, role, next step, notes, contact, hosts and `h1` use `[overflow-wrap:anywhere]`; every select and field is `w-full max-w-full` except the row select (`w-40`, inside a column at least 254 px wide) and date fields (`max-w-[12rem]`); grid columns are `minmax(0, …)`.
+- **Light and dark:** existing tokens only. The disabled stage select and the skeleton use `sunk`; everything else is `surface` or `page`.
+
+#### 11.15.9 Privacy page, Download my data, Claude export and Settings
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit, the v0.6 rule). The scope asks the page to say that the Contact line may hold someone else's name, that only the person can see it, and that it's deleted with the application.
+- "In short", third bullet: "Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes, job applications or email address."
+- "What's stored", a **new bullet after "What you add"**: "Job applications, if you use Jobs: the company, role, posting link, where you found it, stage, the dates you applied and your next step is due, your next step and notes, and each change of stage with its date. The optional contact line may hold someone else's name or profile link: only you can see it, and it's deleted with the application."
+- "Where it's stored", the Vercel bullet's last sentence: "The app never writes your notes, links, job applications, email address or keys to these logs." (The back end must keep it true: no company, role or field text in log lines.)
+- "Who can see it", the admin bullet's last sentence: "Never your notes, links, Weekly notes, job applications, time zone or email address."
+- "Who can see it", the export key bullet: "… your ticks, notes, links, section choices, weekly goal, time zone and job applications, until you revoke the key in Settings."
+- "Who can see it", the owner bullet: **unchanged until the owner approves** (owner-approved wording, v0.6). Recommended: "… and they don't read your notes, links, Weekly notes or job applications." (open question 6).
+- "Download or delete your data", Download: "… the devices you get notifications on (each one's name and the date you added it), your suggestions, and your job applications with their stage history, as a JSON file (a plain text format other apps can read)."
+- Delete: "… removes your account, progress, notes, activity, settings, suggestions, job applications, export keys, notification devices and sign-ins at once. …" (the rest unchanged).
+
+**Settings card texts** (`components/settings/DataCards.tsx`):
+- Your data: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions and your job applications. It comes as a JSON file (a plain text format other apps can read)."
+- Claude export keys, first sentence: "An export key lets Claude (the AI assistant) read your progress (ticks, notes, links, section choices, weekly goal and time zone) and your job applications." (The rest unchanged.)
+- Delete account: "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, job applications, notification devices and sign-ins. It can't be undone, so download your data first if you want a copy." Dialog body: "This deletes your progress, notes, links, Weekly notes, settings, suggestions, job applications, notification devices and sign-ins at once. It can't be undone."
+- The Settings PageHeader description doesn't change (the Sections card covers the switch).
+
+**Download my data and the Claude export** (proposed shape; the back end names it): a top-level `jobApplications` array, oldest added first, the same in both files, included whether or not the Jobs section is shown (it's the person's data either way; open question 8). No ids.
+```json
+"jobApplications": [
+  { "company": "Example Corp", "role": "AI Engineer", "url": "https://jobs.example.com/123",
+    "source": "job-board", "contact": "Pat Example", "stage": "screening", "appliedOn": "2026-12-02",
+    "nextStep": "Send take-home", "nextStepDue": "2026-12-11", "notes": "Asked about evals.",
+    "createdAt": "2026-12-01T05:10:00.000Z", "updatedAt": "2026-12-06T09:00:00.000Z",
+    "stageHistory": [ { "from": "interested", "to": "applied", "at": "2026-12-02T04:00:00.000Z" },
+                      { "from": "applied", "to": "screening", "at": "2026-12-06T09:00:00.000Z" } ] }
+]
+```
+Empty values are `null`; no applications is `[]`. Stage values: `interested`, `applied`, `screening`, `interviewing`, `offer`, `accepted`, `rejected`, `withdrawn`, `no-reply`; sources: `company-site`, `job-board`, `linkedin`, `referral`, `recruiter`, `other`.
+
+**Admin pages:** nothing changes. No count, column, filter or audit sentence mentions applications. "Last active" moves with Jobs saves, as with any save (`touchActivity`); that's a time, not content.
+
+#### 11.15.10 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `page` | The due line, fact values | 15.41 | 15.50 |
+| Text | `muted` | `page` | Page description, fact labels | 5.25 | 7.07 |
+| Text | `accent` | `page` | "← Jobs" back link, "Add details" | 4.83 | 9.57 |
+| Text | `accent` | `surface` | Company links, posting hosts, "Go to Jobs" | 5.25 | 8.82 |
+| Text | `ink` | `surface` | Roles, next steps, "Due today", field text, history stages | 16.76 | 14.29 |
+| Text | `muted` | `surface` | "Next:", "No next step yet", later due dates, hints, history dates, "Moves to Closed…" | 5.71 | 6.52 |
+| Text | `danger` | `surface` | "Overdue by 2 days", field errors, failure lines, the Delete button | 6.57 | 8.11 |
+| Text | `warn` | `page` | The 300 limit line (under "Add application", on the page) | 5.21 | 10.02 |
+| Text | `ink` | `sunk` | A disabled stage select (read-only look), the info banner | 14.42 | 13.11 |
+| Text | `accent-ink` | `accent` | "Add application", "Save application", "Save changes" | 5.25 | 8.69 |
+| Text | `danger-ink` | `danger` | "Delete" in the Dialog | 6.57 | 8.66 |
+| UI | `line-strong` | `surface` / `page` | Field and select borders, secondary buttons | 3.93 / 3.61 | 3.68 / 3.99 |
+| UI | `line-strong` | `sunk` | The disabled select's border | 3.38 | 3.37 |
+| UI | `accent` | `surface` / `page` | Focus rings | 5.25 / 4.83 | 8.82 / 9.57 |
+| UI | `danger` | `surface` | `danger-secondary` border, invalid field border | 6.57 | 8.11 |
+
+`warn` on `page` is the one pair not listed in 2.2 before (the limit line sits on the page, not in a card): light `#9a5600` on `#f3f6f5` is 5.21:1 and dark `#f0b35a` on `#0e1412` is 10.02:1 (WCAG 2.x formula, computed 2026-12-09). Lowest text pair: 4.83 (light `accent` on `page`).
+
+#### 11.15.11 Accessibility (the checklist, applied)
+
+- **Text contrast:** every pair above is 4.83:1 or more; UI pairs 3.37:1 or more.
+- **Focus:** visible ring on every control, including the two-line row links and the date fields. Never falls to the page body: opening the add form focuses Company; Cancel and Save return to "Add application"; a field problem focuses the field; Try again focuses the select first; a deleted row's failure moves focus to the next or previous row's select, else the "Open" `h2`; Load the saved version and Delete move to the `h1` of the page that's showing. Below `lg`, `scroll-padding-bottom` keeps focused fields above the bottom bar (3.1).
+- **Keyboard:** native controls only. Enter in a text field saves its form; Enter in Notes is a new line. Arrow keys on a closed stage select change the value and the save waits 500 ms (11.15.5). Escape closes the Delete Dialog (as Cancel) and does nothing in the add form.
+- **Names (WCAG 2.5.3, visible text first):** "Add application"; "Save application"; row link "Example Corp, AI Engineer"; row select "Stage, AI Engineer at Example Corp" (no visible label on rows); posting link "jobs.example.com, posting for AI Engineer at Example Corp (opens in a new tab)"; "Add details: AI Engineer at Example Corp"; "Try again" described by its line; edit page select "Stage"; "Save changes"; "Load the saved version" described by the message; "Delete application"; the Dialog's "Delete" (its title names the application); fold button "Closed (4)"; menu link "Jobs, 5 open".
+- **Labelled controls:** every field has a visible label except the row selects and the toolbar's search and stage select (visually hidden labels "Stage, …", "Search this page", "Stage"). Hints and errors through `aria-describedby`; errors set `aria-invalid`.
+- **Status messages:** one polite live region on `/jobs` for stage saves ("Stage saved: …") and the filter count; the add form's status line (`role="status"`) and error line (`role="alert"`); on the edit page the Stage card's and the form's status lines (polite) and error lines (`alert`). "Saving…" is shown, never announced. Counters and the limit line are not live.
+- **Targets:** fields, selects, buttons, the back link, posting links, "Add details", Try again and the fold head are at least 44 px tall; row links are two-line blocks at least 44 px tall.
+- **Not colour alone:** "Overdue by 2 days" and "Due today" are words; the danger colour repeats them. Stages are words in the select.
+- **Structure:** `/jobs` has one `h1`, `h2`s "Open" and "Closed (4)" (and "New application" while the form is open); `/jobs/{id}` has one `h1` and `h2`s "Stage", "Next step", "Details", "Stage history", "Delete application". The history is an `<ol>`; the rows a `<ul>`.
+- **User text:** shown as text only, never HTML; company and role in sentences (status lines, banners, Dialog title, accessible names) wrapped in `<bdi>`; hosts with `dir="ltr"`.
+- **Reduced motion:** only the existing button spinner and skeleton pulse, both `motion-safe`.
+- **Zoom and reflow:** at 200% text zoom on a 1280 px laptop the page behaves as at 640 px (rows stacked), with no sideways scroll.
+
+#### 11.15.12 Copy
+
+| Where | Copy |
+|---|---|
+| Menu | "Jobs"; count "5" (name "Jobs, 5 open"), none at 0 |
+| Settings, Sections | "Jobs" / "Job applications: where each one stands and the next step." |
+| Home first-visit sentence | "Want Scaler, Projects, Career or Jobs too? Turn them on in Settings." (only the sections that are off) |
+| Hidden banner | "You've hidden Jobs from your menu." + "Turn it back on in Settings" |
+| `/jobs` header | `<title>` "Jobs · FDE Journey"; `h1` "Jobs"; "The roles you're applying for: where each one stands and what to do next. Admins never see these." |
+| Summary | "3 next steps due this week" / "1 next step due this week" / "Nothing due this week."; "· 1 overdue from an earlier week" / "· 2 overdue from earlier weeks"; facts "Interested", "Applied", "Screening", "Interviewing", "Offer" |
+| Add | Button "Add application"; card "New application"; "Company" + "Up to 120 characters."; "Role" + "Up to 120 characters."; "Link to the posting (optional)" + "Starts with https://. Tracking parts such as utm_source are removed when you save."; "Stage" + "Applied or later fills in today as the date you applied."; buttons "Save application" ("Saving…"), "Cancel" |
+| Add results | "Added AI Engineer at Example Corp." + "Add details"; "… Removed tracking parts from the link: utm_source."; "Couldn't save the application. Check your connection and try again." |
+| Limit | "You have 300 applications, the most you can keep. Delete ones you no longer need, then add more." |
+| Toolbar | Placeholder "Search jobs…"; stage filter "All stages", groups "Open" and "Closed"; live region "4 applications shown" / "1 application shown"; no matches "Nothing matches this search or filter." + "Clear search and filter" |
+| Lists | "Open" + "Soonest next step first."; "No open applications. Closed ones are below."; "Closed (4)" + "Accepted, rejected, withdrawn or no reply."; empty "No applications yet. Add a role you're applying for, then keep its stage and next step up to date here." |
+| Row | "Next: {step}"; "No next step yet"; "Overdue by 1 day" / "Overdue by 12 days" / "Due today" / "Due tomorrow" / "Due Fri 18 Dec" / "Due Mon 4 Jan 2027" |
+| Stages | "Interested", "Applied", "Screening", "Interviewing", "Offer", "Accepted", "Rejected", "Withdrawn", "No reply" |
+| Stage saving | "Saving…"; announced "Stage saved: Screening, AI Engineer at Example Corp."; "Couldn't save the stage. It's still Applied." + "Try again"; "Moves to Closed the next time you open Jobs." / "Moves to Open the next time you open Jobs."; "This application was deleted in another tab or on another device." |
+| Edit page | `<title>` "Job application · FDE Journey"; back link "Jobs"; `h1` "{role} at {company}"; facts "Added", "Last changed"; cards "Stage", "Next step", "Details", "Stage history", "Delete application" |
+| Stage card | "Stage" + "Saves as soon as you choose. The first move to Applied or later fills in the date you applied."; "Saved." / "Saved. The date you applied is set to 9 Dec 2026." |
+| Edit fields | The hints in 11.15.6; "Where you found it" options "Not set", "Company site", "Job board", "LinkedIn", "Referral", "Recruiter", "Other"; counter "212 of 4,000 characters" |
+| Edit messages | The table in 11.15.6; "Fix the 2 problems above, then save again." ("1 problem") |
+| Edit results | "Saved." / "Saved. Removed tracking parts from the link: utm_source." / "This application was deleted, so your changes weren't saved." + "Go to Jobs" / "Couldn't save your changes. Check your connection and try again." |
+| Stale tab | "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version."; button "Load the saved version" ("Loading…"); banner "Loaded the saved version. Your edits were discarded." |
+| Stage history | Sub line "Oldest first. Each change of stage, with its date."; rows "Screening" + "6 Dec 2026" |
+| Delete | Card text "Deletes this application, its notes and its stage history for good. It can't be undone."; button "Delete application"; Dialog "Delete AI Engineer at Example Corp?" / "This deletes the application, its notes and its stage history for good. It can't be undone." / "Cancel", "Delete" ("Deleting…"); banner "Deleted AI Engineer at Example Corp." / "That application was already deleted."; failed "Couldn't delete the application. Nothing was deleted. Try again." |
+| Privacy, Settings, exports | 11.15.9 |
+
+#### 11.15.13 What the back end provides (proposed names; the build may rename, then this section follows)
+
+1. **Sections:** `jobs` in `SectionChoices`, `SECTIONS`, `SWITCHABLE_SECTIONS` and `SECTION_LABELS` ("Jobs"), from `user_settings.show_jobs`; `DEFAULT_SECTIONS.jobs = false`, `OWNER_SECTIONS.jobs = true`; `setSectionVisible("jobs", on)` and `hiddenSectionBanner("jobs")` as for Career. `NAV_HREFS` gains `/jobs` after `/career`.
+2. **Constants** (one module, safe for client import): `JOB_STAGES` in order, `OPEN_JOB_STAGES`, `CLOSED_JOB_STAGES`, `JOB_STAGE_LABELS`, `JOB_SOURCES` and `JOB_SOURCE_LABELS`, `JOB_LIMITS` (`company` 120, `role` 120, `url` 2,000, `contact` 200, `nextStep` 200, `notes` 4,000), `JOB_APPLICATIONS_MAX` (300), and the messages of 11.15.4 and 11.15.6 (`JOB_MESSAGES`), so client and server say the same words.
+3. **`getMyJobApplications()`** (server, cached per request): `{ today, weekStart, applications, counts, dueThisWeek, overdueEarlier, total }`. `today` and `weekStart` are ISO dates in the person's time zone. Each application: `id`, `company`, `role`, `url`, `host`, `stage`, `nextStep`, `nextStepDue`, `createdAt`, `updatedAt`. `counts` per open stage; `dueThisWeek` and `overdueEarlier` for open applications only; `total` for the limit line.
+4. **`getOpenJobCount()`** for the menu count (one indexed count on (`user_id`, `status`), cached per request, failing quietly to no count, like the unread badge).
+5. **`addJobApplication({ company, role, url, stage })`** → `{ id, company, role, removedTracking: string[] }`. Errors `invalid` with `field`, `limit`, `signed-out`, `failed`. Fills `applied_on` per 11.15.5 and writes the first stage history row (or the history read derives it; item 7).
+6. **`setJobStage(id, stage, expectedUpdatedAt?)`** → `{ stage, appliedOn, appliedOnFilled: boolean, updatedAt, stale: boolean, history }`. Never refused for staleness. `stale` is true when `expectedUpdatedAt` was sent and didn't match the row before the change. Writes a history row only when the stage really changes. Errors `invalid` (`field: "stage"`), `not-found`, `signed-out`, `failed`.
+7. **`getJobApplication(id)`** → every field, `createdAt`, `updatedAt`, and `history: { stage, at }[]` oldest first, **starting with the stage it was added with, at `createdAt`**; or `null` (the page calls `notFound()`).
+8. **`updateJobApplication(id, input, loadedUpdatedAt)`** → the saved application (cleaned values, new `updatedAt`) and `removedTracking`. The stage isn't part of `input`. Errors `invalid` with `field`, `conflict` (with the 11.15.6 message), `not-found`, `signed-out`, `failed`.
+9. **`deleteJobApplication(id)`** → ok; deletes the history too (cascade). Errors `not-found`, `signed-out`, `failed`.
+10. **Every action:** session and active-user checks, the person's own rows only (another person's id is `not-found`), read-only refusals, `touchActivity`, and nothing about applications in log lines.
+11. **Revalidation:** add, stage, update and delete refresh `/jobs`, `/jobs/{id}` and the layout (menu count).
+12. **Exports:** `jobApplications` in Download my data and in `/api/export`, shape as 11.15.9.
+
+#### 11.15.14 Open questions (for the lead)
+
+1. **No stage chip on rows** (11.15.1): the select shows the stage. If the lead wants the scope's chip anyway: a `neutral` chip in the row's head (Accepted `ok`, the only "done and positive" stage), and the row select keeps its hidden label. Recommended: no chip.
+2. **"· 1 overdue from earlier weeks"** after the scope's "N next steps due this week" (11.15.3). Recommended: yes; without it a step due last Friday disappears from the summary on Monday.
+3. **Withdrawn doesn't fill in "Applied on"** (11.15.5). The scope says "Applied or later", and Withdrawn sorts after Offer, but people withdraw interest before applying. Recommended: fill it for Applied, Screening, Interviewing, Offer, Accepted, Rejected and No reply, never for Withdrawn. Noted in `M8-DESIGN.md` for the lead to confirm.
+4. **Menu count** = open applications, hidden at 0 (11.15.2). The alternative is no count, like Insights.
+5. **The 500 ms wait before a stage saves** (11.15.5). Without it, arrow keys on a closed select on Windows save and record every stage passed. Confirm that "at once" allows it.
+6. **Privacy page, owner bullet:** add "or job applications" to "they don't read your notes, links or Weekly notes". It's a promise about the owner's own behaviour, so it needs their yes (11.15.9).
+7. **Search text in the address** (`?q=`): as on every page, so reload and Back keep it. On a reload it reaches the host's request logs, which may then hold a company name; the privacy page already says addresses can hold search text only implicitly. Recommended: keep it, for consistency; the alternative is to keep `?stage=` only on `/jobs`.
+8. **Exports while the section is hidden:** recommended to include applications anyway (hiding only tidies the menu; the data stays saved, as the scope says).
+9. **A row whose stage moved stays in place for the visit** (11.15.5): it needs a small client-side "held placement" map. The simpler alternative, letting the row move at once, loses the person's place and focus.
+
 ## Later (not M1 to M3)
 
-**M8 Job applications (sketch only; renumbered from M6 on 2026-12-04; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
-- Route `/applications`. Desktop: sidebar item after Career with an "active" count. Phone: first row of the More sheet.
-- Fields: company (required, up to 100 characters), role (required, up to 100), posting link (`https` only), source (select: Company site, Job board, Referral, Recruiter, Other), location (free text, for example "Remote"), status (select, below), applied on (date), next step (up to 120 characters), next step due (date), notes (long text). Created and updated dates are automatic. No fields for other people's contact details (names, emails, phone numbers).
-- Statuses and chips: Saved (neutral), Applied, Screening, Interviewing (ok), Offer (now), Rejected, Withdrawn (neutral, row text `muted`). Next step due before today: warn chip "Overdue".
-- List, phone: one card per application: company (`body-strong`), role (`small`), status chip, "Next: {next step} · {due date}" with the overdue chip if needed. Desktop: a table with Company, Role, Status, Next step, Due, Updated, sortable by due date. Default sort: due date soonest first, then closed applications last.
-- Toolbar: search plus a status filter (All, Active, Closed, then each status). Primary button "Add application" opens a form page; each row opens its edit page; delete needs a confirm step.
-- Made-up example row: "Example Corp · AI Engineer · Applied · Next: take-home task · 4 Dec".
-- Empty: "No applications yet." Button: "Add application".
+**M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
+
+**From M8a (v0.14), not in M8a:**
+- Out of scope in `M8-DESIGN.md`: an Insights card (applications per week, stage conversion, time in stage, from the stage history), reminders when a next step is due, Home showing the next job step due, contacts, interview dates as calendar events, salary, files, importing from LinkedIn or a spreadsheet.
+- A gentle, non-blocking line under Contact when it looks like an email address or a phone number ("This looks like an email address. Keep just a name or a profile link."), if people keep typing them despite the hint.
+- A warning when leaving `/jobs/{id}` with unsaved changes (as for the Content form).
+- Remembering per device whether "Closed (N)" is open.
+- Sorting choices on `/jobs` (by company, by date applied).
 
 **Scaler: open the new current module once.** When the course moves on to the next module, add that module to the stored open list once (and remember that it was added), so the new module is open without undoing the owner's other choices. Today, once anything is stored, the new current module stays closed until the owner opens it, as in the tracker.
 

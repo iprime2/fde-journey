@@ -30,6 +30,8 @@ It is a working list, not a CRM: no contacts database, no email sync, no scrapin
 
 **Stages**, in order: Interested → Applied → Screening → Interviewing → Offer, then the closed ones: Accepted, Rejected, Withdrawn, No reply. Any stage can move to any other (people skip and go back); the order is only for sorting and counts.
 
+**For the lead to confirm (gap found while writing the design spec, 2026-12-09):** "Applied or later" in the Applied on rule includes Withdrawn, because it sorts after Offer. People often withdraw an interest before applying, and the date would then be wrong. The design spec (DESIGN-SPEC 11.15.5, open question 3) recommends filling Applied on for Applied, Screening, Interviewing, Offer, Accepted, Rejected and No reply, and never for Withdrawn. The rule above stands until the lead decides.
+
 ### 3. The page `/jobs`
 - **At the top:** counts by stage for open applications, and "N next steps due this week" (Monday to Sunday in the person's time zone, as on Insights).
 - **"Add application"** opens a short form (company, role, link, status); the rest can be filled in later.
