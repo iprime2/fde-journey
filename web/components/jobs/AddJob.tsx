@@ -11,8 +11,9 @@
 // render), or the form's error line (role="alert"). After a save the list refreshes from the
 // server (the action revalidates), so the new row appears in its place.
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { createJob } from "@/app/actions/jobs";
+import { removedSentence } from "@/lib/content-view";
 import type { JobApplication, JobStage } from "@/lib/jobs";
 import {
   ADD_FIELDS,
@@ -22,7 +23,6 @@ import {
   JOBS_COPY,
   type JobProblems,
   addInput,
-  addedText,
   firstJobProblem,
   fixProblemsLine,
   isFormField,
@@ -76,7 +76,6 @@ export function AddJob({ atLimit }: { atLimit: boolean }) {
             setOpen(true);
           }}
           aria-describedby={atLimit ? limitId : undefined}
-          aria-expanded={open || undefined}
           className={cn(buttonStyles.primary, "w-fit")}
         >
           <PlusIcon size={20} />
@@ -93,7 +92,7 @@ export function AddJob({ atLimit }: { atLimit: boolean }) {
         <p role="status" className="type-small max-w-[34em] text-ink [overflow-wrap:anywhere] empty:sr-only">
           {added && (
             <>
-              Added <bdi>{added.job.role}</bdi> at <bdi>{added.job.company}</bdi>.{addedText("", added.removed).replace(/^Added \./, "")}
+              Added <bdi>{added.job.role}</bdi> at <bdi>{added.job.company}</bdi>.{removedSentence(added.removed) && ` ${removedSentence(added.removed)}`}
             </>
           )}
         </p>
@@ -140,13 +139,11 @@ function AddForm({ onFocused, onDone }: { onFocused(): void; onDone(result: Adde
   });
 
   // Opening: focus "Company", then the parent removes the button.
-  const opened = useRef(false);
-  useEffect(() => {
-    if (opened.current) return;
-    opened.current = true;
+  const focusCompany = useEffectEvent(() => {
     fieldRefs.current.company?.focus();
     onFocused();
-  }, [onFocused]);
+  });
+  useEffect(() => focusCompany(), []);
 
   const ref = (field: AddField) => (el: HTMLElement | null) => {
     fieldRefs.current[field] = el;
