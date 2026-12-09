@@ -686,7 +686,9 @@ export const learningRevision = pgTable(
     createdAt: timestamp("created_at", tz).notNull().defaultNow(),
   },
   (t) => [
-    index("learning_revision_topic_idx").on(t.topicId),
+    // Every read is the person's own (user_id first): the whole log's per-topic counts, one topic's
+    // history, the export and Insights' days. It also serves the cascade from a deleted topic.
+    index("learning_revision_user_topic_idx").on(t.userId, t.topicId),
     foreignKey({ name: "learning_revision_topic_fk", columns: [t.topicId, t.userId], foreignColumns: [learningTopic.id, learningTopic.userId] }).onDelete("cascade"),
     check("learning_revision_result", sql`${t.result} IN ('good', 'shaky', 'missed')`),
     check("learning_revision_score", sql`(${t.score} IS NULL AND ${t.outOf} IS NULL) OR (${t.score} IS NOT NULL AND ${t.outOf} IS NOT NULL AND ${t.outOf} BETWEEN 1 AND 20 AND ${t.score} BETWEEN 0 AND ${t.outOf})`),
@@ -698,9 +700,12 @@ export const learningRevision = pgTable(
 
 /**
  * Something the person keeps getting wrong: open, or resolved on a date. Optionally tied to one of
- * their topics; deleting the topic keeps the weak area and clears the link (set null). The code
- * only ever ties a weak area to the same person's topic (lib/log-db.ts). Per-user: every query
- * filters on user_id; deleted with the account (cascade).
+ * their own topics: the foreign key is (topic_id, user_id) → learning_topic (id, user_id), so the
+ * database refuses a link to another person's topic, and deleting the topic keeps the weak area and
+ * clears only topic_id (ON DELETE SET NULL ("topic_id"), Postgres 15+). Drizzle can't declare a
+ * column list for SET NULL (setting both columns would break user_id's NOT NULL), so that key is
+ * written by hand at the end of migration 0011 ("weak_area_topic_fk") and isn't declared here.
+ * Per-user: every query filters on user_id; deleted with the account (cascade).
  */
 export const weakArea = pgTable(
   "weak_area",
@@ -710,7 +715,8 @@ export const weakArea = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     text: text("text").notNull(),
-    topicId: uuid("topic_id").references(() => learningTopic.id, { onDelete: "set null" }),
+    /** Composite foreign key with user_id, written by hand in migration 0011 (see above). */
+    topicId: uuid("topic_id"),
     openedOn: date("opened_on", { mode: "string" }).notNull(),
     /** Null while open. */
     resolvedOn: date("resolved_on", { mode: "string" }),
@@ -720,6 +726,8 @@ export const weakArea = pgTable(
   },
   (t) => [
     index("weak_area_user_resolved_idx").on(t.userId, t.resolvedOn),
+    // The foreign key's lookups when a topic is deleted.
+    index("weak_area_topic_idx").on(t.topicId),
     check("weak_area_text_length", sql`char_length(${t.text}) BETWEEN 1 AND 200`),
     check("weak_area_opened_on", sql`${t.openedOn} BETWEEN '2000-01-01' AND '2100-12-31'`),
     check("weak_area_resolved_on", sql`${t.resolvedOn} IS NULL OR (${t.resolvedOn} >= ${t.openedOn} AND ${t.resolvedOn} <= '2100-12-31')`),
@@ -730,7 +738,7 @@ export const weakArea = pgTable(
 /**
  * The answer POST /api/log sent for each operation that carried a `ref`, so a retried request is
  * answered from here and writes nothing twice. Holds that answer only (names, dates, stages).
- * Rows older than 30 days are deleted on the person's next write. Per-user; deleted with the account.
+ * Rows older than 30 days are deleted on the person's next log write (in the app or through the endpoint). Per-user; deleted with the account.
  */
 export const logRequest = pgTable(
   "log_request",
@@ -739,11 +747,14 @@ export const logRequest = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     ref: text("ref").notNull(),
+    /** SHA-256 (hex) of the operation as sent (lib/log-api.ts operationHash): a ref reused for a different operation is refused. */
+    opHash: text("op_hash").notNull(),
     result: jsonb("result").notNull(),
     createdAt: timestamp("created_at", tz).notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ name: "log_request_user_ref_pk", columns: [t.userId, t.ref] }),
+    check("log_request_op_hash", sql`${t.opHash} ~ '^[0-9a-f]{64}$'`),
     check("log_request_ref_length", sql`char_length(${t.ref}) BETWEEN 1 AND 64`),
     check("log_request_result_object", sql`jsonb_typeof(${t.result}) = 'object'`),
   ],

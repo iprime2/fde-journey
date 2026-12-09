@@ -219,6 +219,30 @@ describe("POST /api/log: what", () => {
     expect((await readLogState("a", db)).weak).toHaveLength(1);
   });
 
+  it("resolves on today when resolvedOn is left out, but never before the day it was opened", async () => {
+    await as("a", ops({ op: "addWeakArea", text: "Opened tomorrow" }, { op: "addWeakArea", text: "Opened earlier", openedOn: "2026-12-01" }));
+    // Opened on a date that is "tomorrow" here (made in a zone ahead of the person's current one).
+    await db.execute(sql`update "weak_area" set "opened_on" = '2026-12-10' where "user_id" = 'a' and "text" = 'Opened tomorrow'`);
+    const res = await json(await as("a", ops({ op: "resolveWeakArea", text: "Opened tomorrow" }, { op: "resolveWeakArea", text: "Opened earlier" })));
+    expect(res).toMatchObject({
+      results: [{ weakArea: { openedOn: "2026-12-10", resolvedOn: "2026-12-10" } }, { weakArea: { openedOn: "2026-12-01", resolvedOn: TODAY } }],
+    });
+    // A date given before it was opened is still refused.
+    await as("a", ops({ op: "addWeakArea", text: "Third gap", openedOn: "2026-12-05" }));
+    const early = await as("a", ops({ op: "resolveWeakArea", text: "Third gap", resolvedOn: "2026-12-04" }));
+    expect(early.status).toBe(422);
+    expect((await json(early)).error).toBe("Operation 1: a weak area can't be resolved before it was opened.");
+  });
+
+  it("refuses a topic name the database folds onto an existing one (“ΟΔΟΣ” and “οδοσ”) as a duplicate, writing nothing", async () => {
+    await as("a", ops({ op: "upsertTopic", name: "ΟΔΟΣ", firstLearned: "2026-12-01" }));
+    const before = await everything();
+    const res = await as("a", ops({ op: "setFocus", focus: "Made-up focus" }, { op: "upsertTopic", name: "οδοσ" }));
+    expect(res.status).toBe(422);
+    expect(await json(res)).toEqual({ error: "Operation 2: you already have a topic called “ΟΔΟΣ”.", operation: 2 });
+    expect(await everything()).toEqual(before);
+  });
+
   it("never reaches another person's topic by name: it adds the caller's own instead, and never changes the other's", async () => {
     await as("b", ops({ op: "upsertTopic", name: "Shared name", firstLearned: "2026-12-01", notes: "B's made-up notes" }));
     await as("b", ops({ op: "addWeakArea", text: "B's made-up gap" }));
@@ -248,6 +272,23 @@ describe("POST /api/log: refs", () => {
     const mixed = await json(await as("a", ops(body.operations[0], { op: "recordRevision", ref: "session-7/rev-2", topic: "Reranking", result: "shaky" })));
     expect(mixed).toMatchObject({ results: [{ replayed: true, topic: { stage: 1 } }, { replayed: false, topic: { stage: 1 } }] });
     expect((await everything()).revisions).toHaveLength(2);
+  });
+
+  it("refuses a ref already used for a different operation (422, nothing written); the same operation with its fields in another order replays", async () => {
+    await as("a", ops({ op: "upsertTopic", name: "Reranking", firstLearned: "2026-12-01" }));
+    const first = await json(await as("a", ops({ op: "recordRevision", ref: "2026-12-09-r-7f3a", topic: "Reranking", result: "good", score: 2, outOf: 3 })));
+    expect(first).toMatchObject({ results: [{ replayed: false }] });
+    const before = await everything();
+    const other = await as("a", ops({ op: "setFocus", ref: "x-1", focus: "Made-up focus" }, { op: "recordRevision", ref: "2026-12-09-r-7f3a", topic: "Reranking", result: "missed" }));
+    expect(other.status).toBe(422);
+    expect(await json(other)).toEqual({ error: "Operation 2: this ref was already used for a different operation. Use a new ref.", operation: 2 });
+    expect(await everything()).toEqual(before);
+    // Another kind of operation under the same ref is refused too.
+    expect((await as("a", ops({ op: "setFocus", ref: "2026-12-09-r-7f3a", focus: "x" }))).status).toBe(422);
+    // The same operation, its fields sent in another order: the first answer again.
+    const again = await json(await as("a", ops({ outOf: 3, score: 2, result: "good", topic: "Reranking", ref: "2026-12-09-r-7f3a", op: "recordRevision" })));
+    expect(again).toEqual({ ok: true, results: [{ ...(first.results as Record<string, unknown>[])[0], replayed: true }] });
+    expect(await everything()).toEqual(before);
   });
 
   it("keeps refs per person, refuses the same ref twice in one request, and forgets refs after 30 days", async () => {

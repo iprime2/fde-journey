@@ -429,6 +429,32 @@ describe("adding a topic", () => {
     expect(await actions.updateTopic(other.id, { ...formOf(other), name: "CHUNKING strategies" }, other.updatedAt)).toMatchObject({ ok: false, error: { code: "duplicate", topic: { id: first.id } } });
   });
 
+  it("answers duplicate, never an error, for names the database folds together though JavaScript doesn't (“ΟΔΟΣ” and “οδοσ”)", async () => {
+    // toLowerCase() makes "ΟΔΟΣ" "οδος" (final sigma); Postgres's lower() makes it "οδοσ".
+    expect("ΟΔΟΣ".toLowerCase()).not.toBe("οδοσ".toLowerCase());
+    const first = await create("alex", { name: "ΟΔΟΣ" });
+    as("alex");
+    const duplicate = { ok: false, error: { code: "duplicate", field: "name", message: LOG_MESSAGES.duplicate("ΟΔΟΣ"), topic: { id: first.id, name: "ΟΔΟΣ" } } };
+    expect(await actions.createTopic({ name: "οδοσ" })).toEqual(duplicate);
+    const other = await create("alex", { name: "Reranking" });
+    as("alex");
+    expect(await actions.updateTopic(other.id, { ...formOf(other), name: "οδοσ" }, other.updatedAt)).toEqual(duplicate);
+    expect(await count("learning_topic", "alex")).toBe(2);
+    // Another person may use it.
+    expect((await create("sam", { name: "οδοσ" })).name).toBe("οδοσ");
+  });
+
+  it("forgets the endpoint's kept answers older than 30 days on any log write, the app's included", async () => {
+    await db.execute(
+      sql`insert into "log_request" ("user_id", "ref", "op_hash", "result", "created_at") values ('alex', 'old', repeat('0', 64), '{}', now() - interval '31 days'), ('alex', 'new', repeat('0', 64), '{}', now()), ('sam', 'old', repeat('0', 64), '{}', now() - interval '31 days')`,
+    );
+    await create("alex", { name: "A" });
+    expect(await rowsOf(sql`select "user_id", "ref" from "log_request" order by "user_id", "ref"`)).toEqual([
+      { user_id: "alex", ref: "new" },
+      { user_id: "sam", ref: "old" },
+    ]);
+  });
+
   it("links only an item the person can see (Scaler is locked for a new user; unknown ids refused)", async () => {
     as("alex");
     expect(await actions.createTopic({ name: "A", itemId: "s1-1" })).toEqual({ ok: false, error: { code: "invalid", message: LOG_MESSAGES.item, field: "itemId" } });
@@ -851,7 +877,7 @@ describe("exports and deletion", () => {
 
   it("deleting the account deletes the person's topics, revisions, weak areas and remembered answers; others' stay", async () => {
     await alexsFullLog();
-    await db.execute(sql`insert into "log_request" ("user_id", "ref", "result") values ('alex', 'r1', '{}'), ('sam', 'r1', '{}')`);
+    await db.execute(sql`insert into "log_request" ("user_id", "ref", "op_hash", "result") values ('alex', 'r1', repeat('0', 64), '{}'), ('sam', 'r1', repeat('0', 64), '{}')`);
     expect(await count("learning_topic", "alex")).toBe(1);
     expect(await deleteUserAccount(db, "alex", null)).toBe(true);
     for (const table of TABLES) expect(await count(table, "alex"), table).toBe(0);

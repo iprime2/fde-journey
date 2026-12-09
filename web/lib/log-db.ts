@@ -203,15 +203,36 @@ export async function readRevisionDays(userId: string, db: Db, since: Date, time
   return rows.map((r) => ({ day: r.day, count: Number(r.n) }));
 }
 
+/** An answer kept for a ref: the hash of the operation it answered, and the answer. */
+export interface KeptAnswer {
+  opHash: string;
+  result: Record<string, unknown>;
+}
+
 /** The answers already sent for these refs in the last 30 days, by ref. */
-export async function readLogRefs(userId: string, db: Db, refs: readonly string[]): Promise<Map<string, Record<string, unknown>>> {
+export async function readLogRefs(userId: string, db: Db, refs: readonly string[]): Promise<Map<string, KeptAnswer>> {
   checkUserId(userId);
   if (refs.length === 0) return new Map();
-  const rows = await run<{ ref: string; result: unknown }>(
+  const rows = await run<{ ref: string; op_hash: string; result: unknown }>(
     db,
-    sql`select "ref", "result" from "log_request" where "user_id" = ${userId} and "ref" in (select jsonb_array_elements_text(${JSON.stringify(refs)}::jsonb)) and "created_at" >= now() - make_interval(days => ${LOG_REF_DAYS}::int)`,
+    sql`select "ref", "op_hash", "result" from "log_request" where "user_id" = ${userId} and "ref" in (select jsonb_array_elements_text(${JSON.stringify(refs)}::jsonb)) and "created_at" >= now() - make_interval(days => ${LOG_REF_DAYS}::int)`,
   );
-  return new Map(rows.map((r) => [r.ref, parsed<Record<string, unknown>>(r.result)]));
+  return new Map(rows.map((r) => [r.ref, { opHash: r.op_hash, result: parsed<Record<string, unknown>>(r.result) }]));
+}
+
+/**
+ * The person's topic whose name equals `name` ignoring letter case as the database's unique index
+ * compares them (lower()), other than `exceptId`; null when there is none. Used when a save trips
+ * that index although the names differed in JavaScript (lower() and toLowerCase() fold some
+ * letters differently, such as a final Greek sigma).
+ */
+async function findTopicByFoldedName(userId: string, db: Db, name: string, exceptId: string): Promise<{ id: string; name: string } | null> {
+  checkUserId(userId);
+  const [row] = await run<{ id: string; name: string }>(
+    db,
+    sql`select "id", "name" from "learning_topic" where "user_id" = ${userId} and lower("name") = lower(${name}) and "id" <> ${exceptId}::uuid order by "created_at" limit 1`,
+  );
+  return row ?? null;
 }
 
 // =====================================================================================
@@ -259,9 +280,9 @@ function guardSql(userId: string, expected: string): SQL {
   return sql`select 1 / (case when ${logFingerprintSql(userId)} = ${expected} then 1 else 0 end) as ok`;
 }
 
-/** Keeps the answer to an endpoint operation that carried a `ref`. */
-function storeRefSql(userId: string, ref: string, result: Record<string, unknown>): SQL {
-  return sql`insert into "log_request" ("user_id", "ref", "result") values (${userId}, ${ref}, ${JSON.stringify(result)}::jsonb)`;
+/** Keeps the answer to an endpoint operation that carried a `ref`, with the operation's hash. */
+function storeRefSql(userId: string, ref: string, opHash: string, result: Record<string, unknown>): SQL {
+  return sql`insert into "log_request" ("user_id", "ref", "op_hash", "result") values (${userId}, ${ref}, ${opHash}, ${JSON.stringify(result)}::jsonb)`;
 }
 
 /** Forgets the person's answers older than 30 days. */
@@ -279,10 +300,23 @@ export interface Written {
 const RACE_CODES = new Set(["22012", "23505", "23503"]);
 const isRace = (error: unknown) => errorChain(error).some((link) => typeof link === "object" && link !== null && RACE_CODES.has(String((link as { code?: unknown }).code)));
 
+/** The unique index on (user_id, lower(name)): tripping it means the name is taken, not a race to retry blindly. */
+const NAME_INDEX = "learning_topic_user_name_idx";
+const isNameTaken = (error: unknown) =>
+  errorChain(error).some((link) => typeof link === "object" && link !== null && String((link as { code?: unknown }).code) === "23505" && (link as { constraint?: unknown }).constraint === NAME_INDEX);
+
+/** An answer the endpoint keeps for a ref. */
+export interface RefToKeep {
+  ref: string;
+  opHash: string;
+  result: Record<string, unknown>;
+}
+
 /**
- * Writes `mutations` (and the endpoint's `refs`, pruning old ones) in one transaction under the
- * person's lock, unless the log's fingerprint is no longer `fingerprint`: then nothing is written
- * and the answer is null (plan again). `source` marks every new topic, revision and weak area.
+ * Writes `mutations` (and the endpoint's `refs`) in one transaction under the person's lock, and
+ * forgets the person's kept answers older than 30 days, unless the log's fingerprint is no longer
+ * `fingerprint`: then nothing is written and the answer is "race" (plan again). A topic name the
+ * unique index refuses answers "name-taken". `source` marks every new topic, revision and weak area.
  */
 async function commitLog(
   userId: string,
@@ -290,16 +324,17 @@ async function commitLog(
   fingerprint: string,
   mutations: readonly Mutation[],
   source: LogSource,
-  refs: readonly { ref: string; result: Record<string, unknown> }[] = [],
-): Promise<Written | null> {
+  refs: readonly RefToKeep[] = [],
+): Promise<Written | "race" | "name-taken"> {
   checkUserId(userId);
-  const statements = [guardSql(userId, fingerprint), ...mutations.map((m) => mutationSql(userId, m, source))];
-  if (refs.length > 0) statements.push(pruneRefsSql(userId), ...refs.map((r) => storeRefSql(userId, r.ref, r.result)));
+  const statements = [guardSql(userId, fingerprint), ...mutations.map((m) => mutationSql(userId, m, source)), pruneRefsSql(userId)];
+  statements.push(...refs.map((r) => storeRefSql(userId, r.ref, r.opHash, r.result)));
   let results: { id?: string; kind?: string; created_ms?: number | string; updated_ms?: number | string }[][];
   try {
     results = await runLockedSteps(db, statements, logLock(userId));
   } catch (error) {
-    if (isRace(error)) return null;
+    if (isNameTaken(error)) return "name-taken";
+    if (isRace(error)) return "race";
     throw error;
   }
   const written: Written = { topics: new Map(), weak: new Map() };
@@ -318,8 +353,14 @@ export type Plan<T> =
   | {
       draft: LogDraft;
       /** Endpoint answers to keep, by ref. */
-      refs?: readonly { ref: string; result: Record<string, unknown> }[];
+      refs?: readonly RefToKeep[];
       finish: (written: Written) => T;
+      /**
+       * The answer when the database's unique index refuses a topic name the draft let through
+       * (the names fold alike only in SQL): `saved` is the person's topic holding it, `attempted`
+       * the name this plan wrote. Without it, that refusal is an error.
+       */
+      onNameTaken?: (saved: { id: string; name: string }, attempted: string) => T;
     };
 
 /**
@@ -333,7 +374,7 @@ export async function planAndCommit<T>(
   userId: string,
   db: Db,
   source: LogSource,
-  plan: (draft: LogDraft, state: LogState, earlier: Map<string, Record<string, unknown>>) => Plan<T>,
+  plan: (draft: LogDraft, state: LogState, earlier: Map<string, KeptAnswer>) => Plan<T>,
   refs: readonly string[] = [],
 ): Promise<T> {
   checkUserId(userId);
@@ -345,7 +386,18 @@ export async function planAndCommit<T>(
     if ("done" in outcome) return outcome.done;
     if (outcome.draft.mutations.length === 0 && !outcome.refs?.length) return outcome.finish({ topics: new Map(), weak: new Map() });
     const written = await commitLog(userId, db, state.fingerprint, outcome.draft.mutations, source, outcome.refs);
-    if (written) {
+    if (written === "name-taken") {
+      // Which name: the first new or renamed topic whose name the database folds onto another's.
+      for (const m of outcome.draft.mutations) {
+        if (m.kind !== "insertTopic" && m.kind !== "updateTopic") continue;
+        const saved = await findTopicByFoldedName(userId, db, m.topic.name, m.topic.id);
+        if (!saved) continue;
+        if (outcome.onNameTaken) return outcome.onNameTaken(saved, m.topic.name);
+        throw new Error("A learning topic's name was refused as taken.");
+      }
+      continue; // The topic holding it was deleted meanwhile: plan again.
+    }
+    if (written !== "race") {
       // The database's times for what was written, so the answers carry the real updatedAt.
       for (const t of outcome.draft.topics) Object.assign(t, written.topics.get(t.id) ?? {});
       for (const w of outcome.draft.weak) Object.assign(w, written.weak.get(w.id) ?? {});

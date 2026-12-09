@@ -4,8 +4,8 @@
 // A request is one JSON object, at most 16 KB, holding 1 to 20 operations:
 //
 //   { "operations": [
-//       { "op": "upsertTopic", "ref": "t1", "name": "Chunking strategies", "firstLearned": "2026-12-01", "itemId": "l1-3", "confidence": 3, "notes": "…" },
-//       { "op": "recordRevision", "ref": "r1", "topic": "Chunking strategies", "result": "good", "date": "2026-12-04", "score": 2, "outOf": 3, "note": "…" },
+//       { "op": "upsertTopic", "ref": "2026-12-09-t-7f3a", "name": "Chunking strategies", "firstLearned": "2026-12-01", "itemId": "l1-3", "confidence": 3, "notes": "…" },
+//       { "op": "recordRevision", "ref": "2026-12-09-r-7f3b", "topic": "Chunking strategies", "result": "good", "date": "2026-12-04", "score": 2, "outOf": 3, "note": "…" },
 //       { "op": "addWeakArea", "text": "Mixing up recall and precision", "topic": "Eval metrics", "openedOn": "2026-12-03" },
 //       { "op": "resolveWeakArea", "text": "Mixing up recall and precision", "resolvedOn": "2026-12-08" },
 //       { "op": "setFocus", "focus": "RAG evaluation this week" }
@@ -17,14 +17,17 @@
 // - recordRevision records a revision of a topic found by its name, with the app's rules.
 // - addWeakArea opens a weak area, optionally tied to a topic by name; one already open with the
 //   same text is left as it is ("unchanged").
-// - resolveWeakArea resolves the oldest open weak area with exactly that text.
+// - resolveWeakArea resolves the oldest open weak area with exactly that text, on `resolvedOn`, or
+//   today (never before the day it was opened) when left out.
 // - setFocus sets the current focus; null or "" clears it.
 // Nothing can be deleted, and nothing outside the log changes. Every field is checked with the same
 // rules as the app's forms; operations run in order (a later one sees what an earlier one added),
 // and all of them are saved or none. Each may carry a `ref` (1 to 64 printable characters, no
-// spaces): a later request with the same ref (within 30 days) gets the first answer back, marked
-// `"replayed": true`, and writes nothing for it.
+// spaces; make each one unique, such as "2026-12-09-r-7f3a"): a later request with the same ref
+// and the same operation (within 30 days) gets the first answer back, marked `"replayed": true`,
+// and writes nothing for it. The same ref with a different operation is refused (422).
 import "server-only";
+import { createHash } from "node:crypto";
 import { type Db } from "@/db/client";
 import type { SectionChoices } from "./access-types";
 import { formatDate } from "./dates";
@@ -39,7 +42,7 @@ import {
   isLogDate,
   validateRevision,
 } from "./log";
-import { planAndCommit } from "./log-db";
+import { type RefToKeep, planAndCommit } from "./log-db";
 import type { LogDraft, PlanTopic, PlanWeak } from "./log-plan";
 import { LOG_API_MAX_OPERATIONS, LOG_LIMITS, STAGE_INTERVALS, type LogStage } from "./log-types";
 import { visibleItems } from "./my-log";
@@ -248,10 +251,13 @@ function applyOne(draft: LogDraft, o: LogOperation, n: number, ctx: LogApiContex
       if (!text.ok) return err(text.message);
       const weak = draft.openWeakByText(text.value);
       if (!weak) return err("No open weak area with that text.");
+      const given = f.resolvedOn !== undefined && f.resolvedOn !== null && f.resolvedOn !== "";
       const on = pastDate(n, "resolvedOn", f.resolvedOn, ctx.today);
       if (!on.ok) return on;
-      if (on.value < weak.openedOn) return err(LOG_MESSAGES.resolvedBeforeOpened);
-      draft.setWeakResolved(weak, on.value);
+      if (given && on.value < weak.openedOn) return err(LOG_MESSAGES.resolvedBeforeOpened);
+      // Left out: today, but never before it was opened (a date in a zone the person has since
+      // left can be "tomorrow"), as the app's Resolve does.
+      draft.setWeakResolved(weak, on.value < weak.openedOn ? weak.openedOn : on.value);
       return { ok: true, result: { op: "resolveWeakArea", change: "resolved", weakArea: weakAnswer(weak, draft) } };
     }
     case "setFocus": {
@@ -263,6 +269,26 @@ function applyOne(draft: LogDraft, o: LogOperation, n: number, ctx: LogApiContex
     }
   }
 }
+
+/** A value as JSON with every object's keys sorted, so the same operation always reads the same. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical(record[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+/**
+ * SHA-256 (hex) of an operation as sent: its kind and its fields with their keys sorted (the ref
+ * itself left out). Kept with each ref, so a ref reused for a different operation is refused rather
+ * than answered with the other operation's result.
+ */
+export const operationHash = (o: Pick<LogOperation, "op" | "fields">) => createHash("sha256").update(canonical({ op: o.op, fields: o.fields }), "utf8").digest("hex");
 
 export type LogApiOutcome = { ok: true; results: OperationResult[]; wrote: boolean } | { ok: false; error: LogApiError };
 
@@ -278,23 +304,35 @@ export async function applyLogOperations(userId: string, db: Db, operations: rea
   // The owner's settings row starts with every section on, not the new-user defaults: make it
   // before setFocus can create one (as the settings actions do). It changes nothing once made.
   if (ctx.isOwner && operations.some((o) => o.op === "setFocus")) await ensureOwnerSettings(userId, db);
+  const hashes = operations.map(operationHash);
   return planAndCommit<LogApiOutcome>(userId, db, "claude", (draft, _state, earlier) => {
     const results: OperationResult[] = [];
-    const keep: { ref: string; result: Record<string, unknown> }[] = [];
+    const keep: RefToKeep[] = [];
+    /** Which operation added each topic, by name (for a name the database refuses). */
+    const addedBy = new Map<string, number>();
     for (const [i, o] of operations.entries()) {
       const index = i + 1;
-      const replay = o.ref ? earlier.get(o.ref) : undefined;
-      if (replay) {
-        results.push({ ...(replay as OperationResult), index, ref: o.ref!, replayed: true });
+      const kept = o.ref ? earlier.get(o.ref) : undefined;
+      if (kept) {
+        if (kept.opHash !== hashes[i]) return { done: { ok: false, error: atOp(index, "This ref was already used for a different operation. Use a new ref.") } };
+        results.push({ ...(kept.result as OperationResult), index, ref: o.ref!, replayed: true });
         continue;
       }
       const applied = applyOne(draft, o, index, ctx, (id) => visibleIds.has(id));
       if (!applied.ok) return { done: { ok: false, error: applied.error } };
+      if (applied.result.op === "upsertTopic" && applied.result.change === "created") addedBy.set(applied.result.topic.name, index);
       const result = { index, ...(o.ref ? { ref: o.ref } : {}), replayed: false, ...applied.result } as OperationResult;
       results.push(result);
-      if (o.ref) keep.push({ ref: o.ref, result: { ...result } as unknown as Record<string, unknown> });
+      if (o.ref) keep.push({ ref: o.ref, opHash: hashes[i], result: { ...result } as unknown as Record<string, unknown> });
     }
     const wrote = draft.mutations.length > 0;
-    return { draft, refs: keep, finish: () => ({ ok: true, results, wrote }) };
+    return {
+      draft,
+      refs: keep,
+      finish: () => ({ ok: true, results, wrote }),
+      // The database folds names a little differently from JavaScript (lower() against
+      // toLowerCase(), such as a final Greek sigma): its unique index has the last word.
+      onNameTaken: (saved, attempted) => ({ ok: false, error: atOp(addedBy.get(attempted) ?? 1, LOG_MESSAGES.duplicate(saved.name)) }),
+    };
   }, refs);
 }

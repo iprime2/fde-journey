@@ -87,6 +87,13 @@ function refusal(r: DraftRefusal, topic: Pick<PlanTopic, "name"> | null, weakCon
   }
 }
 
+/**
+ * `duplicate` when the database's unique index refuses a name the draft let through: Postgres's
+ * lower() and JavaScript's toLowerCase() fold a few letters differently (a final Greek sigma), and
+ * the index has the last word.
+ */
+const nameTaken = (saved: { id: string; name: string }): ActionResult<never> => refusal({ code: "duplicate", topic: saved }, null);
+
 /** Activity and fresh pages after a write that changed something. */
 async function afterWrite<T>(db: Db, userId: string, result: ActionResult<T>, changed = true): Promise<ActionResult<T>> {
   if (result.ok && changed) {
@@ -114,7 +121,7 @@ export async function createTopic(input: NewTopicInput): Promise<ActionResult<{ 
     const result = await planAndCommit<ActionResult<{ topic: LogTopicRow }>>(me.userId, db, "app", (draft) => {
       const added = draft.addTopic(check.value, "app");
       if (!added.ok) return { done: refusal(added.refusal, null) };
-      return { draft, finish: () => ok({ topic: draft.topicRow(added.value) }) };
+      return { draft, finish: () => ok({ topic: draft.topicRow(added.value) }), onNameTaken: nameTaken };
     });
     return afterWrite(db, me.userId, result);
   });
@@ -155,7 +162,7 @@ export async function updateTopic(id: string, input: TopicEditInput, loadedUpdat
       if (same) return { done: ok({ topic: draft.topicRow(topic), changed: false }) };
       const saved = draft.updateTopic(topic, { name: v.name, itemId: v.itemId, firstLearned: v.firstLearned, nextRevision, confidence: v.confidence, notes: v.notes });
       if (!saved.ok) return { done: refusal(saved.refusal, topic) };
-      return { draft, finish: () => ok({ topic: draft.topicRow(topic), changed: true }) };
+      return { draft, finish: () => ok({ topic: draft.topicRow(topic), changed: true }), onNameTaken: nameTaken };
     });
     return afterWrite(db, me.userId, result, result.ok && result.value.changed);
   });

@@ -4,7 +4,7 @@
 // and answer shapes are in lib/log-api.ts.
 //
 //   curl -X POST -H "Authorization: Bearer fdej_…" -H "Content-Type: application/json" \
-//     -d '{"operations":[{"op":"recordRevision","ref":"r1","topic":"Reranking","result":"good"}]}' https://<app>/api/log
+//     -d '{"operations":[{"op":"recordRevision","ref":"2026-12-09-r-7f3a","topic":"Reranking","result":"good"}]}' https://<app>/api/log
 //
 // - Authenticated by the person's export key only, never a cookie, looked up by its SHA-256 hash
 //   (lib/export-auth.ts). No key, an unknown or revoked key, or a person who isn't active (in

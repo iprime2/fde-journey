@@ -1,5 +1,5 @@
 {
-  "id": "c9ad79ee-1c2e-4eb2-adc6-abd7be3fcfdf",
+  "id": "c0d8d5d4-ba44-40a9-b9e3-308d8f0d20a0",
   "prevId": "c0d3a1c4-792d-495c-96a4-5ef05edde9e6",
   "version": "7",
   "dialect": "postgresql",
@@ -1335,9 +1335,15 @@
         }
       },
       "indexes": {
-        "learning_revision_topic_idx": {
-          "name": "learning_revision_topic_idx",
+        "learning_revision_user_topic_idx": {
+          "name": "learning_revision_user_topic_idx",
           "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
             {
               "expression": "topic_id",
               "isExpression": false,
@@ -1618,6 +1624,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "op_hash": {
+          "name": "op_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "result": {
           "name": "result",
           "type": "jsonb",
@@ -1660,6 +1672,10 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "log_request_op_hash": {
+          "name": "log_request_op_hash",
+          "value": "\"log_request\".\"op_hash\" ~ '^[0-9a-f]{64}$'"
+        },
         "log_request_ref_length": {
           "name": "log_request_ref_length",
           "value": "char_length(\"log_request\".\"ref\") BETWEEN 1 AND 64"
@@ -2792,6 +2808,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "weak_area_topic_idx": {
+          "name": "weak_area_topic_idx",
+          "columns": [
+            {
+              "expression": "topic_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -2806,19 +2837,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "weak_area_topic_id_learning_topic_id_fk": {
-          "name": "weak_area_topic_id_learning_topic_id_fk",
-          "tableFrom": "weak_area",
-          "tableTo": "learning_topic",
-          "columnsFrom": [
-            "topic_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

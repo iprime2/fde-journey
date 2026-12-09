@@ -316,7 +316,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
       // The endpoint's remembered answers: the read and the 30-day prune.
       ['from "log_request" where "user_id" = ${userId} and "ref" in', 'from "log_request" where "ref" in', NO_FILTER("from", "log_request")],
       ['delete from "log_request" where "user_id" = ${userId} and "created_at" <', 'delete from "log_request" where "created_at" <', NO_FILTER("from", "log_request")],
-      ['values (${userId}, ${ref}, ${JSON.stringify(result)}::jsonb)', 'values (${otherId}, ${ref}, ${JSON.stringify(result)}::jsonb)', "user_id is bound to ${otherId}, not the user's id"],
+      ['values (${userId}, ${ref}, ${opHash}, ${JSON.stringify(result)}::jsonb)', 'values (${otherId}, ${ref}, ${opHash}, ${JSON.stringify(result)}::jsonb)', "user_id is bound to ${otherId}, not the user's id"],
       // Writes: inserts for someone else, updates and deletes without the filter.
       ['values (${t.id}::uuid, ${userId}, ${t.name}', 'values (${t.id}::uuid, ${otherId}, ${t.name}', "user_id is bound to ${otherId}, not the user's id"],
       ['values (${m.topicId}::uuid, ${userId}, ${r.revisedOn}', 'values (${m.topicId}::uuid, ${otherId}, ${r.revisedOn}', "user_id is bound to ${otherId}, not the user's id"],

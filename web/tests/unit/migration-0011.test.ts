@@ -214,6 +214,7 @@ describe("migration 0011", () => {
     expect(await shape("log_request")).toEqual([
       ["user_id", "text", "NO"],
       ["ref", "text", "NO"],
+      ["op_hash", "text", "NO"],
       ["result", "jsonb", "NO"],
       ["created_at", "timestamp with time zone", "NO"],
     ]);
@@ -230,7 +231,8 @@ describe("migration 0011", () => {
       { tbl: "log_request", conname: "log_request_user_id_user_id_fk", def: 'FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE' },
       { tbl: "log_request", conname: "log_request_user_ref_pk", def: "PRIMARY KEY (user_id, ref)" },
       { tbl: "weak_area", conname: "weak_area_pkey", def: "PRIMARY KEY (id)" },
-      { tbl: "weak_area", conname: "weak_area_topic_id_learning_topic_id_fk", def: "FOREIGN KEY (topic_id) REFERENCES learning_topic(id) ON DELETE SET NULL" },
+      // Hand-written: the person's own topic only, and deleting it clears topic_id alone.
+      { tbl: "weak_area", conname: "weak_area_topic_fk", def: "FOREIGN KEY (topic_id, user_id) REFERENCES learning_topic(id, user_id) ON DELETE SET NULL (topic_id)" },
       { tbl: "weak_area", conname: "weak_area_user_id_user_id_fk", def: 'FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE' },
     ]);
     expect(
@@ -238,9 +240,10 @@ describe("migration 0011", () => {
         `select indexname, indexdef from pg_indexes where tablename in ('learning_topic', 'learning_revision', 'weak_area', 'log_request') and indexname not like '%_pkey' and indexname not in ('learning_topic_id_user_key', 'log_request_user_ref_pk') order by indexname`,
       ),
     ).toEqual([
-      { indexname: "learning_revision_topic_idx", indexdef: expect.stringContaining("USING btree (topic_id)") },
+      { indexname: "learning_revision_user_topic_idx", indexdef: expect.stringContaining("USING btree (user_id, topic_id)") },
       { indexname: "learning_topic_user_name_idx", indexdef: expect.stringMatching(/^CREATE UNIQUE INDEX .* USING btree \(user_id, lower\(name\)\)$/) },
       { indexname: "learning_topic_user_next_idx", indexdef: expect.stringContaining("USING btree (user_id, next_revision)") },
+      { indexname: "weak_area_topic_idx", indexdef: expect.stringContaining("USING btree (topic_id)") },
       { indexname: "weak_area_user_resolved_idx", indexdef: expect.stringContaining("USING btree (user_id, resolved_on)") },
     ]);
   });
@@ -319,15 +322,31 @@ describe("migration 0011", () => {
     expect(await weak({ opened_on: "1999-12-31" })).toBe("weak_area_opened_on");
     expect(await weak({ resolved_on: "2026-12-03" })).toBe("weak_area_resolved_on");
     expect(await weak({ source: "admin" })).toBe("weak_area_source");
-    expect(await weak({ topic_id: "00000000-0000-4000-8000-000000000000" })).toBe("weak_area_topic_id_learning_topic_id_fk");
+    expect(await weak({ topic_id: "00000000-0000-4000-8000-000000000000" })).toBe("weak_area_topic_fk");
     await client.query(`insert into weak_area (user_id, text, opened_on, resolved_on) values ('u', $1, '2026-12-04', '2026-12-04')`, ["w".repeat(200)]);
-    const REQ = { user_id: "u", ref: "r-1", result: "{}" };
+    const HASH = "a".repeat(64);
+    const REQ = { user_id: "u", ref: "r-1", op_hash: HASH, result: "{}" };
     const req = (values: Record<string, unknown>) => insertInto("log_request", { ...REQ, ...values });
     expect(await req({ ref: "" })).toBe("log_request_ref_length");
     expect(await req({ ref: "r".repeat(65) })).toBe("log_request_ref_length");
     expect(await req({ result: "[]" })).toBe("log_request_result_object");
-    await client.query(`insert into log_request (user_id, ref, result) values ('u', 'r-1', '{"status":"created"}')`);
+    expect(await req({ op_hash: "A".repeat(64) })).toBe("log_request_op_hash");
+    expect(await req({ op_hash: "a".repeat(63) })).toBe("log_request_op_hash");
+    expect(await violation(`insert into log_request (user_id, ref, result) values ('u', 'r-2', '{}')`)).toMatch(/null value in column "op_hash"/);
+    await client.query(`insert into log_request (user_id, ref, op_hash, result) values ('u', 'r-1', $1, '{"status":"created"}')`, [HASH]);
     expect(await req({})).toBe("log_request_user_ref_pk");
+  });
+
+  it("refuses a weak area tied to another person's topic, and lets the person's own through", async () => {
+    await migrateAll();
+    await addUser("u", OTHER_GITHUB_ID);
+    await addUser("v", "900000000003");
+    const vs = await insertTopic({ user_id: "v", name: "V's topic" });
+    const us = await insertTopic();
+    expect(await insertInto("weak_area", { user_id: "u", text: "A made-up gap", opened_on: "2026-12-04", topic_id: vs })).toBe("weak_area_topic_fk");
+    await client.query(`insert into weak_area (user_id, text, opened_on, topic_id) values ('u', 'A made-up gap', '2026-12-04', $1)`, [us]);
+    const [{ id }] = await rows<{ id: string }>(`select id from weak_area`);
+    expect(await violation(`update weak_area set topic_id = $1 where id = $2`, [vs, id])).toBe("weak_area_topic_fk");
   });
 
   it("deletes a topic's revisions with it and unlinks its weak areas; everything goes with the account; other people's stay", async () => {
@@ -341,7 +360,7 @@ describe("migration 0011", () => {
       await client.query(`insert into learning_revision (topic_id, user_id, revised_on, result) values ($1, $2, '2026-12-04', 'good')`, [id, user]);
       await client.query(`insert into weak_area (user_id, text, topic_id, opened_on) values ($1, 'A made-up gap', $2, '2026-12-04')`, [user, id]);
     }
-    await client.query(`insert into log_request (user_id, ref, result) values ('u', 'r-1', '{}'), ('v', 'r-1', '{}')`);
+    await client.query(`insert into log_request (user_id, ref, op_hash, result) values ('u', 'r-1', repeat('0', 64), '{}'), ('v', 'r-1', repeat('0', 64), '{}')`);
     await client.query(`delete from learning_topic where id = $1`, [a]);
     expect(await rows(`select topic_id from learning_revision where user_id = 'u'`)).toEqual([{ topic_id: b }]);
     expect(await rows(`select topic_id from weak_area where user_id = 'u' order by topic_id nulls first`)).toEqual([{ topic_id: null }, { topic_id: b }]);
@@ -402,22 +421,27 @@ describe("migration 0011", () => {
       'ALTER TABLE "learning_topic"',
       'ALTER TABLE "log_request"',
       'ALTER TABLE "weak_area"',
-      'ALTER TABLE "weak_area"',
-      'CREATE INDEX "learning_revision_topic_idx"',
+      'CREATE INDEX "learning_revision_user_topic_idx"',
       'CREATE UNIQUE INDEX',
       'CREATE INDEX "learning_topic_user_next_idx"',
       'CREATE INDEX "weak_area_user_resolved_idx"',
+      'CREATE INDEX "weak_area_topic_idx"',
       'ALTER TABLE "user_settings"',
+      'ALTER TABLE "weak_area"',
       'UPDATE "user_settings" SET',
     ]);
+    // The hand-written key: (topic_id, user_id), clearing only topic_id.
+    expect(statements[18]).toBe(
+      `ALTER TABLE "weak_area" ADD CONSTRAINT "weak_area_topic_fk" FOREIGN KEY ("topic_id","user_id") REFERENCES "public"."learning_topic"("id","user_id") ON DELETE SET NULL ("topic_id") ON UPDATE no action;`,
+    );
     expect(statements[4]).toBe(`ALTER TABLE "export_token" ADD COLUMN "can_write_log" boolean DEFAULT false NOT NULL;`);
     expect(statements[5]).toBe(`ALTER TABLE "user_settings" ADD COLUMN "show_log" boolean DEFAULT false NOT NULL;`);
     expect(statements[6]).toBe(`ALTER TABLE "user_settings" ADD COLUMN "current_focus" text;`);
-    expect(statements.slice(0, 18).some((s) => /^\s*(insert|update|delete|drop)\b/im.test(s))).toBe(false);
+    expect(statements.slice(0, 19).some((s) => /^\s*(insert|update|delete|drop)\b/im.test(s))).toBe(false);
     expect(text).not.toMatch(/\bDROP\b|\bRENAME\b|ALTER COLUMN/i);
     // The one data statement: only show_log, only with exactly one user, in one snapshot.
-    expect(statements[18]).toBe(`UPDATE "user_settings" SET "show_log" = true\nWHERE (SELECT count(*) FROM "user") = 1 AND "user_id" IN (SELECT "id" FROM "user");`);
-    expect(statements[18].match(/\b(INSERT|UPDATE|DELETE)\b/g)).toEqual(["UPDATE"]);
+    expect(statements[19]).toBe(`UPDATE "user_settings" SET "show_log" = true\nWHERE (SELECT count(*) FROM "user") = 1 AND "user_id" IN (SELECT "id" FROM "user");`);
+    expect(statements[19].match(/\b(INSERT|UPDATE|DELETE)\b/g)).toEqual(["UPDATE"]);
   });
 
   it("records itself as the migrator does: the file's SHA-256 and its journal time, after 0010", async () => {
