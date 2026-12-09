@@ -52,7 +52,7 @@ import {
   validateJob,
 } from "@/lib/jobs";
 import { readJob, readJobList } from "@/lib/jobs-db";
-import { buildJobsOverview, getMyJob, getMyJobs } from "@/lib/my-jobs";
+import { buildJobsOverview, getMyJob, getMyJobs, getMyOpenJobCount } from "@/lib/my-jobs";
 import { buildClaudeExport, buildMyData, deleteUserAccount, getMySettings } from "@/lib/settings";
 import { checkSqlText } from "./support/query-guard";
 import { OWNER_ID, emptyDb, recordStatements, seedUser, setTestEnv } from "./support/db";
@@ -197,7 +197,7 @@ describe("the pure rules (lib/jobs.ts)", () => {
     [{ ...BASIC, url: "https://user:pw@example.com/x" }, "url", "Links can't include a user name or password."],
     [{ ...BASIC, url: `https://example.com/${"a".repeat(2000)}` }, "url", "Links can be up to 2,000 characters."],
     [{ ...BASIC, url: 5 }, "url", "That can't be saved."],
-    [{ ...BASIC, source: "newspaper" }, "source", "Choose where it came from, or leave it empty."],
+    [{ ...BASIC, source: "newspaper" }, "source", "Choose where you found it, or leave it empty."],
     [{ ...BASIC, status: "ghosted" }, "status", "Choose a stage."],
     [{ ...BASIC, status: null }, "status", "Choose a stage."],
     [{ ...BASIC, appliedOn: "2026-02-30" }, "appliedOn", "Use a real date between 2000 and 2100."],
@@ -396,7 +396,7 @@ describe("adding", () => {
     expect(job.updatedAt).toBe(job.createdAt);
     expect(job.history[0].at).toBe(job.createdAt);
     expect(await readJob("alex", db, job.id)).toEqual(job);
-    expect(revalidatePath).toHaveBeenCalledWith("/jobs");
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
     const [active] = ((await db.execute(sql`select "last_active_at" is not null as yes from "user" where "id" = 'alex'`)) as unknown as { rows: { yes: boolean }[] }).rows;
     expect(active.yes).toBe(true);
     // Never an audit row: it's the person's own record.
@@ -478,7 +478,7 @@ describe("editing (the stale-tab guard)", () => {
     const saved = result.ok ? result.value.job : (null as never);
     expect(saved.updatedAt > job.updatedAt).toBe(true);
     expect(await readJob("alex", db, job.id)).toEqual(saved);
-    expect(revalidatePath).toHaveBeenCalledWith("/jobs/[id]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
     // Optional fields left out are cleared: the form sends every field.
     const cleared = await actions.updateJob(job.id, { company: "Example Corp", role: "Made-up Engineer" }, saved.updatedAt);
     expect(cleared).toMatchObject({ ok: true, value: { job: { url: "", source: null, appliedOn: null, contact: "", nextStep: "", nextStepDue: null, notes: "" } } });
@@ -569,7 +569,7 @@ describe("the stage and its history", () => {
       ["no_reply", "interested"],
     ]);
     vi.mocked(revalidatePath).mockClear();
-    expect(await actions.setJobStage(job.id, "interested")).toEqual({ ok: true, value: { job: latest } });
+    expect(await actions.setJobStage(job.id, "interested")).toEqual({ ok: true, value: { job: latest, stale: false } });
     expect(await count("job_application_event", "alex")).toBe(6);
     expect(revalidatePath).not.toHaveBeenCalled();
   });
@@ -603,6 +603,32 @@ describe("the stage and its history", () => {
     expect(await actions.setJobStage(other.id, "interested")).toMatchObject({ ok: true, value: { job: { appliedOn: null } } });
   });
 
+  it("reports stale when the page's copy is out of date, and saves the stage anyway", async () => {
+    const job = await create("alex", FULL);
+    as("alex");
+    // Current copy: not stale; the page takes the new updatedAt.
+    const first = await actions.setJobStage(job.id, "interviewing", job.updatedAt);
+    expect(first).toMatchObject({ ok: true, value: { stale: false, job: { status: "interviewing" } } });
+    const fresh = first.ok ? first.value.job.updatedAt : "";
+    expect(fresh > job.updatedAt).toBe(true);
+    // Another tab edits; this page, still on `fresh`, changes the stage: saved, and stale.
+    const other = await actions.updateJob(job.id, { ...FULL, notes: "From another tab" }, fresh);
+    expect(other.ok).toBe(true);
+    const second = await actions.setJobStage(job.id, "offer", fresh);
+    expect(second).toMatchObject({ ok: true, value: { stale: true, job: { status: "offer", notes: "From another tab" } } });
+    // The same stage again with an old copy: nothing written, still stale; with the current one, not.
+    const now = second.ok ? second.value.job : (null as never);
+    expect(await actions.setJobStage(job.id, "offer", fresh)).toEqual({ ok: true, value: { job: now, stale: true } });
+    expect(await actions.setJobStage(job.id, "offer", now.updatedAt)).toEqual({ ok: true, value: { job: now, stale: false } });
+    // Without it (the list's row select), never stale.
+    expect(await actions.setJobStage(job.id, "applied")).toMatchObject({ ok: true, value: { stale: false } });
+    // A malformed copy is refused before anything is saved.
+    for (const bad of ["yesterday", "2026-02-30T10:00:00Z", 5]) {
+      expect(await actions.setJobStage(job.id, "rejected", bad as never)).toEqual({ ok: false, error: { code: "invalid", message: JOB_MESSAGES.badLoadedAt } });
+    }
+    expect((await readJob("alex", db, job.id))?.status).toBe("applied");
+  });
+
   it("refuses an unknown stage, writing nothing", async () => {
     const job = await create("alex", BASIC);
     as("alex");
@@ -632,7 +658,7 @@ describe("deleting", () => {
     as("alex");
     await actions.setJobStage(job.id, "offer");
     expect(await actions.deleteJob(job.id)).toEqual({ ok: true, value: { deleted: true } });
-    expect(revalidatePath).toHaveBeenCalledWith("/jobs");
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
     expect(await readJob("alex", db, job.id)).toBeNull();
     expect(((await db.execute(sql`select count(*)::int as n from "job_application_event" where "user_id" = 'alex' and "application_id" = ${job.id}::uuid`)) as unknown as { rows: { n: number }[] }).rows[0].n).toBe(0);
     expect(await actions.deleteJob(job.id)).toEqual({ ok: false, error: { code: "not-found", message: JOB_MESSAGES.notFound } });
@@ -671,6 +697,37 @@ describe("the list", () => {
 });
 
 // =====================================================================================
+
+describe("the menu count", () => {
+  it("counts the person's own open applications only, and is null (never a redirect) for anyone not active", async () => {
+    as("alex");
+    expect(await getMyOpenJobCount()).toBe(0);
+    const a = await create("alex", n(1));
+    await create("alex", { ...n(2), status: "offer" });
+    await create("alex", { ...n(3), status: "rejected" });
+    await create("sam", n(4));
+    as("alex");
+    await actions.setJobStage(a.id, "withdrawn");
+    expect(await getMyOpenJobCount()).toBe(1);
+    as("sam");
+    expect(await getMyOpenJobCount()).toBe(1);
+    for (const who of [null, "w1", "s1"]) {
+      as(who);
+      expect(await getMyOpenJobCount(), String(who)).toBeNull();
+    }
+  });
+
+  it("fails quietly: no count, a log line with names and codes only", async () => {
+    await create("alex", n(1));
+    as("alex");
+    const errors: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => void errors.push(args.join(" ")));
+    vi.spyOn(db, "execute").mockRejectedValueOnce(Object.assign(new Error(`count failed near "Made-up Co 1"`), { code: "57014" }));
+    expect(await getMyOpenJobCount()).toBeNull();
+    expect(errors.join("\n")).toContain("Counting open job applications failed");
+    expect(errors.join("\n")).not.toContain("Made-up Co");
+  });
+});
 
 describe("the Jobs section", () => {
   it("is off for new users and on for the owner, and switches like the other sections", async () => {
