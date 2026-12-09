@@ -7,6 +7,7 @@ import { AccountSkeleton, SidebarAccount } from "../account/Account";
 import { BrandLockup } from "../Brand";
 import { DaysLeft } from "../clock";
 import { JobsNavPart } from "./JobsNavCount";
+import { LogNavPart } from "./LogNavCount";
 import { NavCount } from "./NavCount";
 import { NavLink } from "./NavLink";
 import { getNavData, getUnread } from "./navData";
@@ -35,6 +36,21 @@ function SectionLinks({ hrefs }: { hrefs: readonly string[] }) {
                   count={
                     <Suspense fallback={null}>
                       <JobsNavPart part="count" label={section!.label} />
+                    </Suspense>
+                  }
+                />
+              ) : countKey === "log" ? (
+                // Topics due today (design spec 13.2): "Log, 3 due", nothing at 0.
+                <NavLink
+                  href={href}
+                  label={
+                    <Suspense fallback={section!.label}>
+                      <LogNavPart part="label" label={section!.label} />
+                    </Suspense>
+                  }
+                  count={
+                    <Suspense fallback={null}>
+                      <LogNavPart part="count" label={section!.label} />
                     </Suspense>
                   }
                 />

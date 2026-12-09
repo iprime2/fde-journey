@@ -12,6 +12,7 @@ import {
   GraduationCapIcon,
   HouseIcon,
   MapIcon,
+  NotebookPenIcon,
   SettingsIcon,
   ShieldIcon,
 } from "../icons";
@@ -27,14 +28,17 @@ export interface Section {
   shortLabel?: string;
   /**
    * Key for the count beside it; Home has none. Jobs (M8a) counts open applications, a single
-   * number hidden at 0 (design spec 11.15.2), not a done-of-total.
+   * number hidden at 0 (design spec 11.15.2), not a done-of-total. The learning log (M10) counts
+   * topics due today, overdue included, the same way (design spec 13.2).
    */
-  countKey?: SectionKey | "jobs";
+  countKey?: SectionKey | "jobs" | "log";
   Icon: (p: { size?: number; className?: string }) => React.ReactNode;
 }
 
 export const SECTIONS: readonly Section[] = [
   { href: "/", label: "Home", Icon: HouseIcon },
+  // M10 (design spec 13.2): after Insights in the sidebar; never a phone bar cell (lib/nav.ts phoneSplit).
+  { href: "/log", label: "Log", countKey: "log", Icon: NotebookPenIcon },
   { href: "/roadmap", label: "Roadmap", countKey: "roadmap", Icon: MapIcon },
   { href: "/reading", label: "Reading", countKey: "reading", Icon: BookOpenIcon },
   { href: "/scaler", label: "Scaler course", shortLabel: "Scaler", countKey: "scaler", Icon: GraduationCapIcon },

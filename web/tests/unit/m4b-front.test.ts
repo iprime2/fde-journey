@@ -29,7 +29,7 @@ import { offSectionsPrompt, orList, phoneSplit, sectionOfHref, visibleHrefs } fr
 
 describe("navigation with chosen sections (design spec 3.5)", () => {
   it("shows Home and the visible sections in today's order", () => {
-    expect(visibleHrefs(OWNER_SECTIONS)).toEqual(["/", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"]);
+    expect(visibleHrefs(OWNER_SECTIONS)).toEqual(["/", "/log", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"]);
     expect(visibleHrefs(DEFAULT_SECTIONS)).toEqual(["/", "/roadmap", "/reading", "/certs", "/courses"]);
   });
 
@@ -45,15 +45,19 @@ describe("navigation with chosen sections (design spec 3.5)", () => {
 
   it("puts Home and the first three visible sections in the bar, the rest in More", () => {
     // Courses sits after Certifications, so the owner's and new users' bars are as before.
-    expect(phoneSplit(OWNER_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/scaler"], more: ["/certs", "/courses", "/projects", "/career", "/jobs"] });
+    // The learning log never takes a bar cell: it is the first section row of More (design spec 13.2).
+    expect(phoneSplit(OWNER_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/scaler"], more: ["/log", "/certs", "/courses", "/projects", "/career", "/jobs"] });
     expect(phoneSplit(DEFAULT_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: ["/courses"] });
     const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false };
     expect(phoneSplit(fewest)).toEqual({ bar: ["/", "/roadmap", "/courses"], more: [] });
+    expect(phoneSplit({ ...fewest, log: true })).toEqual({ bar: ["/", "/roadmap", "/courses"], more: ["/log"] });
+    expect(phoneSplit({ ...DEFAULT_SECTIONS, log: true })).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: ["/log", "/courses"] });
   });
 
   it("names a page's section", () => {
     expect(sectionOfHref("/scaler")).toBe("scaler");
     expect(sectionOfHref("/jobs")).toBe("jobs");
+    expect(sectionOfHref("/log")).toBe("log");
     expect(sectionOfHref("/")).toBeNull();
     expect(sectionOfHref("/settings")).toBeNull();
   });

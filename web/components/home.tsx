@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { Fragment, useId } from "react";
 import { homeWeekLine } from "@/lib/insights-view";
+import { LOG_COPY, homeLinkName, moreDueText, topicDueLine } from "@/lib/log-view";
 import type { StarredCard as StarredCardModel } from "@/lib/marks";
+import type { RevisionDue } from "@/lib/my-log";
 import type { NowModel, TileModel } from "@/lib/summary";
 import { percent } from "@/lib/summary";
 import type { WeeklyGoal } from "@/lib/weekly-goal";
@@ -205,6 +207,62 @@ export function StarredCard({ card }: { card: StarredCardModel }) {
             ))}
           </p>
         )}
+      </div>
+    </section>
+  );
+}
+
+const DUE_TONES = { danger: "font-medium text-danger", strong: "font-medium text-ink", muted: "text-muted" } as const;
+
+/**
+ * Home's "Revision due" card (design spec 13.11), after the NowPanel and before Starred; the page
+ * leaves it out unless the learning log is on and a topic is due today or overdue. Up to three
+ * topics in the /log order (most overdue first), then "and 2 more · Go to Learning log".
+ */
+export function RevisionDueCard({ due }: { due: RevisionDue }) {
+  const titleId = useId();
+  return (
+    <section aria-labelledby={titleId} className={CARD_STYLES}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5">
+        <div className="min-w-0 flex-[1_1_220px]">
+          <h2 id={titleId} className="type-title">
+            {LOG_COPY.homeTitle}
+          </h2>
+          <p className="type-small max-w-[34em] text-muted">{LOG_COPY.homeSub}</p>
+        </div>
+        <span className="type-num self-start whitespace-nowrap text-muted">
+          <span aria-hidden="true">{due.total}</span>
+          <span className="sr-only"> due</span>
+        </span>
+      </div>
+      <div className="px-4 pb-4">
+        {/* From md two columns, filled row by row. */}
+        <ul className="-mt-1 grid gap-x-6 gap-y-1 md:grid-cols-2">
+          {due.topics.map((t) => {
+            const line = topicDueLine(t, due.today);
+            return (
+              <li key={t.id} className="min-w-0">
+                <Link href={`/log/${t.id}`} className="group flex min-h-11 items-start gap-2 rounded-sm py-2.5">
+                  <span aria-hidden="true" className="grid h-[23px] w-4 flex-none place-items-center font-mono text-accent">
+                    →
+                  </span>
+                  <span className="grid min-w-0">
+                    <span className="type-body font-medium text-ink [overflow-wrap:anywhere] group-hover:text-accent motion-safe:transition-[color] motion-safe:duration-150">
+                      {t.name}
+                    </span>
+                    <span className={cn("type-small", DUE_TONES[line.tone])}>{line.text}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="type-small mt-1 text-muted">
+          {moreDueText(due.total, due.topics.length)}
+          <Link href={LOG_COPY.homeHref} aria-label={homeLinkName(due.total)} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2">
+            {LOG_COPY.homeLink}
+          </Link>
+        </p>
       </div>
     </section>
   );

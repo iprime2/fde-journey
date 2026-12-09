@@ -5,9 +5,11 @@ import type { SectionChoices, SwitchableSection } from "./access-types";
 /**
  * The section pages, in today's tab order. Home is always first; Home, Roadmap and Courses have
  * no switch (always shown). Courses sits after Certifications, so the phone bar of the owner and
- * of new users (Home and their first three sections) stays as it was.
+ * of new users (Home and their first three sections) stays as it was. The learning log (M10,
+ * design spec 13.2) comes right after Home, so the sidebar shows it after Insights (which the nav
+ * components place after Home); it never takes a phone bar cell (phoneSplit).
  */
-export const NAV_HREFS = ["/", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"] as const;
+export const NAV_HREFS = ["/", "/log", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"] as const;
 export type NavHref = (typeof NAV_HREFS)[number];
 
 /** Always shown: no Settings switch and nothing stored. */
@@ -21,6 +23,7 @@ const SECTION_OF: Record<Exclude<NavHref, "/" | "/courses">, keyof SectionChoice
   "/projects": "projects",
   "/career": "career",
   "/jobs": "jobs",
+  "/log": "log",
 };
 
 /** Section names as Settings and the hidden-section banner say them. */
@@ -58,13 +61,18 @@ export function visibleHrefs(choices: SectionChoices): NavHref[] {
   return NAV_HREFS.filter((href) => ALWAYS_SHOWN.has(href) || choices[SECTION_OF[href as keyof typeof SECTION_OF]]);
 }
 
+/** Shown in the More sheet only, never in the phone bar (design spec 13.2): the learning log. */
+const NEVER_IN_BAR: ReadonlySet<NavHref> = new Set(["/log"]);
+
 /**
  * The phone layout: Home and the first three visible sections in the bar, the rest in the More
- * sheet (design spec 3.5).
+ * sheet (design spec 3.5). The learning log never takes a bar cell: when shown, it is the sheet's
+ * first section row (after Insights, which the sheet always shows first; design spec 13.2).
  */
 export function phoneSplit(choices: SectionChoices): { bar: NavHref[]; more: NavHref[] } {
   const visible = visibleHrefs(choices);
-  return { bar: visible.slice(0, 4), more: visible.slice(4) };
+  const barable = visible.filter((href) => !NEVER_IN_BAR.has(href));
+  return { bar: barable.slice(0, 4), more: [...visible.filter((href) => NEVER_IN_BAR.has(href)), ...barable.slice(4)] };
 }
 
 /** The section (Settings switch) a page belongs to, or null for Home, Courses and other pages. */

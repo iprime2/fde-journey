@@ -7,10 +7,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { deleteMyAccount } from "@/app/actions/account";
 import { createExportKey, downloadMyData, revokeExportKey } from "@/app/actions/settings";
 import { formatIstDateTime, lastActiveLabel, usernameProblem } from "@/lib/admin-format";
+import { LOG_COPY } from "@/lib/log-view";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
-import { CopyIcon, DownloadIcon, KeyIcon } from "../icons";
+import { CheckIcon, CopyIcon, DownloadIcon, KeyIcon } from "../icons";
 import { callAction, useActionFailure, useNotices } from "../notices";
 import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
@@ -59,8 +60,8 @@ export function YourDataCard() {
       <div className={BODY}>
         <p className={TEXT}>
           Download everything you&apos;ve saved: your GitHub profile details, ticks, stars, what&apos;s in progress, notes, links, Weekly notes, section
-          choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions and your
-          job applications. It comes as a JSON file (a plain text format other apps can read).
+          choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions, your job applications and your
+          learning log. It comes as a JSON file (a plain text format other apps can read).
         </p>
         <div className="grid gap-1">
           <button
@@ -109,6 +110,8 @@ export interface ExportKey {
   id: string;
   createdAt: string;
   lastUsedAt: string | null;
+  /** M10: the key can also add to the learning log (POST /api/log); set when it was made. */
+  canWriteLog: boolean;
 }
 
 export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey[]; nowMs: number; address: string }) {
@@ -121,7 +124,10 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
   const failure = useActionFailure();
   const canWrite = useCanWrite(false);
   const [keys, setKeys] = useState(initial);
-  const [fresh, setFresh] = useState<{ id: string; key: string } | null>(null);
+  const [fresh, setFresh] = useState<{ id: string; key: string; canWriteLog: boolean } | null>(null);
+  // "Can add to my learning log" (design spec 13.2): off every time the card loads and after each key.
+  const [canWriteLog, setCanWriteLog] = useState(false);
+  const writeId = useId();
   const [pending, setPending] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<ExportKey | null>(null);
@@ -129,12 +135,13 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
   async function create() {
     setPending(true);
     setCreateError(null);
-    const result = await callAction(() => createExportKey());
+    const result = await callAction(() => createExportKey({ canWriteLog }));
     setPending(false);
     if (result.ok) {
-      const { id, key, createdAt } = result.value;
-      setKeys((list) => [...list, { id, createdAt, lastUsedAt: null }]);
-      setFresh({ id, key });
+      const { id, key, createdAt, canWriteLog: writes } = result.value;
+      setKeys((list) => [...list, { id, createdAt, lastUsedAt: null, canWriteLog: writes }]);
+      setFresh({ id, key, canWriteLog: writes });
+      setCanWriteLog(false);
       return;
     }
     if (result.error.code === "signed-out") {
@@ -173,8 +180,9 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
       <div className={BODY}>
         <p className={TEXT}>
           An export key lets Claude (the AI assistant) read your progress (ticks, stars, what&apos;s in progress, notes, links, section choices, weekly
-          goal and time zone) and your job applications, without their contact line. It can&apos;t change anything. Give Claude the key and the export address below. Each key is shown once, so copy
-          it when you create it, and revoke any key you no longer use.
+          goal and time zone), your job applications without their contact line, and your learning log while it&apos;s on. A key can&apos;t change
+          anything, unless you let it add to your learning log when you create it. Give Claude the key and the export address below. Each key is
+          shown once, so copy it when you create it, and revoke any key you no longer use.
         </p>
         <ExportAddress address={address} />
         {keys.length > 0 ? (
@@ -185,7 +193,7 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
                 <div className="min-w-0 flex-[1_1_180px]">
                   <p className="type-body-strong">Key created {formatIstDateTime(k.createdAt)}</p>
                   <p className="type-small text-muted">
-                    {k.lastUsedAt ? `Last used ${lastUsedLabel(k.lastUsedAt, nowMs)}` : "Never used"}
+                    {k.canWriteLog ? LOG_COPY.keyCanWrite : LOG_COPY.keyReadOnly} · {k.lastUsedAt ? `Last used ${lastUsedLabel(k.lastUsedAt, nowMs)}` : "Never used"}
                   </p>
                 </div>
                 <button
@@ -206,6 +214,7 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
         {fresh && (
           <NewKey
             value={fresh.key}
+            canWriteLog={fresh.canWriteLog}
             onDone={() => {
               setFresh(null);
               requestAnimationFrame(() => createButton.current?.focus());
@@ -213,6 +222,27 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
           />
         )}
         <div className="grid gap-1">
+          {/* Always shown (the lead's answer to 13.18, question 3): a key made while the log is off can write once it's on. */}
+          <label htmlFor={writeId} className={cn("grid w-fit max-w-full grid-cols-[44px_minmax(0,1fr)] items-start", canWrite && !pending && "cursor-pointer")}>
+            <span className="relative -ml-3 grid size-11 place-items-center">
+              <input
+                id={writeId}
+                type="checkbox"
+                className="tick peer"
+                checked={canWriteLog}
+                disabled={!canWrite || pending}
+                onChange={(e) => setCanWriteLog(e.target.checked)}
+                aria-describedby={`${writeId}-hint`}
+              />
+              <CheckIcon size={14} className="pointer-events-none absolute hidden text-accent-ink peer-checked:block" />
+            </span>
+            <span className="-ml-3 grid py-2.5">
+              <span className="type-body-strong">{LOG_COPY.keyCheckbox}</span>
+              <span id={`${writeId}-hint`} className="type-small max-w-[34em] text-muted">
+                {LOG_COPY.keyCheckboxHint}
+              </span>
+            </span>
+          </label>
           <button
             ref={createButton}
             type="button"
@@ -237,7 +267,11 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
         <ConfirmDialog
           tone="danger"
           title="Revoke this key?"
-          body={`The key created ${formatIstDateTime(revoking.createdAt)} stops working at once, so any Claude session using it can't read your data any more. This can't be undone.`}
+          body={
+            revoking.canWriteLog
+              ? `The key created ${formatIstDateTime(revoking.createdAt)} stops working at once, so any Claude session using it can't read your data or add to your learning log any more. This can't be undone.`
+              : `The key created ${formatIstDateTime(revoking.createdAt)} stops working at once, so any Claude session using it can't read your data any more. This can't be undone.`
+          }
           confirmLabel="Revoke"
           pendingLabel="Revoking…"
           onConfirm={() => revoke(revoking)}
@@ -302,7 +336,7 @@ const lastUsedLabel = (iso: string, nowMs: number) => {
 };
 
 /** The new key, shown once, with Copy. The only place a key is ever rendered. */
-function NewKey({ value, onDone }: { value: string; onDone(): void }) {
+function NewKey({ value, canWriteLog, onDone }: { value: string; canWriteLog: boolean; onDone(): void }) {
   const fieldId = useId();
   const noteId = useId();
   const field = useRef<HTMLInputElement>(null);
@@ -328,6 +362,7 @@ function NewKey({ value, onDone }: { value: string; onDone(): void }) {
       <p id={noteId} className="type-small text-muted">
         Copy it now and keep it somewhere safe. It won&apos;t be shown again.
       </p>
+      {canWriteLog && <p className="type-small text-ink">{LOG_COPY.newKeyCanWrite}</p>}
       <div className="flex flex-wrap gap-2">
         <input
           ref={field}
@@ -390,7 +425,7 @@ export function DeleteAccountCard({ canDelete, githubLogin }: { canDelete: boole
           <>
             <p className={TEXT}>
               Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, job
-              applications, notification devices and sign-ins. It can&apos;t be undone, so download your data first if you want a copy.
+              applications, learning log, notification devices and sign-ins. It can&apos;t be undone, so download your data first if you want a copy.
             </p>
             {githubLogin ? (
               <button type="button" disabled={!canWrite} onClick={() => setOpen(true)} className={buttonStyles.dangerSecondary}>
@@ -408,7 +443,7 @@ export function DeleteAccountCard({ canDelete, githubLogin }: { canDelete: boole
         <ConfirmDialog
           tone="danger"
           title="Delete your account?"
-          body="This deletes your progress, notes, links, Weekly notes, settings, suggestions, job applications, notification devices and sign-ins at once. It can't be undone."
+          body="This deletes your progress, notes, links, Weekly notes, settings, suggestions, job applications, learning log, notification devices and sign-ins at once. It can't be undone."
           confirmLabel="Delete my account"
           pendingLabel="Deleting…"
           typed={{ expected: githubLogin, check: (value) => usernameProblem(value, githubLogin) }}

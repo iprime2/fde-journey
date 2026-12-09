@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "../cn";
 import { EllipsisIcon } from "../icons";
+import { LogNavText } from "./LogNavText";
 import { EXTRA_ITEMS, INSIGHTS_HREF, INSIGHTS_ITEM, NOTIFICATIONS_HREF, type ExtraItem, isCurrentExtra, isCurrentSection, sectionFor } from "./sections";
 import { NO_UNREAD, UnreadBadge, UnreadLabel, type UnreadState } from "./Unread";
 
@@ -21,9 +22,11 @@ export interface PhoneNav {
   adminHref: string | null;
   /** The unread notifications badge (design spec 11.6). */
   unread: UnreadState;
+  /** Topics due today, for the Log row's count (design spec 13.2); null shows none. */
+  logDue?: number | null;
 }
 
-const LOADING: PhoneNav = { bar: ["/", "/roadmap", "", ""], more: [], adminHref: null, unread: NO_UNREAD };
+const LOADING: PhoneNav = { bar: ["/", "/roadmap", "", ""], more: [], adminHref: null, unread: NO_UNREAD, logDue: null };
 
 /** The current-page pill: above the icon, or on its left in the compact bar. */
 function Pill() {
@@ -42,7 +45,7 @@ const CELL =
 const ICON = "short:size-5";
 
 export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: React.ReactNode }) {
-  const { bar, more, adminHref, unread } = nav ?? LOADING;
+  const { bar, more, adminHref, unread, logDue = null } = nav ?? LOADING;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const sheetId = useId();
@@ -71,6 +74,7 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
     Icon: (p: { size?: number; className?: string }) => React.ReactNode,
     current: boolean,
     unreadState?: UnreadState,
+    due?: number | null,
   ) => (
     <li key={key}>
       <Link
@@ -83,7 +87,17 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
         )}
       >
         <Icon size={22} className={current ? "text-accent" : "text-muted"} />
-        {unreadState ? (
+        {due !== undefined ? (
+          // The learning log (design spec 13.2): "Log, 3 due", the number on the right, none at 0.
+          <>
+            <span>
+              <LogNavText part="label" label={label} due={due} />
+            </span>
+            <span className="ml-auto flex">
+              <LogNavText part="count" label={label} due={due} />
+            </span>
+          </>
+        ) : unreadState ? (
           <>
             <span>
               <UnreadLabel label={label} state={unreadState} />
@@ -138,7 +152,8 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
             {row("insights", INSIGHTS_HREF, INSIGHTS_ITEM.label, INSIGHTS_ITEM.Icon, isCurrentExtra(pathname, "insights"))}
             {more.map((href) => {
               const section = sectionFor(href);
-              return section ? row(href, href, section.label, section.Icon, isCurrentSection(pathname, href)) : null;
+              if (!section) return null;
+              return row(href, href, section.label, section.Icon, isCurrentSection(pathname, href), undefined, section.countKey === "log" ? logDue : undefined);
             })}
           </ul>
           <ul>
