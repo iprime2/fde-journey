@@ -1,4 +1,4 @@
-// The runtime half of the guard for M4b's per-user tables (user_settings, export_token): two
+// The runtime half of the guard for M4b's per-user tables (user_settings, export_token; M11 user_tour): two
 // made-up users go through every settings action, the reads and the export endpoint, and every SQL
 // statement the app sends to those tables is recorded and checked for a user filter. The one
 // exception is the reviewed key lookup by hash (lib/export-auth.ts). B's rows stay exactly as they
@@ -19,7 +19,7 @@ import { createExportKey, downloadMyData, revokeExportKey, setSectionVisible, se
 import { dismissTourBanner, markTourSeen } from "@/app/actions/tour";
 import { GET } from "@/app/api/export/route";
 import type { Db } from "@/db/client";
-import { exportToken, userSettings } from "@/db/schema";
+import { exportToken, userSettings, userTour } from "@/db/schema";
 import { setScalerAccessCode } from "@/lib/admin-db";
 import { getMyExportKeys, getMySettings, getMyTour } from "@/lib/settings";
 import { checkSqlText } from "./support/query-guard";
@@ -57,6 +57,7 @@ afterAll(() => {
 const rowsOf = async (userId: string) => ({
   settings: await db.select().from(userSettings).where(eq(userSettings.userId, userId)),
   keys: await db.select().from(exportToken).where(eq(exportToken.userId, userId)).orderBy(asc(exportToken.id)),
+  tour: await db.select().from(userTour).where(eq(userTour.userId, userId)),
 });
 
 describe("A and B through every settings action", () => {
@@ -97,11 +98,12 @@ describe("A and B through every settings action", () => {
 
     expect(await rowsOf("b")).toEqual(bBefore);
     expect(bBefore.settings[0]?.weeklyGoal).toBe(9);
-    expect(bBefore.settings[0]?.tourSeenAt).toBeNull();
+    // B dismissed the banner only; A's tour writes never touched B's row, and made no settings row for A's tour.
+    expect(bBefore.tour).toEqual([{ userId: "b", seenAt: null, bannerDismissedAt: expect.any(Date) }]);
     as("b");
     expect((await getMySettings()).weeklyGoal).toBe(9);
 
-    const touching = statements.filter((s) => /\b(from|into|update|join)\s+"?(user_settings|export_token)"?(?![\w."])/i.test(s));
+    const touching = statements.filter((s) => /\b(from|into|update|join)\s+"?(user_settings|export_token|user_tour)"?(?![\w."])/i.test(s));
     expect(touching.length).toBeGreaterThan(15);
     const unscoped = touching.filter((s) => checkSqlText(s).length > 0);
     // Only the reviewed lookup of a key by its hash (lib/export-auth.ts) has no user filter.

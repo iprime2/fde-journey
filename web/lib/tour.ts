@@ -8,33 +8,13 @@
 //   if (tour.showTourBanner && !firstVisitBannerShows) showNewBanner();
 import type { SectionChoices } from "./access-types";
 
-/** The app_setting key migration 0012 writes once: when it ran, as an ISO time (UTC). */
-export const TOUR_CUTOFF_KEY = "tour_cutoff";
-
-/**
- * When the person counts as having seen the tour, or null when they haven't.
- * - `stored`: user_settings.tour_seen_at (null, or no settings row).
- * - `createdAt`: when the account was made.
- * - `cutoff`: the app_setting `tour_cutoff` text (null when missing).
- * An account made before the cut-off with nothing stored counts as seen at the cut-off (migration
- * 0012 marks rows that existed then; this covers accounts that had no row, and rows made since).
- * An unreadable cut-off counts as none, so nobody is wrongly marked seen.
- */
-export function effectiveTourSeenAt(stored: Date | null, createdAt: Date | null, cutoff: string | null): Date | null {
-  if (stored) return stored;
-  if (!createdAt || typeof cutoff !== "string") return null;
-  const cut = Date.parse(cutoff);
-  if (!Number.isFinite(cut)) return null;
-  return createdAt.getTime() < cut ? new Date(cut) : null;
-}
-
 /** What the tour needs to know about the signed-in person. */
 export interface TourInput {
   /** The page may not save (lib/mode.ts isReadOnly): the tour never opens, no banner. */
   readOnly: boolean;
-  /** effectiveTourSeenAt, as an ISO time, or null. */
+  /** user_tour.seen_at, as an ISO time, or null (also with no row: not seen). */
   tourSeenAt: string | null;
-  /** user_settings.tour_banner_dismissed_at, as an ISO time, or null. */
+  /** user_tour.banner_dismissed_at, as an ISO time, or null. */
   tourBannerDismissedAt: string | null;
   /** The person's sections as shown (lib/sections.ts effectiveSections). */
   sections: SectionChoices;
@@ -61,6 +41,14 @@ export interface TourView {
   logOn: boolean;
   /** Step 6: the Claude export keys sentence (the owner, or an unrevoked key). */
   canExport: boolean;
+}
+
+/**
+ * The tour's state when it can't be read (getMyTour catches the failure): nothing opens by itself
+ * and no banner shows, so Home and Settings still render. Replay from Settings still works.
+ */
+export function tourFallback(sections: SectionChoices, isOwner: boolean): TourView {
+  return { showTour: false, showTourBanner: false, tourSeenAt: null, tourBannerDismissedAt: null, sections, logOn: sections.log, canExport: isOwner };
 }
 
 /** The tour's state for one person. Read-only pages never open the tour or show its banner. */

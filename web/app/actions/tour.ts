@@ -2,7 +2,8 @@
 // The welcome tour (M11, docs/M11-DESIGN.md; design spec 14.13). Both actions take the user from the
 // server session first (requireUser: signed-out, waitlisted and suspended users are refused as
 // signed out, which is the read-only mode's refusal too, and nothing is written), take no input, and
-// touch only that user's settings row (lib/settings-db.ts). Neither records activity: opening or
+// touch only that user's user_tour row (lib/settings-db.ts), never user_settings: a settings row
+// would freeze the person's sections at today's defaults. Neither records activity: opening or
 // closing the tour isn't study, so it never moves "Last active", streaks or Insights. No audit rows.
 // The client ignores a failure (14.6, 14.8): the tour can't come back in the same visit anyway.
 //
@@ -12,7 +13,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db/client";
 import { type ActionResult, ok } from "@/lib/action-result";
 import { requireUser } from "@/lib/session";
-import { type TourMarks, dismissTourBanner as saveBannerDismissed, ensureOwnerSettings, markTourSeen as saveTourSeen } from "@/lib/settings-db";
+import { type TourMarks, dismissTourBanner as saveBannerDismissed, markTourSeen as saveTourSeen } from "@/lib/settings-db";
 import { guarded } from "./guard";
 
 /** The stored dates, as ISO times (null when not set). */
@@ -31,11 +32,7 @@ const iso = (m: TourMarks): TourDates => ({ tourSeenAt: m.tourSeenAt?.toISOStrin
 export async function markTourSeen(): Promise<ActionResult<TourDates>> {
   return guarded("Marking the tour seen", async () => {
     const me = await requireUser({ onSignedOut: "throw" });
-    const db = await getDb();
-    // The owner's row starts with every section on (and Scaler unlocked), not the new-user
-    // defaults, so make it before this creates the row (as the settings actions do).
-    if (me.isSuperAdmin) await ensureOwnerSettings(me.userId, db);
-    const saved = await saveTourSeen(me.userId, db);
+    const saved = await saveTourSeen(me.userId, await getDb());
     revalidatePath("/");
     return ok(iso(saved));
   });
@@ -45,9 +42,7 @@ export async function markTourSeen(): Promise<ActionResult<TourDates>> {
 export async function dismissTourBanner(): Promise<ActionResult<TourDates>> {
   return guarded("Dismissing the tour banner", async () => {
     const me = await requireUser({ onSignedOut: "throw" });
-    const db = await getDb();
-    if (me.isSuperAdmin) await ensureOwnerSettings(me.userId, db);
-    const saved = await saveBannerDismissed(me.userId, db);
+    const saved = await saveBannerDismissed(me.userId, await getDb());
     revalidatePath("/");
     return ok(iso(saved));
   });

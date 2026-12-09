@@ -74,10 +74,10 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
 - Download my data adds `tourSeenAt` and `tourBannerDismissedAt`. The Claude export leaves both out: they aren't learning data.
 
 ## Data (migration 0012, additive)
-- `user_settings.tour_seen_at timestamptz` (null means not seen) and `user_settings.tour_banner_dismissed_at timestamptz` (for the one-time "New: a short tour" banner).
-- The migration sets `tour_seen_at = now()` for every existing `user_settings` row. A person without a settings row yet (it's created on first save) also counts as seen if their account was created before the release. A `created_at` cut-off written into the migration handles this, so a row created later can't wrongly start the tour. As built: the migration stores its own time once as `app_setting` key `tour_cutoff` (the key check is widened to allow it), and `lib/tour.ts` `effectiveTourSeenAt` treats an account created before it with no stored date as seen at the cut-off. No settings rows are inserted, because a row freezes a person's section choices (`lib/sections.ts`).
-- Read: `getMyTour()` in `lib/settings.ts` (pure part: `tourView` in `lib/tour.ts`). Writes: `markTourSeen()` and `dismissTourBanner()` in `app/actions/tour.ts`.
-- Old code never reads the new columns, so the usual release order holds: rehearse on a Neon branch, migrate production with the owner's separate yes, then merge.
+- A new table, `user_tour (user_id text primary key, references the user, deleted with the account; seen_at timestamptz; banner_dismissed_at timestamptz)`. No row, or a null `seen_at`, means not seen. It isn't kept in `user_settings`, because a settings row freezes a person's section choices (`lib/sections.ts`), and closing the tour must not do that.
+- The migration gives every existing account a row with `seen_at = now()` and `banner_dismissed_at` null, so nobody from before the release is interrupted and each sees the "New" banner once. An account created later has no row until it closes the tour.
+- Read: `getMyTour()` in `lib/settings.ts` (pure part: `tourView` in `lib/tour.ts`); if the read fails, the tour neither opens nor shows its banner. Writes: `markTourSeen()` and `dismissTourBanner()` in `app/actions/tour.ts`, upserts into `user_tour` that fill a date only while it is null.
+- Old code never reads the new table, so the usual release order holds: rehearse on a Neon branch, migrate production with the owner's separate yes, then merge.
 
 ## Out of scope for M11a (later or never)
 - Spotlights that point at real controls.
@@ -91,7 +91,7 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
 - **Unit:**
   - which steps show for each combination of sections, owner, export key and learning log;
   - the step counter;
-  - the existing-user rules (the migration cut-off, the banner shown once);
+  - the existing-user rules (the migration marks existing accounts seen, the banner shown once);
   - read-only mode and inactive users never get it;
   - migration 0012 (data kept, existing users marked seen, new users not).
 - **e2e (desktop and phone):**

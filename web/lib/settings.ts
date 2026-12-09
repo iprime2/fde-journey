@@ -8,7 +8,7 @@ import { eq, sql } from "drizzle-orm";
 import { cache } from "react";
 import { type Db, getDb } from "@/db/client";
 import { adminAudit, user } from "@/db/schema";
-import type { SectionChoices } from "./access-types";
+import { DEFAULT_SECTIONS, OWNER_SECTIONS, type SectionChoices } from "./access-types";
 import { readPublishedItems } from "./content";
 import { type AddedItemExport, exportedItem } from "./content-items";
 import { isContentItemId } from "./content-types";
@@ -19,7 +19,7 @@ import type { LearningLogExport } from "./log";
 import { readLogForExport } from "./log-db";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
-import { withSafeErrors } from "./safe-log";
+import { describeError, rethrowNextControl, withSafeErrors } from "./safe-log";
 import { type SectionSettings, effectiveSections, isScalerItemId } from "./sections";
 import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
@@ -29,7 +29,7 @@ import { listExportKeys, readSettingsRow, readTourFacts } from "./settings-db";
 import type { SuggestionExport } from "./suggestions";
 import { readSuggestionsForExport } from "./suggestions-db";
 import { type TimeZone, zoneOrDefault } from "./time-zone";
-import { type TourView, effectiveTourSeenAt, tourView } from "./tour";
+import { type TourView, tourFallback, tourView } from "./tour";
 import { type WeeklyGoal, validGoalOrNull } from "./weekly-goal";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
@@ -85,21 +85,29 @@ export async function getMySections(): Promise<SectionChoices> {
  * itself on Home (`showTour`), whether the one-time "New" banner shows (`showTourBanner`), and what
  * steps 4 and 6 need (sections, `logOn`, `canExport`). Redirects as requireUser() does. Read once per
  * request (React cache); shares the settings read with the navigation and the page.
+ *
+ * Never takes a page down: if the read fails, it is logged (names and codes only) and the tour
+ * neither opens by itself nor shows its banner (lib/tour.ts tourFallback).
  */
 export const getMyTour = cache(async (): Promise<TourView> => {
   const me = await requireUser();
-  const [readOnly, settings] = await Promise.all([isReadOnly(), getMySettings()]);
-  return withSafeErrors("Reading the tour state", async () => {
-    const facts = await readTourFacts(me.userId, await getDb());
+  try {
+    const [readOnly, settings, facts] = await Promise.all([isReadOnly(), getMySettings(), getDb().then((db) => readTourFacts(me.userId, db))]);
     return tourView({
       readOnly,
-      tourSeenAt: effectiveTourSeenAt(facts.tourSeenAt, facts.createdAt, facts.cutoff)?.toISOString() ?? null,
+      tourSeenAt: facts.tourSeenAt?.toISOString() ?? null,
       tourBannerDismissedAt: facts.tourBannerDismissedAt?.toISOString() ?? null,
       sections: settings.sections,
       isOwner: me.isSuperAdmin,
       hasExportKey: facts.hasExportKey,
     });
-  });
+  } catch (error) {
+    rethrowNextControl(error);
+    console.error(`Reading the tour state failed (${describeError(error)})`);
+    // The signed-in check has passed, so this can't redirect; the sections only shape the steps.
+    const sections = await getMySettings().then((s) => s.sections, () => (me.isSuperAdmin ? OWNER_SECTIONS : DEFAULT_SECTIONS));
+    return tourFallback(sections, me.isSuperAdmin);
+  }
 });
 
 export interface ExportKeyView {
@@ -164,9 +172,9 @@ export interface MyData {
   profile: { name: string; githubLogin: string | null };
   /**
    * `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name.
-   * `tourSeenAt` and `tourBannerDismissedAt` (M11): when the welcome tour was first closed (an
-   * account from before M11 counts as seen when M11 shipped) and when its "New" banner was
-   * dismissed, or null. Never in the Claude export.
+   * `tourSeenAt` and `tourBannerDismissedAt` (M11, the user_tour table): when the welcome tour was
+   * first closed (accounts from before M11 were marked seen when it shipped) and when its "New"
+   * banner was dismissed, or null. Never in the Claude export.
    */
   settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone; tourSeenAt: string | null; tourBannerDismissedAt: string | null };
   progress: ProgressItemExport[];
@@ -239,7 +247,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
       scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null,
       weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null),
       timeZone: zoneOrDefault(settingsRow?.timeZone),
-      tourSeenAt: effectiveTourSeenAt(tour.tourSeenAt, tour.createdAt, tour.cutoff)?.toISOString() ?? null,
+      tourSeenAt: tour.tourSeenAt?.toISOString() ?? null,
       tourBannerDismissedAt: tour.tourBannerDismissedAt?.toISOString() ?? null,
     },
     progress,

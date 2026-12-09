@@ -5054,16 +5054,16 @@ Lowest text pair: 5.25 (`accent` on `surface`). All UI pairs 3.68:1 or more.
 | Settings | Card "Help" / "A one-minute tour of what's where in the app." / button "Take the welcome tour again" |
 | Privacy page | "The app also notes when you first saw the welcome tour, and nothing else about it." |
 
-### 14.13 What the back end provides (proposed names; nothing built yet)
+### 14.13 What the back end provides (as built)
 
-1. **Columns** (migration 0012, as the scope): `user_settings.tour_seen_at`, `user_settings.tour_banner_dismissed_at` (both `timestamptz`, null by default); existing rows and pre-release accounts marked seen.
-2. **Read:** `getMySettings()` adds `tourSeenAt` and `tourBannerDismissedAt`. Home needs `showTour` (`tourSeenAt === null`, active, not read-only) and `showTourBanner` (`tourSeenAt !== null && tourBannerDismissedAt === null`, not read-only; the page hides it while the first-visit banner shows). The tour content needs the section choices, whether the log is on, and **`canExport`** (the owner, or at least one unrevoked export key); Home and Settings already load the choices.
+1. **Table** (migration 0012): `user_tour` (`user_id`, `seen_at`, `banner_dismissed_at`; both dates `timestamptz`, null by default), not `user_settings` columns, so the tour never creates a settings row (which would freeze the person's sections). Every account from before the release gets a row marked seen; a new account has no row (not seen).
+2. **Read:** `getMyTour()` (`lib/settings.ts`) returns `TourView` (`lib/tour.ts`): `showTour`, `showTourBanner`, `tourSeenAt`, `tourBannerDismissedAt`, `sections`, `logOn`, `canExport`; a failed read gives `showTour` and `showTourBanner` false. Home needs `showTour` (`tourSeenAt === null`, active, not read-only) and `showTourBanner` (`tourSeenAt !== null && tourBannerDismissedAt === null`, not read-only; the page hides it while the first-visit banner shows). The tour content needs the section choices, whether the log is on, and **`canExport`** (the owner, or at least one unrevoked export key); Home and Settings already load the choices.
 3. **Writes:**
-   - `markTourSeen()`: sets `tour_seen_at` to now **and** `tour_banner_dismissed_at` to now, **each only if it is null** (idempotent; never changes a set date). Called on every close (Done, Skip tour, Escape, Show me), from any opener.
-   - `dismissTourBanner()`: sets `tour_banner_dismissed_at` if null. Called by "No thanks" and by "Take the tour" in the "New" banner.
+   - `markTourSeen()` (`app/actions/tour.ts`): sets `seen_at` to now **and** `banner_dismissed_at` to now, **each only if it is null** (idempotent; never changes a set date). Called on every close (Done, Skip tour, Escape, Show me), from any opener.
+   - `dismissTourBanner()`: sets `banner_dismissed_at` if null. Called by "No thanks" and by "Take the tour" in the "New" banner.
    - Both: session and active-user checks; refused quietly when read-only; no `touchActivity` (opening a tour isn't study activity, so it doesn't move "Last active" or Insights); revalidate `/`. Return `ok` or `failed`; the client ignores `failed` (14.6, 14.8).
 4. **Download my data:** `tourSeenAt`, `tourBannerDismissedAt` under the settings object. **Claude export:** neither.
-5. **Upserts:** a person with no settings row yet gets one created by either write, with their other defaults, as other first saves do.
+5. **Upserts:** either write creates the person's `user_tour` row if needed. Neither touches `user_settings`.
 
 ### 14.14 Questions for the lead
 

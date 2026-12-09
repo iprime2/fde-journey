@@ -64,7 +64,7 @@ async function violation(text: string, params?: unknown[]): Promise<string> {
   throw new Error("expected the statement to fail");
 }
 
-const LATER_SETTINGS = ["show_jobs", "show_log", "current_focus", "tour_seen_at", "tour_banner_dismissed_at"];
+const LATER_SETTINGS = ["show_jobs", "show_log", "current_focus"];
 
 async function fingerprint() {
   return {
@@ -77,7 +77,7 @@ async function fingerprint() {
     settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => !LATER_SETTINGS.includes(column)))),
     permissions: await rows(`select * from user_permission order by user_id, permission`),
     audit: await rows(`select * from admin_audit order by id`),
-    appSettings: await rows(`select * from app_setting where key <> 'tour_cutoff' order by key`),
+    appSettings: await rows(`select * from app_setting order by key`),
     content: await rows(`select * from content_item order by id`),
     notifications: await rows(`select * from notification order by id`),
     seen: await rows(`select * from user_notification_state order by user_id`),

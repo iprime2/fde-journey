@@ -16,7 +16,7 @@ const SKIP = new Set(["node_modules", ".next", ".data", ".git", "test-results", 
 /** The only files that may touch the per-user tables. */
 const ALLOWED = new Set([
   "lib/progress-db.ts", // the app's data layer
-  "lib/settings-db.ts", // user_settings and export_token
+  "lib/settings-db.ts", // user_settings, export_token and user_tour (M11)
   "lib/notification-db.ts", // user_notification_state (M6a)
   "lib/push-db.ts", // push_subscription (M6b)
   "lib/suggestions-db.ts", // content_suggestion, a learner's own rows (M6c)
@@ -162,6 +162,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(tables).not.toContain("learningRevision");
     expect(tables).not.toContain("weakArea");
     expect(tables).not.toContain("logRequest");
+    expect(tables).not.toContain("userTour");
   });
 
   it("would object if a filter were removed from the settings layer, or a permission check from an admin function", () => {

@@ -1,5 +1,5 @@
 {
-  "id": "691a5117-2064-4299-8191-919d17520ffa",
+  "id": "7d8eb168-f9f7-49b6-9982-7bb64e848051",
   "prevId": "c0d8d5d4-ba44-40a9-b9e3-308d8f0d20a0",
   "version": "7",
   "dialect": "postgresql",
@@ -334,7 +334,7 @@
       "checkConstraints": {
         "app_setting_key": {
           "name": "app_setting_key",
-          "value": "\"app_setting\".\"key\" IN ('user_cap', 'scaler_code_hash', 'tour_cutoff')"
+          "value": "\"app_setting\".\"key\" IN ('user_cap', 'scaler_code_hash')"
         },
         "app_setting_user_cap": {
           "name": "app_setting_user_cap",
@@ -2597,18 +2597,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "tour_seen_at": {
-          "name": "tour_seen_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tour_banner_dismissed_at": {
-          "name": "tour_banner_dismissed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
@@ -2652,6 +2640,51 @@
           "value": "\"user_settings\".\"current_focus\" IS NULL OR char_length(\"user_settings\".\"current_focus\") BETWEEN 1 AND 200"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.user_tour": {
+      "name": "user_tour",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "seen_at": {
+          "name": "seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banner_dismissed_at": {
+          "name": "banner_dismissed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "user_tour_user_id_user_id_fk": {
+          "name": "user_tour_user_id_user_id_fk",
+          "tableFrom": "user_tour",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.verification": {

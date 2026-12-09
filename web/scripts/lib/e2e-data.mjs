@@ -59,11 +59,11 @@ const SPARE_USER_BASES = {
   // M10: the learning log (tests/e2e/log.spec.ts). Starts with an empty log and the new-user
   // sections (the Log switched off); the test turns it on, adds topics, records revisions and deletes.
   log: { status: "active", desktop: ["Lia Logging", "lia-logging"], phone: ["Lev Logging", "lev-logging"] },
-  // M11: the welcome tour (tests/e2e/tour.spec.ts). "tour" signs up after migration 0012 (created
-  // now, `newUser`), so the tour opens on their first Home visit. "tourbanner" and "tournothanks"
-  // had an account before it (seen through the migration's cut-off) and one done item, so Home
-  // shows the one-time "New" banner, not the first-visit banner. Every other made-up person is
-  // seeded as having seen the tour and dismissed that banner (scripts/e2e-seed.mjs).
+  // M11: the welcome tour (tests/e2e/tour.spec.ts). "tour" is new (`newUser`: no user_tour row), so
+  // the tour opens on their first Home visit. "tourbanner" and "tournothanks" had an account before
+  // M11 (a user_tour row marked seen, as migration 0012 makes, banner not dismissed) and one done
+  // item, so Home shows the one-time "New" banner, not the first-visit banner. Every other made-up
+  // person is seeded as having seen the tour and dismissed that banner (scripts/e2e-seed.mjs).
   tour: { status: "active", newUser: true, desktop: ["Tom Touring", "tom-touring"], phone: ["Tia Touring", "tia-touring"] },
   tourbanner: { status: "active", desktop: ["Ben Bannered", "ben-bannered"], phone: ["Bo Bannered", "bo-bannered"] },
   tournothanks: { status: "active", desktop: ["Nia Declining", "nia-declining"], phone: ["Ned Declining", "ned-declining"] },

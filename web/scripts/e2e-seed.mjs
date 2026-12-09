@@ -93,13 +93,11 @@ try {
   for (const u of [...Object.values(E2E_USERS), ...Object.values(E2E_TARGETS), ...E2E_SHARED_LOGIN_PEOPLE]) {
     // Wren Waiting joined a day ago; every spare waitlisted user an hour ago, so Wren stays first.
     const joined = u.id === E2E_USERS.waitlisted.id ? "1 day" : "1 hour";
-    // M11: everyone joined before migration 0012's cut-off (two days ago), except the tour's new users.
     await db.query(
       `insert into "user" (id, name, email, email_verified, github_login, status, activated_at, waitlisted_at, created_at, updated_at)
        values ($1, $2, $3, true, $4, $5,
-         case when $5 = 'active' then now() end, case when $5 = 'waitlisted' then now() - $6::interval end,
-         case when $7 then now() else now() - interval '2 days' end, now())`,
-      [u.id, u.name, `${u.id}@example.com`, u.login, u.status, joined, u.newUser === true],
+         case when $5 = 'active' then now() end, case when $5 = 'waitlisted' then now() - $6::interval end, now() - interval '2 days', now())`,
+      [u.id, u.name, `${u.id}@example.com`, u.login, u.status, joined],
     );
     await db.query(
       `insert into account (id, account_id, provider_id, user_id, created_at, updated_at) values ($1, $2, 'github', $3, now(), now())`,
@@ -134,30 +132,25 @@ try {
     }
   }
 
-  // M11: the welcome tour. The owner and Alex Other were created just now (after migration 0012's
-  // cut-off), so the tour would open on their first Home visit, over the other tests. Every made-up
-  // person is marked as having seen it and dismissed the one-time "New" banner, so no existing
-  // layout changes, except the tour's own users (tests/e2e/tour.spec.ts): "tour" (new: no row) and
-  // the banner users (seen through the cut-off, banner not dismissed: no row, one done item, so the
-  // first-visit banner doesn't show instead). A settings row freezes a person's sections
-  // (lib/sections.ts), so the owner's has every section on and Scaler unlocked, as
-  // ensureOwnerSettings makes it; everyone else's has the column defaults, which are the new-user
-  // sections they had without a row.
+  // M11: the welcome tour (user_tour; no row means not seen). Every made-up person is created after
+  // migration 0012, so without a row the tour would open on their first Home visit, over the other
+  // tests. So everyone has seen it and dismissed the one-time "New" banner, and no existing layout
+  // changes, except the tour's own users (tests/e2e/tour.spec.ts): "tour" (new: no row) and the
+  // banner users (seen, as 0012 marks accounts from before M11, banner not dismissed; one done item,
+  // so the first-visit banner doesn't show instead). No settings rows: the tour never needs one.
   const tourBannerIds = Object.values(E2E_USERS)
     .filter((u) => E2E_TOUR_BANNER_ROLES.some((role) => u.id.startsWith(`e2e-${role}-`)))
     .map((u) => u.id);
   const tourNewIds = Object.values(E2E_USERS)
     .filter((u) => u.newUser === true)
     .map((u) => u.id);
-  await db.query(
-    `insert into user_settings (user_id, show_reading, show_scaler, show_certs, show_projects, show_career, show_jobs, show_log, scaler_unlocked_at, tour_seen_at, tour_banner_dismissed_at)
-     values ($1, true, true, true, true, true, true, true, now(), now(), now())`,
-    ["e2e-owner"],
-  );
   const tourOwnIds = new Set([...tourBannerIds, ...tourNewIds]);
-  const everyoneElse = [E2E_OTHER_USER, ...[...Object.values(E2E_USERS), ...Object.values(E2E_TARGETS), ...E2E_SHARED_LOGIN_PEOPLE].map((u) => u.id)];
-  for (const id of everyoneElse.filter((x) => !tourOwnIds.has(x))) {
-    await db.query(`insert into user_settings (user_id, tour_seen_at, tour_banner_dismissed_at) values ($1, now(), now())`, [id]);
+  const everyone = ["e2e-owner", E2E_OTHER_USER, ...[...Object.values(E2E_USERS), ...Object.values(E2E_TARGETS), ...E2E_SHARED_LOGIN_PEOPLE].map((u) => u.id)];
+  for (const id of everyone.filter((x) => !tourOwnIds.has(x))) {
+    await db.query(`insert into user_tour (user_id, seen_at, banner_dismissed_at) values ($1, now(), now())`, [id]);
+  }
+  for (const id of tourBannerIds) {
+    await db.query(`insert into user_tour (user_id, seen_at) values ($1, now() - interval '1 day')`, [id]);
   }
   // The made-up people now pass migration 0003's default cap of 100 active users (M11 added 18), so
   // the admin tests would find every place taken. The test database's cap is raised to keep free
