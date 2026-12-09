@@ -9,9 +9,9 @@ import { cache } from "react";
 import { type Db, getDb } from "@/db/client";
 import { dateIn } from "./dates";
 import { type JobApplication, type JobsOverview, isJobId, jobsOverview } from "./jobs";
-import { readJob, readJobList } from "./jobs-db";
-import { withSafeErrors } from "./safe-log";
-import { requireUser } from "./session";
+import { countOpenJobs, readJob, readJobList } from "./jobs-db";
+import { describeError, rethrowNextControl, withSafeErrors } from "./safe-log";
+import { getIdentity, requireUser } from "./session";
 import { getMyTimeZone } from "./settings";
 import { getNowMs } from "./today";
 import type { TimeZone } from "./time-zone";
@@ -45,4 +45,22 @@ export const getMyJob = cache(async (id: string): Promise<JobApplication | null>
   const me = await requireUser();
   if (!isJobId(id)) return null;
   return withSafeErrors("Reading a job application", async () => readJob(me.userId, await getDb(), id));
+});
+
+/**
+ * How many open applications (Interested to Offer) the signed-in person has, for the menu count
+ * (hidden at 0; design spec 11.15.2). One indexed count, memoised per request so the sidebar and
+ * the phone menu share it. A nicety: null, never a redirect or an error, when nobody active is
+ * signed in or the count fails (the menu then shows no count and still works).
+ */
+export const getMyOpenJobCount = cache(async (): Promise<number | null> => {
+  try {
+    const me = await getIdentity();
+    if (!me || me.status !== "active") return null;
+    return await countOpenJobs(me.userId, await getDb());
+  } catch (error) {
+    rethrowNextControl(error);
+    console.error(`Counting open job applications failed (${describeError(error)})`);
+    return null;
+  }
 });

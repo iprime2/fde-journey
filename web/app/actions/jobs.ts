@@ -22,10 +22,9 @@ import { requireUser } from "@/lib/session";
 import { userSettingsFor } from "@/lib/settings";
 import { guarded } from "./guard";
 
-/** The list and every application's own page. */
+/** Every page: the list, each application's own page, and the menu's count of open applications (in the layout). */
 function refresh() {
-  revalidatePath("/jobs");
-  revalidatePath("/jobs/[id]", "page");
+  revalidatePath("/", "layout");
 }
 
 /** Today's date in the person's time zone (M5c), for "Applied on". */
@@ -105,18 +104,29 @@ export async function updateJob(id: string, input: JobInput, loadedUpdatedAt: st
 }
 
 /**
- * Changes the stage (the select on the row and on the edit page): it saves at once, like a tick.
- * Any stage can move to any other; each change adds a history row. "Applied on" is filled in with
- * today (the person's date) the first time the stage reaches Applied or later (not Withdrawn),
- * when it is empty. The same stage again changes nothing. Returns the application as now saved:
- * its new `updatedAt` is what an open edit form sends next. Answers `invalid` (field "status") for
- * an unknown stage and `not-found` when it isn't one of the person's applications.
+ * Changes the stage (the select on the row and on the edit page): it saves at once, like a tick,
+ * with no stale-tab refusal (the last change wins). Any stage can move to any other; each change
+ * adds a history row. "Applied on" is filled in with today (the person's date) the first time the
+ * stage reaches Applied or later (not Withdrawn), when it is empty. The same stage again changes
+ * nothing. Returns the application as now saved, with its new `updatedAt`.
+ *
+ * `updatedAt` (optional; the edit page sends its copy's): `stale` is true when the saved row had
+ * changed since that time (an edit or stage change elsewhere), so the page should take
+ * `job.updatedAt` only when `stale` is false and otherwise offer to load the saved version. The
+ * stage is saved either way. Without it, `stale` is false. Answers `invalid` (field "status") for
+ * an unknown stage, `invalid` (no field) when `updatedAt` isn't an ISO date and time, and
+ * `not-found` when it isn't one of the person's applications.
+ *
+ *   const r = await setJobStage(job.id, "interviewing", job.updatedAt);
+ *   if (r.ok && !r.value.stale) setLoadedUpdatedAt(r.value.job.updatedAt);
  */
-export async function setJobStage(id: string, stage: JobStage): Promise<ActionResult<{ job: JobApplication }>> {
+export async function setJobStage(id: string, stage: JobStage, updatedAt?: string): Promise<ActionResult<{ job: JobApplication; stale: boolean }>> {
   return guarded("Changing a job application's stage", async () => {
     const me = await requireUser({ onSignedOut: "throw" });
     if (!isJobId(id)) return NOT_FOUND();
     if (!isJobStage(stage)) return invalid(JOB_MESSAGES.status, "status");
+    const pageMs = updatedAt === undefined || updatedAt === null ? null : parseLoadedAt(updatedAt);
+    if (updatedAt !== undefined && updatedAt !== null && pageMs === null) return invalid(JOB_MESSAGES.badLoadedAt);
     const db = await getDb();
     const saved = await saveStage(me.userId, db, id, stage, await todayFor(db, me.userId, me.isSuperAdmin));
     if (!saved.ok) return NOT_FOUND();
@@ -124,7 +134,7 @@ export async function setJobStage(id: string, stage: JobStage): Promise<ActionRe
       await touchActivity(db, me.userId);
       refresh();
     }
-    return ok({ job: saved.job });
+    return ok({ job: saved.job, stale: pageMs !== null && pageMs !== saved.previousUpdatedMs });
   });
 }
 
