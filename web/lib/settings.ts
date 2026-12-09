@@ -12,7 +12,9 @@ import type { SectionChoices } from "./access-types";
 import { readPublishedItems } from "./content";
 import { type AddedItemExport, exportedItem } from "./content-items";
 import { isContentItemId } from "./content-types";
-import { istDate } from "./dates";
+import { dateIn } from "./dates";
+import type { ClaudeJobExport, JobExport } from "./jobs";
+import { readJobsForExport } from "./jobs-db";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
@@ -21,6 +23,9 @@ import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
 import { listDevices } from "./push-db";
 import { listExportKeys, readSettingsRow } from "./settings-db";
+import type { SuggestionExport } from "./suggestions";
+import { readSuggestionsForExport } from "./suggestions-db";
+import { type TimeZone, zoneOrDefault } from "./time-zone";
 import { type WeeklyGoal, validGoalOrNull } from "./weekly-goal";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
@@ -28,15 +33,20 @@ export async function sectionSettingsFor(db: Db, userId: string, isSuperAdmin: b
   return effectiveSections(await readSettingsRow(userId, db), isSuperAdmin);
 }
 
-/** A user's sections and weekly goal (M5b; null without a goal or without a settings row), in one read. */
-export async function userSettingsFor(db: Db, userId: string, isSuperAdmin: boolean): Promise<SectionSettings & { weeklyGoal: WeeklyGoal }> {
+/**
+ * A user's sections, weekly goal (M5b; null without a goal or without a settings row) and time zone
+ * (M5c; Asia/Kolkata until chosen), in one read.
+ */
+export async function userSettingsFor(db: Db, userId: string, isSuperAdmin: boolean): Promise<SectionSettings & { weeklyGoal: WeeklyGoal; timeZone: TimeZone }> {
   const row = await readSettingsRow(userId, db);
-  return { ...effectiveSections(row, isSuperAdmin), weeklyGoal: validGoalOrNull(row?.weeklyGoal ?? null) };
+  return { ...effectiveSections(row, isSuperAdmin), weeklyGoal: validGoalOrNull(row?.weeklyGoal ?? null), timeZone: zoneOrDefault(row?.timeZone) };
 }
 
 export interface MySettings extends SectionSettings {
-  /** Items per IST week to aim for (M5b), or null for no goal. */
+  /** Items per week to aim for (M5b), or null for no goal. */
   weeklyGoal: WeeklyGoal;
+  /** The person's time zone (M5c): every date about their own journey is worked out in it. */
+  timeZone: TimeZone;
   /** The GitHub username to type when deleting the account (null until the next sign-in). */
   githubLogin: string | null;
   /** The owner's account can't be deleted from the app. */
@@ -55,6 +65,11 @@ export const getMySettings = cache(async (): Promise<MySettings> => {
     return { ...settings, githubLogin: me.githubLogin, canDeleteAccount: !me.isSuperAdmin };
   });
 });
+
+/** The signed-in user's time zone (M5c), from the per-request settings read. */
+export async function getMyTimeZone(): Promise<TimeZone> {
+  return (await getMySettings()).timeZone;
+}
 
 /** Just the sections, for the navigation and Home. */
 export async function getMySections(): Promise<SectionChoices> {
@@ -114,8 +129,8 @@ export interface MyData {
   version: 1;
   exportedAt: string;
   profile: { name: string; githubLogin: string | null };
-  /** `weeklyGoal` (M5b): items per week to aim for, or null for no goal. */
-  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal };
+  /** `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name. */
+  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
   notifications: {
@@ -124,6 +139,16 @@ export interface MyData {
     /** Browsers with push notifications on (M6b), oldest first: the name and when, never the id, address or keys. */
     devices: { label: string; createdAt: string }[];
   };
+  /**
+   * The person's suggestions (M6c), oldest first: kind, task (learning resources), title, link,
+   * "by", "why", status and dates. Never which admin decided.
+   */
+  suggestions: SuggestionExport[];
+  /**
+   * The person's job applications (M8a), oldest first: every field they saved and each one's stage
+   * history (from, to, when). No ids.
+   */
+  jobs: JobExport[];
 }
 
 /**
@@ -147,11 +172,13 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt, devices] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
     listDevices(userId, db, "oldest"),
+    readSuggestionsForExport(userId, db),
+    readJobsForExport(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -161,21 +188,29 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     version: 1,
     exportedAt: now.toISOString(),
     profile: { name: profile.name, githubLogin: profile.githubLogin },
-    settings: { ...settings, scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null, weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null) },
+    settings: {
+      ...settings,
+      scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null,
+      weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null),
+      timeZone: zoneOrDefault(settingsRow?.timeZone),
+    },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
     notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
+    suggestions,
+    jobs,
   };
 }
 
-/** The download's file name: `fde-journey-data-{YYYY-MM-DD}.json`, date in IST (design spec 5). */
-export const myDataFileName = (now = new Date()) => `fde-journey-data-${istDate(now.getTime())}.json`;
+/** The download's file name: `fde-journey-data-{YYYY-MM-DD}.json`, today's date in the person's zone (design spec 5; M5c). */
+export const myDataFileName = (zone: TimeZone, now = new Date()) => `fde-journey-data-${dateIn(now.getTime(), zone)}.json`;
 
 /**
  * What `/api/export` returns to a Claude session: the user's sections, weekly goal and progress (Scaler items
- * only once Scaler is unlocked for the user; admin-added items only while published), and
+ * only once Scaler is unlocked for the user; admin-added items only while published),
  * `addedItems`, every published admin-added item's public fields, so a session can tell what an
- * `x…` id in `progress` is. Nothing else.
+ * `x…` id in `progress` is, and the user's job applications (M8a, owner's choice 2026-12-09) with
+ * their stage history, without the Contact line or any ids. Nothing else.
  */
 export interface ClaudeExport {
   format: "fde-journey-export";
@@ -184,15 +219,23 @@ export interface ClaudeExport {
   sections: SectionChoices;
   /** Items per week the user aims for (M5b), or null for no goal. */
   weeklyGoal: WeeklyGoal;
+  /** The user's time zone (M5c), an IANA name: their days and weeks are counted in it. */
+  timeZone: TimeZone;
   progress: ProgressItemExport[];
   /** Published admin-added items, in publish order. Public content only. */
   addedItems: AddedItemExport[];
+  /**
+   * The user's job applications (M8a), oldest first, with their stage history, so a session can
+   * help with what's next. Whether or not the Jobs section is shown. No Contact line (it may name
+   * someone else), no ids.
+   */
+  jobs: ClaudeJobExport[];
 }
 
 /** The Claude export for the key's user (the caller looked the key up; lib/export-auth.ts). */
 export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<ClaudeExport> {
   // One read of the published items gives both the filter for progress and addedItems.
-  const [settings, published] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db)]);
+  const [settings, published, jobs] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db), readJobsForExport(userId, db)]);
   const progress = await progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id)));
   return {
     format: "fde-journey-export",
@@ -200,8 +243,24 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
     exportedAt: now.toISOString(),
     sections: settings.sections,
     weeklyGoal: settings.weeklyGoal,
+    timeZone: settings.timeZone,
     progress,
     addedItems: published.filter((i) => i.status === "published").map(exportedItem),
+    // Field by field, so nothing added to JobExport later reaches Claude without a decision here.
+    jobs: jobs.map((j) => ({
+      company: j.company,
+      role: j.role,
+      url: j.url,
+      source: j.source,
+      status: j.status,
+      appliedOn: j.appliedOn,
+      nextStep: j.nextStep,
+      nextStepDue: j.nextStepDue,
+      notes: j.notes,
+      createdAt: j.createdAt,
+      updatedAt: j.updatedAt,
+      history: j.history,
+    })),
   };
 }
 
@@ -209,7 +268,9 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
 
 /**
  * Deletes the user and, through the foreign keys, everything that is theirs: sessions, GitHub
- * account link, progress, events, settings, export keys, permissions and push devices. The audit
+ * account link, progress, events, settings, export keys, permissions, push devices, job
+ * applications and their stage history (M8a), and suggestions (M6c; an item an admin made from one stays: it is public content and doesn't record who
+ * suggested it; a suggestion an admin decided keeps its row with the admin set to null). The audit
  * log keeps its rows with the person shown as "a deleted account" (user ids set to null), and gets one more:
  * `account_deleted`, with no user on it at all. One statement, so both happen or neither does.
  * `onlyStatus` limits it to a user with that status (leaving the waitlist). Returns whether a user

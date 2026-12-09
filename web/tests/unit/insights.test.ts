@@ -277,7 +277,7 @@ describe("hidden and locked sections", () => {
   });
 
   it("Scaler switched on but not unlocked is still left out", () => {
-    const stored = { reading: true, scaler: true, certs: true, projects: true, career: true, scalerUnlockedAt: null };
+    const stored = { reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, scalerUnlockedAt: null };
     expect(shownKinds(effectiveSections(stored, false))).not.toContain("scaler");
     // Even if a caller passed the raw choice, the lock wins.
     expect(shownKinds({ sections: OWNER_SECTIONS, scalerUnlocked: false })).not.toContain("scaler");
@@ -300,7 +300,7 @@ describe("hidden and locked sections", () => {
   });
 
   it("roadmap and courses have no switch and always show", () => {
-    const none: SectionChoices = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false };
+    const none: SectionChoices = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false };
     expect(shownKinds({ sections: none, scalerUnlocked: false })).toEqual(["roadmap", "resources", "courses"]);
   });
 
@@ -644,5 +644,25 @@ describe("the weekly goal (M5b)", () => {
 
   it("treats a goal outside 1 to 50, or not a whole number, as no goal", () => {
     for (const bad of [0, 51, -3, 2.5, Number.NaN]) expect(run({ progress, weeklyGoal: bad }).thisWeek).toMatchObject(NO_GOAL);
+  });
+});
+
+describe("in the person's time zone (M5c)", () => {
+  // Monday 30 Nov 2026, 02:00 UTC: Monday 07:30 in India, but still Sunday 29 Nov in New York.
+  const MONDAY_EARLY = at("2026-11-30T02:00:00Z");
+  // Done on Sunday 29 Nov, 20:00 UTC: Monday 01:30 in India, Sunday 15:00 in New York.
+  const SUNDAY_EVENING_UTC = "2026-11-29T20:00:00.000Z";
+
+  it("counts the week from Monday in that zone, India when left out", () => {
+    const progress = [done("l1-1", SUNDAY_EVENING_UTC)];
+    const india = run({ nowMs: MONDAY_EARLY, progress });
+    expect(india.timeZone).toBe("Asia/Kolkata");
+    expect(india.thisWeek).toMatchObject({ weekStart: "2026-11-30", done: 1, lastWeek: 0 });
+    const newYork = run({ nowMs: MONDAY_EARLY, progress, timeZone: "America/New_York" });
+    expect(newYork.timeZone).toBe("America/New_York");
+    expect(newYork.thisWeek).toMatchObject({ weekStart: "2026-11-23", done: 1 });
+    // Later on Monday in New York, the same tick is last week's.
+    const later = run({ nowMs: at("2026-11-30T15:00:00Z"), progress, timeZone: "America/New_York" });
+    expect(later.thisWeek).toMatchObject({ weekStart: "2026-11-30", done: 0, lastWeek: 1 });
   });
 });

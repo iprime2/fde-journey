@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { FilterEmpty } from "@/components/filter/Filtered";
 import { FilterProvider } from "@/components/filter/FilterProvider";
@@ -14,7 +15,7 @@ import { filterFromRecord } from "@/lib/filter";
 import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
-import { getTodayIst } from "@/lib/today";
+import { getMyToday } from "@/lib/today";
 import { filterEntries, readingView } from "@/lib/views";
 import { Banner } from "@/components/Banner";
 import { hiddenSectionBanner } from "@/components/nav/navData";
@@ -24,7 +25,19 @@ export const metadata: Metadata = { title: "Reading" };
 export default function ReadingPage({ searchParams }: PageProps<"/reading">) {
   return (
     <>
-      <PageHeader title="Reading" description={READING_DESCRIPTION} />
+      <PageHeader
+        title="Reading"
+        description={
+          // M6c (design spec 11.14.3): the way to suggest a paper or book, inside the description.
+          <>
+            {READING_DESCRIPTION} Missing a good one?{" "}
+            <Link href="/suggest" className="text-accent underline underline-offset-2">
+              Suggest a paper or book
+            </Link>
+            .
+          </>
+        }
+      />
       <PageBanners />
       <Suspense fallback={<ListSkeleton />}>
         <ReadingContent searchParams={searchParams} />
@@ -37,8 +50,9 @@ async function ReadingContent({ searchParams }: Pick<PageProps<"/reading">, "sea
   // Hidden by the user: an info banner; a locked Scaler: not found (design spec 5, v0.6).
   const hidden = await hiddenSectionBanner("reading");
   // Published admin items (M6a) follow the code items: one cached query per request.
-  const [sp, progress, today, readOnly, added] = await Promise.all([searchParams, getProgress(), getTodayIst(), isReadOnly(), getPublishedContent()]);
-  const cards = readingView(trackerContent, progress, today, added);
+  // "This week" and "New" follow the person's today, in their time zone (M5c).
+  const [sp, progress, { today, timeZone }, readOnly, added] = await Promise.all([searchParams, getProgress(), getMyToday(), isReadOnly(), getPublishedContent()]);
+  const cards = readingView(trackerContent, progress, today, added, timeZone);
   return (
     <FilterProvider path="/reading" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
       {hidden && (

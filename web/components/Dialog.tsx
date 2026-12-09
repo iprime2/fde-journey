@@ -39,7 +39,8 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: {
-  title: string;
+  /** Text; a learner's words inside it go in <bdi> (design spec 11.14.4). */
+  title: React.ReactNode;
   body: React.ReactNode;
   confirmLabel: string;
   /** "Cancel" unless the dialog says otherwise ("Not yet" in the soft lock on task ticks). */

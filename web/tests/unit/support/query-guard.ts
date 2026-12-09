@@ -1,5 +1,6 @@
 // Static check that every query on the per-user tables (progress, progress_event, user_settings,
-// export_token, user_notification_state, push_subscription) is scoped to a user. Used by
+// export_token, user_notification_state, push_subscription, content_suggestion, job_application,
+// job_application_event) is scoped to a user. Used by
 // tests/unit/isolation-guard.test.ts on the app's own files, and on small bad examples (the
 // reviewer's probes among them) to prove it catches them. It reads code with the TypeScript
 // parser; nothing is run.
@@ -29,13 +30,15 @@
 //    - every exported function starts with `await requirePermission(…)` (as a statement, or as the
 //      initializer of its first `const`), so nothing in the module runs before the permission check;
 //    - SQL naming a per-user table sits inside one of the module's reviewed functions (listed by
-//      name with the file), and names only progress or progress_event, never their note or link
-//      columns (nor email or token_hash anywhere): counts and dates only;
+//      name with the file), and names only progress or progress_event (counts and dates), or
+//      content_suggestion (M6c: the admin queue, where admins read what learners suggested, and
+//      accepting or declining one); never note or link columns (nor email or token_hash anywhere),
+//      and never the job application tables (M8a: admins never see applications);
 //    - the module imports no table object for a per-user table (raw SQL only, so all of it is seen).
 import ts from "typescript";
 
-export const TABLE_OBJECTS = ["progress", "progressEvent", "userSettings", "exportToken", "userNotificationState", "pushSubscription"] as const;
-export const TABLE_NAMES = ["progress", "progress_event", "user_settings", "export_token", "user_notification_state", "push_subscription"] as const;
+export const TABLE_OBJECTS = ["progress", "progressEvent", "userSettings", "exportToken", "userNotificationState", "pushSubscription", "contentSuggestion", "jobApplication", "jobApplicationEvent"] as const;
+export const TABLE_NAMES = ["progress", "progress_event", "user_settings", "export_token", "user_notification_state", "push_subscription", "content_suggestion", "job_application", "job_application_event"] as const;
 const TABLE_KEYS: readonly string[] = [...TABLE_OBJECTS, ...TABLE_NAMES];
 
 export interface GuardOptions {
@@ -63,7 +66,7 @@ export interface Finding {
 
 // ---- SQL text
 
-const TABLE_ALTERNATION = "progress_event|progress|user_settings|export_token|user_notification_state|push_subscription";
+const TABLE_ALTERNATION = "progress_event|progress|user_settings|export_token|user_notification_state|push_subscription|content_suggestion|job_application_event|job_application";
 const TABLE_REF_SOURCE = String.raw`\b(from|into|update|join)\s+(?:"public"\.)?"?(${TABLE_ALTERNATION})"?(?![\w."])`;
 /** A fresh regex each time: a shared global one carries `lastIndex` between calls. */
 const tableRefs = () => new RegExp(TABLE_REF_SOURCE, "gi");
@@ -84,7 +87,7 @@ function conflicts(text: string): { table: string | null; target: string }[] {
   }
   return out;
 }
-const PER_USER = new Set<string>(["progress_event", "progress", "user_settings", "export_token", "user_notification_state", "push_subscription"]);
+const PER_USER = new Set<string>(["progress_event", "progress", "user_settings", "export_token", "user_notification_state", "push_subscription", "content_suggestion", "job_application_event", "job_application"]);
 /** An `on conflict` on a per-user table (or one whose table can't be told). */
 const perUserConflicts = (text: string) => conflicts(text).filter((c) => c.table === null || PER_USER.has(c.table));
 const mentionsTable = (text: string) => tableRefs().test(text) || perUserConflicts(text).length > 0;
@@ -538,6 +541,7 @@ export function checkSource(rel: string, source: string, { allowed, seedFiles = 
     }
     if (/\b(note|link|token_hash|email)\b/i.test(text)) add(node, "admin SQL that names note, link, token_hash or email");
     if (/\b(user_settings|export_token|user_notification_state|push_subscription)\b/i.test(text)) add(node, "admin SQL that names user_settings, export_token, user_notification_state or push_subscription");
+    if (/\bjob_application(_event)?\b/i.test(text)) add(node, "admin SQL that names job_application or job_application_event");
   }
 
   /** Rule 6: an exported function's first statement is the permission check. */

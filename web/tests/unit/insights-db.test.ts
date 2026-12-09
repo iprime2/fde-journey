@@ -22,7 +22,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 import type { Db } from "@/db/client";
 import { DEFAULT_SECTIONS } from "@/lib/access-types";
 import { getInsights } from "@/lib/data";
-import { istDate, istWeekStart } from "@/lib/dates";
+import { dateIn, istDate, istWeekStart } from "@/lib/dates";
 import { activityWindowStartDay } from "@/lib/insights";
 import { readEvents, readInsightRows, setDone, setLink, setNote } from "@/lib/progress-db";
 import { setWeeklyGoal } from "@/lib/settings-db";
@@ -112,6 +112,35 @@ describe("readInsightRows (the scoped queries)", () => {
     }
   });
 
+  // M5c: the person's own zone, by Postgres's rules (daylight saving included), as JavaScript reads it.
+  it.each(["America/New_York", "Asia/Kathmandu", "Europe/London", "Pacific/Chatham"])("groups by day in the person's zone (%s), as JavaScript does", async (timeZone) => {
+    const all = await readEvents(OWNER, db);
+    const expected = new Map<string, number>();
+    for (const e of all.filter((x) => Date.parse(x.at) >= since.getTime())) {
+      const key = `${e.itemId} ${dateIn(Date.parse(e.at), timeZone)}`;
+      expected.set(key, (expected.get(key) ?? 0) + 1);
+    }
+    const rows = await readInsightRows(OWNER, db, { ...window, timeZone });
+    expect(new Map(rows.events.map((r) => [dayKey(r), r.count]))).toEqual(expected);
+  });
+
+  it("puts a save in New York's day, not India's", async () => {
+    // 30 Nov 23:59:59 IST is 30 Nov 13:29:59 in New York; 1 Dec 00:00 IST is still 30 Nov there.
+    const rows = await readInsightRows(OWNER, db, { ...window, timeZone: "America/New_York" });
+    expect(rows.events.filter((r) => r.itemId === "l1-4")).toEqual([{ itemId: "l1-4", day: "2026-11-30", count: 1 }]);
+    expect(byKey(rows.events.filter((r) => r.itemId === "l1-2"), dayKey)).toEqual([
+      { itemId: "l1-2", day: "2026-06-07", count: 1 },
+      { itemId: "l1-2", day: "2026-11-30", count: 1 },
+      { itemId: "l1-2", day: "2026-12-01", count: 4 },
+    ]);
+  });
+
+  it("refuses a zone that isn't a checked zone name", async () => {
+    for (const bad of ["", "Not/AZone", "Asia/Calcutta", "UTC'; drop table progress; --", 5]) {
+      await expect(readInsightRows(OWNER, db, { ...window, timeZone: bad as unknown as string })).rejects.toThrow("A valid time zone is required");
+    }
+  });
+
   it("never returns note or link text, or another user's rows", async () => {
     const text = JSON.stringify(await readInsightRows(OWNER, db, window));
     expect(text).not.toContain("Made-up insights note");
@@ -133,13 +162,14 @@ describe("readInsightRows (the scoped queries)", () => {
     expect(statements).toHaveLength(3);
     for (const s of statements) {
       expect(checkSqlText(s)).toEqual([]);
-      expect(s).toMatch(/"user_id" = \$1/);
+      expect(s).toMatch(/"user_id" = \$\d/);
       expect(s).not.toMatch(/"(note|link)"/);
       expect(s).not.toMatch(/order by/i);
     }
     expect(statements.find((s) => s.includes(`from "progress" `))).toMatch(/^select "item_id", "done_at" from "progress" where/);
     const perDay = statements.find((s) => s.includes("group by"));
-    expect(perDay).toMatch(/^select "item_id", to_char\(\("progress_event"."at" at time zone 'Asia\/Kolkata'\)::date, 'YYYY-MM-DD'\), count\(\*\)::int from "progress_event" where \("progress_event"."user_id" = \$1 and "progress_event"."at" >= \$2\) group by/);
+    // The zone is a bound parameter ($1), never text in the statement.
+    expect(perDay).toMatch(/^select "item_id", to_char\(\("progress_event"."at" at time zone \$1\)::date, 'YYYY-MM-DD'\), count\(\*\)::int from "progress_event" where \("progress_event"."user_id" = \$2 and "progress_event"."at" >= \$3\) group by "progress_event"."item_id", 2$/);
     const noted = statements.find((s) => s.startsWith("select distinct"));
     expect(noted).toMatch(/^select distinct "item_id" from "progress_event" where \("progress_event"."user_id" = \$1 and "progress_event"."kind" = \$2 and "progress_event"."at" >= \$3\)$/);
   });
@@ -156,7 +186,7 @@ describe("readInsightRows (the scoped queries)", () => {
     // plan it would pick on a large table.
     await client.query("set enable_seqscan = off");
     try {
-      for (const p of [await plan(perDay, [OWNER, since.toISOString()]), await plan(noted, [OWNER, "note", notesSince.toISOString()])]) {
+      for (const p of [await plan(perDay, ["Asia/Kolkata", OWNER, since.toISOString()]), await plan(noted, [OWNER, "note", notesSince.toISOString()])]) {
         expect(p).toContain("progress_event_user_at_idx");
         expect(p).toMatch(/Index Cond: \(\(user_id = .*\) AND \(at >= .*\)\)/);
       }

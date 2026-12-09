@@ -57,7 +57,7 @@ An admin can add a paper, a book or a learning resource from the app, and it app
 
 ## Open for the owner
 1. M6b: turn on browser push, opt-in from Settings?
-2. M6b: let learners suggest resources into an Admin queue?
+2. ~~M6b: let learners suggest resources into an Admin queue?~~ The owner chose it as the next item on 2026-12-06: see "M6c: learner suggestions" below.
 
 ## Release
 - Migration `0004`: new tables, `content.manage` added to the permission check constraint, and new audit actions added to the audit check constraint.
@@ -116,3 +116,64 @@ The owner asked to start M6b push. Learner suggestions stay out of this mileston
 6. **Device limit:** 10 per person, with an error the card can recognise.
 7. **Server-side request safety:** the server only sends to endpoints on known push services: `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`, `web.push.apple.com` and `*.push.apple.com`, over https only. Any other endpoint is refused on save.
 8. **Delivery:** publish sends to active users' devices only, including the publishing admin's. Time to live is 3 days.
+
+## M6c: learner suggestions (scope, lead, 2026-12-06)
+The owner chose learner suggestions as the next item on 2026-12-06. Any active user can suggest a paper, a book or a learning resource. It goes into a queue that admins with `content.manage` look at. An admin can turn a suggestion into a draft, then edit and publish it with the M6a tools, or decline it. Nothing a learner writes is ever shown to other learners.
+
+**What the learner sees**
+- **A "Suggest" page** (`/suggest`), linked from the Reading page ("Suggest a paper or book") and from each roadmap task's resource list ("Suggest a resource for this task", which preselects the task).
+- **The form:**
+  - Kind: paper, book or learning resource. A learning resource also needs its roadmap task.
+  - Title (required).
+  - https link (required).
+  - By (optional): author and year, or publisher.
+  - Why it's worth it (required).
+  - No week, type, length, level or core flag: an admin decides those.
+- **After sending:** "Thanks. An admin will look at it."
+- **"Your suggestions" on the same page:** each with its status:
+  - Waiting;
+  - Accepted (once published, it links to the item);
+  - Not added;
+  - Withdrawn.
+  - A waiting suggestion can be withdrawn.
+  - No free-text reply from admins.
+
+**What the admin sees** (the Content tab, `content.manage`)
+- **A "Suggestions" view** (`/admin/content/suggestions`):
+  - The Content tab shows how many are waiting.
+  - Each row: kind, title, link, by, why, task (for resources), who suggested it (name and username, as on the Users tab) and when.
+  - Waiting first, oldest first; decided ones below.
+- **"Use as draft"** opens the add form (`/admin/content/new?suggestion={id}`) prefilled with kind, task, title, link, by and why.
+  - Saving that draft marks the suggestion accepted, in the same transaction, and links it to the new item.
+  - The admin still sets the week, type, level and so on, and publishes as usual.
+- **"Decline"** marks it not added. It can't be undone in M6c.
+
+**Rules**
+- **Who:** active users only, the same session and status checks as every action. Admins can suggest too.
+- **Limits:**
+  - At most 5 waiting suggestions per person at a time. A sixth is refused with a message saying so.
+  - At most 20 sent per person in any 24 hours, whatever became of them (added after review: withdrawn suggestions are kept, so sending and withdrawing could otherwise loop without end). Counted under the same per-person lock. The person's own list always includes every waiting suggestion.
+  - A learner never sees an unpublished item's id, kind or task, even one made from their own suggestion: their list carries only its status, and a link once it is published.
+  - The same link can't be suggested twice by the same person while one is waiting.
+- **Checks on the server:** the same as M6a for the fields a learner fills:
+  - https only, tracking parameters stripped (`cleanUrl`);
+  - title 1 to 200 characters, by up to 120, why 1 to 600;
+  - the task must exist.
+- **Duplicates:** a link already in the app (code content, or a draft or published item) is refused, with a message naming where it is ("Already on Reading, week of 30 Nov"). A link another learner is waiting on is allowed: the admin sees both.
+- **Escaping:** everything a learner writes is shown as plain text, never as HTML. The link is shown as text plus a link with `rel="noopener noreferrer nofollow"`.
+
+**Storage and checks**
+- **Migration `0008`:** a `content_suggestion` table:
+  - id (uuid), `user_id` (cascades on account delete), kind, `task_id` (resources only), title, url, by, why;
+  - status (`waiting` | `accepted` | `declined` | `withdrawn`), `content_item_id` (set null if ever deleted; set when accepted), `created_at`, `decided_at`, `decided_by` (set null).
+  - Check constraints mirror `content_item`'s for the shared fields, plus: `content_item_id` is set exactly when the status is accepted; `decided_at` is set exactly when the status is accepted or declined.
+- **New audit actions:** `suggestion_accepted` and `suggestion_declined`. Details hold the suggestion's id and, when accepted, the content item's id: never the text, the link or the learner's name. Withdrawing writes no audit row: it is the person's own action.
+- **Isolation:** a learner reads and changes only their own suggestions; the isolation guard covers the new table. Admin reads go through `content.manage`.
+- **Account deletion:** the person's suggestions are deleted with the account. A published item that came from one stays: it is public content, and it doesn't record who suggested it.
+- **Exports:** Download my data includes the person's own suggestions (kind, title, link, by, why, status, dates). The Claude export doesn't.
+- **Privacy page:** "What you add" names suggestions, and the admin bullet says admins see your suggestions with your name.
+- **Speed:** the Content tab's waiting count is one indexed count query, only for admins with `content.manage`.
+
+**Release:** an additive migration (a new table, two values added to the audit check constraint). The same steps as before: rehearse on a Neon branch, compare the fingerprint, migrate production, then merge. Merge after M5c (migration 0007).
+
+**Out of scope:** notifying admins (push or in-app) about new suggestions, admin replies to learners, voting on suggestions, undoing a decline, and suggestions for anything other than papers, books and learning resources.

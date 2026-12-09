@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { NotificationsSkeleton } from "@/components/Skeleton";
 import { notificationDay } from "@/lib/content-view";
 import { getNotifications } from "@/lib/notifications";
-import { getTodayIst } from "@/lib/today";
+import { getMyToday } from "@/lib/today";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -30,7 +30,8 @@ export default function NotificationsPage() {
 }
 
 async function NotificationsContent() {
-  const [view, today] = await Promise.all([getNotifications(), getTodayIst()]);
+  // "Today" and "Yesterday" in the person's time zone (M5c).
+  const [view, { today, timeZone }] = await Promise.all([getNotifications(), getMyToday()]);
   if (view.items.length === 0) return <EmptyBox>Nothing new yet.</EmptyBox>;
   return (
     <NotificationList
@@ -40,7 +41,7 @@ async function NotificationsContent() {
         text: n.text,
         href: n.href,
         createdAt: n.createdAt,
-        day: notificationDay(n.createdAt, today),
+        day: notificationDay(n.createdAt, today, timeZone),
         unread: n.unread,
       }))}
     />

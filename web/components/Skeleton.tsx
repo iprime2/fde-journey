@@ -211,7 +211,10 @@ export function NotificationsSkeleton() {
 export function ContentListSkeleton() {
   return (
     <Wrapper>
-      <Block className="h-11 w-36" />
+      <div className="flex flex-wrap gap-2">
+        <Block className="h-11 w-36" />
+        <Block className="h-11 w-32" />
+      </div>
       <div className="flex gap-2">
         <Block className="h-11 w-32" />
         <Block className="h-11 w-40" />
@@ -255,6 +258,123 @@ export function ContentFormSkeleton() {
           </div>
         </div>
       ))}
+    </Wrapper>
+  );
+}
+
+/**
+ * /suggest (design spec 11.14.2, "Page states"): the form card (a 20 by 120 px bar, three 44 px
+ * radio rows, three 44 px field blocks, a 120 px block, a 44 by 170 px button) and the list card
+ * with three 72 px rows.
+ */
+export function SuggestSkeleton() {
+  return (
+    <Wrapper>
+      <div className={SKELETON_CARD}>
+        <div className="px-4 py-3.5">
+          <Block className="h-5 w-[120px]" />
+        </div>
+        <div className="grid gap-4 px-4 pb-4">
+          <div className="grid gap-1">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex h-11 items-center gap-3">
+                <Block className="size-5 shrink-0 rounded-full" />
+                <Block className="h-4 w-1/3" />
+              </div>
+            ))}
+          </div>
+          {[0, 1, 2].map((i) => (
+            <Block key={i} className="h-11 w-full" />
+          ))}
+          <Block className="h-[120px] w-full" />
+          <Block className="h-11 w-[170px]" />
+        </div>
+      </div>
+      <div className={SKELETON_CARD}>
+        <HeadBlocks />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="grid h-[72px] content-center gap-2 border-t border-line px-4">
+            <Block className="h-4 w-2/3" />
+            <Block className="h-3.5 w-1/3" />
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Admin Suggestions (design spec 11.14.4): two 220 px cards under the "Waiting" heading. */
+export function SuggestionsSkeleton() {
+  return (
+    <Wrapper>
+      <Block className="h-6 w-28" />
+      {[0, 1].map((i) => (
+        <div key={i} className={cn(SKELETON_CARD, "grid h-[220px] content-start gap-2 px-4 py-3.5")}>
+          <Block className="h-4 w-3/4" />
+          <Block className="h-3.5 w-1/2" />
+          <Block className="mt-2 h-3.5 w-2/3" />
+          <Block className="mt-2 h-3.5 w-full" />
+          <Block className="h-3.5 w-5/6" />
+          <Block className="mt-3 h-9 w-48" />
+        </div>
+      ))}
+    </Wrapper>
+  );
+}
+
+/**
+ * /jobs (design spec 11.15.3, "Skeleton"): the due line (20 by 260 px), the facts (16 by 300 px),
+ * the "Add application" button (44 by 190 px), the toolbar, then a card with four 96 px rows.
+ */
+export function JobsSkeleton() {
+  return (
+    <Wrapper>
+      <div className="grid gap-2">
+        <Block className="h-5 w-[260px] max-w-full" />
+        <Block className="h-4 w-[300px] max-w-full" />
+      </div>
+      <Block className="h-11 w-[190px]" />
+      <Block className="h-11 w-full" />
+      <div className={SKELETON_CARD}>
+        <HeadBlocks />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="grid h-24 content-center gap-2 border-t border-line px-4">
+            <Block className="h-4 w-1/3" />
+            <Block className="h-3.5 w-1/2" />
+            <Block className="h-11 w-40" />
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * /jobs/{id} (design spec 11.15.6, "Page states"): the h1 (32 by 280 px), the facts (16 by 200
+ * px), a card with the stage block, a card with two field blocks, a card with five field blocks
+ * and a 160 px block, and the 44 by 160 px button.
+ */
+export function JobSkeleton() {
+  return (
+    <Wrapper>
+      <div className="grid gap-2">
+        <Block className="h-8 w-[280px] max-w-full" />
+        <Block className="h-4 w-[200px] max-w-full" />
+      </div>
+      {[1, 2, 5].map((fields, c) => (
+        <div key={c} className={SKELETON_CARD}>
+          <div className="px-4 py-3.5">
+            <Block className="h-5 w-1/3" />
+          </div>
+          <div className="grid gap-4 px-4 pb-4">
+            {Array.from({ length: fields }, (_, i) => (
+              <Block key={i} className="h-11 w-full" />
+            ))}
+            {fields === 5 && <Block className="h-40 w-full" />}
+          </div>
+        </div>
+      ))}
+      <Block className="h-11 w-40" />
     </Wrapper>
   );
 }

@@ -110,7 +110,8 @@ describe("migration 0006", () => {
       { column_name: "weekly_goal", data_type: "smallint", is_nullable: "YES", column_default: null },
     ]);
     const columns = await rows<{ column_name: string }>(`select column_name from information_schema.columns where table_name = 'user_settings' order by ordinal_position`);
-    expect(columns.map((c) => c.column_name)).toEqual([...OLD_COLUMNS, "weekly_goal"]);
+    // Later migrations add columns after it (0007: time_zone).
+    expect(columns.map((c) => c.column_name).slice(0, OLD_COLUMNS.length + 1)).toEqual([...OLD_COLUMNS, "weekly_goal"]);
   });
 
   it("refuses a goal outside 1 to 50 (check user_settings_weekly_goal), and accepts 1, 50 and null", async () => {
@@ -177,7 +178,8 @@ describe("migration 0006", () => {
     expect(entry.when).toBeGreaterThan(previous.when);
     await migrateAll();
     const hash = createHash("sha256").update(readFileSync(path.join(MIGRATIONS, `${TAG}.sql`)).toString()).digest("hex");
-    const recorded = await rows<{ hash: string; created_at: string }>(`select hash, created_at::text from drizzle.__drizzle_migrations order by created_at desc limit 1`);
+    // Its own row (later migrations are recorded after it).
+    const recorded = await rows<{ hash: string; created_at: string }>(`select hash, created_at::text from drizzle.__drizzle_migrations where created_at = $1`, [entry.when]);
     expect(recorded).toEqual([{ hash, created_at: String(entry.when) }]);
     // A second run applies nothing.
     await migrateAll();

@@ -3,7 +3,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { dbConfigFromEnv } from "@/db/client";
-import { checkE2eSeedEnv } from "../../scripts/lib/e2e-guard.mjs";
+import { MAX_USER_TOKENS, checkE2eSeedEnv } from "../../scripts/lib/e2e-guard.mjs";
+import { userSessionTokens } from "../e2e/auth";
 
 const WEB = "/repo/web";
 const SPARES = ["a".repeat(43), "b".repeat(43)];
@@ -115,5 +116,16 @@ describe("no test sign-in in production code", () => {
       expect(text.includes("E2E_EXPORT_KEY_HASH"), file).toBe(false);
       if (!file.endsWith(path.join("db", "client.ts"))) expect(/E2E_AUTH/.test(text), file).toBe(false);
     }
+  });
+});
+
+describe("the e2e user sessions fit the seed guard's limit", () => {
+  it("stays at or under MAX_USER_TOKENS for the projects in playwright.config.ts", () => {
+    const config = readFileSync(path.join(__dirname, "../../playwright.config.ts"), "utf8");
+    const names = [...config.matchAll(/\{ name: "([a-z-]+)"/g)].map((m) => m[1]);
+    expect(names).toEqual(["desktop-fresh", "phone-fresh", "desktop", "phone", "owner-only"]);
+    const count = userSessionTokens(names).length;
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThanOrEqual(MAX_USER_TOKENS);
   });
 });

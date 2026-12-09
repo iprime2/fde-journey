@@ -1,10 +1,11 @@
 // Database schema (Drizzle, Postgres). Migrations are generated from this file with
 // `npm run db:generate` and committed in db/migrations/. Never edit a merged migration.
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 // Relative, not "@/": drizzle-kit reads this file too.
 import { AUDIT_ACTIONS, PERMISSIONS, USER_STATUSES } from "../lib/access-types";
-import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES } from "../lib/content-types";
+import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES, SUGGESTION_STATUSES } from "../lib/content-types";
+import { JOB_SOURCES, JOB_STAGES } from "../lib/jobs-types";
 
 const tz = { withTimezone: true, mode: "date" } as const;
 
@@ -228,7 +229,7 @@ export const adminAudit = pgTable(
     index("admin_audit_action_at_idx").on(t.action, t.at),
     check(
       "admin_audit_action",
-      sql`${t.action} IN ('let_in', 'let_in_many', 'waitlist_removed', 'suspended', 'reactivated', 'reactivated_to_waitlist', 'cap_changed', 'admin_added', 'permissions_changed', 'admin_removed', 'scaler_code_set', 'scaler_code_failed', 'account_deleted', 'content_added', 'content_updated', 'content_published', 'content_hidden', 'content_unhidden')`,
+      sql`${t.action} IN ('let_in', 'let_in_many', 'waitlist_removed', 'suspended', 'reactivated', 'reactivated_to_waitlist', 'cap_changed', 'admin_added', 'permissions_changed', 'admin_removed', 'scaler_code_set', 'scaler_code_failed', 'account_deleted', 'content_added', 'content_updated', 'content_published', 'content_hidden', 'content_unhidden', 'suggestion_accepted', 'suggestion_declined')`,
     ),
     check("admin_audit_details_object", sql`jsonb_typeof(${t.details}) = 'object'`),
   ],
@@ -254,14 +255,22 @@ export const userSettings = pgTable(
     /** Access-code tries in the current hour-long window (rate limit, lib/settings-db.ts). */
     scalerAttempts: integer("scaler_attempts").notNull().default(0),
     scalerAttemptsSince: timestamp("scaler_attempts_since", tz),
-    /** Items to complete per IST week (M5b, docs/M5-DESIGN.md); null means no goal. Added by migration 0006. */
+    /** Items to complete per week, Monday to Sunday in the person's time zone (M5b, docs/M5-DESIGN.md); null means no goal. Added by migration 0006. */
     weeklyGoal: smallint("weekly_goal"),
+    /**
+     * The person's time zone (M5c, docs/M5-DESIGN.md), an IANA name by today's name ("Europe/London");
+     * null means never chosen: Asia/Kolkata. Checked by lib/time-zone.ts on save. Added by migration 0007.
+     */
+    timeZone: text("time_zone"),
+    /** The Jobs section (M8a, docs/M8-DESIGN.md): off for new users; migration 0009 turns it on for the owner's row. */
+    showJobs: boolean("show_jobs").notNull().default(false),
     updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
   },
   (t) => [
     check("user_settings_scaler_unlocked", sql`NOT ${t.showScaler} OR ${t.scalerUnlockedAt} IS NOT NULL`),
     check("user_settings_scaler_attempts", sql`${t.scalerAttempts} >= 0`),
     check("user_settings_weekly_goal", sql`${t.weeklyGoal} IS NULL OR ${t.weeklyGoal} BETWEEN 1 AND 50`),
+    check("user_settings_time_zone", sql`${t.timeZone} IS NULL OR char_length(${t.timeZone}) BETWEEN 1 AND 64`),
   ],
 );
 
@@ -439,6 +448,146 @@ export const pushSubscription = pgTable(
     check("push_subscription_p256dh_format", sql`${t.p256dh} ~ '^[A-Za-z0-9_-]{87}$'`),
     check("push_subscription_auth_format", sql`${t.auth} ~ '^[A-Za-z0-9_-]{22}$'`),
     check("push_subscription_label_length", sql`char_length(${t.label}) BETWEEN 1 AND 60`),
+  ],
+);
+
+// ---- M6c: learner suggestions (docs/M6-DESIGN.md, "M6c: learner suggestions")
+
+/**
+ * A paper, book or learning resource a learner suggests for admins to add (lib/suggestions-db.ts for
+ * the learner's own rows, lib/suggestions-admin.ts for the admin queue). Per-user data: a learner
+ * reads and changes only their own rows (every query filters on user_id; the isolation guard
+ * checks it); admins read the queue through content.manage. Deleted with the account (cascade).
+ * The shared fields have the same checks as content_item's; "why" is required here.
+ * An accepted suggestion points at the draft made from it. content_item rows are never deleted, so
+ * the set-null on content_item_id can't fire in practice: if one ever were deleted, the
+ * suggestion_item check (an item exactly when accepted) refuses it while a suggestion points at it.
+ */
+export const contentSuggestion = pgTable(
+  "content_suggestion",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: CONTENT_KINDS }).notNull(),
+    /** The roadmap task (`l{phase}-{task}`), for resources only. */
+    taskId: text("task_id"),
+    title: text("title").notNull(),
+    /** https only, tracking parameters removed (lib/content-items.ts cleanUrl). */
+    url: text("url").notNull(),
+    /** Author and year, or publisher; optional. ("by" is an SQL keyword, as in content_item.) */
+    by: text("by_line").notNull().default(""),
+    why: text("why").notNull(),
+    status: text("status", { enum: SUGGESTION_STATUSES }).notNull().default("waiting"),
+    /** The draft an admin saved from it: set exactly when accepted. */
+    contentItemId: text("content_item_id").references(() => contentItem.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    /** When an admin accepted or declined it: set exactly then (withdrawing is the learner's own act and leaves it null). */
+    decidedAt: timestamp("decided_at", tz),
+    /** The admin who decided; null once that account is deleted. Never shown to the learner. */
+    decidedBy: text("decided_by").references(() => user.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("content_suggestion_user_status_idx").on(t.userId, t.status),
+    index("content_suggestion_status_created_idx").on(t.status, t.createdAt),
+    check("content_suggestion_kind", sql`${t.kind} IN ('paper', 'book', 'resource')`),
+    check("content_suggestion_status", sql`${t.status} IN ('waiting', 'accepted', 'declined', 'withdrawn')`),
+    // A resource has a task and nothing else does.
+    check("content_suggestion_task", sql`(${t.kind} = 'resource') = (${t.taskId} IS NOT NULL)`),
+    check("content_suggestion_task_format", sql`${t.taskId} IS NULL OR ${t.taskId} ~ '^l[1-9][0-9]*-[1-9][0-9]*$'`),
+    check("content_suggestion_url_https", sql`${t.url} ~ '^https://[^[:space:]]+$'`),
+    check("content_suggestion_url_length", sql`char_length(${t.url}) <= 2000`),
+    check("content_suggestion_title_length", sql`char_length(${t.title}) BETWEEN 1 AND 200`),
+    check("content_suggestion_by_length", sql`char_length(${t.by}) <= 120`),
+    check("content_suggestion_why_length", sql`char_length(${t.why}) BETWEEN 1 AND 600`),
+    check("content_suggestion_item", sql`(${t.status} = 'accepted') = (${t.contentItemId} IS NOT NULL)`),
+    check("content_suggestion_decided_at", sql`(${t.status} IN ('accepted', 'declined')) = (${t.decidedAt} IS NOT NULL)`),
+    check("content_suggestion_decided_by", sql`${t.decidedBy} IS NULL OR ${t.status} IN ('accepted', 'declined')`),
+  ],
+);
+
+// ---- M8a: job applications (docs/M8-DESIGN.md)
+
+/**
+ * A role a person is applying for (lib/jobs-db.ts). Private to the person: every query filters on
+ * user_id (the isolation guard checks it), admins never read it, and it goes with the account
+ * (cascade). Optional text fields are '' when empty; optional choices and dates are null.
+ * Status changes go through lib/jobs-db.ts setJobStage, which writes a job_application_event row
+ * in the same statement.
+ */
+export const jobApplication = pgTable(
+  "job_application",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    company: text("company").notNull(),
+    role: text("role").notNull(),
+    /** The posting: '' or https only, tracking parameters removed (lib/content-items.ts cleanUrl). */
+    url: text("url").notNull().default(""),
+    source: text("source", { enum: JOB_SOURCES }),
+    /** A name or a profile link, nothing more (owner's choice, 2026-12-09). */
+    contact: text("contact").notNull().default(""),
+    status: text("status", { enum: JOB_STAGES }).notNull().default("interested"),
+    /** A date in the person's time zone; filled in the first time the status reaches Applied or later, and editable. */
+    appliedOn: date("applied_on", { mode: "string" }),
+    nextStep: text("next_step").notNull().default(""),
+    /** A date in the person's time zone; only with a next step. */
+    nextStepDue: date("next_step_due", { mode: "string" }),
+    notes: text("notes").notNull().default(""),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    /** Every save and stage change; the edit form's stale-tab guard compares it (to the millisecond). */
+    updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("job_application_user_status_idx").on(t.userId, t.status),
+    // The target of job_application_event's (application_id, user_id) key: an event always belongs to its application's person.
+    unique("job_application_id_user_key").on(t.id, t.userId),
+    check("job_application_company_length", sql`char_length(${t.company}) BETWEEN 1 AND 120`),
+    check("job_application_role_length", sql`char_length(${t.role}) BETWEEN 1 AND 120`),
+    check("job_application_url_https", sql`${t.url} = '' OR ${t.url} ~ '^https://[^[:space:]]+$'`),
+    check("job_application_url_length", sql`char_length(${t.url}) <= 2000`),
+    check("job_application_source", sql`${t.source} IS NULL OR ${t.source} IN ('company_site', 'job_board', 'linkedin', 'referral', 'recruiter', 'other')`),
+    check("job_application_status", sql`${t.status} IN ('interested', 'applied', 'screening', 'interviewing', 'offer', 'accepted', 'rejected', 'withdrawn', 'no_reply')`),
+    check("job_application_contact_length", sql`char_length(${t.contact}) <= 200`),
+    check("job_application_next_step_length", sql`char_length(${t.nextStep}) <= 200`),
+    check("job_application_notes_length", sql`char_length(${t.notes}) <= 4000`),
+    // A due date needs a next step.
+    check("job_application_next_step_due", sql`${t.nextStepDue} IS NULL OR ${t.nextStep} <> ''`),
+    check("job_application_applied_on", sql`${t.appliedOn} IS NULL OR ${t.appliedOn} BETWEEN '2000-01-01' AND '2100-12-31'`),
+    check("job_application_next_step_due_range", sql`${t.nextStepDue} IS NULL OR ${t.nextStepDue} BETWEEN '2000-01-01' AND '2100-12-31'`),
+  ],
+);
+
+/**
+ * An application's stage history: one row per stage change (from, to, when), and one when it is
+ * added (from null). Written in the same statement as the change (lib/jobs-db.ts). Per-user: every
+ * query filters on user_id, and the (application_id, user_id) key makes an event of another
+ * person's application impossible. Deleted with the application, and with the account (cascade).
+ */
+export const jobApplicationEvent = pgTable(
+  "job_application_event",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    applicationId: uuid("application_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Null for the row written when the application was added. */
+    fromStatus: text("from_status", { enum: JOB_STAGES }),
+    toStatus: text("to_status", { enum: JOB_STAGES }).notNull(),
+    at: timestamp("at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("job_application_event_application_idx").on(t.applicationId),
+    foreignKey({ name: "job_application_event_application_fk", columns: [t.applicationId, t.userId], foreignColumns: [jobApplication.id, jobApplication.userId] }).onDelete("cascade"),
+    check("job_application_event_to_status", sql`${t.toStatus} IN ('interested', 'applied', 'screening', 'interviewing', 'offer', 'accepted', 'rejected', 'withdrawn', 'no_reply')`),
+    check(
+      "job_application_event_from_status",
+      sql`${t.fromStatus} IS NULL OR (${t.fromStatus} IN ('interested', 'applied', 'screening', 'interviewing', 'offer', 'accepted', 'rejected', 'withdrawn', 'no_reply') AND ${t.fromStatus} <> ${t.toStatus})`,
+    ),
   ],
 );
 

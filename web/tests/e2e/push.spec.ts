@@ -104,7 +104,7 @@ test.describe("notifications on this device", () => {
     await expect(push.getByText("No devices yet.")).toBeVisible();
     await expect(push.getByRole("status")).toHaveText("");
     // Delete account names the devices too (the owner's card, elsewhere, can't delete).
-    await expect(page.getByText(/settings, notification devices and sign-ins\. It can't be undone/)).toBeVisible();
+    await expect(page.getByText(/settings, suggestions, job applications, notification devices and sign-ins\. It can't be undone/)).toBeVisible();
     // Nothing is registered on a visit, only on Turn on.
     expect(await workerCount(page)).toBe(0);
 
@@ -316,12 +316,12 @@ test.describe("notifications: states that need nothing saved", () => {
 
   test("the card sits after Sections and before Your data, and the header says so", async ({ page }) => {
     await gotoReady(page, "/settings");
-    await expect(page.getByText("Choose your sections, weekly goal and notifications, download your data or delete your account.")).toBeVisible();
+    await expect(page.getByText("Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.")).toBeVisible();
     const titles = await page.locator("main h2").allTextContents();
     const at = titles.indexOf(CARD);
     expect(at).toBeGreaterThan(titles.indexOf("Sections"));
     expect(titles[at + 1]).toBe("Your data");
-    await expect(page.getByText(/activity history and the devices you get notifications on\./)).toBeVisible();
+    await expect(page.getByText(/activity history, the devices you get notifications on, your suggestions and your job applications\./)).toBeVisible();
   });
 });
 
@@ -374,9 +374,9 @@ test.describe("notifications: public files and the privacy page", () => {
     expect(titles.slice(at - 1, at + 2)).toEqual(["Where it's stored", "Notifications on your devices", "Who can see it"]);
     await expect(page.getByText(/^If you turn on notifications in Settings, your browser gives FDE Journey a push subscription: a private web address/)).toBeVisible();
     await expect(page.getByText(/Admins never see it\.$/)).toBeVisible();
-    await expect(page.getByText(/activity history and the devices you get notifications on \(each one's name and the date you added it\)/)).toBeVisible();
-    await expect(page.getByText(/export keys, notification devices and sign-ins at once\./)).toBeVisible();
-    await expect(page.getByText("Last updated 6 Dec 2026.")).toBeVisible();
+    await expect(page.getByText(/activity history, the devices you get notifications on \(each one's name and the date you added it\)/)).toBeVisible();
+    await expect(page.getByText(/suggestions, job applications, export keys, notification devices and sign-ins at once\./)).toBeVisible();
+    await expect(page.getByText("Last updated 9 Dec 2026.")).toBeVisible();
   });
 });
 

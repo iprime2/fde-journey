@@ -10,6 +10,7 @@ import { CONTENT_KIND_FILTERS, CONTENT_STATUS_FILTERS, type ContentKindFilter, t
 import { CONTENT_HEADER_LINE } from "@/lib/admin-tabs";
 import { adminTaskRefs } from "@/lib/content-tasks";
 import { requirePermission } from "@/lib/session";
+import { waitingSuggestions } from "../suggestion-count";
 
 export const metadata: Metadata = { title: "Content · Admin" };
 
@@ -34,6 +35,6 @@ async function ContentList({ searchParams }: Pick<PageProps<"/admin/content">, "
   const rawKind = first(sp.kind);
   const status: ContentStatusFilter = (CONTENT_STATUS_FILTERS as readonly string[]).includes(rawStatus) ? (rawStatus as ContentStatusFilter) : "all";
   const kind: ContentKindFilter = (CONTENT_KIND_FILTERS as readonly string[]).includes(rawKind) ? (rawKind as ContentKindFilter) : "all";
-  const page = await listItemsForAdmin({ status, kind });
-  return <ContentListView page={page} status={status} kind={kind} tasks={adminTaskRefs()} />;
+  const [page, suggestions] = await Promise.all([listItemsForAdmin({ status, kind }), waitingSuggestions()]);
+  return <ContentListView page={page} status={status} kind={kind} tasks={adminTaskRefs()} suggestions={suggestions} />;
 }

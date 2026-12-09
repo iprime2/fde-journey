@@ -31,12 +31,56 @@ export function RouteFocus() {
       first.current = false;
       return;
     }
-    const heading = [...document.querySelectorAll<HTMLElement>("main h1")].find((h) => h.getClientRects().length > 0);
-    if (!heading) return;
-    heading.focus({ preventScroll: true });
-    if (window.location.hash.length > 1) return holdFocus(heading);
+    const heading = visibleHeading();
+    if (heading) return focusHeading(heading);
+    // The h1 streams in after the shell (a page whose title is its data, such as /jobs/{id}): wait
+    // for it.
+    return waitForHeading(focusHeading);
   }, [pathname]);
   return null;
+}
+
+const WAIT_MS = 5000;
+
+function visibleHeading(): HTMLElement | undefined {
+  return [...document.querySelectorAll<HTMLElement>("main h1")].find((h) => h.getClientRects().length > 0);
+}
+
+function focusHeading(heading: HTMLElement): (() => void) | undefined {
+  heading.focus({ preventScroll: true });
+  if (window.location.hash.length > 1) return holdFocus(heading);
+}
+
+/**
+ * No h1 is rendered yet (the page's heading is inside a Suspense boundary still loading): focus it
+ * when it appears, for up to WAIT_MS. Stops early when the person presses a key or the pointer, or
+ * when focus has moved to another rendered element by then (so a focus they or the page chose is
+ * kept). Returns the cleanup.
+ */
+function waitForHeading(focus: (heading: HTMLElement) => (() => void) | undefined): () => void {
+  let after: (() => void) | undefined;
+  const observer = new MutationObserver(() => {
+    const heading = visibleHeading();
+    if (!heading) return;
+    stop();
+    const active = document.activeElement;
+    const free = active === null || active === document.body || (active as HTMLElement).getClientRects().length === 0;
+    if (free) after = focus(heading);
+  });
+  const timer = window.setTimeout(stop, WAIT_MS);
+  function stop() {
+    observer.disconnect();
+    window.clearTimeout(timer);
+    window.removeEventListener("pointerdown", stop, true);
+    window.removeEventListener("keydown", stop, true);
+  }
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "style", "class"] });
+  window.addEventListener("pointerdown", stop, true);
+  window.addEventListener("keydown", stop, true);
+  return () => {
+    stop();
+    after?.();
+  };
 }
 
 /**

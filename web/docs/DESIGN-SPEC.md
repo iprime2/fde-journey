@@ -1,9 +1,9 @@
-# FDE Journey web app: design spec (v0.12)
+# FDE Journey web app: design spec (v0.15)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9).
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9).
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan.
 
-**Changes in v0.12** (stars and In progress, M9, 2026-12-09; the owner's approved scope; designed from the code, no screens yet; no new tokens, one new icon)
+**Changes in v0.15** (stars and In progress, M9, 2026-12-09; the owner's approved scope; designed from the code, no screens yet; no new tokens, one new icon)
 - New section 12, "Stars and In progress". Every item row (roadmap tasks, learning resources, papers and books, Scaler classes, certification steps, Courses & badges, project steps, career milestones) gets two toggles in its action cell, after the note button: **In progress** (visible words, a hollow circle or a filled dot, name "In progress: {title}", `aria-pressed`) and a **star** (outline `muted` or filled `accent`, name "Star: {title}", `aria-pressed`; the app's one icon-only control).
 - Phone layout: note button, In progress and star share the note line when it fits (about 248 px: card rows from 375 px, resource lists from 390 px); below that they wrap, the star staying at the right end of its line (12.3).
 - Ticking an item done clears In progress in the same save; unticking doesn't restore it; a done row shows no In progress toggle (12.4).
@@ -16,6 +16,23 @@ Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan d
 - Owner's decisions (2026-12-09): star colour `accent`; the Claude export includes both; rows leave a filter once saved, as ticks do; "Star: {title}" (12.13).
 - Cross-references: ItemRow, StatusChip, Toolbar and EmptyState (section 4), Home and Certifications (section 5), States (section 6), Accessibility (section 7), Copy (section 8), Insights layout (10.1), Later.
 
+**Changes in v0.14** (M8a job applications, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
+- New subsection 11.15. A switchable section **Jobs** (`/jobs`), after Career in the menu, with a "Jobs" switch on Settings (off for new users, on for the owner), the hidden-section banner, and a menu count of open applications (hidden at 0). New icon `ClipboardListIcon` (lucide "clipboard-list"), because Career already has the briefcase.
+- **`/jobs`:** a due line ("3 next steps due this week", plus "· 2 overdue" when needed), stage counts as Facts, "Add application" opening a four-field form in place, search ("Search jobs…") and a stage filter, a card "Open" (soonest next step first, then undated ones, most recently changed first) and a CollapsibleCard "Closed (N)". Rows: a two-line company and role link, "Next: …" with "Due today" / "Overdue by 2 days" (`danger`, in words), the stage select and the posting's host.
+- **The stage select is the stage display on rows** (no chip; open question 1). It saves 500 ms after the last change; a row that moves between Open and Closed stays in place for the visit ("Moves to Closed the next time you open Jobs."). Disabled selects keep full-contrast text in the read-only look.
+- **`/jobs/{id}`:** cards Stage (saves at once), Next step and Details (one "Save changes", the stale-tab guard as 11.4 with "Load the saved version"), Stage history, and Delete (the destructive Dialog, then back to `/jobs` with a banner; the name never goes in the address). Its `<title>` is "Job application · FDE Journey", so a shared screen doesn't show the company.
+- Every label, hint, message and accessible name (11.15.12); the 300 limit; offline and signed-out behaviour; privacy page bullets, Settings texts and the export shape, with the contact line left out of the Claude export as built (11.15.9); back-end names, as built so far, and two rewordings (11.15.13); eleven open questions (11.15.14). One new contrast pair, `warn` on `page` (5.21 light, 10.02 dark). The M8 sketch under Later is replaced by 11.15.
+
+**Changes in v0.13** (M6c learner suggestions, 2026-12-06; designed from the scope, the code and the back end's draft migration, no screens yet; no new tokens or icons)
+- New subsection 11.14. A **`/suggest` page** ("Suggestions"), not in the menu: a "New suggestion" form (What is it?, Roadmap task for resources, Title, Link, By (optional), Why it's worth it; "Send suggestion") and "Your suggestions" with the chips Waiting (`warn`), Accepted (`ok`), Not added and Withdrawn (`neutral`), a "See it on Reading" link once published, and a one-tap **Withdraw**. Results show in each card's status line, as on Settings. A back link ("← Roadmap" or "← Reading") stands in for the missing nav item.
+- **Entry points:** a link at the end of the Reading description ("Missing a good one? Suggest a paper or book."), and "+ Suggest a resource for this task" under each task's resource list box, shown only while the list is open, so closed task rows at 390 px don't change (`/suggest?task=l2-3`).
+- **Admin:** the Content tab shows the waiting count ("Content 3", hidden at 0), `/admin/content` gets a "Suggestions" link beside "Add content", and `/admin/content/suggestions` lists cards (two parts from 1280 px) under "Waiting" (oldest first) and "Decided", with the person cell from the Users tab, the full link as text, "Use as draft" and a destructive **Decline** dialog (it can't be undone). The add form from a suggestion shows a "From a suggestion" panel, prefills six fields, and its result banner adds "The suggestion is marked accepted."
+- Privacy page (four bullets, plus a recommended "In short" change), Download my data (`suggestions`), the Your data and Delete account texts, and two audit sentences (11.14.6). One error code beyond the brief, `not-waiting` (11.14.11). Nine open questions (11.14.12).
+
+**Changes in v0.12** (M5c personal time zone, 2026-12-06; designed from the scope and the code, no screens yet; no new tokens or icons)
+- New subsection 10.11: a **"Time zone" card** on Settings (fourth, after Weekly goal, before Notifications on this device; anchor `#time-zone`; no chip). A native select grouped by region, options "London (UTC+00:00)" (place from the zone's id, today's offset; Asia/Kolkata shows as "India"), "Save time zone", and a line "This device is set to London (Europe/London)." with a text button "Use this device's time zone" that fills the field without saving. It appears only after the page loads, under the controls, so nothing above it moves. Results, focus and exact copy in 10.11.2 and 10.11.7.
+- **Insights description** names the person's zone: "Weeks run Monday to Sunday in your time zone, India (Asia/Kolkata)." Settings description, Your data and Claude export key texts, and four privacy page bullets name the time zone (10.11.3). The privacy page had nothing about IST to replace.
+- Days, weeks and "today" follow the person's zone everywhere their own journey is counted, with no copy change; Scaler class times and Admin pages stay in IST (10.11.3). Notes added in sections 5, 8, 10.9 and 11.5; the time zone leaves Later.
 **Changes in v0.11.1** (M5b build review, 2026-12-06; screenshots at 320, 390 and 1280, light and dark, made-up data; no new tokens)
 - **Week labels below 375 px with a goal:** the 56 px gutter leaves 16.5 px columns at 320 px, and two-digit labels ran together ("142128"). Below 375 px, with a goal only, the label row shows every other week counting back from this week, plus each week that starts a month; a first-column month moves one column right when its day is hidden. Totals drop their mask padding there (10.10.4, "Week labels below 375 px").
 - **Agreed deviations, now the spec:** the status line is `empty:sr-only`, not `empty:hidden`, so it stays in the accessibility tree (10.10.2, part 4). The arrival at `#weekly-goal` runs on mount (which React re-runs when Next shows a kept page) and on `hashchange`, with no `visibilitychange` listener (10.10.2, "Arriving from Insights"). Known limit: after a full load of `/settings#weekly-goal`, the hash stays, so a later Settings menu click lands on the card again (same place).
@@ -523,6 +540,8 @@ Every user chooses which sections they see (`M4-DESIGN.md` section 5). New users
 - v0.7, **Courses** counts as a visible section that is always on. Because it comes after Certifications, the bar doesn't change for the owner (Home, Roadmap, Reading, Scaler, More) or for new users (Home, Roadmap, Reading, Certifications, More). Courses is the first row of the sheet for new users and the second for the owner, after Certifications. A user who turns off Reading and Certifications gets Home, Roadmap, Courses and More. None of these cases causes a layout problem except the sheet's height in phone landscape (section 3.1, sheet height). Courses never shows the hidden-section banner and isn't named in the first-visit sentence, because it can't be switched off.
 - v0.8, **Insights** is not a section (it has no items and no count), so it never takes a bottom-bar cell. It is the **first row of the More sheet** for everyone, above the sections not in the bar, because it comes right after Home in the sidebar order. Opening the sheet now focuses Insights. More takes the current style on `/insights`. The owner's sheet grows by one 52 px row (about 474 px in all); the v0.7 sheet-height rule already scrolls it in phone landscape. Details in section 10.7.
 
+- v0.14, **Jobs** (M8a) is a switchable section after Career, off for new users and on for the owner; it follows the bar and sheet rules above (the owner's bar doesn't change; Jobs is the sheet row after Career). Details in 11.15.2.
+
 **Home and section counts.** Sidebar counts, StatTiles and the NowPanel's Scaler part follow the same choices (section 5, Home).
 
 ## 4. Components
@@ -548,7 +567,7 @@ Shared rules:
 
 **ProgressBar.** 6 px tall, `full` radius, `sunk` track, `accent` fill, width animates (motion rule). `aria-hidden="true"` because the number beside it already says the same. v0.8.1: built from block `<span>`s, so it may sit inside a button (ResourceList).
 
-**StatusChip.** `label` type, padding 3 px by 8 px, `full` radius, always has text. Variants: neutral (`muted` on `sunk`), ok (`accent` on `accent-soft`), now (`accent-ink` on `accent`), warn (`warn` on `warn-soft`). Labels: phases Complete / This phase / Behind / Upcoming; modules Complete / Current / In progress / Not started; certifications Passed or their priority (First, Second, Third, Optional, When eligible, Parked), and v0.12 In progress in place of the priority while started and not passed (12.6); projects Complete / In progress / Not started.
+**StatusChip.** `label` type, padding 3 px by 8 px, `full` radius, always has text. Variants: neutral (`muted` on `sunk`), ok (`accent` on `accent-soft`), now (`accent-ink` on `accent`), warn (`warn` on `warn-soft`). Labels: phases Complete / This phase / Behind / Upcoming; modules Complete / Current / In progress / Not started; certifications Passed or their priority (First, Second, Third, Optional, When eligible, Parked), and v0.15 In progress in place of the priority while started and not passed (12.6); projects Complete / In progress / Not started.
 - v0.5: new variant **danger** (`danger` on `danger-soft`). Account labels on admin pages: Active (ok), Waitlisted (warn), Suspended (danger); roles: Owner (now), Admin (neutral). A person can show one status chip and one role chip, in that order.
 - v0.7: new variant **tag**, for an attribute of an item that is not its status. Outlined, not filled: `bg-transparent text-ink ring-1 ring-inset ring-line-strong` (an inset ring, so the chip keeps the same size as the filled ones; in forced-colours mode the ring disappears but the text stays, which is enough). Used for "Badge" on Courses & badges. **Rule: filled chips (ok, now, warn, danger, neutral) are statuses; outlined chips are tags.** `ok` (teal on pale teal) means Complete or Passed and `now` (solid teal) means Current or This phase, so neither may label anything else: a "Badge" in the `ok` style made a course that isn't done look done, and a solid "Top pick" looked like the current item.
 - v0.7, **row chips** (chips after the meta and why lines of an ItemRow, Courses only today): `mt-1 flex flex-wrap gap-2`. Each chip is `whitespace-nowrap`; the row wraps between chips, never inside one. Labels must fit the narrowest text column, about 222 px at 320 px wide (24 characters of `label` type at about 8.2 px each, plus 16 px of padding), which is why phase chips use short names (section 5, `/courses`). Drop the `wrap` prop (`text-balance [overflow-wrap:anywhere]`) for row chips; it made "Phase 6 · AWS cloud and deployment" a two-line pill at 390 px (`courses-390-dark-filtered.png`).
@@ -605,7 +624,7 @@ Shared rules:
   - Never asks: when unticking; for a task with no core resources or with all of them ticked; for a learning resource's own tick; on any other page. It never changes saved data, and unticking a core resource of a task that is already done never unticks the task.
   - The server accepts every tick as before; the check lives only in the browser (`lib/core-lock.ts`).
   - The box stays a real `<input type="checkbox">`. The Dialog is rendered outside the box's `<label>`, so a click inside it never reaches the box.
-- v0.12, **In progress and star.** Every row's NoteButton wrapper becomes an action cell holding the NoteButton, the In progress toggle (not on done rows) and the star: in column 3 from `md`, on the note line below `md`, wrapping when the line is too narrow. Layout in 12.3; the toggle in 12.4; the star in 12.3; ticking done clears In progress (12.4).
+- v0.15, **In progress and star.** Every row's NoteButton wrapper becomes an action cell holding the NoteButton, the In progress toggle (not on done rows) and the star: in column 3 from `md`, on the note line below `md`, wrapping when the line is too narrow. Layout in 12.3; the toggle in 12.4; the star in 12.3; ticking done clears In progress (12.4).
 - States: **default**; **done**: box checked, title `muted` with a line-through (links keep their underline); **focus**: ring around the 20 px box; **read-only** (M1, offline, signed out): box disabled. M1 has no note button (NoteButton arrives in M2); offline and signed out keep the note button enabled so notes can still be read (and, offline, written; see NoteEditor); **saving**: none for ticks (they change at once); **save failed**: the tick goes back to its saved value and a line appears under the title in `small` `danger`: "Couldn't save this tick." with a "Try again" inline text button (44 px rule). Pressing Try again moves focus to the tick box first, because the line disappears once the tick saves. Ticks never retry by themselves; **filtered out**: `hidden`.
 
 **NoteButton** (built in M2). Secondary small button: 32 px visible height inside a 44 px hit area, padding 0 12 px, `md` radius, `small` 500. Labels: "Add note" (1 px `line-strong` border, `muted` text), "Edit note" when the note or link fields hold any text, saved or not (`accent-soft` background, `accent` text, no border), "Hide note" while the editor is open. `aria-expanded`, and `aria-controls` pointing at the editor while it is open. While the collapsed row shows an unsaved line (NoteEditor), `aria-describedby` points at that line. Hover: border and text `accent`. Disabled: shared rule.
@@ -661,7 +680,7 @@ Shared rules:
 
 **Toolbar.** One row, gap 8 px: SearchField takes the remaining width (minimum 180 px); StatusFilter takes its natural width (`flex: none; width: auto`, about 128 px with the longest option). At 390 px (358 px of content) that leaves about 170 px for placeholder text, so every placeholder must fit in 150 px at 16 px Inter: one or two words, about 16 characters (section 8). At 320 px the row wraps and the search takes the full width.
 - SearchField: `type="search"`, 44 px tall, 16 px text, magnifier icon (decorative), label "Search this page" (visually hidden), placeholder per page (section 8). Matches titles, meta, why lines, resource titles, note text and links. The placeholder is only a hint; the search still covers all of these.
-- StatusFilter: native `<select>`, 44 px, label "Show" (visually hidden): All items, Not done, Done, With notes. v0.12: All items, Not done, In progress, Done, With notes, Starred (12.7).
+- StatusFilter: native `<select>`, 44 px, label "Show" (visually hidden): All items, Not done, Done, With notes. v0.15: All items, Not done, In progress, Done, With notes, Starred (12.7).
 - v0.7, **page filter** (optional third select; only Courses & badges has one). A native `<select>` like StatusFilter, 44 px, with a visually hidden label that says what it narrows by, different from "Show" so the two selects can be told apart. First option shows everything. Placement, accepted with one change from the build:
   - From `md`: in the one row, at its natural width (`md:flex-none md:basis-auto`, select `md:w-auto`). With short phase names it is about 210 px wide instead of the build's 330 px, and the row fits in 712 px (1024) and 960 px (1280) with the search taking the rest.
   - Below `md`: on its own full-width row under search and status (wrapper `basis-full`, select `w-full`). At its natural width it left a ragged gap on the right (`courses-390-light-top.png`). At 320 px the toolbar is three rows: search, status at its natural width, then the page filter at full width.
@@ -669,7 +688,7 @@ Shared rules:
 - Both stored in the URL (`?q=` and `?status=`, replace, don't push) so reload and Back keep them. A visually hidden live region says "{n} items shown" 400 ms after the last change.
 - "Clear search and filter" (in EmptyState) empties both, then moves focus to the search field: the button disappears with the empty state, and focus must not fall back to the page body.
 
-**EmptyState.** Centred `small` `muted` text on `surface` with a 1 px dashed `line` border, `lg` radius, padding 28 px, plus an optional secondary button. Which message shows (section 8): "With notes" and no notes → the no-notes message; "Done", search empty and nothing on the page done → "Nothing marked done yet." (no button); anything else → "Nothing matches this search or filter." with "Clear search and filter". v0.12: "In progress" and nothing on the page in progress → "Nothing in progress on this page. Use In progress on an item you've started."; "Starred" and nothing starred → "Nothing starred yet. Use the star on any item." (no button; 12.7).
+**EmptyState.** Centred `small` `muted` text on `surface` with a 1 px dashed `line` border, `lg` radius, padding 28 px, plus an optional secondary button. Which message shows (section 8): "With notes" and no notes → the no-notes message; "Done", search empty and nothing on the page done → "Nothing marked done yet." (no button); anything else → "Nothing matches this search or filter." with "Clear search and filter". v0.15: "In progress" and nothing on the page in progress → "Nothing in progress on this page. Use In progress on an item you've started."; "Starred" and nothing starred → "Nothing starred yet. Use the star on any item." (no button; 12.7).
 
 **Skeleton.** `sunk` blocks with `sm` radius in the shape of the content. It covers only what waits for data: the toolbar block and the cards (Home: six tiles and the panel; v0.7: seven tiles, below).
 - v0.7, **Home skeleton.** The tile count depends on the person's sections, which load with the tiles, so the skeleton can't know it. It draws **7 tiles in the 7-tile layout** (the owner's Home, the screen opened most often, and on the slow first load after the database sleeps). For a new user with 5 tiles the panel then moves up by one tile row on phone; that is accepted. Build the skeleton's grid from the same helper as StatTiles (export the class and span function from `home.tsx`, for example `tileGridClass(count)` and `tileSpanClass(count, i)`), so the two can't drift apart again (the build drew 6 tiles in the old 3-column grid). The page header is static, so it renders at once, with Facts showing "–" until the client has computed them. Pulses (opacity 1 to 0.6, 1.2 s) only with `motion-safe`. The wrapper has `aria-busy="true"` and a visually hidden "Loading".
@@ -798,7 +817,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/27", label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
-4a. v0.12: the **Starred** card, only when something is starred; and in the NowPanel's Up next, " · In progress" after a started task (12.11).
+4a. v0.15: the **Starred** card, only when something is starred; and in the NowPanel's Up next, " · In progress" after a started task (12.11).
 5. Footer note (`small`, `muted`): "15 Feb 2027 is a portfolio and job-readiness milestone, not a deadline to pass every certification."
 
 Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IST)", "Today, 09:00 IST", or "Mon 30 Nov, 09:00 IST". Countdown: "15 Feb 2027 · N days left", "Today", or "15 Feb 2027 (passed)". Work out "today" and both values in Asia/Kolkata time (the server runs in UTC), and refresh them every minute on the client.
@@ -808,6 +827,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 2. Banners. 3. Toolbar.
 4. Eight phase Cards in order: `h2` "Phase {n} · {title}", sub line date range (`num`), StatusChip, Count. Rows: tasks with their tag as meta; a ResourceList under each task that has resources.
    - v0.8.2: arriving with `#item-{id}` (Home's "Up next" links) scrolls to that row once the cards are in, after a client navigation too (a small client part after the cards, `ScrollToHash`; it only acts on `/roadmap`'s own address, as hidden pages stay mounted).
+   - v0.13: each open resource list ends with the link "Suggest a resource for this task" to `/suggest?task={id}` (11.14.3).
 5. EmptyState when the filter hides everything.
 
 **`/reading`**
@@ -815,6 +835,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 2. Banners. 3. Toolbar.
 4. Card "Research papers" (sub line as today, Count): rows with index "Week of {date}", linked title, meta "{authors} · Core or Optional", and the why line. Add " · This week" to the meta only while today (Asia/Kolkata) falls within the 7 days that start on that paper's week date. Outside those windows no paper is marked. The tracker kept marking the latest past week, even after the last paper week had ended.
 5. Card "Books" (sub line as today, Count): linked title, meta "{by} · Core or Optional", why line.
+- v0.13: the description ends "Missing a good one? Suggest a paper or book.", the last four words a link to `/suggest` (11.14.3).
 
 **`/scaler`**
 1. PageHeader: `h1` "Scaler course"; description "14 modules: 10 core and 4 electives."; facts "Classes: Mon · Wed · Fri, 09:00–11:30 IST" and "Next class: {value}".
@@ -824,7 +845,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 **`/certs`**
 1. PageHeader: `h1` "Certifications"; description "In the order to take them. A certification counts as passed when its last step is ticked."
 2. Banners. 3. Toolbar.
-4. Cards in rank order (today's `CERT_ORDER`), 1 column below 1280 px, 2 columns from 1280 px (`xl`). Head: `h2` name, sub "{date} · {status}", StatusChip, Count; description; step rows without meta. v0.12: the chip reads "In progress" while the certification is started and not passed (12.6).
+4. Cards in rank order (today's `CERT_ORDER`), 1 column below 1280 px, 2 columns from 1280 px (`xl`). Head: `h2` name, sub "{date} · {status}", StatusChip, Count; description; step rows without meta. v0.15: the chip reads "In progress" while the certification is started and not passed (12.6).
 
 **`/courses`** (v0.7; `<title>` "Courses & badges · FDE Journey"; content from `COURSES.md`, ids `cr{n}`). Always shown; no Settings switch (lead's decision, 2026-11-26). Built like Reading. Order is the same at 390 px and 1280 px.
 1. PageHeader: `h1` "Courses & badges"; description (section 8); facts **"Done" "3 of 29"**, **"Badges earned" "1 of 22"**, **"Stated length" "47–52 h (21 of 29 courses)"**. Drop the build's "Courses 27" fact: "Done 3 of 27" already says it, and three facts fit one line at 390 px instead of two. Done and Badges earned show "–" until progress loads (as built).
@@ -972,16 +993,16 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 **Suspended** (no page of its own). A suspended account can't sign in, and its sessions end at once (`M4-DESIGN.md` section 2), so the person only ever sees `/login` with an error banner above the button: "This account is suspended, so it can't sign in. If you think this is a mistake, open an issue on GitHub." The banner's action is a link "Open an issue" to the public repo's new-issue page (opens a new tab, "↗"). The same banner shows after any later sign-in attempt. If a suspension lands while they are using the app, their next save fails with the existing "signed out while using" banner (section 6), and its Sign in link leads to this message.
 
 **`/settings`** (every active user; `<title>` "Settings · FDE Journey"). The usual app frame (sidebar or bottom bar). The content column is capped at **640 px**, left-aligned in the 960 px column: switch rows across 960 px would put each label far from its switch.
-1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account."; v0.11: "Choose your sections, weekly goal and notifications, download your data or delete your account.")
+1. PageHeader: `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.10: "Choose your sections and notifications, download your data or delete your account."; v0.11: "Choose your sections, weekly goal and notifications, download your data or delete your account."; v0.12: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.3)
 2. Banners (offline, save failed, action results).
-3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change.
+3. Card **Sections**: `h2` "Sections", sub line "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." Then six Switch rows in today's order: Roadmap (locked, "Always on"), Reading, Scaler course, Certifications, Projects, Career, each with its description (section 8). Changes apply to the navigation at once. v0.6: until the Scaler access code is entered, the Scaler course row is **locked by code** (Switch, section 4), not a disabled switch. v0.7, recommended (the lead decides; the build has no row): a seventh row, **Courses & badges**, between Certifications and Projects, locked like Roadmap ("Always on", no switch), with the description "Courses from OpenAI and Anthropic, by roadmap phase." The card says it chooses "what shows in your menu and on Home", and Courses is in both, so without a row people may look for a switch that isn't there. It needs no database change. v0.14: a **Jobs** switch row after Career, "Job applications: where each one stands and the next step." (11.15.2).
 3a. Card **Unlock Scaler course** (v0.6, as built, `M4-DESIGN.md` 10.2; shown only until Scaler is unlocked, never to the owner). `h2` "Unlock Scaler course" (the build says "Scaler course", the same words as the switch row just above it, so the two read as duplicates). Text (`small`, `muted`, `max-w-[34em]`, also the field's description): "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." A label "Access code" (`body-strong`), a 16 px text field (`autocomplete="off"`, `autocapitalize="characters"`, `spellcheck="false"`, max 64 characters) and a secondary Button "Unlock" (loading "Checking…") on one row that wraps. Enter in the field presses Unlock.
    - **Field width:** at most `20em` (about 320 px). As built it stretches to 510 px at 1280 px, which suggests a long text is wanted. The same rule applies to the code field on the admin Sign-up tab.
    - Errors under the field (`small`, `danger`, `aria-invalid`, `aria-describedby`), focus stays in the field: empty, wrong code with the tries left, too many tries, no code set yet, connection (copy in section 8). Five tries an hour; the server counts them.
    - **Success:** the card goes, the Scaler course row gets its switch (on), focus moves to that switch, and the info banner "Scaler course is unlocked and on." shows at the top. The navigation updates at once.
    - Offline: Unlock disabled (shared rule).
 4. Card **Your data**: `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; a secondary Button with a download icon, "Download my data" (loading "Preparing…"); then the line "Read what's stored and who can see it on the privacy page." with "privacy page" linking to `/privacy`.
-   - The file downloads as `fde-journey-data-{YYYY-MM-DD}.json` (date in IST). Failure: a `small` `danger` line under the button, "Couldn't prepare your download. Try again.", with Try again (focus to the button). Offline: the button is disabled.
+   - The file downloads as `fde-journey-data-{YYYY-MM-DD}.json` (date in IST; v0.12: in the person's time zone, 10.11.3). Failure: a `small` `danger` line under the button, "Couldn't prepare your download. Try again.", with Try again (focus to the button). Offline: the button is disabled.
 4a. Card **Claude export keys** (v0.6, as built; `M4-DESIGN.md` 10.4 placed it under Your data). `h2` "Claude export keys" (`tabindex="-1"`, the focus target when the last key goes).
    - Text (`small`, `muted`, `max-w-[34em]`), rewritten (section 8): what a key lets Claude read, that it can't change anything, that a key is shown once, and to revoke unused keys.
    - **Export address** (v0.6, should-fix): the build tells people to use "the export address" but never shows it. Under the text: the label "Export address" (`small`, `muted`), the full address (`https://{host}/api/export`, `num`, `ink`, `overflow-wrap: anywhere`) and a secondary `sm` "Copy" button (accessible name "Copy the export address"; "Copied" for 2 s; on failure select the text and say "Couldn't copy. The address is selected: copy it yourself."). Build the address from the request's host on the server. This is help text for the export endpoint already in the plan, not a new feature; the lead decides.
@@ -993,8 +1014,8 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 5. Card **Delete account**: `h2` "Delete account"; text "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It can't be undone, so download your data first if you want a copy."; a `danger-secondary` Button "Delete my account".
    - It opens a typed-confirm Dialog: title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; the typed field (Dialog); buttons "Cancel" and "Delete my account" (`danger`, loading "Deleting…"). On success the person is signed out and lands on `/login?status=deleted`.
    - **The owner** (super admin) sees the card with the text "The owner's account can't be deleted here." and no button (`M4-DESIGN.md` section 2: the owner can't be deleted from the app).
-- **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. v0.11: the weekly goal is specified in 10.10 (M5b); the time zone is still Later (M5c). (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
-- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). v0.11: **Weekly goal** goes after Unlock Scaler course, before Notifications on this device, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Notifications on this device, Your data, Claude export keys, Delete account (10.10.2). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
+- **Not in M4b:** the weekly target and time zone (for M5) are left out, not shown as "coming soon"; see Later. v0.11: the weekly goal is specified in 10.10 (M5b); the time zone is still Later (M5c). v0.12: the time zone is specified in 10.11 (M5c). (v0.6: the per-user Claude export key is in M4b and has its card, 4a.)
+- Card order (v0.6, as built): Sections, Unlock Scaler course (until unlocked), Your data, Claude export keys, Delete account. v0.10: **Notifications on this device** goes after Unlock Scaler course, before Your data (11.13), and the Your data and Delete account texts name notification devices (11.13, "Download my data, and the other Settings cards"). v0.11: **Weekly goal** goes after Unlock Scaler course, before Notifications on this device, so the order is Sections, Unlock Scaler course (until unlocked), Weekly goal, Notifications on this device, Your data, Claude export keys, Delete account (10.10.2). v0.12: **Time zone** goes after Weekly goal, before Notifications on this device (10.11.2). Card heads: the Sections card sets its sub line right under the `h2`, the other cards leave 12 px between the `h2` and their first paragraph; both are fine, since Sections' sub line is a sub line and the others' text is body.
 - 390 px: cards full width, switch rows as specified (the description wraps under the label, the switch stays top-right, aligned with the label's first line). 1280 px: the 640 px column beside the sidebar.
 
 **`/privacy`** (public, no sign-in; `<title>` "Privacy · FDE Journey"). Same page for everyone, with no sidebar or bottom bar, because signed-out visitors and waitlisted users read it too.
@@ -1014,7 +1035,7 @@ One DOM for every size; CSS changes how the brand part looks. No text is duplica
 | Waitlist | `/admin/waitlist` | `waitlist.manage` | "Waitlist · Admin · FDE Journey" |
 | Sign-up | `/admin/sign-up` | `settings.manage` | "Sign-up · Admin · FDE Journey" |
 | Admins | `/admin/admins` | `admins.manage` | "Admins · Admin · FDE Journey" |
-| Content (v0.9, section 11) | `/admin/content`, `/admin/content/new`, `/admin/content/{id}` | `content.manage` | "Content · Admin · FDE Journey" (add and edit pages: section 11.2) |
+| Content (v0.9, section 11) | `/admin/content`, `/admin/content/new`, `/admin/content/{id}`; v0.13: `/admin/content/suggestions` (11.14.4) | `content.manage` | "Content · Admin · FDE Journey" (add and edit pages: section 11.2; Suggestions: "Suggestions · Admin · FDE Journey") |
 | Audit log | `/admin/audit` | `audit.view` | "Audit log · Admin · FDE Journey" |
 
 The tab for the user cap is called "Sign-up", not "Settings", so it is never confused with the person's own `/settings`.
@@ -1115,7 +1136,7 @@ Every admin page, top to bottom: AdminTabs; PageHeader with eyebrow "Admin", `h1
 | Hidden section opened directly (v0.6) | A link to a section the person switched off themselves | The page as usual, with the info banner "You've hidden {Section} from your menu." and the link "Turn it back on in Settings", under the page header (section 5) | Nothing blocked; ticks, notes and search work. No nav item is current. The banner goes when the section is switched back on |
 | Locked section opened directly (v0.6) | A link to `/scaler` before the access code is entered (never the owner) | Not found, in the in-app layout (section 5, Not found) | The section can't be switched on without the code, so there is nothing to show or explain here; Settings explains the code |
 | Switch save failed (v0.5) | A section choice doesn't save | The switch goes back; "Couldn't save this change." with Try again under it | As a failed tick. The page's save-failed banner shows too |
-| Star or In progress save failed (v0.12) | A star or In progress change doesn't save | The control goes back; "Couldn't save this star.", "Couldn't mark this in progress." or "Couldn't clear In progress." with Try again under the title, and the page's save-failed banner | As a failed tick (12.5). Offline, signed out and read-only: both are disabled, like ticks |
+| Star or In progress save failed (v0.15) | A star or In progress change doesn't save | The control goes back; "Couldn't save this star.", "Couldn't mark this in progress." or "Couldn't clear In progress." with Try again under the title, and the page's save-failed banner | As a failed tick (12.5). Offline, signed out and read-only: both are disabled, like ticks |
 | Confirm pending, confirm failed (v0.5) | Any Dialog action | Loading label on the confirm button; on failure the Dialog stays open with an error line | Section 4, Dialog |
 | Not allowed (admin, v0.5) | An `/admin` page without its permission | The not-found page | The Admin nav item is absent when the user has no permission at all |
 | Permission removed mid-use (v0.5) | An admin action is refused for permission | Error banner "You no longer have permission to do this." | The Dialog closes; next visit shows not-found |
@@ -1131,9 +1152,9 @@ The conventions checklist, applied:
 |---|---|
 | Text contrast at least 4.5:1 | Every text pair in 2.2 passes in both schemes; lowest 4.52. Field borders, tick boxes, focus ring and progress fill are 3:1 or more |
 | Visible focus | 2 px `accent` ring with 2 px offset on every interactive element, including disclosure buttons, tiles, nav links, the tick box and the Scaler card heads. It appears at once (no `outline-color` transition), is inset on bottom-bar cells, and hugs the `h1` (`w-fit`) after navigation. Never `outline: none` without a replacement. Below `lg`, `scroll-padding-bottom` keeps the focused control above the bottom bar (section 3.1) |
-| Full keyboard use | SkipLink "Skip to content" first on every page, at least 44 px tall when focused. Tab order follows reading order; in a row: tick, title link, note button, In progress and star (v0.12), note link, Learning resources. Space ticks; Enter and Space open and close disclosure buttons; Escape closes the More sheet and the note editor (focus back to the note button). After client navigation, focus moves to the page `h1`. After "Clear search and filter", focus moves to the search field. After Try again: tick line to the tick box, note to the note button, Weekly notes to its textarea. Focus never falls to the page body |
-| Labelled controls | Tick boxes "Mark done: {title}" (contains the visible title). Search, filter, note and link fields have labels (visually hidden is fine). Icon-only controls do not exist, except the star (v0.12): its name is "Star: {title}" and its state `aria-pressed` (12.3). The In progress toggle (v0.12) shows its words and is named "In progress: {title}" (12.4). Bottom-bar icons sit above visible labels |
-| Touch targets at least 44 px | Applies to controls: tick cell 44 by 44; star 44 by 44 and In progress 44 px tall (v0.12); note button, disclosure buttons, fields, select, buttons, inline text buttons (Try again, Fix link, Fix note), nav links, skip link 44 px; Scaler card heads 56 px; bottom-bar cells 48 px; More sheet rows 52 px. v0.5: switches, `sm` row buttons, AdminTabs links, Dialog buttons and number fields 44 px; the "@username" profile links and the privacy links follow WCAG 2.5.8. Text links in rows and sentences follow WCAG 2.5.8 (24 px, or spaced so a 24 px circle on each does not overlap another target); one-line title links pass by spacing |
+| Full keyboard use | SkipLink "Skip to content" first on every page, at least 44 px tall when focused. Tab order follows reading order; in a row: tick, title link, note button, In progress and star (v0.15), note link, Learning resources. Space ticks; Enter and Space open and close disclosure buttons; Escape closes the More sheet and the note editor (focus back to the note button). After client navigation, focus moves to the page `h1`. After "Clear search and filter", focus moves to the search field. After Try again: tick line to the tick box, note to the note button, Weekly notes to its textarea. Focus never falls to the page body |
+| Labelled controls | Tick boxes "Mark done: {title}" (contains the visible title). Search, filter, note and link fields have labels (visually hidden is fine). Icon-only controls do not exist, except the star (v0.15): its name is "Star: {title}" and its state `aria-pressed` (12.3). The In progress toggle (v0.15) shows its words and is named "In progress: {title}" (12.4). Bottom-bar icons sit above visible labels |
+| Touch targets at least 44 px | Applies to controls: tick cell 44 by 44; star 44 by 44 and In progress 44 px tall (v0.15); note button, disclosure buttons, fields, select, buttons, inline text buttons (Try again, Fix link, Fix note), nav links, skip link 44 px; Scaler card heads 56 px; bottom-bar cells 48 px; More sheet rows 52 px. v0.5: switches, `sm` row buttons, AdminTabs links, Dialog buttons and number fields 44 px; the "@username" profile links and the privacy links follow WCAG 2.5.8. Text links in rows and sentences follow WCAG 2.5.8 (24 px, or spaced so a 24 px circle on each does not overlap another target); one-line title links pass by spacing |
 | Reduced motion | All transitions and the skeleton pulse are off under `prefers-reduced-motion`. So are the v0.4 `/login` path draw-in (shown fully drawn) and the button spinner (the icon stays) |
 | Brand and account (v0.4) | Logo marks next to the wordmark are `aria-hidden`; the wordmark is text. The JourneyPreview is `aria-hidden` (its numbers are fake and must not be read out). Avatar images have `alt=""` because the name is beside them. The account button's name is "Account: {name}"; the panel is a disclosure (`aria-expanded`, `aria-controls`), with Escape returning focus to the button. The sign-in button is described by the access line (`aria-describedby`) |
 | Structure | Landmarks: `nav` (sidebar or bottom bar, "Sections"), `main`. One `h1` per page; cards use `h2`. On Scaler the `h2` holds the disclosure button; never put a heading inside a `<summary>`. `<html lang="en">` |
@@ -1163,7 +1184,7 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 3. Messages say what happened, then what to do. No blame, no "Oops", no exclamation marks, no emoji.
 4. No internal words: not "sync", "session", "database", "server", "request", "item id" or error codes. Say "saved", "signed in", "connection".
 5. Define jargon once, where it first appears: the sign-in page spells out "Forward Deployed Engineer" beside the name "FDE Journey" (v0.4 tagline), so later screens can say "FDE". Course and roadmap content keeps its own wording.
-6. Dates like the tracker: "Mon 30 Nov", "24 Nov – 1 Dec 2026", "15 Feb 2027". Times in 24-hour IST: "09:00 IST". Numbers as digits.
+6. Dates like the tracker: "Mon 30 Nov", "24 Nov – 1 Dec 2026", "15 Feb 2027". Times in 24-hour IST: "09:00 IST". Numbers as digits. (v0.12: dates about a person's own journey, such as "today", "this week" and days left, are worked out in their time zone, with no label; times that say "IST" stay IST, 10.11.3.)
 7. Keep the tracker's labels for anything that already exists, so the owner recognises it.
 
 **Examples** (made-up content where content is needed)
@@ -1192,8 +1213,8 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 | Note too long (under the field) | "Notes can be up to 10,000 characters." |
 | Link too long, or with a user name | "Links can be up to 2,000 characters." / "Links can't include a user name or password." |
 | Tick failed (inline) | "Couldn't save this tick." + "Try again" |
-| Star or In progress failed (inline, v0.12) | "Couldn't save this star." / "Couldn't mark this in progress." / "Couldn't clear In progress." + "Try again". All copy for section 12 in 12.12 |
-| "In progress" or "Starred", nothing on the page matches (v0.12) | "Nothing in progress on this page. Use In progress on an item you've started." / "Nothing starred yet. Use the star on any item." No button |
+| Star or In progress failed (inline, v0.15) | "Couldn't save this star." / "Couldn't mark this in progress." / "Couldn't clear In progress." + "Try again". All copy for section 12 in 12.12 |
+| "In progress" or "Starred", nothing on the page matches (v0.15) | "Nothing in progress on this page. Use In progress on an item you've started." / "Nothing starred yet. Use the star on any item." No button |
 | Core hint (v0.8.3, task row) | "Finish the core resources first (2 of 4 done)"; one core resource: "Finish the core resource first (0 of 1 done)" |
 | Soft lock dialog (v0.8.3) | Title "Mark “{task title}” done?"; body "You've done 2 of 4 core resources for this task. Mark it done anyway?" ("1 core resource" when there is one); buttons "Not yet" and "Mark done anyway" |
 | Save failed (banner) | "A change wasn't saved. Check your connection, then use Try again next to it." |
@@ -1268,19 +1289,19 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Navigation | "Settings" / "Admin"; bar and sheet as today |
 | First-visit banner, when any section is off | Today's text, then: "Want Scaler, Projects or Career too? Turn them on in Settings." ("Settings" is the link; list only the sections that are off, joined with commas and "or") |
 | Hidden section opened directly (info banner, v0.6) | "You've hidden Career from your menu." Link: "Turn it back on in Settings" (to `/settings`). Only for sections the person switched off; a locked Scaler section is not-found |
-| Settings: header | `h1` "Settings"; description "Choose your sections, download your data or delete your account." |
+| Settings: header | `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.12, current: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.7) |
 | Settings: Sections card | `h2` "Sections"; sub "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." |
 | Settings: section descriptions | Roadmap "Phases, tasks and learning resources." + "Always on"; Reading "Research papers and books."; Scaler course "Classes for the Scaler course. Turn on if you're taking it."; Certifications "Certifications in a suggested order."; Projects "Three portfolio projects, step by step."; Career "Career milestones and your Weekly notes." |
 | Settings: switch failed | "Couldn't save this change." + "Try again" |
 | Settings: Scaler row while locked (v0.6) | Right column "Locked" (lock icon); line under the description "Enter your access code below to unlock it." The build's "Needs the Scaler access code first (below)." is rewritten: it starts with what to do, and drops the bracket |
 | Settings: Unlock Scaler course card (v0.6) | `h2` "Unlock Scaler course" (build: "Scaler course"); text "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." (build: "The Scaler section is for people taking the Scaler course. Enter the access code you were given to unlock it. You only need to do this once."; rewritten so it doesn't assume everyone reading has a code); label "Access code"; button "Unlock", loading "Checking…" (approved) |
 | Settings: Scaler code messages (v0.6, approved as built) | Empty "Enter the access code." / wrong "That code isn't right. 4 tries left this hour." ("1 try left this hour.") / last wrong "That code isn't right. Try again in an hour." / limited "Too many tries. Try again in an hour." / no code set "There's no Scaler access code yet. Ask the owner for one." / connection "Couldn't check the code. Check your connection and try again." / success banner "Scaler course is unlocked and on." |
-| Settings: Claude export keys card (v0.6) | (v0.11: the first sentence adds "and weekly goal", 10.10.9.) `h2` "Claude export keys" (approved). Text, rewritten: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links and section choices. It can't change anything. Give Claude the key and the export address below. Each key is shown once, so copy it when you create it, and revoke any key you no longer use." (build: "A key lets a Claude session read your progress (ticks, notes, links and section choices) from the export address, and nothing else. Each key is shown once, so copy it when you create it. Revoke a key you no longer use."; it named an address it never showed, and "Claude session" is undefined for people who don't use Claude Code). Address: label "Export address", button "Copy" ("Copied"; failed "Couldn't copy. The address is selected: copy it yourself.") |
+| Settings: Claude export keys card (v0.6) | (v0.11: the first sentence adds "and weekly goal", 10.10.9; v0.12: "…, weekly goal and time zone", 10.11.7.) `h2` "Claude export keys" (approved). Text, rewritten: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links and section choices. It can't change anything. Give Claude the key and the export address below. Each key is shown once, so copy it when you create it, and revoke any key you no longer use." (build: "A key lets a Claude session read your progress (ticks, notes, links and section choices) from the export address, and nothing else. Each key is shown once, so copy it when you create it. Revoke a key you no longer use."; it named an address it never showed, and "Claude session" is undefined for people who don't use Claude Code). Address: label "Export address", button "Copy" ("Copied"; failed "Couldn't copy. The address is selected: copy it yourself.") |
 | Settings: export key rows (v0.6) | "Key created 26 Nov 2026, 14:05 IST" (build drops the time; add it); "Last used today" / "Last used yesterday" / "Last used on 3 Dec" / "Never used" (approved); button "Revoke" (accessible "Revoke the key created 26 Nov 2026, 14:05 IST"); none "No keys yet."; button "Create a key", loading "Creating…"; limit "You already have 5 keys. Revoke one first." (approved) |
 | Settings: new export key (v0.6, approved as built) | Label "Your new key"; line "Copy it now and keep it somewhere safe. It won't be shown again."; buttons "Copy" ("Copied") and "Done"; status "Copied to the clipboard." / "Couldn't copy. The key is selected: copy it yourself." |
 | Settings: revoke a key (v0.6) | Title "Revoke this key?"; body "The key created 26 Nov 2026, 14:05 IST stops working at once, so any Claude session using it can't read your data any more. This can't be undone." (approved, with the time added); buttons "Cancel" / "Revoke"; loading "Revoking…"; result "Key revoked. Anything using it can't read your data any more." (approved) |
 | Settings: Weekly goal card (v0.11) | All copy in 10.10.9 |
-| Settings: Your data card | (v0.11 text in 10.10.9.) `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; button "Download my data", loading "Preparing…"; failed "Couldn't prepare your download. Try again."; line "Read what's stored and who can see it on the privacy page." |
+| Settings: Your data card | (v0.11 text in 10.10.9; v0.12 text in 10.11.7.) `h2` "Your data"; text "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices and activity history. It comes as a JSON file (a plain text format other apps can read)."; button "Download my data", loading "Preparing…"; failed "Couldn't prepare your download. Try again."; line "Read what's stored and who can see it on the privacy page." |
 | Settings: Delete card | `h2` "Delete account"; text "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings and sign-ins. It can't be undone, so download your data first if you want a copy."; button "Delete my account". Owner: "The owner's account can't be deleted here." |
 | Settings: delete dialog | Title "Delete your account?"; body "This deletes your progress, notes, links, Weekly notes, settings and sign-ins at once. It can't be undone."; label "To confirm, type your GitHub username: sam-example"; mismatch "That doesn't match your username. Type sam-example."; empty "Type your GitHub username to confirm."; buttons "Cancel" / "Delete my account"; loading "Deleting…"; failed "Couldn't delete your account. Nothing was deleted. Try again." |
 | Admin: header (every tab) | Eyebrow "Admin"; `h1` the tab name; description "Counts and dates only. Notes, links, Weekly notes and email addresses are never shown here." |
@@ -1313,7 +1334,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Admin: generic failures | In a Dialog or a row: "That didn't work, and nothing was changed. Try again." Permission gone: "You no longer have permission to do this." |
 | Privacy page | See "Privacy page text" below |
 
-**Privacy page text (v0.6).** v0.10: add the section "Notifications on your devices" after "Where it's stored", and name devices in the Download and Delete bullets; exact text in 11.13. Plain words; "the owner" is the one person who runs FDE Journey. v0.6 replaces the v0.5 draft and the built page's text. Changes from the build, and why:
+**Privacy page text (v0.6).** v0.10: add the section "Notifications on your devices" after "Where it's stored", and name devices in the Download and Delete bullets; exact text in 11.13. v0.14: job applications, exact text in 11.15.9. Plain words; "the owner" is the one person who runs FDE Journey. v0.6 replaces the v0.5 draft and the built page's text. Changes from the build, and why:
 - Restore history: "removed automatically after a while" becomes 6 hours (Neon `history_retention_seconds` = 21,600 on the production project, read by the lead on 2026-11-26).
 - Vercel logs: no number (Hobby's retention isn't published as one); the page says they're kept for a short time on Vercel's schedule, and promises only what the app controls: it never writes notes, links, email addresses or keys to its logs. It no longer says "logs of visits" or implies the logs hold nothing personal: request logs can hold page addresses, which include search text.
 - Owner access: says plainly that the owner can reach everything, including notes, and when they would. Approved by the owner as written on 2026-11-26: it is a promise about their own behaviour, so change it only with their approval.
@@ -1398,7 +1419,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 
 ## 10. Insights (M5a, v0.8)
 
-Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as every app page; usual app frame. Scope and counting rules are `M5-DESIGN.md` (weeks start Monday in IST; a completion is an item done **now**, in the week of its `done_at`; activity comes from `progress_event`, and up to and including 26 Nov 2026 also from `done_at` (the larger of the two per day); hidden or locked sections are left out everywhere). This section decides how it looks and reads.
+Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as every app page; usual app frame. Scope and counting rules are `M5-DESIGN.md` (weeks start Monday in IST, v0.12: in the person's time zone, 10.11; a completion is an item done **now**, in the week of its `done_at`; activity comes from `progress_event`, and up to and including 26 Nov 2026 also from `done_at` (the larger of the two per day); hidden or locked sections are left out everywhere). This section decides how it looks and reads.
 
 **Kinds.** One list, used in the same order everywhere (stack order bottom to top, legend order, "By kind" order). A kind shows only while its section is on; Scaler only once unlocked.
 
@@ -1416,11 +1437,11 @@ Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as 
 
 Order is the same at every width (and in the DOM):
 
-1. **PageHeader**: `h1` "Insights"; description "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)."; facts **"This week" "Mon 23 Nov – Sun 29 Nov"** (one fact; `formatWeekdayDate` both ends). The fact depends on today, so it streams like Home's facts (Suspense, "–" until ready). The header renders at once.
+1. **PageHeader**: `h1` "Insights"; description "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)." (v0.12: "… in your time zone, {zone name}.", 10.11.3); facts **"This week" "Mon 23 Nov – Sun 29 Nov"** (one fact; `formatWeekdayDate` both ends). The fact depends on today, so it streams like Home's facts (Suspense, "–" until ready). The header renders at once.
 2. **Banners** (offline etc., as on every page).
 3. **At a glance**: three plain tiles, then the streak definition line and, if any section is hidden, the hidden-sections line (10.2 A).
 4. **Done per week** card (10.2 B).
-4a. v0.12: **In progress** card (12.8).
+4a. v0.15: **In progress** card (12.8).
 5. **Active days** card (10.2 C).
 6. **Current phase** card (10.2 D) and **This month** card (10.2 E): one row from `xl`.
 7. **Certifications** card (10.2 F), only while Certifications is on.
@@ -1666,7 +1687,7 @@ Each chart block has this structure:
 | Where | Copy |
 |---|---|
 | Nav, `<title>`, `h1` | "Insights"; `<title>` "Insights · FDE Journey" |
-| Description | "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)." |
+| Description | "How your learning is going, week by week. Weeks run Monday to Sunday in India Standard Time (IST)." v0.12: "How your learning is going, week by week. Weeks run Monday to Sunday in your time zone, {zone name}." (10.11.7) |
 | Fact | "This week" "Mon 23 Nov – Sun 29 Nov" |
 | Tiles | "5" "done this week · 7 last week"; "3" "weeks in your current streak" (1: "week in your current streak"); "6" "weeks in your longest streak"; hints "Mark something done this week to keep it going." / "Mark something done this week to start one." |
 | Streak definition (once) | "A streak counts the weeks in a row, Monday to Sunday, in which you marked at least one item done. This week joins your streak as soon as you do." |
@@ -1685,6 +1706,7 @@ Each chart block has this structure:
 | Certifications | `h2` "Certifications"; sub "Prep steps done, in the order to take them."; head count hidden text "1 of 7 passed"; row line: the `/certs` date text; with a target date later: " · 35 days left" / " · today" / " · date passed"; passed: the "Passed" chip and the date text alone (no "Passed on {date}") |
 | Home link | "This week: 5 done · 3-week streak" / "1-week streak" / "This week: 0 done · no streak yet"; then "Insights →" |
 | Weekly goal (v0.11) | Tile, chart, table, Home link and Settings card: 10.10.9 |
+| Time zone (v0.12) | Settings card, Insights description, Settings and privacy texts: 10.11.7 |
 
 Numbers as digits; "1 item", "1 week", "1 day" in the singular. "Saves" is the plain word for activity events: every tick, untick, or note or link save is one save.
 
@@ -1693,7 +1715,7 @@ Questions 1 to 3 were settled by the lead on 2026-11-26, during the M5a build:
 1. **Certification days left: settled.** The back end parses the free-text date into `targetDate` (the last day it names: "December 2026" is 31 Dec 2026, "February–March 2027" is 31 Mar 2027) and `daysLeft` (`M5-DESIGN.md`, rule 9). A row shows " · N days left" when `daysLeft` isn't null, the date text alone when it is ("After joining…"), and "Passed" once the last step is done. The original concern stands as a known limit: a month-only date counts down to the month's last day.
 2. **Pace for the projection: settled.** Roadmap tasks of the current phase only, as above.
 3. **"Notes saved" counts items, not saves: settled.** Each item counts once a month, from its note-saved events (`M5-DESIGN.md`, rule 6); already built.
-4. **Week labels** use the IST Monday's date; with personal time zones (M5c, Later; moved out of M5b on 2026-12-06) they'd follow the person's zone. Nothing to do now.
+4. **Week labels** use the IST Monday's date; with personal time zones (M5c, Later; moved out of M5b on 2026-12-06) they'd follow the person's zone. Nothing to do now. v0.12: settled, they follow the person's zone (10.11.3).
 5. **"Days left" for an open-ended date (new, build review).** The rule in 1 also counts down to dates that are a floor or a maybe, not a target: "April 2027 or later, when practice exams say ready · 155 days left" reads as a deadline the text itself says isn't one. Suggestion: no days left when the date text contains "or later" (the row shows the text alone, as for "After joining…"). "February–March 2027, after Phase 7, if time allows · 125 days left" is a softer case and can keep its count. The parse rule is the back end's (`M5-DESIGN.md`, rule 9), so this is the lead's call.
 
 ### 10.10 Weekly goal (M5b, v0.11)
@@ -1991,6 +2013,227 @@ Numbers as digits; "1 item", "1 to go" in the singular. "Items" everywhere, as o
 8. ~~Week labels run together at 320 px with a goal~~ Decided: every other week label below 375 px, with a goal only (build review, 2026-12-06; 10.10.4).
 9. ~~"Not yet" wraps at 390 px~~ Accepted; the column stays 56 px (build review, 2026-12-06; 10.10.4, "The table").
 
+### 10.11 Personal time zone (M5c, v0.12)
+
+Scope and rules: the section "M5c: personal time zone" at the end of `M5-DESIGN.md`. In short: each person picks an IANA time zone (the "Area/City" names, such as "Europe/London"), stored as `user_settings.time_zone` (null = Asia/Kolkata). Every date about **their own** journey follows it, all together: Home, the sidebar's "days left", Roadmap's "This phase" and "This week" chips, the "New" chip, Notifications' "Today" and "Yesterday", Insights, the weekly goal, the midnight refresh and the date in the download's file name. Scaler class times, Admin pages and content dates an admin picks stay in IST. Nothing changes until the person saves, and the app never switches zones on its own. The whole history is counted in today's zone (no zone history). Written on 2026-12-06 from the scope and the code; no screens yet. **No new tokens and no new icons.**
+
+**Words.** People see "time zone" (two words, never "timezone" or "TZ"), "this device" and the zone's name (below). "UTC" is defined once, in the field's hint. "IANA" never appears in the interface.
+
+#### 10.11.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Where the card goes | **Fourth on Settings**: after Weekly goal, **before** Notifications on this device. The order is Sections, Unlock Scaler course (until unlocked), Weekly goal, **Time zone**, Notifications on this device, Your data, Claude export keys, Delete account | The lead's placement. The two journey preferences (how much to aim for, when the week starts) sit together |
+| Chip in the card head | **None** | A zone isn't on or off, and the StatusChip variants mean status. The select already shows the saved zone, and the status line names it after a save. A long place ("Rio Gallegos, Argentina") in a chip would wrap the head at 390 px. Calm: one less thing to read |
+| Field | A native **`<select>`** with **`<optgroup>`** per region | About 420 options. Phones open their own picker (a wheel on iPhone, a list on Android), desktops get type-to-find. No search box to build, no new dependency |
+| Option label | **"{place} ({offset today})"**: "London (UTC+00:00)", "Buenos Aires, Argentina (UTC−03:00)", "India (UTC+05:30)". UTC itself is just "UTC" | Place first, so typing "Lon" on a desktop jumps to London (native selects match the start of the label), and people know their city before their offset. The offset helps tell neighbours apart. The hint says it is today's offset, because daylight saving changes it |
+| Where the place comes from | **The zone's id**, not the browser's time-zone names. The last part, underscores as spaces; with three parts, "City, Middle" ("America/Indiana/Knox" is "Knox, Indiana", "America/North_Dakota/Center" is "Center, North Dakota"). Two overrides: **Asia/Kolkata is "India"**, Antarctica/DumontDUrville is "Dumont d'Urville". (The build's `zoneCity` gives the last part only; the label needs this fuller form, 10.11.8) | The browser's names ("United Kingdom Time", "Central European Time", "GST") differ between browsers and versions, so a label made in the browser wouldn't match the server's HTML. Country names would need a data file the app doesn't have. India is the default and every current user is in India; the plan itself calls it "India". It has one zone, so "India" can't be ambiguous |
+| The zone's name in sentences | **"{place} ({id})"**: "India (Asia/Kolkata)", "London (Europe/London)". UTC is "UTC" | One form everywhere (status line, device line, Insights). The id is the exact name other apps and the Claude export use, so the person can check it |
+| Groups | **"UTC" first, on its own** (an `<option>` before the first group), then one `<optgroup>` per first part of the id (`zoneRegion`), in this order, with these labels: **Africa, Americas, Antarctica, Arctic, Asia, Atlantic Ocean, Australia, Europe, Indian Ocean, Pacific Ocean**. Options sorted by place inside each group | "America", "Atlantic", "Indian" and "Pacific" are the database's words; "Americas", "Atlantic Ocean", "Indian Ocean" and "Pacific Ocean" say what they are. Node's list has one "Arctic" zone (Longyearbyen), which the build keeps; it gets its own group, so the rule stays "the first part of the id" (10.11.9, question 3). UTC first, as the build's `offeredZones()` already orders it; a group holding only "UTC" would add a label that says nothing new |
+| Save on change? | **Never.** Only "Save time zone" saves | On a desktop, arrow keys on a closed select change the value at once. Saving on change would save every zone the person stepped past |
+| Device suggestion | A line and a text button under the controls; the button **selects** the device's zone in the field and **does not save** | The same pattern as "Use my location" filling an address field: the person sees the choice, with its offset, before it counts. One save path means one set of results and failures. A work laptop set to UTC or a phone abroad can report a zone the person doesn't live in, so it shouldn't take effect on one tap |
+| Confirm before saving a change | **No** | Nothing is lost: counts are worked out from the stored times, so choosing the old zone again puts every day and week back. The history line in the card says what a change does |
+| Saving the same zone again | Allowed; saves and confirms ("Saved. Your time zone is …") | No special case, as for the weekly goal |
+| Where results show | **The status line and the error line in the card** | As 10.10 and 11.13: at 390 px the page banners are screens above this card |
+
+#### 10.11.2 Settings: the "Time zone" card
+
+Built like the Weekly goal card (10.10.2, `components/settings/WeeklyGoalCard.tsx`): a `<section id="time-zone" aria-labelledby>` with `CARD_STYLES` and `scroll-mt-4` (a fixed id is safe: only Settings renders this card, once), `CardHead` with `title` "Time zone" and **no chip**, then a `<form noValidate class="grid justify-items-start gap-3 px-4 pb-4">`. The `h2` gets `tabindex="-1"`: it's the fallback focus target. The card shows for every active user, the owner included, and renders on the server with the saved zone and the list, so it has no loading state of its own (the page's `CardsSkeleton` covers it). Nothing links to `#time-zone` yet, so the card needs no arrival behaviour (Later).
+
+```
+390 px, never set, on a device in London        1280 px (the 640 px column), never set, device in India
++------------------------------------+          +----------------------------------------------------------+
+| Time zone                          |          | Time zone                                                |
+| Your days and weeks start at       |          | Your days and weeks start at midnight in this time zone. |
+| midnight in this time zone. Today  |          | Today on Home, the weeks on Insights, your weekly goal   |
+| on Home, the weeks on Insights,    |          | and the days left in countdowns all follow it. Scaler    |
+| your weekly goal and the days left |          | class times stay in India Standard Time (IST).           |
+| in countdowns all follow it.       |          | Past activity is counted in the zone you choose now, so  |
+| Scaler class times stay in India   |          | a change can move something you did earlier into the     |
+| Standard Time (IST).               |          | next or previous day or week.                            |
+| Past activity is counted in the    |          | Time zone                                                |
+| zone you choose now, so a change   |          | In brackets: the difference from UTC (the world's        |
+| can move something you did earlier |          | reference time) today. In some zones it changes when the |
+| into the next or previous day or   |          | clocks go forward or back.                               |
+| week.                              |          | [ India (UTC+05:30)          v ] [ Save time zone ]      |
+| Time zone                    (lbl) |          | (status line, empty)                                     |
+| In brackets: the difference from   |          +----------------------------------------------------------+
+| UTC (the world's reference time)   |          (No device line: this device's zone is the saved one.)
+| today. In some zones it changes    |
+| when the clocks go forward or      |
+| back.                       (hint) |
+| [ India (UTC+05:30)            v ] |
+| [ Save time zone ]                 |
+| This device is set to London       |
+| (Europe/London). Use this device's |
+| time zone             (text button)|
+| (status line, empty)               |
++------------------------------------+
+```
+
+**Parts, in DOM order:**
+1. **Head:** `CardHead`, title "Time zone", no chip.
+2. **Text** (`type-small max-w-[34em] text-muted`, its own `id`): "Your days and weeks start at midnight in this time zone. Today on Home, the weeks on Insights, your weekly goal and the days left in countdowns all follow it. Scaler class times stay in India Standard Time (IST)."
+3. **History line** (same style, its own `id`, a separate `<p>` so it reads as its own point): "Past activity is counted in the zone you choose now, so a change can move something you did earlier into the next or previous day or week."
+4. **Field group** (`grid max-w-full gap-1.5`, as the Weekly goal card):
+   - Label "Time zone" (`type-body-strong w-fit`, `htmlFor` the select). The card title and the label are the same words; that's fine, the label is what the select is called in a forms list.
+   - Hint (`type-small text-muted max-w-[34em]`, its own `id`): "In brackets: the difference from UTC (the world's reference time) today. In some zones it changes when the clocks go forward or back."
+   - A row `flex flex-wrap items-start gap-2`:
+     - **The select:** `type-input h-11 min-w-0 flex-[0_1_26rem] rounded-md border border-line-strong bg-surface px-3 text-ink` (the same look as the Content form's selects, `SELECT` in `components/admin/ContentForm.tsx`). Basis 26 rem (416 px), so from 768 px it sits beside the button and below that it takes the whole row and the button wraps under it. 16 px text (`type-input`), so iPhone doesn't zoom in. `aria-describedby` = text, history line, hint and, when shown, the error. Holds the saved zone (Asia/Kolkata when never set). No empty "Choose…" option: there is always a zone.
+     - **"Save time zone"**: `type="submit"`, `buttonStyles.secondary`.
+   - The error line, when there is one (below).
+5. **Device line** (only in the browser, only when it applies; below). Under the controls on purpose: it appears after the page has loaded, and in this place nothing above it moves.
+6. **Status line:** `<p role="status" class="type-small max-w-[34em] text-ink empty:sr-only">`, in the DOM from the first render and empty (10.10.2, part 4: `empty:sr-only`, never `empty:hidden`).
+
+**The list.** One `<option value="{id}">` per zone, its text the option label from 10.11.1. Groups and order as in 10.11.1. The server builds the list and the labels once per request (offsets are "today"), and passes them to the card as props; **the browser never rebuilds labels with its own time-zone data**, so the server's HTML and the hydrated page match. The list always contains the saved zone. Old names map to today's (`M5-DESIGN.md`, "Names"): the list shows "Asia/Kolkata", never "Asia/Calcutta" (Node's own list still says Calcutta), and never both.
+- **Offsets:** "UTC+05:30", "UTC−03:00", "UTC+00:00", "UTC+13:45": always sign, two-digit hours, colon, two-digit minutes, with a real minus sign (U+2212), which screen readers read as "minus". The zone's offset at the moment the page was made.
+- **Examples** (December): "UTC" at the very top; "India (UTC+05:30)" under Asia, between "Hovd" and "Irkutsk" (there is no "Kolkata" option); "London (UTC+00:00)" and "Berlin (UTC+01:00)" under Europe; "New York (UTC−05:00)", "Buenos Aires, Argentina (UTC−03:00)" and "Knox, Indiana (UTC−06:00)" under Americas; "Kathmandu (UTC+05:45)" under Asia; "Chatham (UTC+13:45)" under Pacific Ocean.
+- **Longest label:** "Rio Gallegos, Argentina (UTC−03:00)", 35 characters, about 290 px at 16 px. It fits the select at 390 px (326 px inside the card, 10.11.4). At 320 px the closed select cuts the end of long labels; the open list shows them whole.
+- **Size:** about 420 options, roughly 20 KB of HTML and the same again in the page data before compression (a few KB after). Acceptable for one Settings page.
+
+**The device line.** Shown when **this device's time zone** (from `Intl.DateTimeFormat().resolvedOptions().timeZone`), mapped to today's name with the same function the server uses, is on the list **and** differs from the saved zone **and** differs from the zone selected in the field right now.
+- **"On the list"** means among the option ids the server sent the card, **not** the browser's own `Intl.supportedValuesOf` (browsers' lists differ from the server's). Map the device's name with `canonicalZone` first: Chrome has long reported India as "Asia/Calcutta", and without the mapping every Indian user would be offered their own zone.
+- Markup: `<p id class="type-small max-w-[34em] text-muted">This device is set to London (Europe/London). <InlineButton>Use this device's time zone</InlineButton></p>`, using the existing underlined text button with a 44 px tall hit area (`InlineButton` in `components/save/SaveLines.tsx`), `accent`, described by the line (`aria-describedby` = the `<p>`'s text, so a screen reader hears "Use this device's time zone, button, This device is set to London (Europe/London).").
+- **Not on the server render.** The server doesn't know the device's zone. Read it once after hydration (`useSyncExternalStore` with a server snapshot of `null`, or a mount effect), so the HTML matches. It isn't watched afterwards: a laptop that changes zone while the page is open shows the new zone on the next visit.
+- **No layout jank where it matters:** the line is the last thing before the (empty) status line, so it never moves the text, the select or the Save button. It appears in the first frame after hydration, with no animation, and only pushes down the cards below, which at 390 px are off screen at that moment (the Sections card fills the first screen). Don't reserve empty space for it: most people's device and saved zone match, and they would see a gap.
+- **Pressing it:** sets the select to the device's zone, does **not** save, fills the status line with "London (Europe/London) is selected but not saved yet.", and moves focus to "Save time zone". The line then goes (the field now holds the device's zone), and the status line takes its place.
+- Hidden when the device's zone isn't on the list (for example "Etc/GMT+5"), or when the browser gives none.
+
+**States**
+
+| State | Select | Save time zone | Device line |
+|---|---|---|---|
+| Never set (default) | "India (UTC+05:30)" selected | Enabled | As the rule above (shown on a device that isn't in India) |
+| Zone saved | The saved zone selected | Enabled | As the rule above |
+| A different zone picked, not saved | The picked zone | Enabled | Shown if the device's zone is neither the saved nor the picked one |
+| Saving | Disabled | `Spinner` and "Saving…", `aria-busy`, full opacity | Its button disabled |
+| Saved | The saved zone (the server's name for it) | Enabled | Goes if the device's zone is now the saved one |
+| Save failed (connection) | Unchanged; the picked zone stays | Enabled | Unchanged |
+| Not accepted by the server | `aria-invalid="true"`, `border-danger`; the picked zone stays | Enabled | Unchanged |
+| Offline | Enabled (picking does no harm) | Disabled (`useCanWrite`, the shared rule); the page's offline banner explains | Its button enabled (it only fills the field) |
+| Signed out mid-visit | | A failed save goes through `save.markSignedOut()`, as on the other Settings cards; Save then stays disabled | |
+
+**Clearing messages:** the status line and the error line both clear when the selected zone changes and when a save starts. So "Saved. Your time zone is London…" never sits under a select that shows Tokyo.
+
+**Results and focus**
+
+| Action | Status line, or error | After | Focus |
+|---|---|---|---|
+| Save, OK | Status "Saved. Your time zone is London (Europe/London)." (the same for a zone that was already saved) | The select shows the server's name for the zone (an old name comes back as today's); the device line updates | Back on "Save time zone" once it's enabled again (after React re-renders, as the Weekly goal card does) |
+| Save, not accepted (`invalid`) | Error "That time zone can't be saved. Reload the page to get the current list, then choose again." | The select keeps the picked zone and is marked invalid | The select |
+| Save, failed | Error "Couldn't save your time zone. It's still India (Asia/Kolkata). Check your connection and try again." (the **saved** zone's name) | Unchanged; the picked zone stays | "Save time zone", so Enter or Space tries again (the select's value is fine; it's the connection). If the button is disabled (offline), the `h2` |
+| Use this device's time zone | Status "London (Europe/London) is selected but not saved yet." | The select holds the device's zone; the device line goes | "Save time zone" |
+
+The error shows under the field row: `<p role="alert" class="type-small max-w-[34em] text-danger">` with a new key per error, so the same words are announced again (as the Weekly goal card). `aria-invalid` only for `invalid`, not for a connection failure, which isn't the field's fault. Focus never drops to the page: a disabled target falls back to the `h2`.
+
+A save revalidates the whole app (the back end), so Home, the sidebar's days left, Roadmap, Insights and Notifications show the new zone's days on the next view, and the midnight refresh waits for the new zone's midnight. The Settings card itself updates from the action's answer.
+
+#### 10.11.3 Page changes elsewhere
+
+**Settings**
+- PageHeader description: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account."
+- Your data card text: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)."
+- Claude export keys card text, first sentence: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices, weekly goal and time zone." (The Claude export includes `timeZone`, `M5-DESIGN.md`.)
+- Delete account: unchanged ("settings" covers it). `CardsSkeleton`: unchanged.
+- The download's file name `fde-journey-data-{YYYY-MM-DD}.json` uses today's date in the person's zone. No copy change.
+
+**Insights**
+- PageHeader description: "How your learning is going, week by week. Weeks run Monday to Sunday in your time zone, {zone name}." Examples: "… in your time zone, India (Asia/Kolkata)." / "… in your time zone, London (Europe/London)." / "… in your time zone, UTC." `{zone name}` is the sentence form from 10.11.1, the same string the Settings card uses. Never set: India (Asia/Kolkata), as above.
+- The "This week" fact ("Mon 23 Nov – Sun 29 Nov"), week labels, the heatmap's days, "Since 1 Nov", the pace and the estimate line ("Days up to 26 Nov 2026 are estimated …") follow the zone with **no copy change** (`M5-DESIGN.md`: the 26 Nov 2026 date stays, read in the person's zone). 10.9, question 4 is settled by this.
+- No link from Insights to `#time-zone` in M5c (Later).
+
+**Everywhere else that follows the zone: no copy change.** Home (current phase, This week line, countdowns), the sidebar's "days left", Roadmap's "This phase" and "This week" chips, the "New" chip (11.5), Notifications' "Today", "Yesterday" and "3 days ago" (11.6). The words stay; the day they are counted from changes.
+
+**Stays in IST, with its label:** Scaler's "Next class" ("Today, 09:00 IST"), every Admin page, and the week an admin picks for a reading item (`M5-DESIGN.md`, "What stays in IST"). The export key and device times on Settings ("Key created 26 Nov 2026, 14:05 IST", "Added 5 Dec 2026, 14:05 IST") aren't in the plan's list either way, so they stay as they are for now: still IST, still labelled (10.11.9, question 1).
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit, the v0.6 rule). The page says nothing about IST or how dates are worked out today, so there is **nothing to replace**; three bullets gain the time zone, and one gains it in its "never" list:
+- "What's stored", the "What you add" bullet: "What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you show, your weekly goal if you set one, and your time zone if you choose one."
+- "Who can see it", the admin bullet, last sentence: "Never your notes, links, Weekly notes, time zone or email address." (A time zone hints at where someone lives, and Admin pages don't show it, `M5-DESIGN.md`. The "In short" bullet stays as it is: it summarises.)
+- "Who can see it", the export key bullet: "… your ticks, notes, links, section choices, weekly goal and time zone, until you revoke the key in Settings."
+- "Download or delete your data", Download: "… ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on …" (the rest unchanged).
+- The owner-access sentence is untouched (owner-approved wording, v0.6).
+
+#### 10.11.4 Responsive (320, 390, 768 and 1280; light and dark)
+
+| Width | Card | Select and button | Device line |
+|---|---|---|---|
+| 320 | 288 px card, 256 px inside | The select fills the row (256 px); a long label is cut at the end when closed ("Rio Gallegos, Argentina (UTC−0…"); the place stays readable. "Save time zone" on the next row | Wraps to three lines; the text button wraps inside the sentence |
+| 390 | 358 px card, 326 px inside | The select fills the row; every label fits. "Save time zone" on the next row (416 + 8 + about 150 px don't fit 326) | Two or three lines |
+| 768 | 640 px column, 608 px inside | Select 416 px and "Save time zone" (about 150 px) on one row | One or two lines |
+| 1280 | As 768, beside the sidebar | As 768 | As 768 |
+
+No sideways scrolling anywhere: the select has `min-w-0` and shrinks, and nothing has a fixed width larger than 256 px. The card text wraps at `34em`. The open list is the platform's own (picker on phones, a dropdown on desktop), so it needs no width rules. Light and dark use existing tokens; the native select follows the page's `color-scheme`, as the Content form's selects already do.
+
+#### 10.11.5 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `surface` | Select text, status line, label | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Card text, history line, hint, device line | 5.71 | 6.52 |
+| Text | `accent` | `surface` | "Use this device's time zone" | 5.25 | 8.82 |
+| UI | `line-strong` | `surface` | Select border, Save button border | 3.93 | 3.68 |
+| Text | `danger` | `surface` | Error line; `danger` select border (UI) | 6.57 | 8.11 |
+| UI | `accent` | `surface` | Focus ring on the select and both buttons (inside the card) | 5.25 | 8.82 |
+
+The open option list is drawn by the browser and the system, not by the app.
+
+#### 10.11.6 Accessibility (the checklist, applied)
+
+- **Labels:** the select has a visible label ("Time zone") and is described by the card text, the history line, the hint and any error. Each option's text names the place and the offset. `<optgroup>` labels are read by screen readers (VoiceOver and NVDA say the group as you enter it). Buttons say what they do ("Save time zone", "Use this device's time zone", the latter described by its sentence).
+- **Errors:** in words, under the field, `role="alert"`; `aria-invalid` on the select only when the server refused the zone. Focus goes to the select for that, to "Save time zone" for a connection failure.
+- **Live regions:** one `role="status"` line, present and empty from the first render, filled only after the person acts (save, or the device button). Hidden while empty with `sr-only`, never `display: none`.
+- **Focus:** never falls to the page body. After Save, "Save time zone". After the device button (which then goes away), "Save time zone". A disabled target falls back to the `h2` (`tabindex="-1"`).
+- **Keyboard:** a native form and a native select. Typing letters on a focused select finds a place ("Lon" for London), because labels start with the place. Arrow keys only change the field; nothing saves until "Save time zone" (10.11.1). Tab order: select, "Save time zone", "Use this device's time zone".
+- **Targets:** select and Save button 44 px tall; the text button has a 44 px tall hit area (`InlineButton`).
+- **Not colour alone:** nothing here uses colour to mean something; errors are words, and the invalid select also gets `aria-invalid`.
+- **Zoom and text size:** at 200% the select fills the row and the button wraps under it; the device line wraps. The select's text follows text-only zoom (it's `type-input`, in rem).
+- **Reduced motion:** only the existing spinner, `motion-safe`. The device line appears without animation.
+- **Language:** "UTC" and "IST" are each defined where they first appear on the card. "+05:30" is read with a real minus or plus sign.
+
+#### 10.11.7 Copy
+
+| Where | Copy |
+|---|---|
+| Settings: PageHeader description | "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account." |
+| Settings: card | `h2` "Time zone"; no chip; text "Your days and weeks start at midnight in this time zone. Today on Home, the weeks on Insights, your weekly goal and the days left in countdowns all follow it. Scaler class times stay in India Standard Time (IST)." |
+| Settings: history line | "Past activity is counted in the zone you choose now, so a change can move something you did earlier into the next or previous day or week." |
+| Settings: field | Label "Time zone"; hint "In brackets: the difference from UTC (the world's reference time) today. In some zones it changes when the clocks go forward or back." |
+| Settings: options | "{place} ({offset})": "India (UTC+05:30)", "London (UTC+00:00)", "Buenos Aires, Argentina (UTC−03:00)", "Knox, Indiana (UTC−06:00)"; "UTC" alone |
+| Settings: groups | "UTC" first, outside any group; then groups "Africa", "Americas", "Antarctica", "Arctic", "Asia", "Atlantic Ocean", "Australia", "Europe", "Indian Ocean", "Pacific Ocean" |
+| Settings: button | "Save time zone" (loading "Saving…") |
+| Settings: device line | "This device is set to {zone name}." then the text button "Use this device's time zone" |
+| Settings: results | Saved "Saved. Your time zone is {zone name}."; device button "{zone name} is selected but not saved yet." |
+| Settings: errors | Not accepted (the server's message) "That time zone can't be saved. Reload the page to get the current list, then choose again."; failed "Couldn't save your time zone. It's still {saved zone name}. Check your connection and try again." |
+| Settings: Your data card | "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history and the devices you get notifications on. It comes as a JSON file (a plain text format other apps can read)." |
+| Settings: Claude export keys card | First sentence: "An export key lets Claude (the AI assistant) read your progress: ticks, notes, links, section choices, weekly goal and time zone." |
+| Insights: description | "How your learning is going, week by week. Weeks run Monday to Sunday in your time zone, {zone name}." |
+| Privacy page | See 10.11.3, "Privacy page" |
+
+`{zone name}` is "{place} ({id})", for example "India (Asia/Kolkata)", "London (Europe/London)"; for UTC, "UTC". `{offset}` is today's, "UTC+05:30" style with a real minus sign.
+
+#### 10.11.8 What the back end provides (names from the build in progress, 2026-12-06)
+
+1. **Read:** `getMySettings()` has `timeZone` (`TimeZone`, an IANA name): the saved zone by today's name, or `"Asia/Kolkata"` when never set or unreadable (`zoneOrDefault`). Every page that works out dates reads it from the settings it already loads (`getMyTimeZone()`).
+2. **`lib/time-zone.ts`** (pure, safe in client components): `offeredZones()` (UTC first, then sorted ids), `canonicalZone(name)` (old names to today's, or null), `offeredZoneOrNull(name)`, `zoneRegion(id)` (the group), `zoneCity(id)` (the last part) and `zoneOffsetLabel(id, atMs)` ("UTC+05:30", real minus sign, exactly the format in 10.11.2). Added for the card (pure, unit-tested in `tests/unit/time-zone-card.test.ts`):
+   - `zonePlace(id)`: the place from 10.11.1, "City, Middle" for three-part ids, with the two overrides ("India", "Dumont d'Urville"). `zoneCity` alone would give "Center" and "Knox", which say nothing.
+   - `zoneName(id)`: the sentence form, "India (Asia/Kolkata)"; "UTC" for UTC.
+   - `timeZoneOptions(nowMs)`: `{ utc: { id, label }; groups: { label: string; options: { id: string; label: string }[] }[] }`, groups and order as in 10.11.1, labels "{place} ({offset})" with today's offsets. Built on the server and passed to the card as props.
+3. **Save:** `setTimeZone(zone)` in `app/actions/settings.ts` (built): checks with `offeredZoneOrNull`, upserts, no audit row, revalidates; returns `{ timeZone }` (today's name). Error codes the card tells apart: `invalid` (its message under the field), `signed-out`, `failed`.
+4. **The `invalid` message** (built: `TIME_ZONE_INVALID` now holds this spec's text): the first build said "Choose a time zone from the list." The card only offers the list, so a refusal means the list changed (a server update) or the server and the page disagree; the person *did* choose from the list, and those words would puzzle them. This spec's text: "That time zone can't be saved. Reload the page to get the current list, then choose again." Change the constant, so the card can show the server's message as the Weekly goal card does (10.11.9, question 8).
+5. **Exports:** Download my data and the Claude export include `timeZone` (a name; Asia/Kolkata when never set), as `M5-DESIGN.md` says. The download's file name uses the zone (`myDataFileName`, built).
+6. **Insights:** the page description takes `zoneName(settings.timeZone)`.
+
+#### 10.11.9 Open questions (for the lead)
+
+1. **Times on Settings that say "IST":** export key rows ("Key created 26 Nov 2026, 14:05 IST", "Last used today") and "Your devices" ("Added 5 Dec 2026, 14:05 IST") are on the same page as the new card, but the plan lists them neither under "follows the zone" nor "stays in IST". They're labelled, so they aren't wrong, and they're left as they are in this spec. Suggestion for later: show them in the person's zone with its offset ("14:05, UTC+00:00"), so "Last used today" agrees with "today" elsewhere.
+2. **Scaler "Next class" says "Today" in IST.** For someone in London at 23:00 on Monday, it's already Tuesday in India, so "Today, 09:00 IST" means their tomorrow (Tuesday 03:30 their time). The plan keeps class times in IST, and the "IST" label makes the time right; only the word "Today" can surprise. Suggestion: leave it for M5c (all current users are in India) and keep the idea under Later.
+3. **Group labels and the Arctic group:** "Americas", "Atlantic Ocean", "Indian Ocean" and "Pacific Ocean" instead of the database's "America", "Atlantic", "Indian" and "Pacific"; an "Arctic" group for Longyearbyen, which the brief's list didn't have (the build keeps that zone); and "UTC" as a lone first option rather than a group of its own, matching `offeredZones()`.
+4. **"India" for Asia/Kolkata** (not "Kolkata"), the one override besides a spelling fix. It matches the plan's own wording and how people in India name their time. Someone typing "K" in the closed select won't land on it; "I" will.
+5. **Insights wording:** the plan says "(India, Asia/Kolkata)"; this spec writes "in your time zone, India (Asia/Kolkata)" so the zone reads the same on Settings and Insights. Same words, different punctuation.
+6. **Device button selects, doesn't save** (10.11.1). The plan's "Nothing changes until the person saves" supports it; saving on tap would also be defensible (nothing is lost, and it can be undone). Please confirm.
+7. **The visible button text** is "Use this device's time zone", with the zone in the sentence just before it, instead of "Use this device's time zone (London)" or "…: Europe/London". The zone would otherwise be said twice in one line, and a long place ("Rio Gallegos, Argentina") would make the button wrap awkwardly at 320 px. Its screen-reader description still names the zone.
+8. **The server's `invalid` message** (10.11.8, item 4): settled in the build, which uses this spec's "That time zone can't be saved. Reload the page to get the current list, then choose again."
+
 ## 11. Admin content and notifications (M6a, v0.9)
 
 Scope and rules: `M6-DESIGN.md` v0.1 (ids, storage, validation, the notification model). This section decides how it looks, reads and behaves. Written on 2026-12-05 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 (11.8). One new icon, `BellIcon` (lucide "bell"), and one optional, `PlusIcon` (lucide "plus").
@@ -2221,6 +2464,7 @@ Publish on a draft with unsaved edits saves them and publishes in one step. Load
 - **Where and look:** the form error line's place (item 9), above the buttons. The message in `small` `danger` with `role="alert"`. It's announced again if the same refusal comes back. Under it, a secondary button "Load their version", described by the message (`aria-describedby`); full width below `md`, auto width from `md`. Any result banner and field errors are cleared. No new contrast pairs: it's the form error line's pair.
 - **The typed values stay** in the fields, still editable, until "Load their version" is pressed, so they can be copied first. Save and Publish stay enabled; pressing them again gets the same answer.
 - **Any other refresh while the message shows** (the midnight refresh, say) updates the facts, status and buttons but keeps the typed values, the message and the `updatedAt` the page had, so the next save is refused again rather than overwriting the other tab's edit.
+- **A refresh that brings the version the page already has** (its own save's refresh landing late, or the midnight refresh, with no message showing) keeps anything typed since: nothing changed on the server. A newer version (another tab's save, "Load their version") replaces the values as above. (Added 2026-12-09: a late refresh used to overwrite text typed just after a save.)
 - **Focus:** Save: it stays on the button pressed, or on the field after Enter. Publish: the dialog closes, because the way out is in the form, and focus goes back to "Publish". It never moves to "Load their version", so a second Enter can't throw the edits away.
 - **"Load their version":** refreshes the page. The fields, facts, status and buttons are replaced by the saved item, and the message and any duplicate warning go. The banner reads "Loaded their version. Your edits were discarded.", and focus moves to the `h1` because the button is gone. If the refresh doesn't bring the item, the error banner reads "That didn't work, and nothing was changed. Try again.", the edits stay, and focus goes back to the button if it had fallen to the page. It's disabled offline, like every other button. Loading label "Loading…".
 - **Not guarded:** Publish with no unsaved edits, Hide and Unhide send no `updatedAt`. They act on the item as it's saved now, and the page then shows that item.
@@ -2270,7 +2514,7 @@ They look and behave exactly like code items: the same ItemRow, tick, NoteButton
 **"New" chip**
 - StatusChip, `tag` variant (outlined: an attribute, not a status), label "New". First in the row-chip line, before "Core" (the v0.7 row-chip rule: `mt-1 flex flex-wrap gap-2`, `whitespace-nowrap`). "NEW" plus "CORE" is about 110 px and fits the 222 px text column at 320 px.
 - **When it shows:** from the IST day the item is published through the 13th day after it (14 days in all; `published_at`), and only while the person hasn't ticked the item. It goes at once when ticked, and comes back if unticked within the 14 days.
-  - v0.9.1, confirmed in the build: "day" means the IST calendar day for everyone (`isNewOnDay`, from `getTodayIst`), like "This week" and "This phase". It doesn't follow the person's own time zone, which the app doesn't store until M5b.
+  - v0.9.1, confirmed in the build: "day" means the IST calendar day for everyone (`isNewOnDay`, from `getTodayIst`), like "This week" and "This phase". It doesn't follow the person's own time zone, which the app doesn't store until M5b. v0.12: from M5c it counts days in the person's time zone (10.11.3).
 - It follows midnight like "This week" (`MidnightRefresh`).
 - Not searchable: it isn't in `searchExtra`, because "new" is a common word and the chip is temporary. ("Core" stays searchable.)
 
@@ -2340,7 +2584,7 @@ Desktop sidebar (second group)            Phone: More sheet (second group)      
    - **Icon:** `BookOpenIcon` for reading, `MapIcon` for resources; 20 px, `muted`, `aria-hidden`.
    - **The sentence is the link:** "New reading: {title}" for papers and books, "New resource for {task title}: {title}" for resources. `body-strong`, `accent`, underline offset 2 px, `[overflow-wrap:anywhere]`, same tab. It uses the item's current title, so a fixed typo shows fixed.
    - **Under it,** one line (`flex flex-wrap items-center gap-2`): the date in `<time dateTime="…">` (`small`, `muted`), then the "New" tag chip when unread.
-   - **Dates,** in IST days: "Today", "Yesterday", "2 days ago" to "6 days ago", then "Mon 30 Nov", and "Mon 30 Nov 2025" for another year.
+   - **Dates,** in IST days (v0.12: in the person's time zone, 10.11.3): "Today", "Yesterday", "2 days ago" to "6 days ago", then "Mon 30 Nov", and "Mon 30 Nov 2025" for another year.
    - There's no "Show more": the list is the latest 20 (scope).
 4. **Empty:** EmptyState "Nothing new yet." in place of the card.
 
@@ -2724,7 +2968,874 @@ Settled on 2026-12-05 (`M6-DESIGN.md`, "M6b decisions"): 1 later, not in M6b; 2 
 5. **New icon files** (`notification-icon.png`, `notification-badge.png`) versus reusing `/apple-icon.png` with no badge.
 6. **Device limit:** 10 per person is a proposal; the draft schema has none. The test limit follows the draft schema (one a minute).
 
-## 12. Stars and In progress (v0.12)
+### 11.14 Learner suggestions (M6c, v0.13)
+
+Scope and rules: the section "M6c: learner suggestions" of `M6-DESIGN.md` (who, limits, server checks, duplicates, storage, audit, privacy). This subsection decides how it looks, reads and behaves. Written on 2026-12-06 from the scope, the code and the back end's draft migration `0008_m6c_suggestions.sql`; no screens yet. **No new colour tokens and no new icons**: every pair is already in section 2.2 (11.14.9), and the only icon used, `PlusIcon`, exists since M6a.
+
+**Words.** Learners see "suggest", "suggestion", "paper", "book" and "learning resource" (the 11 rule: never "content item"). The four statuses read **Waiting**, **Accepted**, **Not added** and **Withdrawn** for learners; admins see **Declined** for the third, because "Decline" is the button they pressed. Nobody sees "queue", "status" or "draft" in learner copy.
+
+**Privacy rule for every screen here:** what a learner writes is seen by that learner and by admins with `content.manage`, and by nobody else. A published item made from a suggestion never says who suggested it.
+
+#### 11.14.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Is `/suggest` in the sidebar or the More sheet? | **No.** Reached only from its two entry points (Reading and each task's resource list) | Suggesting is rare and happens in context: you notice a gap while looking at a list. The entry on the roadmap preselects the task, which a menu link can't. The owner's sidebar already has twelve links and the More sheet needs its own scroll in landscape (3.1, 11.6). Cost: a learner checking a suggestion's status goes back through Reading or a task. Under Later if people look for it |
+| Page title | `h1` **"Suggestions"**, cards **"New suggestion"** and **"Your suggestions"** | The page holds both the form and the list. The entry links already start with "Suggest …", so the page doesn't need a verb |
+| Back link on `/suggest` | **Yes**: "← Roadmap" when opened with `?task=`, otherwise "← Reading" | The page sits outside the menu, so no nav item is current. The iPhone Home Screen app (M6b manifest, `standalone`) has no browser Back button |
+| Reading entry point | **A link inside the page description**: "… Missing a good one? Suggest a paper or book." | Adds no row above the list (principle 5, calm and dense). A separate 44 px line at the top would push the weekly paper down on every visit for an action taken a few times a year |
+| Roadmap entry point | **Inside each task's open resource list, under the list box** | Hidden while the list is closed, so closed task rows at 390 px don't change at all. It shows exactly when the learner is looking at that task's resources. All 57 tasks have a resource list today |
+| Withdraw asks first | **No**, one tap | Nothing is lost: the row stays (as Withdrawn) with everything the learner wrote, and the same link can be suggested again. A Dialog for this would break "everyday changes stay one tap" (section 1). Open question 2 |
+| Decline asks first | **Yes**, a destructive Dialog | It can't be undone in M6c, and the learner sees the result. "Nothing is destroyed or given away by one tap" (section 1) |
+| Admin view: table or cards | **Cards at every width** (two parts from `xl`) | Each row holds up to 600 characters of the learner's text and a full link. A table cell can't hold that readably; the Admins tab made the same call for its checkboxes (section 5) |
+| Waiting count | **On the Content tab** ("Content 3", like "Waitlist 7") **and** on the Suggestions link on `/admin/content`, **only when above 0** | The tab is seen from every admin page; the link is where the admin acts. "Content 0" would read as "no content", so no zero (the Waitlist tab keeps its "0", where zero means something) |
+| Withdrawn suggestions on the admin page | **Not shown** | There's nothing for an admin to do, and the learner took it back. Open question 3 |
+| Status chips | Waiting `warn`, Accepted `ok`, Not added / Declined `neutral`, Withdrawn `neutral` | Existing variants (4, StatusChip). `warn` already means "waiting on someone" (Waitlisted, Draft); `ok` means done and positive (Published, Active). Red stays for "not saved" |
+
+#### 11.14.2 The learner's page (`/suggest`)
+
+Route `app/(app)/suggest`, every active user (admins included); `<title>` "Suggestions · FDE Journey". The usual app frame; **no nav item is current** (as on a hidden section's page, section 6). Waitlisted people go to `/waitlist`, signed-out people to `/login?next=/suggest…` as everywhere. **Column: at most 640 px**, left-aligned in the 960 px column, as Settings and the Content form (a label and its field must not drift apart).
+
+Order (the same at every width):
+1. **Back link** (the ContentFrame look: `type-small font-semibold text-accent inline-flex min-h-11 items-center gap-1`, leading "←" `aria-hidden`): "Roadmap" to `/roadmap#item-{task}` when the page was opened with a valid `?task=` (ScrollToHash brings the learner back to the task), otherwise "Reading" to `/reading`.
+2. **PageHeader:** `h1` "Suggestions"; description "Suggest a paper, a book or a learning resource you found useful. An admin looks at each one and may add it for everyone. Only admins see what you send, with your name."
+3. Banners (offline, signed out, page-level failures only).
+4. Card **"New suggestion"** (the form).
+5. Card **"Your suggestions"** (the list).
+
+```
+390 px (opened from a task)                 1280 px: the same column, 640 px wide, left-aligned in 960
++------------------------------------+
+| ← Roadmap                          |
+| Suggestions                  (h1)  |
+| Suggest a paper, a book or a       |
+| learning resource you found …      |
+| +--------------------------------+ |
+| | New suggestion                 | |
+| | WHAT IS IT?                    | |
+| | ( ) Paper                      | |
+| | ( ) Book                       | |
+| | (o) Learning resource          | |
+| | Roadmap task                   | |
+| | [2.3 · Embeddings and vect… v] | |
+| | Title / Link / By (optional)   | |
+| | Why it's worth it              | |
+| | [                            ] | |
+| | 0 of 600 characters            | |
+| | [ Send suggestion ]            | |
+| | (status line, empty)           | |
+| +--------------------------------+ |
+| | Your suggestions               | |
+| | Only you and the admins see …  | |
+| | Example Guide to Evals WAITING | |
+| | Learning resource for “Embed…” | |
+| | example.com · Sent 4 Dec 2026  | |
+| | [ Withdraw ]                   | |
+| | ------------------------------ | |
+| | Example Paper on …    ACCEPTED | |
+| | Paper                          | |
+| | arxiv.org · Sent 1 Dec 2026    | |
+| | Accepted on 3 Dec 2026.        | |
+| | See it on Reading →            | |
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**Card "New suggestion"** (`section aria-labelledby`, `CARD_STYLES`, `CardHead` title "New suggestion", `h2` `tabindex="-1"`; then `<form noValidate class="grid gap-5 px-4 pb-4">`). Fields use the Content form's shared look (11.4, "Fields, shared look"): label `body-strong`, hint `small muted` between label and field, `type-input h-11 w-full max-w-full`, `aria-describedby` = hint, then the error. In this order:
+
+0. **Limit line** (only when the learner already has 5 waiting, known at render and after each send or withdraw): first in the form, `type-small text-warn max-w-[34em]`: "You have 5 suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them." Not a live region (it's there on load); it's in the Send button's `aria-describedby`. The fields stay usable and Send stays enabled (a disabled button can't say why; section 4, Dialog, typed confirm): pressing it gets the server's `limit` answer.
+1. **"What is it?"**: radio rows exactly as 11.4 ("Radio rows"), `<fieldset>` with that legend, no default:
+   - "Paper": "A research paper, for Reading."
+   - "Book": "A book, for Reading."
+   - "Learning resource": "A video, article, docs page or course for one roadmap task."
+   - Opened with a valid `?task=`, "Learning resource" is checked and the task selected.
+2. **"Roadmap task"** (only while "Learning resource" is checked; inserted under the radios, nothing above moves). Hint "The task it helps with." The Content form's task select (11.4): "Choose a task", one `<optgroup label="Phase 2 · RAG and retrieval">` per phase, options "2.3 · {task title}", `w-full max-w-full` (the longest task title is 125 characters; the closed select cuts it, the page never scrolls sideways). **No context line**: the counts and "becomes number 12" are for admins.
+3. **"Title"**. Hint "As it appears on the page. Up to 200 characters."
+4. **"Link"**. Hint "Starts with https://. Tracking parts such as utm_source are removed." `type="url"`, `inputmode="url"`, `autocomplete="off"`, `spellcheck="false"`, placeholder "https://…". No duplicate check on blur: duplicates come back from the server on Send (below).
+5. **"By (optional)"**: "(optional)" in the label in `font-normal text-muted`; the only optional field, so it's the only one marked. Hint by kind, as 11.4: paper "Authors and year, for example “Example and Sample, 2024”."; book "Author or publisher, for example “Sam Example”."; resource "Who made it, for example “Example Labs”."; no kind yet "Who made it."
+6. **"Why it's worth it"**. Hint "What it covers and why it helped you, for the admins. Up to 600 characters." Textarea (`min-h-[120px] resize-y`), then the counter "212 of 600 characters" (`type-num text-muted`, `danger` when over; in `aria-describedby`, not live), as 11.4.
+7. The **form error line** (only after a failed Send): `<p role="alert" class="type-small text-danger">`.
+8. **"Send suggestion"**: primary, `w-fit`, the form's only `type="submit"` (Enter in a text field sends; Enter in the textarea is a new line). Loading "Sending…" with `Spinner`, `aria-busy`, full opacity.
+9. **Status line:** `<p role="status" class="type-small text-ink empty:sr-only">`, in the DOM from the first render and empty (10.10.2, part 4).
+
+**When fields are checked** (as 11.4): format and length rules on blur when the field isn't empty; "required" only on Send. On a failed Send nothing is sent, focus moves to the first field with a problem, and the form error line reads "Fix the 2 problems above, then send again." ("1 problem"). The server checks everything again and answers with the same words (11.14.8).
+
+**Field messages** (the client uses the server's rules and words; the M6a messages where the rule is the same):
+
+| Field | Problem | Message |
+|---|---|---|
+| What is it? | Not chosen | "Choose paper, book or learning resource." |
+| Roadmap task | Not chosen, or not on the roadmap (server) | "Choose the roadmap task it helps with." |
+| Title | Empty / over 200 | "Add a title." / "Titles can be up to 200 characters. This has 214." |
+| Link | Empty / not https / over 2,000 / user name or password | "Add the link." / "Use a link that starts with https://" / "Links can be up to 2,000 characters." / "Links can't include a user name or password." |
+| Link | Already in the app, published or in code (`duplicate`, server) | "This is already in the app: “{title}”, on Reading, week of 30 Nov." Places as 11.4: "on Reading, in Books", "under “{task title}” on the Roadmap", "on Courses & badges" |
+| Link | An admin has it as a draft (`duplicate`, server) | "An admin is already adding this link." **Never the draft's title or place**: a draft is admin-only (open question 4) |
+| Link | The same person has it waiting (`duplicate`, server) | "You've already suggested this link, and it's still waiting." |
+| By | Over 120 | "“By” can be up to 120 characters. This has 131." |
+| Why it's worth it | Empty / over 600 | "Add a sentence on why it's worth it." / "“Why it's worth it” can be up to 600 characters. This has 640." |
+
+A link another learner is waiting on is accepted with no message (the plan: the admin sees both). Hidden admin items don't count as duplicates (as 11.4).
+
+**Results and focus** (in the card, not the page banners: at 390 px the banners are a screen above the button, the Settings card rule of 11.13)
+
+| Action | Status line (`role="status"`) or error line (`role="alert"`) | After | Focus |
+|---|---|---|---|
+| Send, OK | Status "Thanks. An admin will look at it." | The form empties (kind and task go back to what the address preselected); the new row appears at the top of Your suggestions as Waiting; the limit line appears if this was the fifth | Stays on "Send suggestion" |
+| Send, field problem (client, or `invalid` / `duplicate` from the server) | The field's message; the form error line "Fix the 1 problem above, then send again." | Typed values stay | The field |
+| Send, `limit` | Error "You have 5 suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them." | Typed values stay | Stays on "Send suggestion" |
+| Send, `limit` (daily cap, added after review) | Error "You've sent 20 suggestions in the last day, the most for now. Try again tomorrow." It stays after a Withdraw (withdrawing doesn't free a place); no limit line in the form | Typed values stay | Stays on "Send suggestion" |
+| Send, `failed` | Error "Couldn't send your suggestion. Check your connection and try again." | Typed values stay | Stays on "Send suggestion" |
+| Send, `signed-out` | `save.markSignedOut()` (the error banner with "Sign in") | Typed values stay, readable | Unchanged |
+
+Status and error lines clear when the next Send starts. Offline: "Send suggestion" is disabled (the shared rule); the fields stay editable; the page's offline banner explains.
+
+**Card "Your suggestions"** (`section aria-labelledby`, `CardHead` title "Your suggestions", sub line "Newest first. Only you and the admins see these."; `h2` `tabindex="-1"`, a focus target). Every suggestion the person has, newest sent first, no paging (five can wait at once; a person adds a few a month at most).
+
+- **Rows:** `<ul class="grid">`, each `<li class="grid gap-1 border-t border-line py-3 first:border-t-0">`, like the device rows (11.13):
+  - **Head** (`flex flex-wrap items-start justify-between gap-x-3 gap-y-1`): the title, `type-body-strong text-ink [overflow-wrap:anywhere]`, plain text (not a link); then the StatusChip, which wraps under the title when there's no room (the Card head rule).
+  - **Kind line** (`type-small text-muted max-w-[34em] [overflow-wrap:anywhere]`): "Paper", "Book", or "Learning resource for “{task title}”".
+  - **Sent line** (`type-small text-muted`): "{host} · Sent 4 Dec 2026" (host as on the Content list, `www.` dropped, plain text; the date in the person's time zone, M5c).
+  - **Outcome line** (`type-small text-ink max-w-[34em]`), by status:
+    - Waiting: none.
+    - Accepted, item published: "Accepted on 3 Dec 2026." then, on its own line, a link **"See it on Reading"** or **"See it on the Roadmap"** with a trailing "→" (`aria-hidden`), `type-small font-semibold text-accent inline-flex min-h-11 items-center gap-1`, to `/reading#item-{id}` or `/roadmap#item-{id}` (`contentItemHref`; the Roadmap opens the task's list and scrolls to the row, 11.5). Accessible name "See it on Reading: “{title}”" (the visible text first, then the title; set with `aria-label`).
+    - Accepted, item still a draft: "Accepted on 3 Dec 2026. An admin is getting it ready."
+    - Accepted, item hidden (or gone): "Accepted on 3 Dec 2026. It isn't in the app at the moment."
+    - Not added: "An admin looked at it on 3 Dec 2026 and didn't add it."
+    - Withdrawn: "You withdrew it." (the table stores no withdrawal date).
+  - **"Withdraw"** (Waiting only): `buttonStyles.secondarySm`, `w-fit`, after the sent line, loading "Withdrawing…". Accessible name "Withdraw “{title}”" (visually hidden suffix). Disabled offline.
+- **Chips:** "Waiting" (`warn`), "Accepted" (`ok`), "Not added" (`neutral`), "Withdrawn" (`neutral`). The widest, "NOT ADDED", is about 90 px.
+- **Empty:** "Nothing suggested yet." (`type-small text-muted`).
+- The card has its own status line and error line, as the form card (part 9 and part 7 above), under the list.
+
+| Action | Status line or error | After | Focus |
+|---|---|---|---|
+| Withdraw, OK | Status "Withdrew “{title}”." | Chip "Withdrawn", outcome "You withdrew it.", the button goes; the limit line goes if it showed | The next row's Withdraw below; else the nearest one above; else the card's `h2` |
+| Withdraw, `not-waiting` (an admin decided it a moment ago) | Error "An admin already looked at “{title}”, so it can't be withdrawn." | The row refreshes to its real status | As the row above |
+| Withdraw, `failed` | Error "Couldn't withdraw “{title}”. Try again." | Unchanged | Stays on that Withdraw |
+| Withdraw, `signed-out` | `save.markSignedOut()` | Unchanged | Unchanged |
+
+**Page states**
+
+| State | What shows |
+|---|---|
+| Loading | Back link, PageHeader at once. Skeleton: a form card (a 20 by 120 px bar, three 44 px radio rows, three 44 px field blocks, a 120 px block, a 44 by 170 px button) and a list card with three 72 px rows. `aria-busy="true"` on the wrapper, as the other skeletons |
+| First visit | Empty form; "Nothing suggested yet." |
+| At the limit | The limit line at the top of the form (above) |
+| Offline | Offline banner; Send and Withdraw disabled; fields editable; the list readable |
+| Signed out mid-visit | The error banner with "Sign in"; buttons disabled; typed text stays readable and copyable |
+| Page error | The page error card (section 6) |
+| `?task=` unknown or malformed | Ignored: no kind checked, back link "Reading". No message (it can only come from an edited address) |
+
+**URL and kept pages.** `?task=` is read on the server (`searchParams`) and passed in as a prop; the form is keyed by it, so arriving from a second task's link starts a fresh form with that task, even when Next shows the kept page (the Cache Components rule in the conventions skill: never read it with `useSearchParams` in the client).
+
+#### 11.14.3 Entry points
+
+**Reading** (`/reading`): the PageHeader description gains one sentence with a link (`READING_DESCRIPTION` becomes a ReactNode or the page appends it):
+
+> One core paper a week, plus books. Tracked separately from roadmap progress. Missing a good one? [Suggest a paper or book](/suggest).
+
+- The link: `text-accent underline underline-offset-2`, same tab, no arrow. A text link in a sentence, so WCAG 2.5.8 spacing applies (section 4, shared rules); it's the only target on that line.
+- Height: 390 px, the description goes from two lines to three (+19 px); 1280 px, from two to two or three. Nothing else moves.
+- Shown for everyone with Reading open, including people who hid Reading from their menu and open it directly.
+
+**Roadmap** (`/roadmap`, each task's ResourceList body, `components/ItemRow.tsx`): after the `sunk` list box, inside the body that `hidden` controls, so it shows only while the list is open:
+
+```
+|      › Learning resources 4/11 · core 3/4                    |
+|        [=========---------]                                  |
+|        Start here: …                                         |
+|        +--------------------------------------------------+  |
+|        | [ ] 1. Example resource ↗                        |  |
+|        | …                                                |  |
+|        +--------------------------------------------------+  |
+|        + Suggest a resource for this task                    |   44 px tall, on `surface`
+```
+
+- `<Link href="/suggest?task={taskId}" prefetch={false}>`: a 16 px `PlusIcon` (`aria-hidden`) and "Suggest a resource for this task", `type-small font-semibold text-accent underline underline-offset-2 inline-flex min-h-11 w-fit items-center gap-1.5 mt-1`. The plus tells it apart from the resource titles, which carry "↗" and open a new tab; this one stays in the app.
+- **Accessible name:** "Suggest a resource for this task, {task title}" (visually hidden suffix), so 57 links aren't 57 identical names in a links list (7, "Buttons in repeated rows"). It contains the visible text (WCAG 2.5.3).
+- Not a row, so search and the status filter don't hide it; it shows whenever the list body does. Tab order: after the last resource's controls, before the next task.
+- Closed lists are unchanged, so the 390 px task rows keep today's height. Open, the list grows by 48 px (4 px gap and the 44 px link).
+
+#### 11.14.4 The admin "Suggestions" view (`/admin/content/suggestions`)
+
+Permission `content.manage` (not-found otherwise, as every admin page). `<title>` "Suggestions · Admin · FDE Journey". The Content tab is current (`currentAdminTab` matches by prefix). A static segment, so it wins over `/admin/content/[id]` (content ids are `xp…`, `xb…`, `xr…`, never "suggestions").
+
+**Getting there**
+- **Content tab count** (AdminTabs): when at least one suggestion is waiting, "Content" is followed by the count, exactly as Waitlist's (`type-num text-muted`; visible "3", `aria-hidden`; visually hidden ", 3 suggestions waiting", "1 suggestion"). Nothing at 0. The count comes from `getWaitingSuggestionCount()` in the admin layout, only for admins with `content.manage`, cached per request, and failing quietly like the waitlist count.
+- **On `/admin/content`**, the first row becomes `flex flex-wrap gap-2`: "Add content" (primary, unchanged), then a **"Suggestions"** link styled `buttonStyles.secondary`, `w-fit`, with the count after the label when above 0 (`type-num text-muted`; name "Suggestions, 3 waiting"). It navigates, so it's a link. At 320 px the two wrap to two rows.
+
+**Frame** (the Content pages' frame, 11.4, but at the full 960 px width: the cards use it from `xl`):
+1. AdminTabs.
+2. Back link "← All content" to `/admin/content`.
+3. AdminHeader: eyebrow "Admin", `h1` "Suggestions", description **"Papers, books and learning resources that learners suggested, with who sent them. Their progress, notes and email addresses are never shown here."** (A new constant beside `CONTENT_HEADER_LINE`. The admin privacy line would be false here, because the page shows learner-written text and links.)
+4. Banners (results, offline, failures).
+5. `h2` **"Waiting"** (`type-title`, `tabindex="-1"`) with the count beside it (`type-num text-muted`, "3"), and the sub line "Oldest first. Use one as a draft to add it, or decline it." (`type-small text-muted`). Then the waiting cards in a `<ul class="grid gap-3">`, **on the page, not inside a card** (as the Waitlist queue), oldest sent first, all of them.
+   - Empty: EmptyState "Nothing waiting. When learners suggest something, it shows up here."
+6. `h2` **"Decided"** (`tabindex="-1"`), sub line "Newest first." Accepted and declined cards, most recently decided first, 50 at a time with a secondary "Show 50 more" (focus to the first new card's `h3`). Withdrawn suggestions are not listed (11.14.1).
+   - Empty: "Nothing decided yet." (`type-small text-muted`, no box: it's the lesser list).
+
+**The card** (`surface`, 1 px `line`, `lg` radius, padding 14 px 16 px; `<li>` holding an `<article aria-labelledby>`):
+
+```
+390 px (waiting)                          1280 px (waiting): two parts from xl
++------------------------------------+    +----------------------------------------------------------------------+
+| Example Guide to Evals     WAITING |    | Example Guide to Evals                 WAITING | SUGGESTED BY        |
+| Learning resource for Phase 2,     |    | Learning resource for Phase 2, task 3:         | (SE) Sam Example    |
+| task 3: Embeddings and vector      |    | Embeddings and vector databases                |      @sam-example ↗ |
+| databases                          |    | https://example.com/guides/evals ↗             | SENT                |
+| https://example.com/guides/evals ↗ |    | BY                                             | 4 Dec 2026,         |
+| BY                                 |    | Example Labs                                   | 14:05 IST           |
+| Example Labs                       |    | WHY IT'S WORTH IT                              |                     |
+| WHY IT'S WORTH IT                  |    | A short, clear walkthrough of building an      | [Use as draft]      |
+| A short, clear walkthrough of      |    | eval set, with worked examples. It helped me … | [Decline]           |
+| building an eval set …             |    |                                                |                     |
+| SUGGESTED BY                       |    +----------------------------------------------------------------------+
+| (SE) Sam Example                   |      main column 1fr, side column 240 px, gap 24 px, 1 px `line` between
+|      @sam-example ↗                |
+| SENT  4 Dec 2026, 14:05 IST        |
+| [ Use as draft ] [ Decline ]       |
++------------------------------------+
+```
+
+- **Head:** `h3` the title (`type-body-strong text-ink [overflow-wrap:anywhere]`, plain text) and the chip (Waiting `warn`, Accepted `ok`, Declined `neutral`), wrapping under the title when there's no room.
+- **Kind line** (`type-small text-muted`): "Paper", "Book", or "Learning resource for Phase 2, task 3: {task title}" (the task title wraps).
+- **Link:** the full cleaned URL as the visible text, so the admin sees where it goes before opening it. `ExternalLink` (`type-small`, `accent`, underline, "↗", "(opens in a new tab)"), with `rel="noopener noreferrer nofollow"` (the plan; `ExternalLink` needs a `rel` option, as it sets "noopener noreferrer" today) and `dir="ltr"`. `[overflow-wrap:anywhere]`, never cut short: a cut link could hide where it really goes.
+- **Facts**, a `<dl class="grid gap-2">` with stacked terms (`type-label text-muted`) and values (`type-small text-ink max-w-[34em] [overflow-wrap:anywhere]`):
+  - "By": the text, or "Not given" (`text-muted`).
+  - "Why it's worth it": the text with `whitespace-pre-line`, so the learner's line breaks show (never HTML).
+- **Side part** (below the facts under `xl`; the right column from `xl`, `xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-6`, with `xl:border-l xl:border-line xl:pl-6` on the side):
+  - "Suggested by": the **person cell** from the Users tab (`PersonCell`: Avatar, name, "@username" linking to the GitHub profile, "↗"). Suggestions are deleted with the account, so there's no "deleted account" case.
+  - "Sent": "4 Dec 2026, 14:05 IST" (`type-num`; Admin pages stay in IST, 10.11.3).
+  - **Decided cards only:** "Accepted 5 Dec 2026 by Alex Example" or "Declined 5 Dec 2026 by Alex Example" (`type-small text-muted`; "by a deleted account" when `decided_by` is null). Accepted cards add a link "Open the item" to `/admin/content/{itemId}` (`type-small font-semibold text-accent inline-flex min-h-11`; name "Open the item made from “{title}”"); none when the item id is null.
+  - **Waiting cards only, actions** (a `flex flex-wrap gap-2` row; stacked below 360 px):
+    - **"Use as draft"**: a link styled `buttonStyles.secondarySm` to `/admin/content/new?suggestion={id}`. Name "Use as draft: “{title}”" (the visible text first, then the title; set with `aria-label`).
+    - **"Decline"**: `buttonStyles.dangerSecondarySm`, opens the Dialog. Name "Decline “{title}”". Disabled offline.
+- **Escaping:** every learner-written string (title, by, why, the link text) renders as a React text node, never `dangerouslySetInnerHTML`. Where a learner's title sits inside a sentence (banner, Dialog title, accessible names) wrap it in `<bdi>`, so right-to-left or control characters in it can't reorder the words around it.
+
+**Decline** (destructive Dialog, 4; focus starts on Cancel):
+- Title "Decline “{title}”?"
+- Body "{name} will see it as “Not added” in their suggestions, with no reason given. This can't be undone."
+- Buttons "Cancel", "Decline" (`danger`, loading "Declining…").
+- **Success:** the Dialog closes; the card moves to the top of Decided; info banner "Declined “{title}”. {name} sees it as Not added."; focus to the next waiting card's "Use as draft", else the previous one's, else the "Waiting" `h2`.
+- **`not-waiting`** (another admin acted, or the learner withdrew it): the Dialog closes, the page refreshes, and the info banner reads "That suggestion isn't waiting any more, so nothing changed." Focus as on success.
+- **`failed`:** the Dialog stays open with "That didn't work, and nothing was changed. Try again." (`role="alert"`). **`forbidden`:** "You no longer have permission to do this." (the admin rule, section 6).
+
+**Page states:** loading (tabs, back link and header at once; the skeleton of two 220 px cards under the "Waiting" heading); page error card; offline (warning banner, Decline disabled, the list readable; "Use as draft" still navigates).
+
+#### 11.14.5 The add form from a suggestion (`/admin/content/new?suggestion={id}`)
+
+The M6a add page (11.4) with four changes. Everything else (fields, checks, Preview, Publish dialog, stale-tab guard) is unchanged.
+
+1. **Back link** "← Suggestions" to `/admin/content/suggestions` (instead of "← All content"). `ContentFrame` takes the back link as a prop.
+2. **"From a suggestion" panel**, after the banners and before "What it is": `<div class="grid gap-1 rounded-md bg-sunk px-3 py-2.5">`, with `type-body-strong text-ink` "From a suggestion", then `type-small text-ink max-w-[34em]`: "Sam Example (@sam-example) suggested this on 4 Dec 2026. Their kind, task, title, link, by and reason are filled in below. Check them, then set the rest. Saving marks the suggestion accepted." (The username as plain text here, no profile link: the Suggestions card has it.)
+3. **Prefilled:** Kind (checked, still changeable: the learner may have called a book a paper), the task for resources (with its usual context line), Title, Link, By and "Why it's worth it". Not filled: the week (papers), Type, Length, Level; Core or optional stays "Optional". The Preview shows the prefilled values at once.
+   - The "Why it's worth it" hint gains a sentence while the form came from a suggestion: "One or two sentences, shown under the title. This is the learner's note to admins: edit it into a line for everyone."
+   - The duplicate-link check (11.4) runs once when the page opens, because the link was checked when sent, and the app may have changed since. A warning shows as usual and never blocks.
+4. **Saving** (Save draft, or Publish straight away) sends the suggestion id with `createContentItem`; the server marks it accepted in the same transaction. The page then moves to `/admin/content/{id}` as in 11.4, with the usual banner plus one sentence: "Draft saved. Learners won't see it until you publish. The suggestion is marked accepted." / "Published. Everyone can see “{title}” now, and it's in their notifications. The suggestion is marked accepted." Focus as in 11.4. The learner sees "Accepted" on their next visit and, once published, gets the same "New reading" or "New resource" notification as everyone (nothing personal).
+
+**When the suggestion can't be used**
+- **On opening** (unknown id, or not waiting any more): the plain, empty add form with the back link "← Suggestions" and a warning banner "That suggestion isn't waiting any more, so nothing was filled in." No panel.
+- **On saving** (it stopped waiting while the form was open: `not-waiting`): nothing is saved. The message shows in the form error line's place, above the buttons (`role="alert"`): "Nothing was saved: this suggestion isn't waiting any more. Another admin may have used it, or the learner withdrew it. Check Suggestions before adding it." The typed values stay so they can be copied; focus stays on the button pressed (after Publish, back on "Publish", as the stale-tab rule). Open question 6.
+
+**Kept pages:** read `?suggestion=` on the server and key the form by it, so opening a second suggestion while Next keeps the add page mounted starts from that suggestion, and the plain "Add content" link (no id) starts empty.
+
+#### 11.14.6 Privacy page, Download my data and Settings
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit, the v0.6 rule):
+- "What's stored", the "What you add" bullet ends: "… your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning resources you suggest."
+- "Who can see it", the admin bullet, a sentence before its last one: "Admins who manage content also see what you suggest, with your name and username, so they can decide whether to add it. Other learners never see it, and anything added from it doesn't say who suggested it." (The last sentence, "Never your notes, links, Weekly notes, time zone or email address.", stays.)
+- "Download or delete your data", Download: "… and the devices you get notifications on (each one's name and the date you added it), and your suggestions, as a JSON file …"
+- Delete: "… removes your account, progress, notes, activity, settings, suggestions, export keys, notification devices and sign-ins at once. Anything already added to the app from your suggestions stays, without your name. The audit log keeps …" (the rest unchanged).
+- **Recommended, not in the plan's list** ("In short", third bullet): "Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes or email address." Without it the summary says admins see only counts and dates, which stops being true. Open question 7.
+
+**Download my data:** a top-level `suggestions` array, oldest first, with the person's own words and the outcome only:
+```json
+"suggestions": [
+  { "kind": "resource", "taskId": "l2-3", "title": "Example Guide to Evals", "url": "https://example.com/guides/evals",
+    "by": "Example Labs", "why": "A short, clear walkthrough …", "status": "accepted",
+    "createdAt": "2026-12-04T08:35:00.000Z", "decidedAt": "2026-12-05T10:00:00.000Z" }
+]
+```
+`taskId` and `decidedAt` are `null` when they don't apply; an empty list is `[]`. Never the suggestion's id, the item id or who decided (that's another person). The Claude export never includes suggestions (the plan).
+
+**Settings card texts** (the Your data and Delete account cards, `components/settings/DataCards.tsx`):
+- Your data: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on and your suggestions. It comes as a JSON file (a plain text format other apps can read)."
+- Delete account: "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, notification devices and sign-ins. It can't be undone, so download your data first if you want a copy." The Dialog body: "This deletes your progress, notes, links, Weekly notes, settings, suggestions, notification devices and sign-ins at once. It can't be undone."
+- The Settings PageHeader description doesn't change (suggestions aren't set there).
+
+**Audit log** (the back end's `AUDIT_FILTERS.content` already includes both actions, so they show under the "Content" filter; no new filter option). Sentences, with no learner name, text or link (the plan):
+- `suggestion_accepted`: "Accepted a learner's suggestion as the paper “{title}”." ("the book", "the learning resource"), `{title}` being the item's current title; "Accepted a learner's suggestion." if the item is gone.
+- `suggestion_declined`: "Declined a learner's suggestion."
+
+#### 11.14.7 Responsive (320, 390, 768, 1280; light and dark)
+
+| Width | `/suggest` | Entry points | Admin Suggestions | Add form from a suggestion |
+|---|---|---|---|---|
+| 320 | 288 px cards. Radio rows wrap their descriptions. Task select `w-full`, long titles cut by the select. List rows: the chip wraps under a long title | Reading description four lines. Roadmap link fits on one line (about 240 px of the 256 px list column, estimated) | Cards stacked; actions stacked below 360 px; the URL wraps anywhere; "Content 3" and "Suggestions 3" wrap their rows | As 11.4; the panel wraps to about eight lines |
+| 390 | 358 px cards; "Send suggestion" `w-fit`; chips beside short titles | Description three lines; link one line | Cards stacked; "Use as draft" and "Decline" on one row (about 120 + 90 px) | As 11.4 |
+| 768 | The 640 px column | As 390, wider | Cards stacked at 720 px; facts capped at `34em` | The 640 px column |
+| 1280 | 640 px, left-aligned in 960 | Description two or three lines | Two-part cards in the 960 px column (side 240 px) | The 640 px column |
+
+- **No sideways scrolling:** titles, kind lines, URLs, names and why text use `[overflow-wrap:anywhere]`; selects are `w-full max-w-full`; nothing has a fixed width over 240 px, and the side column only exists from 1280.
+- **Light and dark:** existing tokens only. The panel and the resource list box are `sunk`; everything else is `surface` or `page`.
+
+#### 11.14.8 Copy
+
+| Where | Copy |
+|---|---|
+| `/suggest` frame | `<title>` "Suggestions · FDE Journey"; back link "Roadmap" / "Reading"; `h1` "Suggestions"; description "Suggest a paper, a book or a learning resource you found useful. An admin looks at each one and may add it for everyone. Only admins see what you send, with your name." |
+| Form | Card "New suggestion"; legend "What is it?"; "Paper" ("A research paper, for Reading."), "Book" ("A book, for Reading."), "Learning resource" ("A video, article, docs page or course for one roadmap task."); "Roadmap task" + "The task it helps with." + "Choose a task"; "Title" + "As it appears on the page. Up to 200 characters."; "Link" + "Starts with https://. Tracking parts such as utm_source are removed."; "By (optional)" + the hints by kind (11.14.2); "Why it's worth it" + "What it covers and why it helped you, for the admins. Up to 600 characters."; counter "212 of 600 characters"; button "Send suggestion" ("Sending…") |
+| Form messages | The table in 11.14.2; form line "Fix the 2 problems above, then send again." ("1 problem") |
+| Form results | "Thanks. An admin will look at it." / limit "You have 5 suggestions waiting, the most at one time. Withdraw one below, or wait until an admin looks at them." / failed "Couldn't send your suggestion. Check your connection and try again." |
+| Your suggestions | Card "Your suggestions", "Newest first. Only you and the admins see these."; kind "Paper" / "Book" / "Learning resource for “{task title}”"; "{host} · Sent 4 Dec 2026"; chips "Waiting", "Accepted", "Not added", "Withdrawn"; "Accepted on 3 Dec 2026." + "See it on Reading" / "See it on the Roadmap" / "An admin is getting it ready." / "It isn't in the app at the moment."; "An admin looked at it on 3 Dec 2026 and didn't add it."; "You withdrew it."; button "Withdraw" ("Withdrawing…"); empty "Nothing suggested yet." |
+| Withdraw results | "Withdrew “{title}”." / "An admin already looked at “{title}”, so it can't be withdrawn." / "Couldn't withdraw “{title}”. Try again." |
+| Reading | Description "One core paper a week, plus books. Tracked separately from roadmap progress. Missing a good one? Suggest a paper or book." (the last four words are the link) |
+| Roadmap | "Suggest a resource for this task" (name adds ", {task title}") |
+| Admin entry | Tab "Content 3" (", 3 suggestions waiting"); link "Suggestions 3" ("Suggestions, 3 waiting") |
+| Admin Suggestions | `<title>` "Suggestions · Admin · FDE Journey"; back link "All content"; `h1` "Suggestions"; description "Papers, books and learning resources that learners suggested, with who sent them. Their progress, notes and email addresses are never shown here."; "Waiting" + "Oldest first. Use one as a draft to add it, or decline it."; "Decided" + "Newest first."; facts "By" ("Not given"), "Why it's worth it", "Suggested by", "Sent"; "Accepted 5 Dec 2026 by Alex Example" / "Declined 5 Dec 2026 by Alex Example" / "by a deleted account"; "Open the item"; buttons "Use as draft", "Decline"; chips "Waiting", "Accepted", "Declined"; empty "Nothing waiting. When learners suggest something, it shows up here." / "Nothing decided yet."; "Show 50 more" |
+| Decline dialog | "Decline “{title}”?" / "{name} will see it as “Not added” in their suggestions, with no reason given. This can't be undone." / "Cancel", "Decline" ("Declining…") |
+| Admin results | "Declined “{title}”. {name} sees it as Not added." / "That suggestion isn't waiting any more, so nothing changed." |
+| Add form from a suggestion | Back link "Suggestions"; panel "From a suggestion" / "{name} (@{username}) suggested this on 4 Dec 2026. Their kind, task, title, link, by and reason are filled in below. Check them, then set the rest. Saving marks the suggestion accepted."; why hint "One or two sentences, shown under the title. This is the learner's note to admins: edit it into a line for everyone."; results add "The suggestion is marked accepted."; unusable on open "That suggestion isn't waiting any more, so nothing was filled in."; on save "Nothing was saved: this suggestion isn't waiting any more. Another admin may have used it, or the learner withdrew it. Check Suggestions before adding it." |
+| Audit log | "Accepted a learner's suggestion as the paper “{title}”." / "Accepted a learner's suggestion." / "Declined a learner's suggestion." |
+| Privacy, Settings, export | 11.14.6 |
+
+#### 11.14.9 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `accent` | `page` | "Suggest a paper or book" in the Reading description; the back links on `/suggest` and the admin pages | 4.83 | 9.57 |
+| Text | `accent` | `surface` | "Suggest a resource for this task" (outside the `sunk` list box), "See it on …", "Open the item", URLs on admin cards | 5.25 | 8.82 |
+| Text | `warn` | `warn-soft` | "Waiting" chip | 4.95 | 7.36 |
+| Text | `accent` | `accent-soft` | "Accepted" chip | 4.61 | 6.42 |
+| Text | `muted` | `sunk` | "Not added", "Declined", "Withdrawn" chips | 4.91 | 5.98 |
+| Text | `warn` | `surface` | The limit line | 5.67 | 9.24 |
+| Text | `danger` | `surface` | Field errors, form and card error lines, counter over its limit | 6.57 | 8.11 |
+| Text | `ink` | `surface` | Titles, status lines, outcome lines, why text | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Hints, kind and sent lines, fact labels, "Not given" | 5.71 | 6.52 |
+| Text | `ink` | `sunk` | "From a suggestion" panel | 14.42 | 13.11 |
+| Text | `muted` | `page` | Page descriptions, "Decided" and "Waiting" sub lines | 5.25 | 7.07 |
+| UI | `line-strong` | `surface` | Field and select borders, radio circles, secondary button borders | 3.93 | 3.68 |
+| UI | `accent` | `surface` / `page` | Checked radio, focus rings | 5.25 / 4.83 | 8.82 / 9.57 |
+| UI | `danger` | `surface` | "Decline" button border, invalid field border | 6.57 | 8.11 |
+
+Lowest text pair: 4.61 (the "Accepted" chip, light). Every pair is already in 2.2 or 11.8.
+
+#### 11.14.10 Accessibility (the checklist, applied)
+
+- **Live regions:** on `/suggest`, one `role="status"` line per card (`empty:sr-only`, present from the first render, filled only after Send or Withdraw) and one `role="alert"` error line per card. The limit line is not live (it's there on load); the counter is not live. Admin results use the page's info banner (`role="status"`), as every admin action; Dialog errors are `role="alert"`.
+- **Focus:** never falls to the page body. Send keeps focus on its button; a field problem moves it to the field; Withdraw moves it to the next Withdraw, the one above, or the card `h2`; Decline moves it to the next or previous "Use as draft" or the "Waiting" `h2`; saving from a suggestion follows 11.4. After a client navigation, focus goes to the page `h1` as everywhere.
+- **Keyboard:** native form controls and links, in DOM order; arrow keys inside the radio group; Enter in a text field sends; Escape closes the Decline dialog (as Cancel).
+- **Names:** every field has a visible label; hints and errors through `aria-describedby`. Repeated controls name their row: "Withdraw “{title}”", "Use as draft: “{title}”", "Decline “{title}”", "Suggest a resource for this task, {task title}", "See it on Reading: “{title}”". Visible text is always part of the name (WCAG 2.5.3).
+- **Targets:** fields, selects, radio cells, buttons and the back links 44 px; `sm` buttons have a 44 px hit area; "Suggest a resource for this task" and "See it on …" are 44 px tall; the Reading link and URLs on cards are text links in sentences or lines (WCAG 2.5.8).
+- **Headings:** `/suggest` has one `h1` and two card `h2`s. The admin page has `h1`, the `h2`s "Waiting" and "Decided", and an `h3` per card.
+- **Not colour alone:** every chip has words; the limit line and errors are sentences.
+- **Learner text:** shown as text only, never HTML; titles inside sentences are isolated with `<bdi>`; URLs are shown in full with `dir="ltr"`.
+- **Reduced motion:** only the existing button spinner (`motion-safe`).
+
+#### 11.14.11 What the back end provides (names from the brief and the draft migration, 2026-12-06)
+
+1. **Table `content_suggestion`** (draft `0008`): as the plan, with the "by" text in `by_line`. No withdrawal date is stored, which is why a withdrawn row says "You withdrew it." with no date.
+2. **`suggestContent(input)`**: `{ kind, taskId?, title, url, by, why }`. Session and active-user checks, M6a field rules (`cleanUrl`, lengths, the task must exist). Returns the new row in the `getMySuggestions()` shape. Errors:
+   - `invalid` with `field` (`kind`, `taskId`, `title`, `url`, `by`, `why`) and the 11.14.2 message;
+   - `duplicate` with `field: "url"` and a ready message for the three cases in 11.14.2 (built on the server, which knows where the match is). **A match on a draft must not send the draft's title or place to the learner**;
+   - `limit` (a sixth waiting one); `signed-out`; `failed`.
+3. **`withdrawSuggestion(id)`**: own rows only, waiting only. Returns the updated row. Errors `not-waiting` (proposed, below), `signed-out`, `failed`. No audit row.
+4. **`getMySuggestions()`**: newest first, the caller's own rows: `id`, `kind`, `taskId`, `taskTitle`, `title`, `url`, `by`, `why`, `status`, `createdAt`, `decidedAt`, and for accepted rows `item: { href, state: "published" | "draft" | "hidden" } | null` (`contentItemHref` for the link). Nothing about who decided.
+5. **`getSuggestionsForAdmin({ offset })`** (`content.manage`): `waiting` (all, oldest first) and `decided` (accepted and declined, `decided_at` newest first, 50 per page with `nextOffset`); withdrawn rows left out. Each row: the fields above, `suggestedBy` as `AdminPerson` (for `PersonCell`), `decidedBy: { name } | null`, `contentItemId`.
+6. **`getSuggestionForDraft(id)`** (proposed name; `content.manage`): the prefill values plus the suggester's name, username and `createdAt`, or `null` when unknown or not waiting.
+7. **`getWaitingSuggestionCount()`** (`content.manage`): one indexed count (`content_suggestion_status_created_idx`), cached per request, for the tab and the Suggestions link.
+8. **`declineSuggestion(id)`** (`content.manage`): waiting only; sets `declined`, `decided_at`, `decided_by`; writes `suggestion_declined`. Errors `not-waiting`, `forbidden`, `signed-out`, `failed`.
+9. **`createContentItem(input, suggestionId?)`**: with an id, in the same transaction, checks the suggestion is still waiting, sets it `accepted` with the new item's id, `decided_at`, `decided_by`, and writes `suggestion_accepted` (details: both ids only). If it isn't waiting: `not-waiting` and nothing saved. Publish straight from the add page goes through this too (it creates first, 11.4).
+10. **One error code more than the brief's list: `not-waiting`.** Withdraw, Decline and "save from a suggestion" each need to tell "someone else already acted" apart from a broken connection, because the right answer is to refresh, not to try again. `conflict` is taken by the stale-tab guard, whose form reacts with "Load their version", which would be wrong here.
+11. **Revalidation:** Send and Withdraw refresh `/suggest`; Decline and an accepting save refresh `/admin/content/suggestions`, `/admin/content` and the admin layout's count.
+12. **Download my data:** `suggestions` as in 11.14.6. **Account deletion:** rows go with the account (the cascade); items made from them stay.
+13. **Audit sentences** (11.14.6) in `lib/admin-format.ts`: the accepted one needs the item's kind and current title from its id.
+
+#### 11.14.12 Open questions (for the lead)
+
+1. **`/suggest` stays out of the menu.** Reached only from Reading and the task lists (11.14.1). A learner who wants to check a status goes through one of them. The alternative is a row in the More sheet's second group and the sidebar, which every user would see on every page.
+2. **Withdraw is one tap**, with no Dialog: nothing is lost and the link can be suggested again. Confirm.
+3. **Admins don't see withdrawn suggestions** (11.14.4). Showing them as a third chip under Decided is easy if the owner wants a full record.
+4. **Duplicate of a draft:** the plan's message names where a link already is. For a draft, learners get "An admin is already adding this link." with no title or place, because drafts are admin-only. Confirm, and the back end must build the message that way.
+5. **New error code `not-waiting`** (11.14.11, item 10). Say if the back end would rather reuse `not-found` with its own message.
+6. **Saving from a suggestion that stopped waiting is refused** (nothing saved, values kept). The alternative is to save the item anyway and ignore the suggestion, which could add a link a learner just withdrew, or one another admin just added.
+7. **"In short" on the privacy page** (11.14.6): not in the plan's list, but without it the summary under-states what admins see. Recommended.
+8. **The Reading entry is a link inside the description**, not its own line (11.14.3). If the owner wants it more visible, the fallback is a 44 px link line under the description, the same look as the roadmap's.
+9. **The Content tab count hides at 0**, unlike the Waitlist tab's "0" (11.14.1).
+
+### 11.15 Job applications (M8a, v0.14)
+
+Scope and rules: `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09 with their answers (one optional Contact line; applications in the Claude export; the nine stages kept). This subsection decides how it looks, reads and behaves. Written on 2026-12-09 from the scope and the code; no screens yet. **No new colour tokens**: every pair but one is already in section 2.2, and the new one (`warn` on `page`) is computed in 11.15.10. **One new icon**, `ClipboardListIcon` (lucide "clipboard-list"), because every menu item has an icon beside its label (3.2) and Career already uses the briefcase; two identical icons next to each other in the sidebar would tell the two apart by label alone.
+
+**Words.** The section is **"Jobs"** (menu, Settings, `h1`). One entry is an **"application"**. Its place in the process is its **"stage"** (never "status" on screen). An application's name in sentences and accessible names is **"{role} at {company}"** ("AI Engineer at Example Corp"), with each part wrapped in `<bdi>`. Open stages are Interested, Applied, Screening, Interviewing and Offer; closed ones are Accepted, Rejected, Withdrawn and No reply. Examples use made-up companies and people only ("Example Corp", "Sample Labs", "Pat Example").
+
+**Privacy rule for every screen here:** applications are seen by the person and nobody else. No admin page, count or audit sentence mentions them. Company and role never go into a page address or a page `<title>`: titles show in tab strips while sharing a screen in an interview, and addresses reach the host's request logs.
+
+#### 11.15.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| The stage on a list row | **The stage select is the stage display**; no chip beside it (a deviation from the scope's "stage as a chip"; open question 1) | A chip and a select both saying "Applied" on every row doubles the reading for no gain. With nine stages and no good colour for most of them (filled `ok` means done, `now` means current, red means a problem; section 4, StatusChip), the chip would be a grey pill repeating the select. Offline, where the select is disabled, it keeps full-contrast text (below), so the stage stays readable |
+| How the stage select saves | **At once, like a tick**: 500 ms after the last change, or on blur if sooner. The value changes on screen immediately | "Saves at once" from the scope. The short wait stops a desktop keyboard user stepping through a closed select with the arrow keys (each step fires `change` in Chrome and Firefox on Windows) from saving, and recording in the history, every stage they passed. Picking from the open list saves half a second later |
+| A row whose stage moves it to the other list | **Stays where it is for the rest of the visit**, with a line "Moves to Closed the next time you open Jobs." | A row jumping into a collapsed fold under the person's thumb loses their place and their focus. They can also change it back at once |
+| Add application | **A short form that opens in place**, under the button, not a page or a Dialog | Four fields. On a phone after spotting a posting: tap, paste, type two words, save. No focus trap, no navigation. The full form is on the application's page |
+| List layout | **Rows in a card at every width** (like the section pages), reflowing to three columns from `md`; **not** a DataTable | Each row holds a live select and up to three short lines; the section pages' row pattern already handles that at 320 px, and one DOM means one set of tests. 3.4's "tables from 1280" rule is for read-only admin lists |
+| Closed applications | **A CollapsibleCard "Closed (N)", closed on every visit**, opened automatically while a search or stage filter has matches in it | As scoped ("collapsed"). Not remembered per device: it's opened rarely, and a remembered open fold would push nothing useful above the fold |
+| The edit page's layout | **Stage first** (its own card, saves at once), then the form (Next step, then Details) with one Save, then Stage history, then Delete | The two edits made most often (stage, next step) are first at 390 px. Keeping the at-once stage select out of the form means nobody wonders whether Save is needed for it |
+| Page `<title>` of `/jobs/{id}` | **"Job application · FDE Journey"**, not the company | Screen sharing in an interview shows tab titles; browser history syncs them |
+| "N next steps due this week" | As scoped, **plus "· 2 overdue"** when any open application's next step is past its date, this week or earlier (the back end's `overdue`; open question 2) | On a Monday, a step due last Friday would otherwise leave "Nothing due this week" on screen while it's still undone. The two numbers can share an application (due Monday, read on Wednesday); each is true on its own |
+| Menu count | **The number of open applications**, as a single number, hidden at 0 (open question 4) | Jobs has no "done of total". The open count is the size of the working list |
+
+#### 11.15.2 The menu and the Settings switch
+
+**Menu** (3.2 and 3.5). A new section `jobs`, after Career in `NAV_HREFS` and `SECTIONS`: `{ href: "/jobs", label: "Jobs", countKey: "jobs", Icon: ClipboardListIcon }`.
+- **Icon:** `ClipboardListIcon`, lucide "clipboard-list", added to `components/icons.tsx` like the others (paths copied from `lucide-static`; check the current version on npm and note it in the comment), 1.75 px stroke, `aria-hidden`.
+- **Sidebar:** a 44 px link like the others, current on `/jobs` and every `/jobs/...` page (`isCurrentSection` already matches by prefix). **Count:** the number of open applications (`num`, `muted`), shown only when above 0; read as "Jobs, 5 open" (the visible number `aria-hidden`, a visually hidden ", 5 open"). Nothing at 0, as the Content tab's count (11.14.1).
+- **Bottom bar and More sheet:** Jobs is a visible section like Career, so the existing rule places it (3.5). Owner: the bar stays Home, Roadmap, Reading, Scaler, More; Jobs is the row after Career in the sheet. A person who turns on Jobs and turns off enough others gets it in the bar ("Jobs" fits a cell; no short label needed).
+- **Height:** the owner's sidebar has 13 links (Home, Insights, eight sections, Notifications, Settings, Admin). Estimated at about 830 px with the lockup and the foot, so it still fits at 1280×900 (to check on the build); below that the nav part scrolls (3.5, v0.7). The owner's More sheet grows by one 52 px row (about 580 px in all); the sheet-height rule (3.1) scrolls it in landscape.
+- **Hidden-section banner:** `hiddenSectionBanner("jobs")` gives "You've hidden Jobs from your menu." with "Turn it back on in Settings", on `/jobs` and `/jobs/{id}`, as on the other sections (section 5). No nav item is current then.
+- **First-visit banner on Home** (section 8): Jobs joins the list of sections that are off, short label "Jobs": "Want Scaler, Projects, Career or Jobs too? Turn them on in Settings." No other Home change: Jobs has no tile and no NowPanel part in M8a.
+
+**Settings, Sections card** (section 5): a new switch row after Career, the last row (after the locked Courses & badges row and the others, in menu order).
+- Label "Jobs"; description "Job applications: where each one stands and the next step." Off for new users; on for the owner (migration 0009).
+- It behaves as every switch row (section 4, Switch): changes at once, "Couldn't save this change." with Try again, disabled offline. Turning it off never deletes anything; the card's sub line already says so.
+
+#### 11.15.3 The page `/jobs`
+
+Route `app/(app)/jobs`, `<title>` "Jobs · FDE Journey". The usual app frame and the 960 px column. It reads the person's settings (for the hidden banner) and their applications inside one Suspense boundary; the PageHeader renders at once. The page includes the existing `MidnightRefresh`, so "Due today" becomes "Overdue by 1 day" at the person's midnight (M5c).
+
+Order (the same at every width):
+1. **PageHeader:** `h1` "Jobs"; description "The roles you're applying for: where each one stands and what to do next. Admins never see these."
+2. **Banners** (hidden section, offline, save failed, signed out, the Delete result; section 6 order).
+3. **Summary** (only when there's at least one application; part of the streamed content):
+   - The **due line**, `type-body-strong text-ink`: "3 next steps due this week", "1 next step due this week", or "Nothing due this week." (`dueThisWeek`: due Monday to Sunday of this week, overdue days of this week included). When any open application's next step is past its date, it adds " · 2 overdue" ("1 overdue"; `overdue`, this week's and earlier). "This week" is Monday to Sunday in the person's time zone (M5c), as on Insights. Only open applications count.
+   - **Stage counts**, a `Facts` list (section 4): "Interested 3", "Applied 5", "Screening 1", "Interviewing 2", "Offer 0". All five open stages always show, zeros included, so the line keeps its shape. Counts are for every application, whatever the search or filter.
+4. **"Add application"** (primary Button with the 20 px `PlusIcon`, `w-fit`), its status line, and the limit line at 300 (11.15.4). When open, the add form card takes the button's place.
+5. **Toolbar** (search and stage), hidden when there are no applications (as the Content list, 11.3).
+6. **Card "Open"** with its rows.
+7. **CollapsibleCard "Closed (N)"**, only when N is above 0.
+8. **EmptyState** when there are no applications, or when the search and filter hide everything.
+
+```
+390 px                                        1280 px (content column 960 px)
++------------------------------------+        +--------------------------------------------------------------------------+
+| Jobs                         (h1)  |        | Jobs                                                               (h1)  |
+| The roles you're applying for:     |        | The roles you're applying for: where each one stands and what to do      |
+| where each one stands and what to  |        | next. Admins never see these.                                            |
+| do next. Admins never see these.   |        | 3 next steps due this week · 1 overdue                                   |
+| 3 next steps due this week ·       |        | INTERESTED 3  APPLIED 5  SCREENING 1  INTERVIEWING 2  OFFER 0            |
+| 1 overdue                          |        | [+ Add application]                                                      |
+| INTERESTED 3  APPLIED 5            |        | [Search jobs…                                  ] [All stages   v]        |
+| SCREENING 1  INTERVIEWING 2        |        | +----------------------------------------------------------------------+ |
+| OFFER 0                            |        | | Open                                                             11  | |
+| [+ Add application]                |        | | Soonest next step first.                                             | |
+| [Search jobs…      ] [All stages v]|        | |----------------------------------------------------------------------| |
+| +--------------------------------+ |        | | Example Corp           Next: Send take-home        [Applied      v] | |
+| | Open                        11 | |        | | AI Engineer            Overdue by 2 days           jobs.example.com ↗| |
+| | Soonest next step first.       | |        | |----------------------------------------------------------------------| |
+| |--------------------------------| |        | | Sample Labs            Next: Prep system design    [Interviewing v] | |
+| | Example Corp                   | |        | | Forward Deployed Eng.  Due today                   careers.sample… ↗ | |
+| | AI Engineer                    | |        | |----------------------------------------------------------------------| |
+| | Next: Send take-home           | |        | | Demo Systems           No next step yet            [Interested   v] | |
+| | Overdue by 2 days    (danger)  | |        | | Solutions Engineer                                                   | |
+| | [Applied      v] jobs.example… ↗ |        | +----------------------------------------------------------------------+ |
+| |--------------------------------| |        | +----------------------------------------------------------------------+ |
+| | Sample Labs                    | |        | | › Closed (4)                                                         | |
+| | Forward Deployed Engineer      | |        | |   Accepted, rejected, withdrawn or no reply.                         | |
+| | Next: Prep system design round | |        | +----------------------------------------------------------------------+ |
+| | Due today                      | |        +--------------------------------------------------------------------------+
+| | [Interviewing v] careers.sam… ↗| |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | › Closed (4)                   | |
+| |   Accepted, rejected, withdrawn| |
+| |   or no reply.                 | |
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**Card "Open"** (`Card`): head `h2` "Open" with a Count-like number on the right (`num`, `muted`, "11"; visually hidden " applications", "1 application"), sub line "Soonest next step first." Rows in a `<ul>`, 1 px `line` dividers.
+- **Order** (as built in `jobsOverview`): by next step due, soonest first (overdue ones are therefore first), the same date most recently changed first; then the open applications with no due date, most recently changed first (a new one is at the top of those).
+- **Empty** (no open applications, some closed, no search or filter): one line in the card body, "No open applications. Closed ones are below." (`small`, `muted`, padding 12 px 16 px).
+
+**CollapsibleCard "Closed (N)"** (section 4, CollapsibleCard: an `h2` holding the button, `aria-expanded`, stretched hit area). Title "Closed (4)", sub line "Accepted, rejected, withdrawn or no reply.", no chip or count group (the count is in the title, as the scope words it). Closed on every visit (not stored); forced open while a search or stage filter is active and matches a closed row, as modules are. Rows: most recently changed first (`updatedAt`).
+
+**Row anatomy** (`<li>`, padding 12 px 16 px, `grid gap-1`; from `md` a three-column grid `md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_10rem] md:gap-x-4`):
+1. **Who** (column 1): one link to `/jobs/{id}` (same tab, no arrow) holding two block lines: the company (`type-body-strong text-accent underline underline-offset-2`) and the role (`type-body text-ink`), both `[overflow-wrap:anywhere]`. The whole two-line block is the target. Its name is "Example Corp, AI Engineer" (a visually hidden comma between the lines; the name is the visible text). Hover: the role underlines too.
+2. **Next step** (column 2; open rows only):
+   - "Next: Send take-home": "Next:" in `muted`, the step in `ink`, `type-small max-w-[34em] [overflow-wrap:anywhere]`. With no next step: "No next step yet" (`type-small text-muted`).
+   - The **due line** under it, `type-small`, only when there's a date (wording in 11.15.4).
+   - Closed rows have no next-step part: the step isn't due any more. It stays saved and shows on the edit page.
+3. **Stage and posting** (column 3 from `md`; below `md` a `flex flex-wrap items-center gap-x-3` row under the rest):
+   - The **stage select** (11.15.5), `w-40` (160 px; the longest option, "Interviewing", needs about 136 px), so selects line up down the list.
+   - The **posting link**, only when there's one: the host with `www.` dropped ("jobs.example.com"), `ExternalLink` style (`type-small text-accent underline`, "↗", visually hidden "(opens in a new tab)"), `dir="ltr"`, `[overflow-wrap:anywhere]`, `inline-flex min-h-11 items-center` (a 44 px target beside the select), `rel="noopener noreferrer"`. Name: "jobs.example.com, posting for AI Engineer at Example Corp (opens in a new tab)". From `md` it sits under the select.
+   - Under them, only when needed: the row's **stage lines** (11.15.5): "Saving…", the failure line with Try again, or "Moves to Closed the next time you open Jobs."
+
+**Search and stage filter** (section 4, Toolbar, with the stage select in the status filter's place):
+- SearchField, placeholder **"Search jobs…"**, matching company, role and next step only (the scope), case-insensitive.
+- **Stage** select (visually hidden label "Stage", natural width, 44 px): "All stages", then `<optgroup label="Open">` Interested, Applied, Screening, Interviewing, Offer, and `<optgroup label="Closed">` Accepted, Rejected, Withdrawn, No reply. A closed stage hides the Open card (no rows match) and opens the fold.
+- Both in the address (`?q=`, `?stage=`, `history.replaceState`, tied to the page's own path, `syncFromUrl`), as on every page. The live region says "4 applications shown" ("1 application shown"), 400 ms after the last change.
+- A card with no matching rows is hidden (Card rule). Nothing matches anywhere: EmptyState "Nothing matches this search or filter." with "Clear search and filter" (focus to the search field), the existing copy.
+- At 320 px the toolbar wraps: search on its own row, the stage select under it at its natural width (3.4).
+
+**EmptyState, no applications yet** (first visit, or after deleting the last one): summary and toolbar hidden; under "Add application", the dashed EmptyState "No applications yet. Add a role you're applying for, then keep its stage and next step up to date here." No button inside: "Add application" is right above it (as the Content list, 11.3).
+
+**Skeleton** (while the streamed part loads; the PageHeader is already there): a 20 by 260 px bar (the due line), a 16 by 300 px bar (the facts), a 44 by 190 px block (the button), the toolbar block, then a card with four 96 px rows. `aria-busy="true"` and a visually hidden "Loading", pulsing only with `motion-safe` (section 4, Skeleton).
+
+#### 11.15.4 Add application, due wording and the 300 limit
+
+**The button.** "Add application" opens the form card in its place: the button is removed after focus has moved into the form (to "Company"), and comes back when the form closes, with focus on it. One "Add application" on screen at a time, so speech input and the links list never see two. It navigates nowhere, so it's a button.
+
+**The form card** (`section aria-labelledby`, `CARD_STYLES`, `CardHead` title "New application", `h2` `tabindex="-1"`; `<form noValidate class="grid gap-5 px-4 pb-4">`; from `md` the four fields sit in two columns, `md:grid-cols-2`; the shared field look of 11.4):
+1. **"Company"**. Hint "Up to 120 characters." Text field, `autocomplete="organization"`.
+2. **"Role"**. Hint "Up to 120 characters." Text field, `autocomplete="off"`.
+3. **"Link to the posting (optional)"** ("(optional)" `font-normal text-muted`, as 11.14). Hint "Starts with https://. Tracking parts such as utm_source are removed when you save." `type="url"`, `inputmode="url"`, `autocomplete="off"`, `spellcheck="false"`, placeholder "https://…".
+4. **"Stage"**. Hint "Applied or later fills in today as the date you applied." The stage select (all nine, in their two groups), "Interested" selected.
+5. The form error line (only after a failed save), `<p role="alert" class="type-small text-danger">`.
+6. Buttons: **"Save application"** (primary, the form's only submit; Enter in a text field saves; loading "Saving…" with `Spinner`, `aria-busy`, full opacity) and **"Cancel"** (secondary). Below `md` stacked, full width, in that order; from `md` one row, left-aligned, gap 8 px.
+
+**Checks** (as 11.4: format and length on blur when the field isn't empty; "required" only on save; on a failed save nothing is saved, focus moves to the first field with a problem, and the form line reads "Fix the 2 problems above, then save again." ("1 problem")). Messages are in 11.15.6 and shared with the edit page.
+
+**Results and focus**
+
+| Action | Line (under the button, `role="status"`, or the form's error line) | After | Focus |
+|---|---|---|---|
+| Save, OK | Status "Added AI Engineer at Example Corp." then the link **"Add details"** to `/jobs/{id}` (`type-small font-semibold text-accent underline`, `inline-flex min-h-11`; name "Add details: AI Engineer at Example Corp"). When tracking parts were removed: "Added AI Engineer at Example Corp. Removed tracking parts from the link: utm_source." | The form closes and empties; the new row appears in its place in the list (with no date: the top of the undated open rows); the summary updates | "Add application" |
+| Save, field problem (client or `invalid`) | The field's message; the form line "Fix the 1 problem above, then save again." | Typed values stay | The field |
+| Save, `limit` | Form line "You have 300 applications, the most you can keep. Delete one you no longer need, then add this one." (as built) | Typed values stay | Stays on "Save application" |
+| Save, `failed` | Form line "Couldn't save the application. Check your connection and try again." | Typed values stay | Stays on "Save application" |
+| Save, `signed-out` | `save.markSignedOut()` (the error banner with "Sign in") | Typed values stay, readable | Unchanged |
+| Cancel | Nothing | The form closes and empties | "Add application" |
+
+The status line is in the DOM from the first render, empty (`empty:sr-only`, 10.10.2 part 4); it clears when the form opens again. Escape in the form does nothing special (closing it would throw away typing).
+
+**The 300 limit.** When the person already has 300 applications (open and closed), a line shows under "Add application" from the first render: "You have 300 applications, the most you can keep. Delete one you no longer need to add another." (`type-small text-warn max-w-[34em]`, not live, in the button's `aria-describedby`). The button stays enabled (a disabled button can't say why; 11.14.2 did the same): the form opens, and saving gets the `limit` answer above. The line goes once one is deleted.
+
+**Due wording** (rows only; dates in the person's time zone, from the server's "today"; days counted as calendar days):
+
+| Due date | Text | Look |
+|---|---|---|
+| Before today | "Overdue by 1 day" / "Overdue by 12 days" | `danger`, weight 500. The words carry the meaning; the colour only repeats it |
+| Today | "Due today" | `ink`, weight 500 |
+| Tomorrow | "Due tomorrow" | `ink`, weight 500 |
+| Later | "Due Fri 18 Dec"; another year: "Due Mon 4 Jan 2027" | `muted` |
+
+No "this week" word on rows: the summary line counts the week. "Overdue" uses no icon and no chip (no new icons; the line is already unmissable in red words).
+
+#### 11.15.5 Changing the stage (row and edit page)
+
+**The select.** A native `<select>` (`SELECT_STYLES`, 44 px, 16 px text), options as the filter's minus "All stages": `<optgroup label="Open">` Interested, Applied, Screening, Interviewing, Offer; `<optgroup label="Closed">` Accepted, Rejected, Withdrawn, No reply. The groups tell people which choices move a row into Closed.
+- **Name on a row:** a visually hidden `<label>` "Stage, AI Engineer at Example Corp" (each of up to 300 selects is told apart; there is no visible label text to contain). On the edit page the label "Stage" is visible.
+- **Saving:** the value changes on screen at once. 500 ms after the last change (or on blur, if sooner) the page saves the value showing then. One save at a time per application: a change made while a save is running is saved when it returns, and only the latest value. Nothing is saved if the value is back to the saved one.
+- **Offline, signed out:** `disabled`, but **at full opacity in the read-only look** (`bg-sunk`, `text-ink`, `border-line-strong`, `cursor: not-allowed`), an exception to the shared 0.5 rule like the NoteEditor's read-only fields: the stage must stay readable. The page's banner explains why it can't change.
+
+**On a row**
+- **Saving:** no visible line unless the save takes over 1 s, then "Saving…" (`type-small text-muted`) under the select, as a closed note row (section 4, NoteEditor).
+- **Saved:** no visible line. A visually hidden polite live region for the page announces "Stage saved: Screening, AI Engineer at Example Corp." (the debounce means the save is no longer the moment of choosing, so it's worth confirming).
+- **Moved list** (open to closed, or back): the row stays in place for the rest of the visit, and a line appears under the select, `type-small text-muted`: "Moves to Closed the next time you open Jobs." ("Moves to Open …"). The same if the new stage no longer matches the stage filter: the row stays until the search or filter changes. The summary's counts and the menu count follow the saved stage at once; the fold's "(N)" counts the rows actually in it, so it matches what opens. Mechanism: the list (a client component) keeps a per-visit map of rows whose placement is held; it's cleared when the search or filter changes, when the page is shown again after leaving it (it's a kept page), and on reload.
+- **Failed:** the select goes back to the saved stage, and a line appears under it, `type-small text-danger`: "Couldn't save the stage. It's still Applied." with the "Try again" inline text button (44 px; `aria-describedby` the words). Try again moves focus to the select first, then saves the stage that failed. The page's save-failed banner shows too (section 6). Not retried by itself.
+- **`not-found`** (deleted in another tab): the line "This application was deleted in another tab or on another device." and the row leaves on the next refresh; focus moves to the next row's stage select, else the previous one's, else the "Open" `h2`.
+- **`signed-out`:** `save.markSignedOut()`; every write control on the page is disabled.
+
+**On the edit page** (Card "Stage", 11.15.6): the same save rules, with the visible label "Stage", the hint "Saves as soon as you choose. The first move to Applied or later fills in the date you applied.", and a status line under the select (`num` style as NoteEditor, at least 44 px tall so Try again fits):
+- "Saving…" (`muted`, shown, not announced), then "Saved." (`muted`, announced, clears after 2.5 s), or, when the server filled in the date you applied: "Saved. The date you applied is set to 9 Dec 2026." (stays until the next change).
+- Failed: "Couldn't save the stage. It's still Applied." (`danger`) with Try again (focus to the select first).
+- After a save, the Stage history card gains its new line, and the form's "Applied on" field takes the server's date **only if the person hasn't edited that field**; edited text is never overwritten.
+
+**Applied on, filled in by the server** (as built, `fillsAppliedOn`). When an application's stage is saved as Applied or later and "Applied on" is empty, the server sets it to today in the person's time zone. **Withdrawn is the exception**: people withdraw an interest before applying, and a filled-in date would then be wrong (open question 3). The page knows the date was filled in by comparing `appliedOn` before and after the save.
+
+#### 11.15.6 The application's page (`/jobs/{id}`)
+
+Route `app/(app)/jobs/[id]`, `<title>` "Job application · FDE Journey" (11.15.1). Scoped to the session user: an unknown id, a malformed one or another person's shows the in-app not-found (section 5; it never says whether the id exists). **Column: at most 640 px**, left-aligned in the 960 px column, as Settings and the Content form. The same layout at every width. Read `[id]` on the server and key the form by it, so going from one application to another while Next keeps the page mounted starts a fresh form (the conventions skill's Cache Components rule).
+
+Order:
+1. **Back link** "← Jobs" (`BackLink`), to `/jobs`.
+2. **PageHeader:** `h1` "AI Engineer at Example Corp" (the saved values; `[overflow-wrap:anywhere]`; updates after a save). Facts: "Added" "4 Dec 2026", "Last changed" "9 Dec 2026" (dates in the person's time zone).
+3. **Banners** (hidden section, offline, signed out, "Loaded the saved version…", failures that aren't the form's).
+4. **Card "Stage"** (`h2`): the stage select, hint and status line (11.15.5).
+5. **The form** (`<form noValidate>`), in two cards, then its error line, the stale-tab message (below), "Save changes" and the form's status line:
+   - **Card "Next step"** (`h2`): Next step, Next step due (side by side from `md`: `md:grid-cols-[minmax(0,1fr)_12rem]`).
+   - **Card "Details"** (`h2`): Company, Role, Link to the posting, Where you found it, Applied on, Contact, Notes.
+6. **Card "Stage history"** (`h2`).
+7. **Card "Delete application"** (`h2`).
+
+```
+390 px                                        1280 px: the same column, 640 px wide, left-aligned in 960
++------------------------------------+
+| ← Jobs                             |
+| AI Engineer at Example Corp  (h1)  |
+| ADDED 4 Dec 2026                   |
+| LAST CHANGED 9 Dec 2026            |
+| +--------------------------------+ |
+| | Stage                          | |
+| | Stage                    (lbl) | |
+| | Saves as soon as you choose. … | |
+| | [Screening                  v] | |
+| | (status line)                  | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Next step                      | |   from md: [Next step     ] [Due     ]
+| | Next step (optional)           | |
+| | [Send take-home              ] | |
+| | Next step due (optional)       | |
+| | [11/12/2026                  ] | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Details                        | |
+| | Company / Role                 | |
+| | Link to the posting (optional) | |
+| | Where you found it (optional)  | |
+| | Applied on (optional)          | |
+| | Contact (optional)             | |
+| | Notes (optional)               | |
+| | 212 of 4,000 characters        | |
+| +--------------------------------+ |
+| [        Save changes          ]   |
+| (status line)                      |
+| +--------------------------------+ |
+| | Stage history                  | |
+| | Interested    1 Dec 2026       | |
+| | Applied       2 Dec 2026       | |
+| | Screening     6 Dec 2026       | |
+| +--------------------------------+ |
+| +--------------------------------+ |
+| | Delete application             | |
+| | Deletes this application and … | |
+| | [Delete application]  (danger-secondary)
+| +--------------------------------+ |
++------------------------------------+
+```
+
+**Fields** (the shared look of 11.4: label `body-strong`, "(optional)" in `font-normal text-muted`, hint `small muted` between label and field, `aria-describedby` = hint then error; `w-full max-w-full`; 16 px text):
+
+| Field | Control | Hint |
+|---|---|---|
+| Next step (optional) | Text, `autocomplete="off"` | "The next thing to do, such as “Send take-home” or “Prep system design round”. Up to 200 characters." |
+| Next step due (optional) | `type="date"`, `max-w-[12rem]` below `md` too | "Needs a next step." |
+| Company | Text, `autocomplete="organization"` | "Up to 120 characters." |
+| Role | Text | "Up to 120 characters." |
+| Link to the posting (optional) | `type="url"`, as the add form | "Starts with https://. Tracking parts such as utm_source are removed when you save." |
+| Where you found it (optional) | Select: "Not set" (empty), "Company site", "Job board", "LinkedIn", "Referral", "Recruiter", "Other" | None |
+| Applied on (optional) | `type="date"`, `max-w-[12rem]` | "Filled in with today the first time the stage moves to Applied or later. Change it if you applied on another day." |
+| Contact (optional) | Text, `autocomplete="off"` | "A name or a profile link. Don't keep phone numbers or email addresses here." (the scope's words) |
+| Notes (optional) | Textarea (`TEXTAREA_STYLES`, `min-h-[160px]`), then the counter "212 of 4,000 characters" (`type-num text-muted`, `danger` when over; in `aria-describedby`, not live) | "Anything worth keeping, such as what they asked or what to prepare. Up to 4,000 characters. Don't keep phone numbers or email addresses here." |
+
+Dates use the native date field: the phone's own picker, the browser's own format, and an empty value when cleared. The contact line is plain text everywhere, never turned into a link.
+
+**Field messages** (shared with the add form; the server answers `invalid` with `field` and the same words; the client adds "This has 131." because it has the text):
+
+| Field | Problem | Message |
+|---|---|---|
+| Company | Empty | "Add the company." |
+| Company | Over 120 | "Company names can be up to 120 characters. This has 131." |
+| Role | Empty | "Add the role." |
+| Role | Over 120 | "Roles can be up to 120 characters. This has 131." |
+| Link | Not https, or not a link | "Use a link that starts with https://" |
+| Link | Over 2,000 | "Links can be up to 2,000 characters." |
+| Link | Holds a user name or password | "Links can't include a user name or password." |
+| Where you found it | Not on the list (server only) | "Choose where you found it, or leave it empty." (the build says "where it came from"; reword to the label's words) |
+| Stage | Not on the list (server only) | "Choose a stage." (as built) |
+| Applied on, Next step due | Not a real date, or outside 2000 to 2100 (server; the native field gives an empty value for a half-typed date) | "Use a real date between 2000 and 2100." (as built) |
+| Contact | Over 200 | "The contact can be up to 200 characters. This has 214." |
+| Next step | Over 200 | "The next step can be up to 200 characters. This has 214." |
+| Next step due | A date with no next step | "Add the next step, or clear its due date." (as built, on the date field, which is the one focused) |
+| Notes | Over 4,000 | "Notes can be up to 4,000 characters. This has 4,120." |
+
+One-line fields are cleaned as content titles are (control and direction-override characters dropped, line breaks become spaces); the fields show the cleaned text after a save, with no message.
+
+**Save changes** (primary, `w-fit` from `md`, full width below; always enabled, saving unchanged values is harmless; loading "Saving…"). The form sends the application's `updatedAt` as this page last had it (11.4's rule).
+
+| Action | Form status line (`role="status"`) or form error line (`role="alert"`) | After | Focus |
+|---|---|---|---|
+| Save, OK | "Saved." (clears after 2.5 s); with tracking removed "Saved. Removed tracking parts from the link: utm_source." (stays until the next change) | Fields show the saved, cleaned values; `h1` and facts update; the page's `updatedAt` becomes the returned one | Stays on "Save changes" |
+| Field problem | The field's message; error line "Fix the 2 problems above, then save again." | Typed values stay | The first field with a problem |
+| `conflict` (stale tab) | See "Changed in another tab" below | | |
+| `not-found` (deleted elsewhere) | Error line "This application was deleted, so your changes weren't saved." with the link "Go to Jobs" | Typed values stay, so they can be copied | Stays on "Save changes" |
+| `failed` | Error line "Couldn't save your changes. Check your connection and try again." | Typed values stay | Stays on "Save changes" |
+| `signed-out` | `save.markSignedOut()` | Fields become read-only (readable, copyable) | Unchanged |
+
+**Changed in another tab** (11.4's stale-tab guard, adapted: there is only one person, so "their version" becomes "the saved version"):
+- **When:** Save changes, after this application was saved, its stage changed or it was edited in another tab or on another device since this page got its copy. Nothing is saved.
+- **What shows:** in the error line's place, above "Save changes": "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version." (`role="alert"`, announced again if it comes back), and under it a secondary **"Load the saved version"** (described by the message; full width below `md`; loading "Loading…"; disabled offline).
+- **The typed values stay**, editable, until that button is pressed. Save stays enabled and gets the same answer again. Focus stays on "Save changes", never on "Load the saved version", so a second Enter can't throw the edits away.
+- **"Load the saved version":** refreshes the page; fields, facts, the stage card and history are replaced by the saved application; the info banner reads "Loaded the saved version. Your edits were discarded."; focus moves to the `h1` (the button is gone). If the refresh fails: the error banner "That didn't work, and nothing was changed. Try again." and the edits stay.
+- **The Stage card isn't guarded** (last change wins, like a tick), but it must not hide staleness: a stage save sends the page's `updatedAt`, and the page takes the returned one only when the server says the page's copy was current (`stale: false`, a proposed addition, 11.15.13 item 7). Otherwise the next "Save changes" is refused as above, which is right.
+
+**Card "Stage history"** (`h2`; sub line "Oldest first. Each change of stage, with its date."): an `<ol>` of rows (`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3`, 1 px `line` dividers, padding 8 px 16 px, at least 40 px tall; not interactive): the stage (`type-body-strong`) and the date (`type-num text-muted`, "6 Dec 2026", in the person's time zone). The first row is where it started: the stage it was added with, on the date it was added. Going back shows as a row too ("Applied" after "Interviewing"). Several changes on one day are separate rows. Never times (the scope: dates only). It updates after each stage save. Screen readers hear each row as "Screening, 6 Dec 2026" (the date `span` is preceded by a visually hidden comma).
+
+**Card "Delete application"** (`h2`): text "Deletes this application, its notes and its stage history for good. It can't be undone." (`small`, `muted`), then a `danger-secondary` Button "Delete application" (disabled offline).
+- It opens the **destructive Dialog** (section 4; focus starts on Cancel; a backdrop click does nothing): title "Delete AI Engineer at Example Corp?"; body "This deletes the application, its notes and its stage history for good. It can't be undone."; buttons "Cancel" / "Delete" (`danger`, loading "Deleting…"; Cancel disabled and Escape ignored while pending).
+- **Success:** the Dialog closes and the page moves to `/jobs` with `router.replace` (so Back doesn't return to a deleted page). There, the info banner (`role="status"`) reads "Deleted AI Engineer at Example Corp." Pass it through the app's client notices (`useNotices`), **never in the address** (company and role would reach the request logs). Focus goes to the `h1` "Jobs", as after any client navigation.
+- **`not-found`** (already deleted in another tab): the same move to `/jobs`, with the banner "That application was already deleted."
+- **`failed`:** the Dialog stays open with "Couldn't delete the application. Nothing was deleted. Try again." (`role="alert"`); focus stays on "Delete".
+- **`signed-out`:** the Dialog closes; `save.markSignedOut()`.
+
+Leaving the page with unsaved changes gives no warning (as the Content form; Later).
+
+**Page states**
+
+| State | What shows |
+|---|---|
+| Loading | Back link at once. Skeleton: a 32 by 280 px bar (the `h1`), a 16 by 200 px bar (facts), a card with a 44 px block (stage), a card with two 44 px blocks (next step), a card with five 44 px blocks and a 160 px block, a 44 by 160 px button. `aria-busy="true"` |
+| Offline | Offline banner. Stage select disabled in the read-only look; "Save changes", "Load the saved version" and "Delete application" disabled; fields stay editable (nothing is lost, and Save works once back online). Nothing saves by itself on return: this form has an explicit Save |
+| Signed out mid-visit | The error banner with "Sign in"; fields `readonly` with full-contrast text (NoteEditor's read-only look); buttons disabled |
+| Hidden section | The page works; the hidden-section banner shows |
+| Not found | The in-app not-found card (section 5) |
+| Page error | The page error card (section 6) |
+
+#### 11.15.7 Read-only and offline on `/jobs`
+
+| State | `/jobs` |
+|---|---|
+| Offline | The offline banner (section 8). Stage selects disabled in the read-only look; "Add application" still opens the form, its fields work, "Save application" is disabled; posting links, search, filter, the fold and the links to each application all work |
+| Signed out mid-visit | The error banner with "Sign in" (section 6). Every write control disabled; an open add form's fields become `readonly`, still readable and copyable |
+| Read-only (not an active user) | Doesn't happen in practice: the gate sends such visitors to `/login` or `/waitlist`, and applications are only ever the session user's own, so there is nothing to show. Every Jobs action refuses on the server as the others do |
+| Save failed (stage) | The row's line with Try again and the page's save-failed banner (section 6) |
+
+#### 11.15.8 Responsive (320, 390, 768, 1280; light and dark)
+
+| Width | `/jobs` | `/jobs/{id}` |
+|---|---|---|
+| 320 | Card rows 254 px inside; the stage select (160 px) and the host link wrap to two lines; summary facts wrap to three lines; toolbar on two rows; add form one column | 288 px cards; Next step and its date stacked; date fields 12 rem; Dialog buttons stacked |
+| 390 | As in the layout above: rows stacked, select and host on one line when the host is short | As above |
+| 768 | Rows in three columns (`md`); facts on one or two lines; add form fields in two columns | The 640 px column; Next step and its date side by side |
+| 1280 | The 960 px column, three-column rows, facts on one line | 640 px, left-aligned in 960 |
+
+- **No sideways scrolling, 320 to 1920:** company, role, next step, notes, contact, hosts and `h1` use `[overflow-wrap:anywhere]`; every select and field is `w-full max-w-full` except the row select (`w-40`, inside a column at least 254 px wide) and date fields (`max-w-[12rem]`); grid columns are `minmax(0, …)`.
+- **Light and dark:** existing tokens only. The disabled stage select and the skeleton use `sunk`; everything else is `surface` or `page`.
+
+#### 11.15.9 Privacy page, Download my data, Claude export and Settings
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit, the v0.6 rule). The scope asks the page to say that the Contact line may hold someone else's name, that only the person can see it, and that it's deleted with the application.
+- "In short", third bullet: "Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes, job applications or email address."
+- "What's stored", a **new bullet after "What you add"**: "Job applications, if you use Jobs: the company, role, posting link, where you found it, stage, the dates you applied and your next step is due, your next step and notes, and each change of stage with its date. The optional contact line may hold someone else's name or profile link: only you can see it, and it's deleted with the application."
+- "Where it's stored", the Vercel bullet's last sentence: "The app never writes your notes, links, job applications, email address or keys to these logs." (The back end must keep it true: no company, role or field text in log lines.)
+- "Who can see it", the admin bullet's last sentence: "Never your notes, links, Weekly notes, job applications, time zone or email address."
+- "Who can see it", the export key bullet: "… your ticks, notes, links, section choices, weekly goal, time zone and job applications (without their contact line), until you revoke the key in Settings."
+- "Who can see it", the owner bullet: "… and they don't read your notes, links, Weekly notes or job applications." (approved by the owner on 2026-12-09, open question 6).
+- "Download or delete your data", Download: "… the devices you get notifications on (each one's name and the date you added it), your suggestions, and your job applications with their stage history, as a JSON file (a plain text format other apps can read)."
+- Delete: "… removes your account, progress, notes, activity, settings, suggestions, job applications, export keys, notification devices and sign-ins at once. …" (the rest unchanged).
+
+**Settings card texts** (`components/settings/DataCards.tsx`):
+- Your data: "Download everything you've saved: your GitHub profile details, ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions and your job applications. It comes as a JSON file (a plain text format other apps can read)."
+- Claude export keys, first sentence: "An export key lets Claude (the AI assistant) read your progress (ticks, notes, links, section choices, weekly goal and time zone) and your job applications, without their contact line." (The rest unchanged.)
+- Delete account: "Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, job applications, notification devices and sign-ins. It can't be undone, so download your data first if you want a copy." Dialog body: "This deletes your progress, notes, links, Weekly notes, settings, suggestions, job applications, notification devices and sign-ins at once. It can't be undone."
+- The Settings PageHeader description doesn't change (the Sections card covers the switch).
+
+**Download my data and the Claude export** (as built: `JobExport` and `ClaudeJobExport` in `lib/jobs.ts`): a top-level array of applications in both files, included whether or not the Jobs section is shown (it's the person's data either way; open question 8). No ids. **The Claude export leaves out `contact`** (the back end's choice, so a third party's name never leaves the app through a key; open question 10).
+```json
+{ "company": "Example Corp", "role": "AI Engineer", "url": "https://jobs.example.com/123",
+  "source": "job_board", "status": "screening", "appliedOn": "2026-12-02", "contact": "Pat Example",
+  "nextStep": "Send take-home", "nextStepDue": "2026-12-11", "notes": "Asked about evals.",
+  "createdAt": "2026-12-01T05:10:00.000Z", "updatedAt": "2026-12-06T09:00:00.000Z",
+  "history": [ { "from": null, "to": "interested", "at": "2026-12-01T05:10:00.000Z" },
+               { "from": "interested", "to": "applied", "at": "2026-12-02T04:00:00.000Z" },
+               { "from": "applied", "to": "screening", "at": "2026-12-06T09:00:00.000Z" } ] }
+```
+Empty text fields are `""`, empty dates and source `null`; no applications is `[]`. Values are the stored keys (`no_reply`, `company_site`), not the labels.
+
+**Admin pages:** nothing changes. No count, column, filter or audit sentence mentions applications. "Last active" moves with Jobs saves, as with any save (`touchActivity`); that's a time, not content.
+
+#### 11.15.10 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `page` | The due line, fact values | 15.41 | 15.50 |
+| Text | `muted` | `page` | Page description, fact labels | 5.25 | 7.07 |
+| Text | `accent` | `page` | "← Jobs" back link, "Add details" | 4.83 | 9.57 |
+| Text | `accent` | `surface` | Company links, posting hosts, "Go to Jobs" | 5.25 | 8.82 |
+| Text | `ink` | `surface` | Roles, next steps, "Due today", field text, history stages | 16.76 | 14.29 |
+| Text | `muted` | `surface` | "Next:", "No next step yet", later due dates, hints, history dates, "Moves to Closed…" | 5.71 | 6.52 |
+| Text | `danger` | `surface` | "Overdue by 2 days", field errors, failure lines, the Delete button | 6.57 | 8.11 |
+| Text | `warn` | `page` | The 300 limit line (under "Add application", on the page) | 5.21 | 10.02 |
+| Text | `ink` | `sunk` | A disabled stage select (read-only look), the info banner | 14.42 | 13.11 |
+| Text | `accent-ink` | `accent` | "Add application", "Save application", "Save changes" | 5.25 | 8.69 |
+| Text | `danger-ink` | `danger` | "Delete" in the Dialog | 6.57 | 8.66 |
+| UI | `line-strong` | `surface` / `page` | Field and select borders, secondary buttons | 3.93 / 3.61 | 3.68 / 3.99 |
+| UI | `line-strong` | `sunk` | The disabled select's border | 3.38 | 3.37 |
+| UI | `accent` | `surface` / `page` | Focus rings | 5.25 / 4.83 | 8.82 / 9.57 |
+| UI | `danger` | `surface` | `danger-secondary` border, invalid field border | 6.57 | 8.11 |
+
+`warn` on `page` is the one pair not listed in 2.2 before (the limit line sits on the page, not in a card): light `#9a5600` on `#f3f6f5` is 5.21:1 and dark `#f0b35a` on `#0e1412` is 10.02:1 (WCAG 2.x formula, computed 2026-12-09). Lowest text pair: 4.83 (light `accent` on `page`).
+
+#### 11.15.11 Accessibility (the checklist, applied)
+
+- **Text contrast:** every pair above is 4.83:1 or more; UI pairs 3.37:1 or more.
+- **Focus:** visible ring on every control, including the two-line row links and the date fields. Never falls to the page body: opening the add form focuses Company; Cancel and Save return to "Add application"; a field problem focuses the field; Try again focuses the select first; a deleted row's failure moves focus to the next or previous row's select, else the "Open" `h2`; Load the saved version and Delete move to the `h1` of the page that's showing. Below `lg`, `scroll-padding-bottom` keeps focused fields above the bottom bar (3.1).
+- **Keyboard:** native controls only. Enter in a text field saves its form; Enter in Notes is a new line. Arrow keys on a closed stage select change the value and the save waits 500 ms (11.15.5). Escape closes the Delete Dialog (as Cancel) and does nothing in the add form.
+- **Names (WCAG 2.5.3, visible text first):** "Add application"; "Save application"; row link "Example Corp, AI Engineer"; row select "Stage, AI Engineer at Example Corp" (no visible label on rows); posting link "jobs.example.com, posting for AI Engineer at Example Corp (opens in a new tab)"; "Add details: AI Engineer at Example Corp"; "Try again" described by its line; edit page select "Stage"; "Save changes"; "Load the saved version" described by the message; "Delete application"; the Dialog's "Delete" (its title names the application); fold button "Closed (4)"; menu link "Jobs, 5 open".
+- **Labelled controls:** every field has a visible label except the row selects and the toolbar's search and stage select (visually hidden labels "Stage, …", "Search this page", "Stage"). Hints and errors through `aria-describedby`; errors set `aria-invalid`.
+- **Status messages:** one polite live region on `/jobs` for stage saves ("Stage saved: …") and the filter count; the add form's status line (`role="status"`) and error line (`role="alert"`); on the edit page the Stage card's and the form's status lines (polite) and error lines (`alert`). "Saving…" is shown, never announced. Counters and the limit line are not live.
+- **Targets:** fields, selects, buttons, the back link, posting links, "Add details", Try again and the fold head are at least 44 px tall; row links are two-line blocks at least 44 px tall.
+- **Not colour alone:** "Overdue by 2 days" and "Due today" are words; the danger colour repeats them. Stages are words in the select.
+- **Structure:** `/jobs` has one `h1`, `h2`s "Open" and "Closed (4)" (and "New application" while the form is open); `/jobs/{id}` has one `h1` and `h2`s "Stage", "Next step", "Details", "Stage history", "Delete application". The history is an `<ol>`; the rows a `<ul>`.
+- **User text:** shown as text only, never HTML; company and role in sentences (status lines, banners, Dialog title, accessible names) wrapped in `<bdi>`; hosts with `dir="ltr"`.
+- **Reduced motion:** only the existing button spinner and skeleton pulse, both `motion-safe`.
+- **Zoom and reflow:** at 200% text zoom on a 1280 px laptop the page behaves as at 640 px (rows stacked), with no sideways scroll.
+
+#### 11.15.12 Copy
+
+| Where | Copy |
+|---|---|
+| Menu | "Jobs"; count "5" (name "Jobs, 5 open"), none at 0 |
+| Settings, Sections | "Jobs" / "Job applications: where each one stands and the next step." |
+| Home first-visit sentence | "Want Scaler, Projects, Career or Jobs too? Turn them on in Settings." (only the sections that are off) |
+| Hidden banner | "You've hidden Jobs from your menu." + "Turn it back on in Settings" |
+| `/jobs` header | `<title>` "Jobs · FDE Journey"; `h1` "Jobs"; "The roles you're applying for: where each one stands and what to do next. Admins never see these." |
+| Summary | "3 next steps due this week" / "1 next step due this week" / "Nothing due this week."; "· 1 overdue" / "· 2 overdue"; facts "Interested", "Applied", "Screening", "Interviewing", "Offer" |
+| Add | Button "Add application"; card "New application"; "Company" + "Up to 120 characters."; "Role" + "Up to 120 characters."; "Link to the posting (optional)" + "Starts with https://. Tracking parts such as utm_source are removed when you save."; "Stage" + "Applied or later fills in today as the date you applied."; buttons "Save application" ("Saving…"), "Cancel" |
+| Add results | "Added AI Engineer at Example Corp." + "Add details"; "… Removed tracking parts from the link: utm_source."; "Couldn't save the application. Check your connection and try again." |
+| Limit | Line "You have 300 applications, the most you can keep. Delete one you no longer need to add another."; error "You have 300 applications, the most you can keep. Delete one you no longer need, then add this one." |
+| Toolbar | Placeholder "Search jobs…"; stage filter "All stages", groups "Open" and "Closed"; live region "4 applications shown" / "1 application shown"; no matches "Nothing matches this search or filter." + "Clear search and filter" |
+| Lists | "Open" + "Soonest next step first."; "No open applications. Closed ones are below."; "Closed (4)" + "Accepted, rejected, withdrawn or no reply."; empty "No applications yet. Add a role you're applying for, then keep its stage and next step up to date here." |
+| Row | "Next: {step}"; "No next step yet"; "Overdue by 1 day" / "Overdue by 12 days" / "Due today" / "Due tomorrow" / "Due Fri 18 Dec" / "Due Mon 4 Jan 2027" |
+| Stages | "Interested", "Applied", "Screening", "Interviewing", "Offer", "Accepted", "Rejected", "Withdrawn", "No reply" |
+| Stage saving | "Saving…"; announced "Stage saved: Screening, AI Engineer at Example Corp."; "Couldn't save the stage. It's still Applied." + "Try again"; "Moves to Closed the next time you open Jobs." / "Moves to Open the next time you open Jobs."; "This application was deleted in another tab or on another device." |
+| Edit page | `<title>` "Job application · FDE Journey"; back link "Jobs"; `h1` "{role} at {company}"; facts "Added", "Last changed"; cards "Stage", "Next step", "Details", "Stage history", "Delete application" |
+| Stage card | "Stage" + "Saves as soon as you choose. The first move to Applied or later fills in the date you applied."; "Saved." / "Saved. The date you applied is set to 9 Dec 2026." |
+| Edit fields | The hints in 11.15.6; "Where you found it" options "Not set", "Company site", "Job board", "LinkedIn", "Referral", "Recruiter", "Other"; counter "212 of 4,000 characters" |
+| Edit messages | The table in 11.15.6; "Fix the 2 problems above, then save again." ("1 problem"). `not-found` copy is chosen by context (row, form, Dialog), not the server's generic "That application isn't there any more. Reload the page." |
+| Edit results | "Saved." / "Saved. Removed tracking parts from the link: utm_source." / "This application was deleted, so your changes weren't saved." + "Go to Jobs" / "Couldn't save your changes. Check your connection and try again." |
+| Stale tab | "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version."; button "Load the saved version" ("Loading…"); banner "Loaded the saved version. Your edits were discarded." |
+| Stage history | Sub line "Oldest first. Each change of stage, with its date."; rows "Screening" + "6 Dec 2026" |
+| Delete | Card text "Deletes this application, its notes and its stage history for good. It can't be undone."; button "Delete application"; Dialog "Delete AI Engineer at Example Corp?" / "This deletes the application, its notes and its stage history for good. It can't be undone." / "Cancel", "Delete" ("Deleting…"); banner "Deleted AI Engineer at Example Corp." / "That application was already deleted."; failed "Couldn't delete the application. Nothing was deleted. Try again." |
+| Privacy, Settings, exports | 11.15.9 |
+
+#### 11.15.13 What the back end provides (names from the back end in progress, 2026-12-09: `lib/jobs.ts`, `lib/jobs-db.ts`, `lib/my-jobs.ts`, `app/actions/jobs.ts`)
+
+1. **Sections** (built): `jobs` in `SECTIONS`, `SWITCHABLE_SECTIONS`, `DEFAULT_SECTIONS` (off), `OWNER_SECTIONS` (on) and `SECTION_LABELS` ("Jobs"). Still to do: `"/jobs"` in `NAV_HREFS` after `"/career"`, the `SECTIONS` nav entry with `ClipboardListIcon`, the Settings row's description, and **`SHORT_LABELS.jobs = "Jobs"`** for the first-visit sentence (the comment in `lib/nav.ts` leaves it to this spec: settled, "Jobs").
+2. **Constants** (built, `lib/jobs.ts`, client-safe): `JOB_STAGES`, `JOB_OPEN_STAGES`, `JOB_CLOSED_STAGES`, `JOB_STAGE_LABELS`, `JOB_SOURCES`, `JOB_SOURCE_LABELS`, `JOB_LIMITS`, `JOBS_MAX` (300), `JOB_DATE_MIN` and `JOB_DATE_MAX`, `fillsAppliedOn`, `dueState(today, due)` (for the due wording of 11.15.4), `isOpenStage`, and `JOB_MESSAGES`. The stage field is called **`status`** in data and actions; the screen says "Stage".
+3. **`getMyJobs()`** → `JobsOverview` (built): `today`, `week { start, end }`, `open` and `closed` already in the 11.15.3 order, `counts` per open stage, `dueThisWeek`, `overdue`, `total`, `max`. List rows are `JobListItem` (no contact or notes). The page builds the posting's host from `url`.
+4. **`getMyJob(id)`** → `JobApplication | null` (built): every field plus `history: { from, to, at }[]` oldest first, whose first row has `from: null` (the stage it was added with, at `createdAt`). The Stage history card shows each row's `to` and the date of `at` in the person's zone. `null` → `notFound()`.
+5. **`createJob(input)`** → `{ job, removedParams }` (built). The add form sends `{ company, role, url, status }`. Errors `invalid` with `field`, `limit`, `signed-out`, `failed`. `removedParams` feeds "Removed tracking parts from the link: …".
+6. **`updateJob(id, input, loadedUpdatedAt)`** → `{ job, removedParams }` (built; `status` in `input` is ignored). Errors `invalid` with `field`, `conflict`, `not-found`, `signed-out`, `failed`.
+7. **`setJobStage(id, stage)`** → `{ job }` (built). **Proposed addition:** an optional third argument, the page's `updatedAt`, and a `stale: boolean` in the answer (true when the row had changed since that time). The edit page takes `job.updatedAt` only when `stale` is false (11.15.6, "Changed in another tab"). Without it the page must choose between refusing its own next save (the built conflict message counts stage changes) and hiding another tab's edit. The row select on `/jobs` sends nothing extra. Writes a history row only when the stage changes (as built: `changed`).
+8. **`deleteJob(id)`** → `{ deleted: true }` (built; history goes with it). Errors `not-found`, `signed-out`, `failed`.
+9. **Menu count, still to do:** the number of open applications for the sidebar (one indexed count on (`user_id`, `status`), cached per request, failing quietly to no count, like the unread badge). `NavCount` today shows a done-of-total Count, so Jobs needs its own small variant (a single number, hidden at 0).
+10. **Every action** (built): session and active-user checks, the person's own rows only (another person's id is `not-found`), read-only refusals, `touchActivity`, revalidation of `/jobs` and `/jobs/[id]`. Add the layout, for the menu count. Log lines carry names and codes only, never field text.
+11. **Exports** (built): `JobExport` in Download my data, `ClaudeJobExport` (no `contact`) in `/api/export` (11.15.9).
+12. **Rewordings** for `JOB_MESSAGES` (the comment there invites them):
+    - `source`: "Choose where you found it, or leave it empty." (the label is "Where you found it").
+    - `conflict`: "This application was changed in another tab or on another device after you opened it, so your edits weren't saved. Copy anything you need, then load the saved version." (it pairs with the "Load the saved version" button; the built text says "reload").
+    - The rest stay as built; the front end chooses its own copy for `not-found` by context (11.15.12).
+
+#### 11.15.14 Open questions (for the lead)
+
+**Decided 2026-12-09.** The lead took every recommendation below: 1 no chip, 2 yes, 3 Withdrawn never fills it, 4 open applications hidden at 0, 5 the 500 ms wait, 7 keep `?q=`, 8 include, 9 held placement, 11 the `stale` flag. The owner decided 6 (add "or job applications": "… and they don't read your notes, links, Weekly notes or job applications.") and 10 (leave the contact line out of the Claude export). The list is kept as asked.
+
+1. **No stage chip on rows** (11.15.1): the select shows the stage. If the lead wants the scope's chip anyway: a `neutral` chip in the row's head (Accepted `ok`, the only "done and positive" stage), and the row select keeps its hidden label. Recommended: no chip.
+2. **"· 2 overdue"** after the scope's "N next steps due this week" (11.15.3), from the back end's `overdue` (already built). Recommended: yes; without it a step due last Friday disappears from the summary on Monday.
+3. **Withdrawn doesn't fill in "Applied on"** (11.15.5). The scope says "Applied or later", and Withdrawn sorts after Offer; the back end already leaves Withdrawn out (`APPLIED_ON_STAGES`). Recommended: keep it; a note in `M8-DESIGN.md` asks the lead to confirm.
+4. **Menu count** = open applications, hidden at 0 (11.15.2). The alternative is no count, like Insights.
+5. **The 500 ms wait before a stage saves** (11.15.5). Without it, arrow keys on a closed select on Windows save, and record in the history, every stage passed. Confirm that "at once" allows it.
+6. **Privacy page, owner bullet:** add "or job applications" to "they don't read your notes, links or Weekly notes". It's a promise about the owner's own behaviour, so it needs their yes (11.15.9).
+7. **Search text in the address** (`?q=`), as on every page, so reload and Back keep it. On a reload it reaches the host's request logs, which may then hold a company name. Recommended: keep it, for consistency; the alternative is `?stage=` only on `/jobs`.
+8. **Exports while the section is hidden:** recommended to include applications anyway (hiding only tidies the menu; the data stays saved, as the scope says). As built, the exports don't look at the switch.
+9. **A row whose stage moved stays in place for the visit** (11.15.5): it needs a small client-side "held placement" map. The simpler alternative, letting the row move at once, loses the person's place and focus.
+10. **The Claude export leaves out the contact line** (the back end's choice). The owner chose "include applications"; leaving out a third party's name follows the scope's "as little third-party personal data as possible". Recommended: keep it, and the copy in 11.15.9 says so. Tell the owner.
+11. **`setJobStage` with a `stale` flag** (11.15.13, item 7). Recommended; the alternative is that a stage change on the edit page makes the next "Save changes" there refuse with the stale-tab message.
+
+## 12. Stars and In progress (v0.15)
 
 Scope: approved by the owner on 2026-12-09 (through the lead), milestone **M9** in `PLAN.md`, one migration for both. A signed-in person can:
 - **star** any item: mark it as important, to find it again;
@@ -3034,14 +4145,14 @@ Open questions:
 
 ## Later (not M1 to M3)
 
-**M8 Job applications (sketch only; renumbered from M6 on 2026-12-04; needs its own design note before build, as the plan says; it was M4 before multi-user took that slot)**
-- Route `/applications`. Desktop: sidebar item after Career with an "active" count. Phone: first row of the More sheet.
-- Fields: company (required, up to 100 characters), role (required, up to 100), posting link (`https` only), source (select: Company site, Job board, Referral, Recruiter, Other), location (free text, for example "Remote"), status (select, below), applied on (date), next step (up to 120 characters), next step due (date), notes (long text). Created and updated dates are automatic. No fields for other people's contact details (names, emails, phone numbers).
-- Statuses and chips: Saved (neutral), Applied, Screening, Interviewing (ok), Offer (now), Rejected, Withdrawn (neutral, row text `muted`). Next step due before today: warn chip "Overdue".
-- List, phone: one card per application: company (`body-strong`), role (`small`), status chip, "Next: {next step} · {due date}" with the overdue chip if needed. Desktop: a table with Company, Role, Status, Next step, Due, Updated, sortable by due date. Default sort: due date soonest first, then closed applications last.
-- Toolbar: search plus a status filter (All, Active, Closed, then each status). Primary button "Add application" opens a form page; each row opens its edit page; delete needs a confirm step.
-- Made-up example row: "Example Corp · AI Engineer · Applied · Next: take-home task · 4 Dec".
-- Empty: "No applications yet." Button: "Add application".
+**M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
+
+**From M8a (v0.14), not in M8a:**
+- Out of scope in `M8-DESIGN.md`: an Insights card (applications per week, stage conversion, time in stage, from the stage history), reminders when a next step is due, Home showing the next job step due, contacts, interview dates as calendar events, salary, files, importing from LinkedIn or a spreadsheet.
+- A gentle, non-blocking line under Contact when it looks like an email address or a phone number ("This looks like an email address. Keep just a name or a profile link."), if people keep typing them despite the hint.
+- A warning when leaving `/jobs/{id}` with unsaved changes (as for the Content form).
+- Remembering per device whether "Closed (N)" is open.
+- Sorting choices on `/jobs` (by company, by date applied).
 
 **Scaler: open the new current module once.** When the course moves on to the next module, add that module to the stored open list once (and remember that it was added), so the new module is open without undoing the owner's other choices. Today, once anything is stored, the new current module stays closed until the owner opens it, as in the tracker.
 
@@ -3053,7 +4164,7 @@ Open questions:
 - A favicon that switches colour with the browser theme.
 
 **From M4b (v0.5), not in M4:**
-- Settings: the personal time zone (M5c). v0.11: the weekly goal is specified as M5b (10.10). The time zone waits because every date in the app (Home, Roadmap's "This phase" and "This week" chips, the midnight refresh, Insights, Admin) is worked out in IST, so a per-person zone has to change all of them together (`M5-DESIGN.md`, "M5b: weekly goal"). When it comes, it gets its own card or a row under Weekly goal, and the Insights description and week labels follow the zone (10.9, question 4).
+- Settings: the personal time zone (M5c). v0.11: the weekly goal is specified as M5b (10.10). The time zone waits because every date in the app (Home, Roadmap's "This phase" and "This week" chips, the midnight refresh, Insights, Admin) is worked out in IST, so a per-person zone has to change all of them together (`M5-DESIGN.md`, "M5b: weekly goal"). When it comes, it gets its own card or a row under Weekly goal, and the Insights description and week labels follow the zone (10.9, question 4). v0.12: specified in 10.11 (M5c); it leaves Later.
 - Google sign-in (after M4, owner decision 2026-11-26): a second full-width secondary button "Continue with Google" under the GitHub button on `/login`, with the fine print rewritten per provider; the delete confirmation would then need something other than the GitHub username (for example typing "delete").
 - Email notices (for example "You're in" when someone is let in from the waitlist). Until then the waitlist page says to check back.
 - A one-time "You're in" banner on Home for someone just let in from the waitlist.
@@ -3068,7 +4179,7 @@ Open questions:
 - Grouping the page filter's phase options under an `<optgroup label="Roadmap phase">`.
 
 **From M6a (v0.9), not in M6a:**
-- M6b (needs the owner's yes, `M6-DESIGN.md`): browser push, opted into from Settings ("Turn on notifications", with the iPhone Home Screen note), a per-kind on/off, and learners suggesting resources into an Admin queue. v0.10: push is specified in 11.13. Still later: the per-kind on/off and learner suggestions.
+- M6b (needs the owner's yes, `M6-DESIGN.md`): browser push, opted into from Settings ("Turn on notifications", with the iPhone Home Screen note), a per-kind on/off, and learners suggesting resources into an Admin queue. v0.10: push is specified in 11.13. Still later: the per-kind on/off and learner suggestions. v0.13: learner suggestions are specified in 11.14 (M6c).
 - Search on the Content list (by title or link), once there are enough items to need it.
 - A warning when leaving the add or edit page with unsaved changes.
 - A notification popover on desktop, if leaving the current page to read notifications turns out to annoy.
@@ -3082,14 +4193,27 @@ Open questions:
 - Keeping the `#item-…` part through sign-in, so a signed-out tap still lands on the row.
 - v0.9.1 idea from the build review: lead resource notifications with the item, "New resource: {title}", with "For {task title}" on the date line. A long task title currently pushes the item's title to the end of a two- or three-line link at 390 px. It needs the back end's sentence builder and the Publish dialog to change together, so it waits for the owner.
 
+**From M6c (v0.13), not in M6c:**
+- Out of scope in the plan: telling admins about new suggestions (push or in-app), admin replies to learners, voting, undoing a decline, suggestions for anything but papers, books and learning resources.
+- A "Suggestions" link in the More sheet and the sidebar, if learners look for their list (11.14.12, question 1).
+- Telling a learner when something they suggested is published ("Your suggestion was added"), beyond the notification everyone gets.
+- On an admin card, "1 other person suggested this link too", grouping waiting suggestions with the same link.
+- A "Suggest something" button on a task with no resource list, if a task ever has none (all 57 have one today).
+
 **From Insights (v0.8), not in M5a:**
-- M5c: a personal time zone (above, "From M4b"). The weekly goal (formerly here as M5b) is specified in 10.10.
+- M5c: a personal time zone (above, "From M4b"). The weekly goal (formerly here as M5b) is specified in 10.10. v0.12: the time zone is specified in 10.11.
+
+**From M5c (v0.12), not in M5c:**
+- A link from the Insights description to `/settings#time-zone` ("Change it in Settings"), with the arrival behaviour the Weekly goal card has (10.10.2).
+- Export key and device times on Settings in the person's zone instead of IST (10.11.9, question 1).
+- Scaler's "Next class" saying "Today" and "Tomorrow" by the person's day, while the time stays in IST (10.11.9, question 2).
+- Out of scope in the plan: picking a zone on sign-up, class times in the person's zone, a Sunday week start, time zones on Admin pages.
 - A goal history, so past weeks are compared with the goal that applied then, not today's (10.10.4, sub line). Needs a table of goal changes.
 - Hover or tap details on a heatmap day or a bar (a small popover with the date and counts). Left out because the tables already give every number and a popover needs client code and its own focus rules.
 - A phase burn-up line, if the weekly chart isn't enough (`M5-DESIGN.md`, out of scope).
 - A key that filters the chart to one kind.
 
-**From stars (v0.12), not in v0.12:**
+**From stars (v0.15), not in v0.15:**
 - A page with every starred item from all sections, if the per-section "See all" links (12.11) aren't enough.
 - Ticking, unstarring or marking In progress straight from Home's Starred card or Insights' In progress card.
 - A short In progress card on Home, under the NowPanel, if the Insights card is too far away (12.11).

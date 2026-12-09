@@ -98,9 +98,10 @@ test.describe("the weekly goal", () => {
     // First visit to Settings in this tab: the cards stream in after the navigation.
     await setGoalLink(page).click();
     await expectArrivedAtGoalCard(page);
-    // Third, after Sections, before Notifications on this device (a new user: Scaler's unlock card shows too).
+    // Third, after Sections, before Time zone (M5c) and Notifications on this device (a new user:
+    // Scaler's unlock card shows too).
     const titles = await page.locator("main h2").filter({ visible: true }).allTextContents();
-    expect(titles.slice(0, 4)).toEqual(["Sections", "Unlock Scaler course", "Weekly goal", "Notifications on this device"]);
+    expect(titles.slice(0, 5)).toEqual(["Sections", "Unlock Scaler course", "Weekly goal", "Time zone", "Notifications on this device"]);
     await expect(goalCard(page).getByText("Off", { exact: true })).toBeVisible();
     await expect(field(page)).toHaveValue("");
     await expect(offButton(page)).toHaveCount(0);
@@ -405,15 +406,15 @@ test.describe("the weekly goal", () => {
 test.describe("the weekly goal elsewhere in Settings and on the privacy page", () => {
   test("the page header, Your data and Claude export keys name it", async ({ page }) => {
     await gotoReady(page, "/settings");
-    await expect(page.getByText("Choose your sections, weekly goal and notifications, download your data or delete your account.")).toBeVisible();
-    await expect(page.getByText(/section choices, weekly goal, activity history and the devices you get notifications on\. It comes as a JSON file/)).toBeVisible();
-    await expect(page.getByText(/^An export key lets Claude \(the AI assistant\) read your progress: ticks, notes, links, section choices and weekly goal\./)).toBeVisible();
+    await expect(page.getByText("Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.")).toBeVisible();
+    await expect(page.getByText(/section choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions and your job applications\. It comes as a JSON file/)).toBeVisible();
+    await expect(page.getByText(/^An export key lets Claude \(the AI assistant\) read your progress \(ticks, notes, links, section choices, weekly goal and time zone\) and your job applications, without their contact line\./)).toBeVisible();
   });
 
   test("the privacy page says it's stored, exported and downloaded", async ({ page }) => {
     await gotoReady(page, "/privacy");
-    await expect(page.getByText("What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you show, and your weekly goal if you set one.")).toBeVisible();
-    await expect(page.getByText(/your ticks, notes, links, section choices and weekly goal, until you revoke the key in Settings\./)).toBeVisible();
-    await expect(page.getByText(/ticks, notes, links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on/)).toBeVisible();
+    await expect(page.getByText("What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you show, your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning resources you suggest.")).toBeVisible();
+    await expect(page.getByText(/your ticks, notes, links, section choices, weekly goal, time zone and job applications \(without their contact line\), until you revoke the key in Settings\./)).toBeVisible();
+    await expect(page.getByText(/ticks, notes, links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get notifications on/)).toBeVisible();
   });
 });

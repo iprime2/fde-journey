@@ -64,7 +64,7 @@ test.describe("phone bottom bar", () => {
     }
   });
 
-  test("reaches Certifications, Courses, Projects and Career through More", async ({ page }) => {
+  test("reaches Certifications, Courses, Projects, Career and Jobs through More", async ({ page }) => {
     await gotoReady(page, "/");
     const bar = page.getByRole("navigation", { name: "Sections" });
     const more = bar.getByRole("button", { name: "More" });
@@ -73,6 +73,7 @@ test.describe("phone bottom bar", () => {
       ["Courses", "/courses", "Courses & badges"],
       ["Projects", "/projects", "Projects"],
       ["Career", "/career", "Career"],
+      ["Jobs", "/jobs", "Jobs"],
     ] as const) {
       await more.click();
       await expect(more).toHaveAttribute("aria-expanded", "true");
@@ -105,8 +106,8 @@ test.describe("phone bottom bar", () => {
   });
 
   test("in phone landscape the More sheet stays on screen and every row can be reached", async ({ page }) => {
-    // 844 by 390: the owner's sheet (Insights, Certifications, Courses, Projects, Career, Settings,
-    // Admin and the account row) is taller than the space above the compact bar, so it scrolls on its own
+    // 844 by 390: the owner's sheet (Insights, Certifications, Courses, Projects, Career, Jobs,
+    // Notifications, Settings, Admin and the account row) is taller than the space above the compact bar, so it scrolls on its own
     // (design spec 3.1, sheet height, v0.7).
     await page.setViewportSize({ width: 844, height: 390 });
     await gotoReady(page, "/");

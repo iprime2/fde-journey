@@ -4,11 +4,13 @@
 // in lib/data.ts.
 //
 // Rules (M5-DESIGN "Rules"):
-// - Days, weeks and months are IST (Asia/Kolkata); weeks start on Monday (lib/dates.ts).
-// - A completion is an item that is done now, counted in the IST week of its `done_at`. An item
+// - Days, weeks and months are in the person's time zone (M5c; Asia/Kolkata until they choose one,
+//   lib/time-zone.ts); weeks start on Monday (lib/dates.ts). There is no zone history: the whole
+//   history is counted in today's zone.
+// - A completion is an item that is done now, counted in the week (in the person's zone) of its `done_at`. An item
 //   ticked and then unticked doesn't count; one done without a `done_at` (an old import) counts in
 //   the totals but in no week.
-// - Activity counts saves (progress_event rows of any kind) per IST day. Up to and including the
+// - Activity counts saves (progress_event rows of any kind) per day in the person's zone. Up to and including the
 //   day the event history began (the M4a release, EVENT_HISTORY_START), a day counts the larger of
 //   its saves and its `done_at` completions, as a best-effort estimate: ticks made before the
 //   release (that morning too) have no events, and taking the larger never counts a tick twice.
@@ -21,10 +23,11 @@
 //   every week in the series is compared with today's goal. Streaks don't use the goal.
 import type { Course, TrackerContent } from "@/content/types";
 import type { DoneSection, SectionChoices } from "./access-types";
-import { addDays, daysBetween, istDate, istDayStartMs, weekStartOf } from "./dates";
+import { addDays, dateIn, dayStartMsIn, daysBetween, weekStartOf } from "./dates";
 import { JOURNAL_ID, certTaskId, certsInDisplayOrder, itemKind, listItems, phaseTaskId } from "./ids";
 import type { SectionSettings } from "./sections";
 import { pickCurrentPhase } from "./status";
+import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
 import { type GoalProgress, type WeeklyGoal, goalProgress, validGoalOrNull } from "./weekly-goal";
 
 /** The kinds the weekly chart splits completions into, in chart order. Same names as DONE_SECTIONS. */
@@ -43,7 +46,7 @@ const SECTION_OF_KIND: Record<InsightKind, keyof SectionChoices | null> = {
   career: "career",
 };
 
-/** The first IST day with save history: the M4a release. Earlier days are estimated from `done_at`. */
+/** The first day with save history: the M4a release (read in the person's zone). Earlier days are estimated from `done_at`. */
 export const EVENT_HISTORY_START = "2026-11-26";
 /** Weeks in the completions chart, this week included. */
 export const WEEKLY_WEEKS = 12;
@@ -66,10 +69,10 @@ export interface InsightProgressRow {
   doneAt: string | null;
 }
 
-/** Saves (progress_event rows of any kind) on one item on one IST day, counted in SQL. */
+/** Saves (progress_event rows of any kind) on one item on one day in the person's zone, counted in SQL. */
 export interface InsightEventDay {
   itemId: string;
-  /** IST date, "YYYY-MM-DD". */
+  /** Date in the person's zone, "YYYY-MM-DD". */
   day: string;
   count: number;
 }
@@ -78,11 +81,11 @@ export interface InsightsInput {
   /** The current time, epoch ms. */
   nowMs: number;
   progress: readonly InsightProgressRow[];
-  /** Saves per item and IST day from activityWindowStart(nowMs) on; days outside the window are ignored. */
+  /** Saves per item and day (in `timeZone`) from activityWindowStart(nowMs, timeZone) on; days outside the window are ignored. */
   events: readonly InsightEventDay[];
   /**
-   * Distinct items with a note saved (a `note` event) since 00:00 IST on the 1st of this month
-   * (monthStart(nowMs)). None when left out.
+   * Distinct items with a note saved (a `note` event) since 00:00 on the 1st of this month in
+   * `timeZone` (monthStart(nowMs, timeZone)). None when left out.
    */
   notedItems?: readonly string[];
   /** The user's effective sections (lib/sections.ts effectiveSections). */
@@ -93,6 +96,8 @@ export interface InsightsInput {
   addedItemIds?: readonly string[];
   /** The user's weekly goal (M5b), 1 to 50, or null (also when left out) for none. */
   weeklyGoal?: WeeklyGoal;
+  /** The user's time zone (M5c): days, weeks and months are counted in it. Asia/Kolkata when left out. */
+  timeZone?: TimeZone;
 }
 
 // ---- Output
@@ -100,7 +105,7 @@ export interface InsightsInput {
 export type KindCounts = Record<InsightKind, number>;
 
 export interface WeekCompletions {
-  /** The week's Monday (IST), "YYYY-MM-DD". */
+  /** The week's Monday (in the person's zone), "YYYY-MM-DD". */
   weekStart: string;
   total: number;
   /** Per kind. Kinds not in `Insights.kinds` (hidden or locked) are always 0. */
@@ -113,7 +118,7 @@ export interface WeekCompletions {
 }
 
 export interface ActivityDay {
-  /** IST date, "YYYY-MM-DD". */
+  /** Date in the person's zone, "YYYY-MM-DD". */
   date: string;
   /**
    * Saves that day (ticks, unticks, notes, links). Up to and including EVENT_HISTORY_START, the
@@ -127,7 +132,7 @@ export interface ActivityDay {
 export type PhaseProjection =
   | {
       status: "projected";
-      /** IST date the phase's tasks would all be done at the recent pace. */
+      /** The date the phase's tasks would all be done at the recent pace. */
       finish: string;
       /** Days from today to `finish`. */
       daysNeeded: number;
@@ -178,8 +183,10 @@ export interface CertInsight {
 export interface Insights {
   /** "Now" as passed in, ISO. */
   generatedAt: string;
-  /** IST date. */
+  /** Today's date in the user's time zone. */
   today: string;
+  /** The time zone every day, week and month here was counted in (M5c). */
+  timeZone: TimeZone;
   /** Kinds shown for this user, in chart order. Hidden and locked sections' kinds are left out. */
   kinds: InsightKind[];
   /**
@@ -190,7 +197,7 @@ export interface Insights {
   /** Any completion with a date, in a shown kind (false: the weekly cards' empty state). */
   hasCompletions: boolean;
   thisWeek: GoalProgress & {
-    /** This week's Monday (IST). */
+    /** This week's Monday (in the person's zone). */
     weekStart: string;
     done: number;
     lastWeek: number;
@@ -206,7 +213,7 @@ export interface Insights {
   activity: {
     /** Monday of the first week shown. */
     windowStart: string;
-    /** Every IST day from `windowStart` to today, oldest first. */
+    /** Every day from `windowStart` to today (in the person's zone), oldest first. */
     days: ActivityDay[];
     /** Days with at least one save in the last ACTIVE_DAYS_WINDOW days (today included). */
     activeDays30: number;
@@ -224,7 +231,7 @@ export interface Insights {
   /** Certifications in display order; empty when the Certifications section is hidden. */
   certs: CertInsight[];
   thisMonth: {
-    /** The 1st of this month (IST). */
+    /** The 1st of this month (in the person's zone). */
     monthStart: string;
     /** Items whose note was saved this month, each counted once (weekly notes included; never the text). */
     notesSaved: number;
@@ -235,17 +242,17 @@ export interface Insights {
 
 // ---- Helpers
 
-/** Monday of the first week in the activity window. */
-export const activityWindowStartDay = (nowMs: number) => addDays(weekStartOf(istDate(nowMs)), -7 * (ACTIVITY_WEEKS - 1));
+/** Monday of the first week in the activity window, in the zone. */
+export const activityWindowStartDay = (nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE) => addDays(weekStartOf(dateIn(nowMs, zone)), -7 * (ACTIVITY_WEEKS - 1));
 
-/** The instant the activity window starts (00:00 IST on its first Monday): the event query's lower bound. */
-export const activityWindowStart = (nowMs: number) => new Date(istDayStartMs(activityWindowStartDay(nowMs)));
+/** The instant the activity window starts (00:00 in the zone on its first Monday): the event query's lower bound. */
+export const activityWindowStart = (nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE) => new Date(dayStartMsIn(activityWindowStartDay(nowMs, zone), zone));
 
-/** The 1st of this month in IST, "YYYY-MM-DD". */
-export const monthStartDay = (nowMs: number) => `${istDate(nowMs).slice(0, 7)}-01`;
+/** The 1st of this month in the zone, "YYYY-MM-DD". */
+export const monthStartDay = (nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE) => `${dateIn(nowMs, zone).slice(0, 7)}-01`;
 
-/** The instant this month starts (00:00 IST on the 1st): the note query's lower bound. */
-export const monthStart = (nowMs: number) => new Date(istDayStartMs(monthStartDay(nowMs)));
+/** The instant this month starts (00:00 in the zone on the 1st): the note query's lower bound. */
+export const monthStart = (nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE) => new Date(dayStartMsIn(monthStartDay(nowMs, zone), zone));
 
 /** The kinds this user sees: their section is shown (Scaler also unlocked). Courses always show. */
 export function shownKinds({ sections, scalerUnlocked }: SectionSettings): InsightKind[] {
@@ -259,11 +266,11 @@ export function shownKinds({ sections, scalerUnlocked }: SectionSettings): Insig
 
 const zeroCounts = (): KindCounts => ({ roadmap: 0, resources: 0, reading: 0, scaler: 0, certs: 0, courses: 0, projects: 0, career: 0 });
 
-/** IST date of an ISO timestamp, or null when it doesn't parse. */
-function dayOf(iso: string | null): string | null {
+/** The date of an ISO timestamp in the zone, or null when it doesn't parse. */
+function dayOf(iso: string | null, zone: TimeZone): string | null {
   if (iso === null) return null;
   const ms = Date.parse(iso);
-  return Number.isNaN(ms) ? null : istDate(ms);
+  return Number.isNaN(ms) ? null : dateIn(ms, zone);
 }
 
 /** Streaks over a set of week Mondays. The current one may start last week while this week is empty. */
@@ -351,9 +358,20 @@ interface Completion {
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export function computeInsights({ nowMs, progress, events, notedItems = [], settings, content, courses, addedItemIds = [], weeklyGoal = null }: InsightsInput): Insights {
+export function computeInsights({
+  nowMs,
+  progress,
+  events,
+  notedItems = [],
+  settings,
+  content,
+  courses,
+  addedItemIds = [],
+  weeklyGoal = null,
+  timeZone = DEFAULT_TIME_ZONE,
+}: InsightsInput): Insights {
   const goal = validGoalOrNull(weeklyGoal);
-  const today = istDate(nowMs);
+  const today = dateIn(nowMs, timeZone);
   const thisWeek = weekStartOf(today);
   const kinds = shownKinds(settings);
   const shown = new Set<InsightKind>(kinds);
@@ -372,7 +390,7 @@ export function computeInsights({ nowMs, progress, events, notedItems = [], sett
   for (const row of progress) {
     if (!row.done) continue;
     const kind = shownKind(row.itemId);
-    const day = dayOf(row.doneAt);
+    const day = dayOf(row.doneAt, timeZone);
     if (!kind || !day || day > today) continue;
     completions.push({ itemId: row.itemId, kind, day, week: weekStartOf(day) });
   }
@@ -396,7 +414,7 @@ export function computeInsights({ nowMs, progress, events, notedItems = [], sett
   const doneThisWeek = countInWeek(thisWeek);
 
   // Activity per day.
-  const windowStart = activityWindowStartDay(nowMs);
+  const windowStart = activityWindowStartDay(nowMs, timeZone);
   const add = (map: Map<string, number>, day: string, n: number) => map.set(day, (map.get(day) ?? 0) + n);
   const shownItem = (itemId: string) => itemId === JOURNAL_ID || shownKind(itemId) !== null;
   const savesPerDay = new Map<string, number>();
@@ -450,11 +468,12 @@ export function computeInsights({ nowMs, progress, events, notedItems = [], sett
       });
 
   // This month.
-  const monthFrom = monthStartDay(nowMs);
+  const monthFrom = monthStartDay(nowMs, timeZone);
 
   return {
     generatedAt: new Date(nowMs).toISOString(),
     today,
+    timeZone,
     kinds,
     settings: { sections: { ...settings.sections }, scalerUnlocked: settings.scalerUnlocked },
     hasCompletions: completions.length > 0,

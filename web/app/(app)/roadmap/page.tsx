@@ -14,7 +14,7 @@ import { filterFromRecord } from "@/lib/filter";
 import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
-import { getTodayIst } from "@/lib/today";
+import { getMyToday } from "@/lib/today";
 import { filterEntries, roadmapView } from "@/lib/views";
 
 export const metadata: Metadata = { title: "Roadmap" };
@@ -33,8 +33,9 @@ export default function RoadmapPage({ searchParams }: PageProps<"/roadmap">) {
 
 async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "searchParams">) {
   // Published admin items (M6a) follow the code items: one cached query per request.
-  const [sp, progress, today, readOnly, added] = await Promise.all([searchParams, getProgress(), getTodayIst(), isReadOnly(), getPublishedContent()]);
-  const cards = roadmapView(trackerContent, progress, today, added);
+  // "This phase", "This week" and "New" follow the person's today, in their time zone (M5c).
+  const [sp, progress, { today, timeZone }, readOnly, added] = await Promise.all([searchParams, getProgress(), getMyToday(), isReadOnly(), getPublishedContent()]);
+  const cards = roadmapView(trackerContent, progress, today, added, timeZone);
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
       <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} />

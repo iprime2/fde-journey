@@ -44,6 +44,14 @@ const SPARE_USER_BASES = {
   // "pushfull" starts with E2E_PUSH_DEVICE_LABELS.length devices, the most allowed (10).
   push: { status: "active", desktop: ["Pia Pushing", "pia-pushing"], phone: ["Pax Pushing", "pax-pushing"] },
   pushfull: { status: "active", desktop: ["Fay Full", "fay-full"], phone: ["Fen Full", "fen-full"] },
+  // M5c: chooses a time zone (tests/e2e/time-zone.spec.ts). No history, so no other test's numbers move.
+  zone: { status: "active", desktop: ["Zia Zone", "zia-zone"], phone: ["Zed Zone", "zed-zone"] },
+  // M6c: learner suggestions (tests/e2e/suggestions.spec.ts). Starts with none; the test sends,
+  // withdraws and reaches the limit of 5, and the owner decides some of them.
+  suggest: { status: "active", desktop: ["Sia Suggesting", "sia-suggesting"], phone: ["Suki Suggesting", "suki-suggesting"] },
+  // M8a: job applications (tests/e2e/jobs.spec.ts). Starts with none and Jobs switched off (the
+  // new-user sections); the test turns it on, adds, edits, changes stages and deletes.
+  jobs: { status: "active", desktop: ["Jo Jobseeker", "jo-jobseeker"], phone: ["Jay Jobseeker", "jay-jobseeker"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 
@@ -56,6 +64,9 @@ const TARGET_BASES = {
   letin: { status: "waitlisted", desktop: ["Lana Letin", "lana-letin"], phone: ["Leo Letin", "leo-letin"] },
   remove: { status: "waitlisted", desktop: ["Rae Remove", "rae-remove"], phone: ["Rex Remove", "rex-remove"] },
   suspend: { status: "active", desktop: ["Sue Spare", "sue-spare"], phone: ["Stu Spare", "stu-spare"] },
+  // M6c: the owner declines one of their waiting suggestions and uses the other as a draft
+  // (tests/e2e/suggestions.spec.ts; e2eSuggesterSeed).
+  suggester: { status: "active", desktop: ["Mo Suggests", "mo-suggests"], phone: ["Mae Suggests", "mae-suggests"] },
 };
 
 /** Made-up GitHub ids for generated people: 9000000001xx, never the owner's or Alex's. */
@@ -224,3 +235,46 @@ export const E2E_PUSH_DEVICE_LABELS = [
   "Chrome on ChromeOS",
   "Opera on Windows",
 ];
+
+/** M6c: the roadmap task the seeded learning resource suggestions are for. No other e2e test uses it. */
+export const E2E_SUGGESTION_TASK = "l5-2";
+
+/**
+ * M6c: the waiting suggestions the seed gives each "suggester" target, by `tag`: a paper the owner
+ * declines (sent first), a learning resource the owner uses as a draft, and a book that stops
+ * waiting while its draft form is open (sent last).
+ */
+export function e2eSuggesterSeed(tag) {
+  return [
+    {
+      kind: "paper",
+      taskId: null,
+      title: `Made-up paper to decline ${tag}`,
+      url: `https://example.com/m6c/${tag}/decline`,
+      by: "",
+      why: "A made-up reason to read it.",
+      status: "waiting",
+      hoursAgo: 3,
+    },
+    {
+      kind: "resource",
+      taskId: E2E_SUGGESTION_TASK,
+      title: `Made-up guide to use ${tag}`,
+      url: `https://example.com/m6c/${tag}/use`,
+      by: "Example Labs",
+      why: "A short, clear made-up walkthrough.",
+      status: "waiting",
+      hoursAgo: 2,
+    },
+    {
+      kind: "book",
+      taskId: null,
+      title: `Made-up book that goes stale ${tag}`,
+      url: `https://example.com/m6c/${tag}/stale`,
+      by: "Sam Example",
+      why: "A made-up book.",
+      status: "waiting",
+      hoursAgo: 1,
+    },
+  ];
+}

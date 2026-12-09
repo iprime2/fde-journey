@@ -76,8 +76,9 @@ async function publish(page: Page, title: string): Promise<string> {
 /**
  * Type into a field of an existing draft, Save draft, then wait for the form to show the save has
  * landed: "Save draft" is back (it reads "Saving…" meanwhile), enabled and not busy, and the field
- * holds what was saved. The form takes a fresh item's values when one arrives, so typing before
- * then could be overwritten.
+ * holds what was saved. It doesn't wait for the page's refresh after the save: that refresh brings
+ * the version the form already has, so the next value typed must survive it (ContentForm keeps typed
+ * values when a fresh item is the same version).
  */
 async function saveDraftWith(page: Page, name: string, value: string) {
   await field(page, name).fill(value);

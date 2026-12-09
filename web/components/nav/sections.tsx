@@ -7,6 +7,7 @@ import {
   BookOpenIcon,
   BriefcaseIcon,
   ChartColumnIcon,
+  ClipboardListIcon,
   FolderGitIcon,
   GraduationCapIcon,
   HouseIcon,
@@ -24,8 +25,11 @@ export interface Section {
   label: string;
   /** Bottom-bar label, when shorter. */
   shortLabel?: string;
-  /** Key for the count beside it; Home has none. */
-  countKey?: SectionKey;
+  /**
+   * Key for the count beside it; Home has none. Jobs (M8a) counts open applications, a single
+   * number hidden at 0 (design spec 11.15.2), not a done-of-total.
+   */
+  countKey?: SectionKey | "jobs";
   Icon: (p: { size?: number; className?: string }) => React.ReactNode;
 }
 
@@ -38,6 +42,7 @@ export const SECTIONS: readonly Section[] = [
   { href: "/courses", label: "Courses", countKey: "courses", Icon: BadgeCheckIcon },
   { href: "/projects", label: "Projects", countKey: "projects", Icon: FolderGitIcon },
   { href: "/career", label: "Career", countKey: "career", Icon: BriefcaseIcon },
+  { href: "/jobs", label: "Jobs", countKey: "jobs", Icon: ClipboardListIcon },
 ];
 
 /** Whether `pathname` is the section at `href`. */

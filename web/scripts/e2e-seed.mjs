@@ -40,6 +40,7 @@ import {
   E2E_SHARED_LOGIN_PEOPLE,
   E2E_TARGETS,
   E2E_USERS,
+  e2eSuggesterSeed,
 } from "./lib/e2e-data.mjs";
 
 /** Made-up avatar URL for the test owner. u/0 is not a GitHub account; tests route it anyway. */
@@ -140,6 +141,21 @@ try {
         [u.id, `https://fcm.googleapis.com/fcm/send/e2e-seed-${u.id}-${i + 1}`, fakeP256dh, fakeAuth, label, i + 1],
       );
     }
+  }
+
+  // M6c: made-up suggestions: each "suggester" target has two waiting for the owner to act on.
+  const seedSuggestions = async (userId, rows) => {
+    for (const r of rows) {
+      const decided = r.status === "declined";
+      await db.query(
+        `insert into content_suggestion (user_id, kind, task_id, title, url, by_line, why, status, created_at, decided_at, decided_by)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, now() - make_interval(hours => $9), case when $10 then now() - interval '1 hour' end, case when $10 then 'e2e-owner' end)`,
+        [userId, r.kind, r.taskId, r.title, r.url, r.by, r.why, r.status, r.hoursAgo, decided],
+      );
+    }
+  };
+  for (const [key, u] of Object.entries(E2E_TARGETS).filter(([k]) => k.startsWith("suggester-"))) {
+    await seedSuggestions(u.id, e2eSuggesterSeed(key.slice("suggester-".length)));
   }
 
   writeFileSync(

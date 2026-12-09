@@ -17,8 +17,23 @@ export type ActionError =
   | { code: "rate-limited"; message: string }
   /** Push (M6b): the person already has notifications on the most devices allowed (10). */
   | { code: "device-limit"; message: string }
-  /** Someone changed the item after this form loaded it (stale tab); nothing was written. */
+  /** Someone changed the item (or job application, M8a) after this form loaded it (stale tab); nothing was written. */
   | { code: "conflict"; message: string }
+  /**
+   * Suggestions (M6c): the person already has the most suggestions waiting that are allowed (5).
+   * Job applications (M8a): the person already has the most applications allowed (300).
+   */
+  | { code: "limit"; message: string }
+  /**
+   * Suggestions (M6c): the link is already in the app (the message says where), or the person is
+   * already waiting on a suggestion with it. Always about the link field.
+   */
+  | { code: "duplicate"; field: "url"; message: string }
+  /**
+   * Suggestions (M6c): the suggestion exists but is no longer waiting (an admin or the learner
+   * already acted). Nothing changed; the answer is to refresh, not to retry.
+   */
+  | { code: "not-waiting"; message: string }
   /** Anything else (database unreachable and so on). Nothing was changed; safe to retry. */
   | { code: "failed"; message: string };
 

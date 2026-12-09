@@ -8,6 +8,7 @@ import type { SwitchableSection } from "./access-types";
 import { SWITCHABLE_SECTIONS } from "./access-types";
 import { addDays, daysBetween, formatDate, formatDayMonth, formatWeekdayDate } from "./dates";
 import { type ActivityDay, type CertInsight, EVENT_HISTORY_START, type InsightKind, type Insights, type KindCounts, type PhaseInsight, type WeekCompletions, computeInsights } from "./insights";
+import type { TimeZone } from "./time-zone";
 import { SECTION_LABELS } from "./nav";
 import type { ProgressMap } from "./progress";
 import type { SectionSettings } from "./sections";
@@ -516,7 +517,8 @@ export const STREAK_DEFINITION =
  * when nothing is switched off. A locked Scaler isn't listed: the person never had it.
  */
 export function hiddenSectionsLine(settings: SectionSettings): { text: string; link: string } | null {
-  const off = SWITCHABLE_SECTIONS.filter((s: SwitchableSection) => !settings.sections[s] && (s !== "scaler" || settings.scalerUnlocked));
+  // Jobs (M8a) is never counted on Insights, so hiding it changes nothing here.
+  const off = SWITCHABLE_SECTIONS.filter((s: SwitchableSection) => s !== "jobs" && !settings.sections[s] && (s !== "scaler" || settings.scalerUnlocked));
   if (off.length === 0) return null;
   return {
     text: `Hidden sections aren't counted here: ${andList(off.map((s) => SECTION_LABELS[s]))}.`,
@@ -599,17 +601,18 @@ export const passedCount = (certs: readonly CertInsight[]) => certs.filter((c) =
  * the same function as the Insights page (computeInsights; no events, which only feed activity).
  * `addedItemIds`: the published admin items (getPublishedContent().ids), as on the Insights page.
  * `settings.weeklyGoal` (M5b; getMySettings() has it): the goal's numbers in the result, as on the
- * Insights page; none when left out.
+ * Insights page; none when left out. `settings.timeZone` (M5c): the week is the person's, as on the
+ * Insights page; Asia/Kolkata when left out.
  */
 export function weekGlance(
   progress: ProgressMap,
-  settings: SectionSettings & { weeklyGoal?: WeeklyGoal },
+  settings: SectionSettings & { weeklyGoal?: WeeklyGoal; timeZone?: TimeZone },
   nowMs: number,
   addedItemIds: readonly string[] = [],
 ): Insights["thisWeek"] {
   const rows = [...progress].filter(([, r]) => r.done).map(([itemId, r]) => ({ itemId, done: true, doneAt: r.doneAt }));
   const sections: SectionSettings = { sections: settings.sections, scalerUnlocked: settings.scalerUnlocked };
-  return computeInsights({ nowMs, progress: rows, events: [], settings: sections, content: trackerContent, courses: COURSES, addedItemIds, weeklyGoal: settings.weeklyGoal ?? null }).thisWeek;
+  return computeInsights({ nowMs, progress: rows, events: [], settings: sections, content: trackerContent, courses: COURSES, addedItemIds, weeklyGoal: settings.weeklyGoal ?? null, timeZone: settings.timeZone }).thisWeek;
 }
 
 /** "3-week streak", "1-week streak" or "no streak yet". */

@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Privacy" };
  * The date the wording last changed, not the build date (design spec 5, "Last updated"). Change it
  * in the same commit as any change to the text, and set it to the launch date when it goes live.
  */
-const LAST_UPDATED = "2026-12-06";
+const LAST_UPDATED = "2026-12-09";
 
 const LINK = "text-accent underline underline-offset-2 [overflow-wrap:anywhere]";
 
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           <List>
             <li>FDE Journey keeps your GitHub profile and the progress you record, so you can track your journey.</li>
             <li>Nothing is sold, shared or used for ads.</li>
-            <li>Admins see counts and dates, never your notes, links, Weekly notes or email address.</li>
+            <li>Admins see counts and dates, and what you suggest to them; never your notes, links, Weekly notes, job applications or email address.</li>
             <li>You can download or delete your data at any time in Settings.</li>
           </List>
         </Section>
@@ -61,7 +61,14 @@ export default function PrivacyPage() {
             </li>
             <li>
               What you add: what you mark done and when, your notes and links, your Weekly notes, which sections you
-              show, and your weekly goal if you set one.
+              show, your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning
+              resources you suggest.
+            </li>
+            <li>
+              Job applications, if you use Jobs: the company, role, posting link, where you found it, stage, the dates
+              you applied and your next step is due, your next step and notes, and each change of stage with its date.
+              The optional contact line may hold someone else&apos;s name or profile link: only you can see it, and
+              it&apos;s deleted with the application.
             </li>
             <li>
               Activity: a record of each change you make (which item, what kind of change, and when). It never includes
@@ -92,8 +99,8 @@ export default function PrivacyPage() {
             <li>The database is hosted by Neon, in Singapore.</li>
             <li>
               The app runs on Vercel, in Singapore. Vercel keeps server logs of requests to the app for a short time and
-              deletes them on its own schedule. The app never writes your notes, links, email address or keys to these
-              logs.
+              deletes them on its own schedule. These logs record page addresses, which can include what you typed in a
+              search box. The app never writes your notes, links, job applications, email address or keys to them.
             </li>
             <li>Everything travels over encrypted connections (HTTPS).</li>
           </List>
@@ -118,16 +125,19 @@ export default function PrivacyPage() {
               Admins, on the admin pages: your name, profile picture and username; whether your account is active,
               waitlisted or suspended; when you signed up and were last active; how many items you&apos;ve marked done in
               each section; and, in the audit log, the admin actions about you and any wrong Scaler access codes you
-              tried. Never your notes, links, Weekly notes or email address.
+              tried. Admins who manage content also see what you suggest, with your name and username, so they can decide
+              whether to add it. Other learners never see it, and anything added from it doesn&apos;t say who suggested
+              it. Never your notes, links, Weekly notes, job applications, time zone or email address.
             </li>
             <li>
               Anyone you give one of your Claude export keys to (for example a Claude session): your ticks, notes, links,
-              section choices and weekly goal, until you revoke the key in Settings.
+              section choices, weekly goal, time zone and job applications (without their contact line), until you
+              revoke the key in Settings.
             </li>
             <li>
               The owner runs FDE Journey and its database, so they can reach everything stored, including notes. They
-              only do that to keep the app running or to fix a problem, and they don&apos;t read your notes, links or
-              Weekly notes.
+              only do that to keep the app running or to fix a problem, and they don&apos;t read your notes, links,
+              Weekly notes or job applications.
             </li>
           </List>
         </Section>
@@ -144,13 +154,15 @@ export default function PrivacyPage() {
           <List>
             <li>
               Download: Settings → &ldquo;Download my data&rdquo; gives you your GitHub profile details, ticks, notes,
-              links, Weekly notes, section choices, weekly goal, activity history and the devices you get notifications on (each
-              one&apos;s name and the date you added it), as a JSON file (a plain text format other apps can read).
+              links, Weekly notes, section choices, weekly goal, time zone, activity history, the devices you get
+              notifications on (each one&apos;s name and the date you added it), your suggestions, and your job
+              applications with their stage history, as a JSON file (a plain text format other apps can read).
             </li>
             <li>
               Delete: Settings → &ldquo;Delete my account&rdquo; removes your account, progress, notes, activity,
-              settings, export keys, notification devices and sign-ins at once. The audit log keeps its entries, but
-              they show &ldquo;a deleted account&rdquo; instead of your name.
+              settings, suggestions, job applications, export keys, notification devices and sign-ins at once. Anything already added to
+              the app from your suggestions stays, without your name. The audit log keeps its entries, but they show
+              &ldquo;a deleted account&rdquo; instead of your name.
             </li>
             <li>
               Neon keeps a restore history of the database for 6 hours, so for up to 6 hours after you delete your

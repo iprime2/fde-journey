@@ -8,6 +8,7 @@ import "server-only";
 import { type SQL, and, asc, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { type ProgressEventKind, progress, progressEvent } from "@/db/schema";
+import { DEFAULT_TIME_ZONE, type TimeZone, canonicalZone } from "./time-zone";
 import type { ProgressEntry, ProgressRecord } from "./progress";
 
 type Row = typeof progress.$inferSelect;
@@ -62,14 +63,17 @@ export async function readEvents(userId: string, db: Db): Promise<ProgressEvent[
 export interface InsightRows {
   /** The user's done items: id and completion time only, never note or link text. */
   done: { itemId: string; done: true; doneAt: string | null }[];
-  /** The user's saves from `since` on, counted per item and IST day ("YYYY-MM-DD"), in no order. */
+  /** The user's saves from `since` on, counted per item and day in their zone ("YYYY-MM-DD"), in no order. */
   events: { itemId: string; day: string; count: number }[];
   /** Items with a note saved (a `note` event) from `notesSince` on, each once, in no order. */
   notedItems: string[];
 }
 
-/** The IST calendar date of an event: India has no daylight saving, so this is exact all year. */
-const eventIstDay = sql`(${progressEvent.at} at time zone 'Asia/Kolkata')::date`;
+/**
+ * The calendar date of an event in the zone (M5c), by Postgres's own time-zone rules. The zone is a
+ * bound parameter, checked by the caller (lib/time-zone.ts); Postgres knows every zone the app offers.
+ */
+const eventDayIn = (zone: TimeZone) => sql`(${progressEvent.at} at time zone ${zone})::date`;
 
 const isValidDate = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
 
@@ -78,25 +82,29 @@ const isValidDate = (d: unknown): d is Date => d instanceof Date && !Number.isNa
  * user, selecting only item ids, done flags, times and counts (never note or link text):
  * - the user's done items;
  * - their saves from `since` (the activity window, lib/insights.ts activityWindowStart), counted in
- *   SQL per item and IST day, so note autosaves (one every 800 ms of typing) never send thousands
+ *   SQL per item and day in the user's zone (`timeZone`, M5c; Asia/Kolkata when left out), so note autosaves (one every 800 ms of typing) never send thousands
  *   of rows;
  * - the distinct items with a note saved from `notesSince` (lib/insights.ts monthStart).
  * Both event queries are range scans on the (user_id, at) index, progress_event_user_at_idx.
  */
-export async function readInsightRows(userId: string, db: Db, window: { since: Date; notesSince: Date }): Promise<InsightRows> {
+export async function readInsightRows(userId: string, db: Db, window: { since: Date; notesSince: Date; timeZone?: TimeZone }): Promise<InsightRows> {
   checkUserId(userId);
-  const { since, notesSince } = window ?? {};
+  const { since, notesSince, timeZone = DEFAULT_TIME_ZONE } = window ?? {};
   if (!isValidDate(since) || !isValidDate(notesSince)) throw new Error("Valid start times are required for the insights queries.");
+  if (canonicalZone(timeZone) !== timeZone) throw new Error("A valid time zone is required for the insights queries.");
+  const eventDay = eventDayIn(timeZone);
   const [doneRows, dayRows, noteRows] = await Promise.all([
     db
       .select({ itemId: progress.itemId, doneAt: progress.doneAt })
       .from(progress)
       .where(and(eq(progress.userId, userId), eq(progress.done, true))),
     db
-      .select({ itemId: progressEvent.itemId, day: sql<string>`to_char(${eventIstDay}, 'YYYY-MM-DD')`, count: sql<number>`count(*)::int` })
+      .select({ itemId: progressEvent.itemId, day: sql<string>`to_char(${eventDay}, 'YYYY-MM-DD')`, count: sql<number>`count(*)::int` })
+      // Grouped by position (`2`, the day): the day expression holds the zone as a bound parameter,
+      // and Postgres can't tell that two separately numbered parameters are the same expression.
       .from(progressEvent)
       .where(and(eq(progressEvent.userId, userId), gte(progressEvent.at, since)))
-      .groupBy(progressEvent.itemId, eventIstDay),
+      .groupBy(progressEvent.itemId, sql`2`),
     db
       .selectDistinct({ itemId: progressEvent.itemId })
       .from(progressEvent)
