@@ -462,6 +462,11 @@ export const trackerContent = {
    "title": "Job-post gap review",
    "date": "December 2026",
    "desc": "Before applying, collect 10 real FDE and Applied AI Engineer job posts. List the skills and experience they ask for, mark what your portfolio already shows, and turn the gaps into roadmap or project tasks."
+  },
+  {
+   "title": "Real-business pilot",
+   "date": "January 2027",
+   "desc": "With the owner's permission, pick one real small business or team and one painful workflow. Measure it for a week, build a small Claude fix, measure again, and write a one-page result: the problem, what you built, before and after, and what you would fix next."
   }
  ],
  "scaler": [

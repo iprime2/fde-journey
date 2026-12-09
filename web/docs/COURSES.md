@@ -42,6 +42,7 @@ Recheck badges and lengths before relying on them; providers change their catalo
 | cr26 | Anthropic | [Introduction to evals](https://academy.claude.com/courses/introduction-to-evals) | 4 lessons · 1 h | ✓ | 7 Evaluation |
 | cr27 | Anthropic | [Deploying Claude Enterprise with confidence](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence) | 14 lessons · 2.5 h | ✓ | 8 Portfolio and career |
 | cr28 | Anthropic | [AI Fluency for builders](https://academy.claude.com/courses/ai-fluency-for-builders) | 9 lessons · 3 h | ✓ | 1 Foundations |
+| cr29 | Anthropic | [Choosing a Claude model for work](https://academy.claude.com/tutorials/choosing-a-claude-model-for-work) | Tutorial · 7 min | — | 1 Foundations |
 
 **Mentor's top picks for the FDE role** (reasons as the app shows them after "Top pick for the FDE role:", reworded in design spec v0.7; a unit test checks this list against `web/content/courses.ts`):
 - cr4: scoping a customer's problem into a solution plan.
@@ -49,6 +50,8 @@ Recheck badges and lengths before relying on them; providers change their catalo
 - cr5 and cr26: evals, the tests that show whether an AI app's answers are good enough.
 - cr25: it pairs with the AWS certifications.
 - cr28: breaking a customer problem into parts and writing acceptance tests before any code.
+
+**Added later:** cr29 on 2026-12-09 at the owner's request: the model-choice tutorial in Anthropic's FDE learning path. It is written for Claude app users; for choosing a model in the API, see the Claude docs page "Choosing the right model".
 
 **Left out on purpose:**
 - the product tours for Claude Cowork and Claude Tag

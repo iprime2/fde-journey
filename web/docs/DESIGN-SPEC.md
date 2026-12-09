@@ -812,7 +812,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 4. Cards in rank order (today's `CERT_ORDER`), 1 column below 1280 px, 2 columns from 1280 px (`xl`). Head: `h2` name, sub "{date} · {status}", StatusChip, Count; description; step rows without meta.
 
 **`/courses`** (v0.7; `<title>` "Courses & badges · FDE Journey"; content from `COURSES.md`, ids `cr{n}`). Always shown; no Settings switch (lead's decision, 2026-11-26). Built like Reading. Order is the same at 390 px and 1280 px.
-1. PageHeader: `h1` "Courses & badges"; description (section 8); facts **"Done" "3 of 28"**, **"Badges earned" "1 of 22"**, **"Stated length" "47–52 h (20 of 28 courses)"**. Drop the build's "Courses 27" fact: "Done 3 of 27" already says it, and three facts fit one line at 390 px instead of two. Done and Badges earned show "–" until progress loads (as built).
+1. PageHeader: `h1` "Courses & badges"; description (section 8); facts **"Done" "3 of 29"**, **"Badges earned" "1 of 22"**, **"Stated length" "47–52 h (21 of 29 courses)"**. Drop the build's "Courses 27" fact: "Done 3 of 27" already says it, and three facts fit one line at 390 px instead of two. Done and Badges earned show "–" until progress loads (as built).
 2. Banners. 3. Toolbar: search ("Search courses…"), the status filter, and the page filter (Toolbar, v0.7) labelled "Filter by badge, top pick or phase", options "All courses", "With a badge", "Top picks", then one per phase that has a course, in phase order, with the **short phase labels** below.
 4. Three Cards, one per provider, in `COURSE_GROUPS` order: `h2` title, sub line, Count (no StatusChip in the head). Rows in list order (the id order), each an ItemRow:
    - linked title (new tab, "↗");
@@ -1205,8 +1205,8 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 | Where | Copy |
 |---|---|
 | Page title and nav | `h1` and `<title>` "Courses & badges" (as built; the content plan's name); nav label "Courses" (as built: short enough for the sidebar and the More sheet) |
-| Description | "28 courses from OpenAI and Anthropic, each placed in the roadmap phase where it fits. Tracked separately from roadmap progress." (as built; it mirrors Reading's description) |
-| Facts | "Done" "3 of 28"; "Badges earned" "1 of 22"; "Stated length" "47–52 h (20 of 28 courses)". Build: "Courses 27" (dropped, it repeats "of 27") and "Stated length 44–49 h · 19 courses", which read as if there were only 19 courses; the brackets say it is the total for the 19 that state a length |
+| Description | "29 courses from OpenAI and Anthropic, each placed in the roadmap phase where it fits. Tracked separately from roadmap progress." (as built; it mirrors Reading's description) |
+| Facts | "Done" "3 of 29"; "Badges earned" "1 of 22"; "Stated length" "47–52 h (21 of 29 courses)". Build: "Courses 27" (dropped, it repeats "of 27") and "Stated length 44–49 h · 19 courses", which read as if there were only 19 courses; the brackets say it is the total for the 19 that state a length |
 | Card 1 | `h2` "OpenAI developer tracks" (as built); sub "Self-paced tracks on OpenAI's developer site, each with a length and a level. No badge." (build: "… Each gives a length and a level; no badge is mentioned.") |
 | Card 2 | `h2` "OpenAI Academy" (build: "OpenAI Academy · Build with AI"; "Build with AI" isn't in the content plan or its sources, so the title names the provider only, like the other two); sub "Every course ends with an assessment and an official badge from Accredible, a service that issues digital certificates. No lengths are given." (defines Accredible, and explains why these rows have no meta line) |
 | Card 3 | `h2` "Anthropic Claude Academy" (as built); sub "Each course gives its lessons and length. Most award a completion badge, marked Badge." (build: "A completion badge where the course page lists one.", which didn't say which ones; the chip does) |
