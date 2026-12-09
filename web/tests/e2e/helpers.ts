@@ -74,6 +74,7 @@ export const SECTION_PAGES = [
   { path: "/courses", nav: "Courses", h1: "Courses & badges", title: "Courses & badges · FDE Journey" },
   { path: "/projects", nav: "Projects", h1: "Projects", title: "Projects · FDE Journey" },
   { path: "/career", nav: "Career", h1: "Career", title: "Career · FDE Journey" },
+  { path: "/jobs", nav: "Jobs", h1: "Jobs", title: "Jobs · FDE Journey" },
 ] as const;
 
 /** The page's single visible h1. */

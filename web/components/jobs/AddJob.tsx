@@ -123,7 +123,6 @@ function AddForm({ onFocused, onDone }: { onFocused(): void; onDone(result: Adde
   const [formError, setFormError] = useState<{ text: string; n: number } | { fields: true; n: number } | null>(null);
   const [pending, setPending] = useState(false);
 
-  const fieldRefs = useRef<Partial<Record<AddField, HTMLElement | null>>>({});
   const saveButton = useRef<HTMLButtonElement>(null);
   const focusNext = useRef<AddField | "save" | null>(null);
   useEffect(() => {
@@ -135,19 +134,16 @@ function AddForm({ onFocused, onDone }: { onFocused(): void; onDone(result: Adde
       if (!active || active === document.body) saveButton.current?.focus();
       return;
     }
-    fieldRefs.current[target]?.focus();
+    // By id: the fields are found when focus is needed, never during render.
+    document.getElementById(id(target))?.focus();
   });
 
   // Opening: focus "Company", then the parent removes the button.
   const focusCompany = useEffectEvent(() => {
-    fieldRefs.current.company?.focus();
+    document.getElementById(id("company"))?.focus();
     onFocused();
   });
   useEffect(() => focusCompany(), []);
-
-  const ref = (field: AddField) => (el: HTMLElement | null) => {
-    fieldRefs.current[field] = el;
-  };
 
   function set<K extends keyof AddValues>(field: K, value: AddValues[K]) {
     const next = { ...values, [field]: value };
@@ -221,7 +217,6 @@ function AddForm({ onFocused, onDone }: { onFocused(): void; onDone(result: Adde
           value={values.company}
           error={errors.company}
           readOnly={readOnly}
-          inputRef={ref("company")}
           autoComplete="organization"
           onChange={(v) => set("company", v)}
           onBlur={() => blurCheck("company")}
@@ -233,7 +228,6 @@ function AddForm({ onFocused, onDone }: { onFocused(): void; onDone(result: Adde
           value={values.role}
           error={errors.role}
           readOnly={readOnly}
-          inputRef={ref("role")}
           onChange={(v) => set("role", v)}
           onBlur={() => blurCheck("role")}
         />
@@ -245,22 +239,20 @@ function AddForm({ onFocused, onDone }: { onFocused(): void; onDone(result: Adde
           value={values.url}
           error={errors.url}
           readOnly={readOnly}
-          inputRef={ref("url")}
           type="url"
           placeholder="https://…"
           onChange={(v) => set("url", v)}
           onBlur={() => blurCheck("url")}
         />
         <div className="grid min-w-0 content-start gap-1.5">
-          <label htmlFor={id("stage")} className="type-body-strong w-fit">
+          <label htmlFor={id("status")} className="type-body-strong w-fit">
             Stage
           </label>
           <p id={id("stage-hint")} className="type-small text-muted">
             {JOBS_COPY.addStageHint}
           </p>
           <select
-            ref={ref("status")}
-            id={id("stage")}
+            id={id("status")}
             value={values.status}
             disabled={readOnly}
             onChange={(e) => {

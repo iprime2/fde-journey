@@ -184,8 +184,8 @@ test.describe("phone More sheet", () => {
     await expectPhoto(nav);
     expect((await signOut.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
-    // Focus order (design spec 3.5, 10.7 and 11.6): Insights, Certifications, Courses, Projects,
-    // Career, Notifications, Settings, Admin, Sign out.
+    // Focus order (design spec 3.5, 10.7, 11.6 and 11.15.2): Insights, Certifications, Courses,
+    // Projects, Career, Jobs, Notifications, Settings, Admin, Sign out.
     await expect(nav.getByRole("link", { name: "Insights" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(nav.getByRole("link", { name: "Certifications" })).toBeFocused();
@@ -195,6 +195,8 @@ test.describe("phone More sheet", () => {
     await expect(nav.getByRole("link", { name: "Projects" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(nav.getByRole("link", { name: "Career" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(nav.getByRole("link", { name: "Jobs", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     // Its name ends ", 3 new" while something is unread (other tests publish).
     await expect(nav.getByRole("link", { name: /^Notifications(, \d+ new)?$/ })).toBeFocused();

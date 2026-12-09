@@ -189,17 +189,11 @@ export const movesLine = (to: "open" | "closed") => `Moves to ${to === "open" ? 
 /** The edit page's stage line when the server filled in the date applied: "Saved. The date you applied is set to 9 Dec 2026." */
 export const appliedSetText = (appliedOn: string) => `Saved. The date you applied is set to ${formatDate(appliedOn)}.`;
 
-/** The add form's result: "Added AI Engineer at Example Corp." plus the removed tracking parts, if any. */
-export const addedText = (name: string, removed: readonly string[] = []) => [`Added ${name}.`, removedSentence(removed)].filter(Boolean).join(" ");
-
 /** The edit form's result: "Saved." plus the removed tracking parts, if any. */
 export const savedText = (removed: readonly string[] = []) => [JOBS_COPY.saved, removedSentence(removed)].filter(Boolean).join(" ");
 
 /** The banner on /jobs after a delete: "Deleted AI Engineer at Example Corp." */
 export const deletedText = (name: string) => `Deleted ${name}.`;
-
-/** The Delete dialog's title: "Delete AI Engineer at Example Corp?" */
-export const deleteTitle = (name: string) => `Delete ${name}?`;
 
 /** "Fix the 2 problems above, then save again." ("1 problem"). */
 export const fixProblemsLine = (count: number) => problemsLine(count, "save");

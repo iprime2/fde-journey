@@ -10,7 +10,7 @@
 // A failed save puts the select back to the saved stage and keeps the stage that failed, for Try
 // again (and the page's save-failed banner). `not-found` means it was deleted elsewhere; signed out
 // marks the page signed out (every write control is disabled then).
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { setJobStage } from "@/app/actions/jobs";
 import type { JobApplication, JobStage } from "@/lib/jobs";
 import { callAction } from "../notices";
@@ -96,24 +96,32 @@ export function useStageSave({
     [],
   );
 
-  const run = useEffectEvent(async (stage: JobStage) => {
+  // The latest callbacks and page state, for a save that returns after later renders.
+  const latest = useRef({ jobId, failureKey, pageUpdatedAt, onSaved, onGone, save });
+  useEffect(() => {
+    latest.current = { jobId, failureKey, pageUpdatedAt, onSaved, onGone, save };
+  });
+
+  async function run(stage: JobStage): Promise<void> {
+    const { jobId: id, pageUpdatedAt: pageAt } = latest.current;
     inFlight.current = true;
     setSaving(true);
     setProblem(null);
     window.clearTimeout(slowTimer.current);
     slowTimer.current = window.setTimeout(() => setSlow(true), SLOW_SAVE_MS);
     const before = savedRef.current;
-    const result = await callAction(() => setJobStage(jobId, stage, pageUpdatedAt?.()));
+    const result = await callAction(() => setJobStage(id, stage, pageAt?.()));
     window.clearTimeout(slowTimer.current);
     setSlow(false);
     inFlight.current = false;
     setSaving(false);
+    const { save: status, failureKey: key, onSaved: saved, onGone: gone } = latest.current;
     if (result.ok) {
       const now = result.value.job.status;
       savedRef.current = now;
       setSaved(now);
-      save.clearFailure(failureKey);
-      onSaved({ ...result.value, before });
+      status.clearFailure(key);
+      saved({ ...result.value, before });
       // A change made while this save ran: save the latest value now.
       if (valueRef.current !== now && timer.current === undefined) void run(valueRef.current);
       return;
@@ -126,17 +134,17 @@ export function useStageSave({
     setValue(savedRef.current);
     const code = result.error.code;
     if (code === "signed-out") {
-      save.markSignedOut();
+      status.markSignedOut();
       return;
     }
     if (code === "not-found") {
       setProblem({ kind: "gone" });
-      onGone?.();
+      gone?.();
       return;
     }
     setProblem({ kind: "failed", stage });
-    save.reportFailure(failureKey);
-  });
+    status.reportFailure(key);
+  }
 
   function flush() {
     window.clearTimeout(timer.current);
