@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { BACK_ONLINE_BANNER, type BannerSpec, OFFLINE_BANNER, SAVE_FAILED_BANNER, pickBanners, signedOutBanner } from "@/lib/banners";
 import { loginHref } from "@/lib/login";
 import { Banner } from "./Banner";
+import { TourBannerParts, useHomeTour } from "./tour/HomeTour";
 import { useSaveStatus } from "./save/SaveStatusProvider";
 import { useOnline } from "./useOnline";
 
@@ -38,11 +39,13 @@ export function BannerArea({ banners }: { banners: BannerSpec[] }) {
   const save = useSaveStatus();
   const pathname = usePathname();
   const unsavedText = useSyncExternalStore(save.unsaved.subscribe, save.unsaved.any, noUnsavedOnServer);
+  // The one-time tour banner goes at once when either of its buttons is pressed (design spec 14.6).
+  const tour = useHomeTour();
   const shown = pickBanners([
     save.signedOut && signedOutBanner(loginHref(pathname), unsavedText),
     online && save.failed.size > 0 && SAVE_FAILED_BANNER,
     connection,
-    ...banners,
+    ...banners.filter((b) => b.tour !== "new" || (tour !== null && !tour.newBannerHidden)),
   ]);
   if (shown.length === 0) return null;
   return (
@@ -63,7 +66,7 @@ export function BannerArea({ banners }: { banners: BannerSpec[] }) {
 
 function BannerFrom({ spec }: { spec: BannerSpec }) {
   return (
-    <Banner tone={spec.tone} action={spec.action}>
+    <Banner tone={spec.tone} action={spec.action} extra={spec.tour && <TourBannerParts kind={spec.tour} />}>
       {spec.text}
     </Banner>
   );

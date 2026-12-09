@@ -59,6 +59,14 @@ const SPARE_USER_BASES = {
   // M10: the learning log (tests/e2e/log.spec.ts). Starts with an empty log and the new-user
   // sections (the Log switched off); the test turns it on, adds topics, records revisions and deletes.
   log: { status: "active", desktop: ["Lia Logging", "lia-logging"], phone: ["Lev Logging", "lev-logging"] },
+  // M11: the welcome tour (tests/e2e/tour.spec.ts). "tour" signs up after migration 0012 (created
+  // now, `newUser`), so the tour opens on their first Home visit. "tourbanner" and "tournothanks"
+  // had an account before it (seen through the migration's cut-off) and one done item, so Home
+  // shows the one-time "New" banner, not the first-visit banner. Every other made-up person is
+  // seeded as having seen the tour and dismissed that banner (scripts/e2e-seed.mjs).
+  tour: { status: "active", newUser: true, desktop: ["Tom Touring", "tom-touring"], phone: ["Tia Touring", "tia-touring"] },
+  tourbanner: { status: "active", desktop: ["Ben Bannered", "ben-bannered"], phone: ["Bo Bannered", "bo-bannered"] },
+  tournothanks: { status: "active", desktop: ["Nia Declining", "nia-declining"], phone: ["Ned Declining", "ned-declining"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 
@@ -94,6 +102,7 @@ function generate(bases, prefix) {
           login: attempt === 0 ? login : `${loginFirst}-${initial.toLowerCase()}-${loginRest.join("-")}`,
           status: base.status,
           permissions: [],
+          newUser: base.newUser === true,
         };
       }
     }
@@ -114,6 +123,11 @@ export const E2E_USERS = {
 };
 
 export const E2E_TARGETS = generate(TARGET_BASES, "target-");
+
+/** M11: spare users whose Home shows the one-time "New: a short tour" banner (one done item each). */
+export const E2E_TOUR_BANNER_ROLES = ["tourbanner", "tournothanks"];
+/** The done item they start with. */
+export const E2E_TOUR_BANNER_DONE = "l1-1";
 
 /** The spare user for a role, screen ("desktop" or "phone") and attempt. */
 export const e2eSpareUser = (role, screen, attempt) => E2E_USERS[`${role}-${screen}-${attempt}`];

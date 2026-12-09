@@ -20,6 +20,7 @@ export function CardHead({
   total,
   countWord,
   className,
+  titleRef,
 }: {
   /** The heading's content: text, or a disclosure button for a collapsible card. */
   title: React.ReactNode;
@@ -32,12 +33,18 @@ export function CardHead({
   /** The Count's hidden word: "3 of 7 done" by default, "1 of 7 passed" with "passed". */
   countWord?: string;
   className?: string;
+  /**
+   * Makes the h2 a focus target (`tabindex="-1"`, hugging its text), for a card that is arrived at
+   * by its anchor (the Settings Sections card, design spec 14.4).
+   */
+  titleRef?: React.Ref<HTMLHeadingElement>;
 }) {
   const hasCount = done !== undefined && total !== undefined;
+  const focusable = titleRef !== undefined;
   return (
     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5", className)}>
       <div className="min-w-0 flex-[1_1_220px]">
-        <h2 id={titleId} className="type-title [overflow-wrap:anywhere]">
+        <h2 ref={titleRef} id={titleId} tabIndex={focusable ? -1 : undefined} className={cn("type-title [overflow-wrap:anywhere]", focusable && "w-fit")}>
           {title}
         </h2>
         {sub && <p className={cn("max-w-[34em] text-muted", subIsDate ? "type-num" : "type-small")}>{sub}</p>}

@@ -493,6 +493,44 @@
   .dialog::backdrop {
     background: var(--scrim);
   }
+
+  /* The welcome tour (design spec 14.4). Below 768 px a bottom sheet the full width of the screen,
+     its footer last, so "Next" stays put on every step; from 768 px a 512 px card with a fixed top
+     edge (not vertical centring, so the title and "Next" don't move between steps). The middle
+     part scrolls when the box reaches its maximum height. */
+  .tour-dialog {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top)));
+    border-style: solid;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 20px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  }
+  @media (width >= 48rem) {
+    .tour-dialog {
+      --tour-top: clamp(16px, 15dvh, 120px);
+      width: min(32rem, 100% - 32px);
+      margin: var(--tour-top) auto auto;
+      min-height: min(22rem, calc(100dvh - var(--tour-top) - 16px));
+      max-height: calc(100dvh - var(--tour-top) - 16px);
+      border-width: 1px;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tour-dialog[open],
+    .tour-dialog[open]::backdrop {
+      animation: tour-fade 150ms ease-out;
+    }
+  }
+  @keyframes tour-fade {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /* /login brand panel, 1024 px and wider (design spec 5): a glow and a 24 px dot grid behind the
