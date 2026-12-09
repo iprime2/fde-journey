@@ -114,9 +114,13 @@ export function RowShell({
 
   // A row that shows as done (ticked here or in another tab) has no In progress toggle, so an old
   // In progress failure has no Try again left on the page: take it out of the banner too.
+  // Only a row that put one in the banner clears it, so other rows send the banner nothing.
+  const startedInBanner = useRef(false);
   const { clearFailure } = page;
   useEffect(() => {
-    if (done) clearFailure(startedKey);
+    if (!done || !startedInBanner.current) return;
+    startedInBanner.current = false;
+    clearFailure(startedKey);
   }, [done, clearFailure, startedKey]);
 
   /** After a save returns: clear its failure, show the signed-out banner, or keep its Try again. */
@@ -136,6 +140,7 @@ export function RowShell({
     } else {
       setFailed(next);
       page.reportFailure(key);
+      if (key === startedKey) startedInBanner.current = true;
     }
   }
 
