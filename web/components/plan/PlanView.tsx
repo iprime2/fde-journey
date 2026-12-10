@@ -13,14 +13,19 @@
 //   the same DOM shows every day open, with no disclosure (15.4). Nothing is stored.
 // - Focus never falls to the body: after a Dialog closes, focus goes back to its opener or to the
 //   documented fallback, once the fresh week has arrived (pendingFocus).
+// - A task ticked after another tab removed it (`not-found`): the result banner says so, focus moves
+//   as after a removal, and the refresh takes the row away (PlanGoneContext).
+// - A carry-over press after the person's Monday midnight is refused (the week turned): the result
+//   banner says so, focus goes to the week's heading, and the page loads the new week.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { addPlanEntry, answerCarryOver } from "@/app/actions/plan";
 import { pageBanners } from "@/lib/banners";
 import { focusAfter } from "@/lib/log-form";
-import { type PlanDay, type PlanDayView, type PlanEntryView, type PlanPickItem, type PlanWeekView, weekHref } from "@/lib/plan";
+import { PLAN_MESSAGES, type PlanDay, type PlanDayView, type PlanEntryView, type PlanPickItem, type PlanWeekView, weekHref } from "@/lib/plan";
 import {
+  CARRY_WEEK_CHANGED,
   PLAN_COPY,
   addedFromEmptyText,
   anyDaySummary,
@@ -43,6 +48,7 @@ import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, StatusChip, buttonStyles } from "../ui";
 import { CarryOverBanner } from "./CarryOver";
 import { EditEntryDialog, type EditOutcome } from "./EditEntryDialog";
+import { PlanGoneContext } from "./PlanRowShell";
 import { PlanSomethingDialog } from "./PlanSomethingDialog";
 import { AutoRow, EntryRow } from "./rows";
 
@@ -78,6 +84,7 @@ export function PlanView({
   const canWrite = useCanWrite(readOnly);
   const root = useRef<HTMLDivElement>(null);
   const planButton = useRef<HTMLButtonElement>(null);
+  const rangeHeading = useRef<HTMLHeadingElement>(null);
   const headings = useRef(new Map<PlanDay | "any", HTMLHeadingElement | null>());
   const limitId = useId();
 
@@ -171,15 +178,39 @@ export function PlanView({
   // it opened with keeps the Dialog open until its own answer closes it.
   const editing = editingEntry ? (allEntries(view).find((e) => e.id === editingEntry.id) ?? editingEntry) : null;
 
+  /** Once the fresh week no longer holds `entry`: focus the next row's tick in its day, else the previous one's, else the day's heading. */
+  function focusAfterGone(entry: PlanEntryView) {
+    const dayEntries = (entry.day === null ? view.anyDay : (view.days.find((d) => d.day === entry.day)?.entries ?? [])).map((e) => e.id);
+    const neighbour = focusAfter(dayEntries, entry.id);
+    pendingFocus.current = {
+      ready: (v) => !allEntries(v).some((e) => e.id === entry.id),
+      run: () => {
+        if (neighbour && focusEntry(neighbour, "tick")) return;
+        focusHeading(entry.day);
+      },
+    };
+  }
+
+  /** A task's tick answered `not-found` (removed in another tab): say so; the refresh takes the row away. */
+  function tickGone(id: string) {
+    const entry = allEntries(view).find((e) => e.id === id);
+    notices.info(PLAN_MESSAGES.notFound);
+    if (entry) focusAfterGone(entry);
+    router.refresh();
+  }
+
+  /** A carry-over press refused because the week turned: say so, focus the week's heading, load the new week. */
+  function weekTurned() {
+    notices.info(CARRY_WEEK_CHANGED);
+    rangeHeading.current?.focus();
+    // A ?week= address keeps its week on a refresh; the new week is /plan.
+    if (window.location.search) router.replace("/plan", { scroll: false });
+    else router.refresh();
+  }
+
   function edited(entry: PlanEntryView, outcome: EditOutcome) {
     setEditingEntry(null);
     const title = entryTitle(entry);
-    const dayEntries = (entry.day === null ? view.anyDay : (view.days.find((d) => d.day === entry.day)?.entries ?? [])).map((e) => e.id);
-    const neighbour = focusAfter(dayEntries, entry.id);
-    const afterGone = () => {
-      if (neighbour && focusEntry(neighbour, "tick")) return;
-      focusHeading(entry.day);
-    };
     switch (outcome.kind) {
       case "saved": {
         const moved = outcome.entry.day !== entry.day;
@@ -196,10 +227,7 @@ export function PlanView({
       case "removed":
       case "gone":
         say(outcome.kind === "removed" ? removedText(title) : outcome.message, outcome.kind === "removed" ? [title] : []);
-        pendingFocus.current = {
-          ready: (v) => !allEntries(v).some((e) => e.id === entry.id),
-          run: afterGone,
-        };
+        focusAfterGone(entry);
         // "Already removed": nothing was revalidated, so fetch the fresh week.
         if (outcome.kind === "gone") router.refresh();
         return;
@@ -237,117 +265,120 @@ export function PlanView({
   );
 
   return (
-    <div ref={root} className="contents">
-      <WeekBar view={view} />
+    <PlanGoneContext value={tickGone}>
+      <div ref={root} className="contents">
+        <WeekBar view={view} rangeRef={rangeHeading} />
 
-      {hiddenBanner}
-      <NoticeBanners banners={banners} />
-      {view.carryOver && canWrite && (
-        <CarryOverBanner
-          week={view.week}
-          carryOver={view.carryOver}
-          room={view.counts.room}
-          onMoved={(text) => {
-            notices.info(text);
-            focusHeading(null);
-          }}
-          onNotNow={() => {
-            say(PLAN_COPY.notNowDone);
-            planButton.current?.focus();
-          }}
-          answer={() => callAction(() => answerCarryOver(view.week))}
-        />
-      )}
+        {hiddenBanner}
+        <NoticeBanners banners={banners} />
+        {view.carryOver && canWrite && (
+          <CarryOverBanner
+            week={view.week}
+            carryOver={view.carryOver}
+            room={view.counts.room}
+            onMoved={(text) => {
+              notices.info(text);
+              focusHeading(null);
+            }}
+            onNotNow={() => {
+              say(PLAN_COPY.notNowDone);
+              planButton.current?.focus();
+            }}
+            onWeekTurned={weekTurned}
+            answer={() => callAction(() => answerCarryOver(view.week))}
+          />
+        )}
 
-      {view.canPlan ? (
-        <div className="grid gap-2">
-          <button
-            ref={planButton}
-            type="button"
-            disabled={!canWrite}
-            aria-describedby={view.atLimit ? limitId : undefined}
-            onClick={() => setPlanOpen(true)}
-            className={cn(buttonStyles.primary, "w-fit")}
-          >
-            <PlusIcon size={20} />
-            {PLAN_COPY.planSomething}
-          </button>
-          {view.atLimit && (
-            <p id={limitId} className="type-small max-w-[34em] text-warn">
-              {PLAN_COPY.limit}
-            </p>
+        {view.canPlan ? (
+          <div className="grid gap-2">
+            <button
+              ref={planButton}
+              type="button"
+              disabled={!canWrite}
+              aria-describedby={view.atLimit ? limitId : undefined}
+              onClick={() => setPlanOpen(true)}
+              className={cn(buttonStyles.primary, "w-fit")}
+            >
+              <PlusIcon size={20} />
+              {PLAN_COPY.planSomething}
+            </button>
+            {view.atLimit && (
+              <p id={limitId} className="type-small max-w-[34em] text-warn">
+                {PLAN_COPY.limit}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="type-small max-w-[34em] text-muted">{PLAN_COPY.pastLine}</p>
+        )}
+
+        {empty && (
+          <EmptyWeek
+            view={view}
+            canWrite={canWrite}
+            onAdded={(title) => {
+              say(addedFromEmptyText(title), [title]);
+              focusHeading(null);
+            }}
+            onSignedOut={() => save.markSignedOut()}
+            onError={(text) => notices.error(text)}
+          />
+        )}
+
+        <div className="grid gap-3">
+          {view.days.map((d) => (
+            <DayCard
+              key={d.date}
+              day={d}
+              open={open.days.has(d.day)}
+              onToggle={() => toggleDay(d.day)}
+              headingRef={(el) => {
+                headings.current.set(d.day, el);
+              }}
+            >
+              {d.auto.map((a) => (
+                <AutoRow key={a.key} row={a} />
+              ))}
+              {d.entries.map(entryRow)}
+            </DayCard>
+          ))}
+          {(view.anyDay.length > 0 || view.canPlan) && (
+            <AnyDayCard
+              title={anyDayTitle}
+              summary={anyDaySummary(view.anyDay)}
+              headingRef={(el) => {
+                headings.current.set("any", el);
+              }}
+            >
+              {view.anyDay.map(entryRow)}
+            </AnyDayCard>
           )}
         </div>
-      ) : (
-        <p className="type-small max-w-[34em] text-muted">{PLAN_COPY.pastLine}</p>
-      )}
 
-      {empty && (
-        <EmptyWeek
-          view={view}
-          canWrite={canWrite}
-          onAdded={(title) => {
-            say(addedFromEmptyText(title), [title]);
-            focusHeading(null);
-          }}
-          onSignedOut={() => save.markSignedOut()}
-          onError={(text) => notices.error(text)}
-        />
-      )}
+        <p role="status" aria-live="polite" className="sr-only">
+          <span key={announce.n}>
+            <WithNames text={announce.text} names={announce.names} />
+          </span>
+        </p>
 
-      <div className="grid gap-3">
-        {view.days.map((d) => (
-          <DayCard
-            key={d.date}
-            day={d}
-            open={open.days.has(d.day)}
-            onToggle={() => toggleDay(d.day)}
-            headingRef={(el) => {
-              headings.current.set(d.day, el);
+        {planOpen && (
+          <PlanSomethingDialog
+            view={view}
+            items={items}
+            readOnly={readOnly}
+            onAdded={(entry) => openDay(entry.day)}
+            onClose={(reason) => {
+              setPlanOpen(false);
+              if (reason === "signed-out") save.markSignedOut();
+              planButton.current?.focus();
             }}
-          >
-            {d.auto.map((a) => (
-              <AutoRow key={a.key} row={a} />
-            ))}
-            {d.entries.map(entryRow)}
-          </DayCard>
-        ))}
-        {(view.anyDay.length > 0 || view.canPlan) && (
-          <AnyDayCard
-            title={anyDayTitle}
-            summary={anyDaySummary(view.anyDay)}
-            headingRef={(el) => {
-              headings.current.set("any", el);
-            }}
-          >
-            {view.anyDay.map(entryRow)}
-          </AnyDayCard>
+          />
+        )}
+        {editing && (
+          <EditEntryDialog key={editing.id} entry={editing} view={view} onCancel={() => setEditingEntry(null)} onDone={(outcome) => edited(editing, outcome)} />
         )}
       </div>
-
-      <p role="status" aria-live="polite" className="sr-only">
-        <span key={announce.n}>
-          <WithNames text={announce.text} names={announce.names} />
-        </span>
-      </p>
-
-      {planOpen && (
-        <PlanSomethingDialog
-          view={view}
-          items={items}
-          readOnly={readOnly}
-          onAdded={(entry) => openDay(entry.day)}
-          onClose={(reason) => {
-            setPlanOpen(false);
-            if (reason === "signed-out") save.markSignedOut();
-            planButton.current?.focus();
-          }}
-        />
-      )}
-      {editing && (
-        <EditEntryDialog key={editing.id} entry={editing} view={view} onCancel={() => setEditingEntry(null)} onDone={(outcome) => edited(editing, outcome)} />
-      )}
-    </div>
+    </PlanGoneContext>
   );
 }
 
@@ -387,7 +418,7 @@ function WeekLink({
   );
 }
 
-function WeekBar({ view }: { view: PlanWeekView }) {
+function WeekBar({ view, rangeRef }: { view: PlanWeekView; rangeRef: React.Ref<HTMLHeadingElement> }) {
   const limitId = useId();
   const counts = countsLine(view.counts);
   const here = weekHref(view.week, view.currentWeek);
@@ -397,7 +428,7 @@ function WeekBar({ view }: { view: PlanWeekView }) {
       <div className="grid gap-2 md:flex md:items-end md:justify-between md:gap-4">
         <div className="min-w-0">
           <p className="type-label text-muted">{view.kicker}</p>
-          <h2 tabIndex={-1} className="type-title w-fit">
+          <h2 ref={rangeRef} tabIndex={-1} className="type-title w-fit">
             {view.label}
           </h2>
         </div>
@@ -467,21 +498,23 @@ function DayCard({
       <div className="card-head flex min-h-14 flex-wrap items-start gap-x-3 gap-y-1 rounded-lg px-4 py-3.5">
         <div className="min-w-0 flex-[1_1_200px]">
           <h3 ref={headingRef} id={headId} tabIndex={-1} aria-current={day.isToday ? "date" : undefined} className="type-title w-fit">
-            {/* Below md a disclosure; from md a plain heading (one DOM, 15.4). */}
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={hasRows ? bodyId : undefined}
-              onClick={onToggle}
-              className="flex gap-2 text-left md:hidden"
-            >
-              <Caret open={open} className="text-muted" />
-              <span>
-                {day.heading}
-                {day.isToday && <span className="sr-only">{PLAN_COPY.todaySuffix}</span>}
-              </span>
-            </button>
-            <span className="hidden md:inline">{day.heading}</span>
+            {hasRows ? (
+              <>
+                {/* Below md a disclosure; from md a plain heading (one DOM, 15.4). */}
+                <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={onToggle} className="flex gap-2 text-left md:hidden">
+                  <Caret open={open} className="text-muted" />
+                  <span>
+                    {day.heading}
+                    {day.isToday && <span className="sr-only">{PLAN_COPY.todaySuffix}</span>}
+                  </span>
+                </button>
+                <span className="hidden md:inline">{day.heading}</span>
+              </>
+            ) : (
+              // Nothing to open: a plain heading at every width (as "Any day this week"), never a
+              // button that controls nothing.
+              day.heading
+            )}
           </h3>
           <p className="type-small max-w-[34em] text-muted">{daySummary(day)}</p>
         </div>

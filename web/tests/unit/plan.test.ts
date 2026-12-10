@@ -47,6 +47,7 @@ import {
   type PlanEntryRow,
   automaticRows,
   carryOverCandidates,
+  carryOverPlanned,
   checkCarryChoice,
   checkPlanDay,
   checkPlanNote,
@@ -60,6 +61,7 @@ import {
   isoDayOf,
   jobRows,
   planPicker,
+  planTextLength,
   planTodayCard,
   planWeekOf,
   resolveWeekParam,
@@ -275,6 +277,18 @@ describe("the field checks (lib/plan.ts)", () => {
     expect(checkPlanNote(["x"])).toMatchObject({ ok: false, field: "note" });
   });
 
+  it("measures a note or task as saving cleans it (planTextLength), so the Edit Dialog never refuses what the server accepts", () => {
+    expect(planTextLength(" After\n\n  the class ")).toBe("After the class".length);
+    // Direction controls are dropped on save, so they don't count.
+    expect(planTextLength(`${"n".repeat(300)}\u202e`)).toBe(300);
+    expect(planTextLength(`  ${"n".repeat(150)}\n\n${"n".repeat(149)}  `)).toBe(300);
+    for (const note of [`${"n".repeat(300)}\u202e\u2066`, ` ${"n".repeat(299)}\t\t`, `${"n".repeat(150)}   ${"n".repeat(149)}`, "n".repeat(301), `\u0007${"n".repeat(300)}`]) {
+      expect(checkPlanNote(note).ok, JSON.stringify(note)).toBe(planTextLength(note) <= 300);
+    }
+    expect(planTextLength(` ${"t".repeat(120)}\u202a `)).toBe(120);
+    expect(checkTaskText(` ${"t".repeat(120)}\u202a `).ok).toBe(true);
+  });
+
   it("takes a day from 1 (Monday) to 7 (Sunday), or none", () => {
     expect(checkPlanDay(null)).toEqual({ ok: true, value: null });
     expect(checkPlanDay("")).toEqual({ ok: true, value: null });
@@ -375,6 +389,9 @@ describe("entries, counts and carry-over (lib/plan.ts)", () => {
     const thisWeek = [row({ itemId: "l1-3", title: null })];
     const candidates = carryOverCandidates(last, thisWeek, ctx);
     expect(candidates.map((c) => c.title ?? c.itemId)).toEqual(["Open task", "l1-1"]);
+    // Planned this week meanwhile: listed for the Choose Dialog (disabled), never a candidate.
+    expect(carryOverPlanned(last, thisWeek, ctx).map((c) => c.id)).toEqual(["b0000000-0000-4000-8000-000000000007"]);
+    expect(carryOverPlanned(last, [], ctx)).toEqual([]);
     expect(selectCarryOver(candidates, "all", 14)).toEqual({ move: [candidates[0]], skipped: 0, overLimit: 1 });
     expect(selectCarryOver(candidates, [candidates[1].id, "b0000000-0000-4000-8000-000000000002"], 0)).toEqual({ move: [candidates[1]], skipped: 1, overLimit: 0 });
     expect(selectCarryOver(candidates, "all", 15)).toEqual({ move: [], skipped: 0, overLimit: 2 });
@@ -829,8 +846,20 @@ describe("carry-over", () => {
     const { view } = await getMyPlan(undefined);
     expect(view.carryOver).toMatchObject({ fromWeek: LAST_WEEK, count: 2 });
     expect(view.carryOver!.entries.map((e) => e.title)).toEqual(["Open task", titleOf("l1-1")]);
+    expect(view.carryOver!.planned).toEqual([]);
     expect((await getMyPlan(NEXT_WEEK)).view.carryOver).toBeNull();
     expect((await getMyPlan(LAST_WEEK)).view.carryOver).toBeNull();
+  });
+
+  it("lists an item planned this week meanwhile for the Choose Dialog, disabled: not counted, never moved", async () => {
+    const ids = await lastWeek();
+    await plan("alex", item("l1-1"));
+    as("alex");
+    const { view } = await getMyPlan(undefined);
+    expect(view.carryOver).toMatchObject({ fromWeek: LAST_WEEK, count: 1 });
+    expect(view.carryOver!.entries.map((e) => e.id)).toEqual([ids.open]);
+    expect(view.carryOver!.planned.map((e) => [e.id, e.title])).toEqual([[ids.item, titleOf("l1-1")]]);
+    expect(await actions.moveCarryOver(THIS_WEEK, [ids.open, ids.item])).toMatchObject({ ok: true, value: { moved: [{ title: "Open task" }], skipped: 1, overLimit: 0 } });
   });
 
   it("moves them all (day cleared, note kept), marks the old ones moved, and answers the week", async () => {

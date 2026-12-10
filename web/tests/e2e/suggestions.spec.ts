@@ -357,7 +357,7 @@ test.describe("suggestions at every width", () => {
 });
 
 test.describe("admin suggestions at every width", () => {
-  test("/admin/content/suggestions and the add form from one never scroll sideways from 320 to 1280 px", async ({ page }) => {
+  test("/admin/content/suggestions and the add form from one never scroll sideways from 320 to 1280 px", async ({ page }, testInfo) => {
     await gotoReady(page, "/admin/content/suggestions");
     for (const width of [320, 390, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
@@ -365,27 +365,17 @@ test.describe("admin suggestions at every width", () => {
       await expectNoSidewaysScroll(page);
     }
     // Other tests decline, use and withdraw suggestions at the same time (both screen sizes run at
-    // once), so the first one listed can stop waiting before it's opened. The add page then says so
-    // instead of filling in; open a fresh list and try again. One of the tries must fill in.
-    const panel = page.getByText("From a suggestion", { exact: true });
-    const missing = page.getByText("That suggestion isn't waiting any more, so nothing was filled in.", { exact: true });
-    let listed = false;
-    let opened = false;
-    for (let attempt = 0; attempt < 3 && !opened; attempt++) {
-      if (attempt > 0) await gotoReady(page, "/admin/content/suggestions");
-      const use = page.locator("[data-use-draft]").first();
-      listed = (await use.count()) > 0;
-      if (!listed) break;
-      await use.click();
-      await expect(panel.or(missing)).toBeVisible();
-      opened = await panel.isVisible();
-    }
-    if (listed) expect(opened, "a waiting suggestion fills in the add form").toBe(true);
-    if (opened) {
-      for (const width of [320, 390, 1280]) {
-        await page.setViewportSize({ width, height: 900 });
-        await expectNoSidewaysScroll(page);
-      }
+    // once), so any other waiting one can stop waiting before it's opened. This one is the seed's,
+    // for this test's screen size and attempt only (e2eSuggesterSeed): nothing else acts on it, so
+    // it is always listed and always fills in the add form.
+    const title = `Made-up paper for the width check ${tagOf(testInfo)}`;
+    await adminCard(page, title).getByRole("link", { name: `Use as draft: “${title}”` }).click();
+    await expect(page).toHaveURL(/\/admin\/content\/new\?suggestion=[0-9a-f-]+$/);
+    await expect(page.getByText("From a suggestion", { exact: true })).toBeVisible();
+    await expect(field(page, "Title")).toHaveValue(title);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoSidewaysScroll(page);
     }
   });
 });

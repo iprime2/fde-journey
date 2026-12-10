@@ -7,12 +7,14 @@ import {
   PLAN_LIMITS,
   PLAN_MESSAGES,
   PLAN_WEEK_MAX,
+  type PlanCarryOver,
   type PlanDay,
   type PlanDayView,
   type PlanEntryView,
   type PlanGoalLine,
   type PlanPickItem,
   type PlanWeekView,
+  byPlanOrder,
 } from "./plan";
 
 const n = (value: number) => value.toLocaleString("en-GB");
@@ -296,14 +298,38 @@ export const carryBannerText = (count: number) =>
 /** "Move them", or "Move it" for one. */
 export const carryMoveLabel = (count: number) => (count === 1 ? "Move it" : "Move them");
 
-/** The result banner after a move. */
+/**
+ * The result banner after a move: "Moved 2 entries to this week.", then what was skipped ("1 was
+ * skipped because it's done or already planned.") and what didn't fit ("1 didn't fit: a week holds
+ * at most 15."), both when both happened.
+ */
 export function carryResultText(r: { moved: number; skipped: number; overLimit: number }): string {
   if (r.moved === 0) return "Nothing was moved: those entries are done or already planned this week.";
-  const moved = `Moved ${plural(r.moved, "entry", "entries")} to this week.`;
-  if (r.overLimit > 0) return `${moved} ${n(r.overLimit)} didn't fit: a week holds at most ${n(PLAN_WEEK_MAX)}.`;
+  const parts = [`Moved ${plural(r.moved, "entry", "entries")} to this week.`];
   if (r.skipped > 0)
-    return `${moved} ${n(r.skipped)} ${r.skipped === 1 ? "was skipped because it's" : "were skipped because they're"} done or already planned.`;
-  return moved;
+    parts.push(`${n(r.skipped)} ${r.skipped === 1 ? "was skipped because it's" : "were skipped because they're"} done or already planned.`);
+  if (r.overLimit > 0) parts.push(`${n(r.overLimit)} didn't fit: a week holds at most ${n(PLAN_WEEK_MAX)}.`);
+  return parts.join(" ");
+}
+
+/**
+ * Not in the spec's tables: "Move them", a move from "Choose…" or "Not now" pressed after the
+ * person's Monday midnight (the server refuses a week that isn't this one any more, `invalid` with
+ * field "week"). Shown as the result banner while the page loads the new week.
+ */
+export const CARRY_WEEK_CHANGED = "A new week started while this page was open, so nothing was moved. Showing the new week.";
+
+/** Whether an action's answer is the refusal of a week that has turned (`invalid`, field "week"). */
+export const isWeekTurned = (error: { code: string; field?: string }) => error.code === "invalid" && error.field === "week";
+
+/**
+ * The Choose Dialog's rows (design spec 15.8): the entries that can move and those planned this week
+ * meanwhile (`planned`: shown unticked and disabled with "Already planned this week"), together in
+ * last week's day order, then "Any day".
+ */
+export function chooseRows(carryOver: Pick<PlanCarryOver, "entries" | "planned">): { entry: PlanEntryView; planned: boolean }[] {
+  const rows = [...carryOver.entries.map((entry) => ({ entry, planned: false })), ...carryOver.planned.map((entry) => ({ entry, planned: true }))];
+  return rows.sort((a, b) => byPlanOrder(a.entry, b.entry));
 }
 
 /** The Choose Dialog's button: "Move 2 entries", "Move 1 entry", "Move entries" (none ticked). */

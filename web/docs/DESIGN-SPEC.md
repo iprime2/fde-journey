@@ -5668,6 +5668,12 @@ Lowest text pair: 4.61 (the selected tab, `accent` on `accent-soft`, already use
 - 10: "first visit" as read here. The card title is **"This week's plan"**, so it doesn't repeat the Insights line.
 - 12: no limit on Previous.
 
+**Added by the lead after the code review, 2026-12-10:**
+- Week turned while the carry-over banner was open (the server refuses a stale week): an info banner **"A new week started while this page was open, so nothing was moved. Showing the new week."**, focus on the week-range heading, then the page reloads on the current week.
+- Choose Dialog: an entry already planned this week shows unticked and disabled with **"Already planned this week"** between its title and its place line.
+- A task removed elsewhere and then ticked: info banner **"That entry was already removed in another tab or on another device."**, no Try again; the row goes on refresh.
+- An empty day is a plain heading at every width, never a disclosure.
+
 The questions as asked:
 
 1. **Plan never in the phone bar** (15.1). Recommended, so the owner's bar keeps Scaler. Alternative: Plan takes the first bar cell after Home (owner: Home, Plan, Roadmap, Reading, More), and Scaler moves to More.

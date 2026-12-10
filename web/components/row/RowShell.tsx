@@ -146,6 +146,11 @@ export function RowShell({
       // Try again would be refused again: drop the failure; the refreshed page shows the row as done.
       setFailed(null);
       page.clearFailure(key);
+    } else if (result.error.code === "not-found") {
+      // A plan task removed in another tab (M12): Try again would be refused again. Drop the failure;
+      // the plan row's page says so and refreshes, and the row goes (PlanRowShell).
+      setFailed(null);
+      page.clearFailure(key);
     } else if (result.error.code === "signed-out") {
       // The signed-out banner explains it; the control goes back to its saved value.
       setFailed(null);

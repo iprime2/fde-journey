@@ -7,13 +7,29 @@
 //
 // - Move them: every entry that can move becomes a new entry this week (day cleared, note kept);
 //   the result goes in the page's result banner and focus moves to "Any day this week".
-// - Choose…: a form-variant Dialog with one checkbox per entry, all ticked at first.
+// - Choose…: a form-variant Dialog with one checkbox per entry, all ticked at first; an entry whose
+//   item was planned this week meanwhile is listed unticked and disabled, "Already planned this week".
 // - Not now: the banner goes for this week, on every device. Focus moves to "Plan something".
+// - A press after the person's Monday midnight (the page still shows the week that ended): the
+//   server refuses it and nothing changes; the page says so and loads the new week (onWeekTurned),
+//   whose own banner then asks about the week that just ended.
 import { useEffect, useId, useRef, useState } from "react";
 import { moveCarryOver } from "@/app/actions/plan";
 import type { ActionResult } from "@/lib/action-result";
 import type { PlanCarryOver } from "@/lib/plan";
-import { PLAN_COPY, carryBannerText, carryMoveLabel, carryResultText, chooseButtonLabel, entryPlace, entryTitle, roomError, roomLine } from "@/lib/plan-view";
+import {
+  PLAN_COPY,
+  carryBannerText,
+  carryMoveLabel,
+  carryResultText,
+  chooseButtonLabel,
+  chooseRows,
+  entryPlace,
+  entryTitle,
+  isWeekTurned,
+  roomError,
+  roomLine,
+} from "@/lib/plan-view";
 import { cn } from "../cn";
 import { CheckIcon } from "../icons";
 import { callAction, useNotices } from "../notices";
@@ -35,6 +51,7 @@ export function CarryOverBanner({
   room,
   onMoved,
   onNotNow,
+  onWeekTurned,
   answer,
 }: {
   /** The week the page shows (this week when it loaded): a move once that week has ended is refused. */
@@ -44,6 +61,8 @@ export function CarryOverBanner({
   room: number;
   onMoved(resultText: string): void;
   onNotNow(): void;
+  /** The server refused the press because the week has turned: nothing changed; the page loads the new week. */
+  onWeekTurned(): void;
   answer(): Promise<ActionResult<{ week: string }>>;
 }) {
   const notices = useNotices();
@@ -66,6 +85,7 @@ export function CarryOverBanner({
       return true;
     }
     if (result.error.code === "signed-out") save.markSignedOut();
+    else if (isWeekTurned(result.error)) onWeekTurned();
     else notices.error(result.error.code === "failed" ? PLAN_COPY.moveFailed : result.error.message);
     return false;
   }
@@ -85,6 +105,7 @@ export function CarryOverBanner({
     setPending(null);
     if (result.ok) return onNotNow();
     if (result.error.code === "signed-out") save.markSignedOut();
+    else if (isWeekTurned(result.error)) onWeekTurned();
     else notices.error(result.error.code === "failed" ? PLAN_COPY.notNowFailed : result.error.message);
   }
 
@@ -144,6 +165,12 @@ export function CarryOverBanner({
                 chooseButton.current?.focus();
               };
             }
+            if (isWeekTurned(result.error)) {
+              return () => {
+                setChoosing(false);
+                onWeekTurned();
+              };
+            }
             return result.error.code === "failed" ? PLAN_COPY.chooseFailed : result.error.message;
           }}
         />
@@ -168,7 +195,12 @@ function ChooseDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const first = useRef<HTMLInputElement>(null);
   const moveButton = useRef<HTMLButtonElement>(null);
+  // Entries that can move, all ticked at first; those planned this week meanwhile are listed disabled.
+  const rows = chooseRows(carryOver);
+  const firstMovable = rows.find((r) => !r.planned)?.entry.id;
   const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set(carryOver.entries.map((e) => e.id)));
+  // Only entries that can still move count (a refresh can turn one into "Already planned this week").
+  const chosen = carryOver.entries.filter((e) => ticked.has(e.id)).map((e) => e.id);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<{ text: string; n: number } | null>(null);
 
@@ -191,11 +223,11 @@ function ChooseDialog({
   async function submit() {
     if (pending) return;
     const n = (error?.n ?? 0) + 1;
-    if (ticked.size === 0) return setError({ text: PLAN_COPY.tickOne, n });
-    if (ticked.size > room) return setError({ text: roomError(room, ticked.size), n });
+    if (chosen.length === 0) return setError({ text: PLAN_COPY.tickOne, n });
+    if (chosen.length > room) return setError({ text: roomError(room, chosen.length), n });
     setError(null);
     setPending(true);
-    const answer = await onMove(carryOver.entries.filter((e) => ticked.has(e.id)).map((e) => e.id));
+    const answer = await onMove(chosen);
     setPending(false);
     if (typeof answer === "function") {
       dialog.current?.close();
@@ -206,7 +238,7 @@ function ChooseDialog({
     moveButton.current?.focus();
   }
 
-  const room_ = roomLine(room, ticked.size);
+  const room_ = roomLine(room, chosen.length);
 
   return (
     <dialog
@@ -235,19 +267,23 @@ function ChooseDialog({
       >
         <fieldset className="grid min-w-0 gap-1">
           <legend className="type-body-strong mb-1">{PLAN_COPY.chooseLegend}</legend>
-          {carryOver.entries.map((e, i) => {
+          {rows.map(({ entry: e, planned }) => {
             const boxId = `${baseId}-entry-${e.id}`;
             const title = entryTitle(e);
             return (
-              <label key={e.id} htmlFor={boxId} className="grid cursor-pointer grid-cols-[44px_minmax(0,1fr)] items-start">
+              <label
+                key={e.id}
+                htmlFor={boxId}
+                className={cn("grid grid-cols-[44px_minmax(0,1fr)] items-start", planned ? "cursor-not-allowed" : "cursor-pointer")}
+              >
                 <span className="relative grid size-11 place-items-center">
                   <input
-                    ref={i === 0 ? first : undefined}
+                    ref={e.id === firstMovable ? first : undefined}
                     id={boxId}
                     type="checkbox"
                     className="tick peer"
-                    checked={ticked.has(e.id)}
-                    disabled={pending}
+                    checked={!planned && ticked.has(e.id)}
+                    disabled={pending || planned}
                     onChange={(ev) =>
                       setTicked((t) => {
                         const next = new Set(t);
@@ -256,7 +292,7 @@ function ChooseDialog({
                         return next;
                       })
                     }
-                    aria-describedby={`${boxId}-place`}
+                    aria-describedby={planned ? `${boxId}-why ${boxId}-place` : `${boxId}-place`}
                   />
                   <CheckIcon size={14} className="pointer-events-none absolute hidden text-accent-ink peer-checked:block" />
                 </span>
@@ -264,6 +300,11 @@ function ChooseDialog({
                   <span dir="auto" className="type-body-strong [overflow-wrap:anywhere]">
                     {title}
                   </span>
+                  {planned && (
+                    <span id={`${boxId}-why`} className="type-small text-muted">
+                      {PLAN_COPY.alreadyPlanned}
+                    </span>
+                  )}
                   <span id={`${boxId}-place`} className="type-small text-muted">
                     {entryPlace(e)}
                   </span>
@@ -289,7 +330,7 @@ function ChooseDialog({
           </button>
           <button ref={moveButton} type="submit" disabled={pending} aria-busy={pending || undefined} className={cn(buttonStyles.primary, "w-full md:w-auto")}>
             {pending && <Spinner />}
-            {pending ? PLAN_COPY.moving : chooseButtonLabel(ticked.size)}
+            {pending ? PLAN_COPY.moving : chooseButtonLabel(chosen.length)}
           </button>
         </div>
       </form>

@@ -212,6 +212,13 @@ const failField = (field: PlanField, message: string): { ok: false; field: PlanF
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isEmpty = (v: unknown) => v === undefined || v === null || v === "";
 
+/**
+ * A task's text or a note as the server measures it: its length after the one-line clean-up
+ * (oneLine, as content titles are cleaned) that saving applies. The Edit Dialog's counter and checks
+ * use it, so the client never refuses what the server accepts.
+ */
+export const planTextLength = (value: string) => oneLine(value).length;
+
 /** A task's text: one line (cleaned as content titles are), 1 to 120 characters. */
 export function checkTaskText(value: unknown): PlanCheck<string> {
   if (value !== undefined && value !== null && typeof value !== "string") return failField("text", PLAN_MESSAGES.bad);
@@ -464,6 +471,18 @@ export function carryOverCandidates(lastWeek: readonly PlanEntryRow[], thisWeek:
       if (r.itemId === null) return r.doneAt === null;
       return ctx.visible.has(r.itemId) && ctx.progress.get(r.itemId)?.done !== true && !planned.has(r.itemId);
     })
+    .sort(byPlanOrder);
+}
+
+/**
+ * Last week's unfinished item entries that can't move only because the item is already planned this
+ * week (planned meanwhile): the Choose Dialog lists them unticked and disabled with "Already planned
+ * this week" (design spec 15.8). Not moved, the item visible and not done. In the plan's order.
+ */
+export function carryOverPlanned(lastWeek: readonly PlanEntryRow[], thisWeek: readonly PlanEntryRow[], ctx: ItemContext): PlanEntryRow[] {
+  const planned = new Set(thisWeek.flatMap((r) => (r.itemId === null ? [] : [r.itemId])));
+  return lastWeek
+    .filter((r) => r.movedToWeek === null && r.itemId !== null && planned.has(r.itemId) && ctx.visible.has(r.itemId) && ctx.progress.get(r.itemId)?.done !== true)
     .sort(byPlanOrder);
 }
 
@@ -782,6 +801,8 @@ export interface PlanCarryOver {
   count: number;
   /** Unfinished entries of last week that can move. */
   entries: PlanEntryView[];
+  /** Unfinished item entries of last week already planned this week: shown disabled in the Choose Dialog, never counted. */
+  planned: PlanEntryView[];
 }
 
 export interface PlanWeekView {
@@ -853,12 +874,15 @@ export function planWeekView(input: PlanWeekInput): PlanWeekView {
   let carryOver: PlanCarryOver | null = null;
   if (tense === "current" && input.carryOverAnswered !== week) {
     const lastWeek = addDays(week, -7);
-    const candidates = carryOverCandidates(
-      input.rows.filter((r) => r.week === lastWeek),
-      mine,
-      input.ctx,
-    );
-    if (candidates.length > 0) carryOver = { fromWeek: lastWeek, count: candidates.length, entries: candidates.map((r) => entryView(r, input.ctx)) };
+    const lastRows = input.rows.filter((r) => r.week === lastWeek);
+    const candidates = carryOverCandidates(lastRows, mine, input.ctx);
+    if (candidates.length > 0)
+      carryOver = {
+        fromWeek: lastWeek,
+        count: candidates.length,
+        entries: candidates.map((r) => entryView(r, input.ctx)),
+        planned: carryOverPlanned(lastRows, mine, input.ctx).map((r) => entryView(r, input.ctx)),
+      };
   }
   const last = lastPlannableWeek(currentWeek);
   return {

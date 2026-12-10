@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { removePlanEntry, updatePlanEntry } from "@/app/actions/plan";
 import { fixProblemsLine } from "@/lib/log-view";
-import { PLAN_LIMITS, PLAN_MESSAGES, type PlanDay, type PlanEntryView, type PlanWeekView, checkTaskText, dayOptions } from "@/lib/plan";
+import { PLAN_LIMITS, PLAN_MESSAGES, type PlanDay, type PlanEntryView, type PlanWeekView, checkTaskText, dayOptions, planTextLength } from "@/lib/plan";
 import { PLAN_COPY, editSub, entryTitle, noteCounter } from "@/lib/plan-view";
 import { cn } from "../cn";
 import { INPUT_STYLES, SELECT_STYLES, TEXTAREA_STYLES, fieldBorder } from "../form/fields";
@@ -129,8 +129,9 @@ export function EditEntryDialog({
       const t = checkTaskText(v.text);
       if (!t.ok) out.text = t.message;
     }
-    const note = v.note.trim();
-    if (note.length > PLAN_LIMITS.note) out.note = PLAN_MESSAGES.noteLength(note.length);
+    // Measured as the server measures it (after its one-line clean-up), so it never refuses what saving accepts.
+    const noteLength = planTextLength(v.note);
+    if (noteLength > PLAN_LIMITS.note) out.note = PLAN_MESSAGES.noteLength(noteLength);
     return out;
   }
 
@@ -236,6 +237,7 @@ export function EditEntryDialog({
   }
 
   const problemCount = Object.values(errors).filter(Boolean).length;
+  const noteLength = planTextLength(values.note);
   const options = dayOptions(entry.week, view.today);
 
   return (
@@ -347,8 +349,8 @@ export function EditEntryDialog({
             aria-describedby={describe(id("note-hint"), id("note-count"), errors.note && id("note-error"))}
             className={cn(TEXTAREA_STYLES, "min-h-[96px]", fieldBorder(errors.note))}
           />
-          <p id={id("note-count")} className={cn("type-small type-num", values.note.trim().length > PLAN_LIMITS.note ? "text-danger" : "text-muted")}>
-            {noteCounter(values.note.trim().length)}
+          <p id={id("note-count")} className={cn("type-small type-num", noteLength > PLAN_LIMITS.note ? "text-danger" : "text-muted")}>
+            {noteCounter(noteLength)}
           </p>
           {errors.note && (
             <p id={id("note-error")} className="type-small text-danger [overflow-wrap:anywhere]">

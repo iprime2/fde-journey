@@ -2,8 +2,10 @@
 // the counts and goal lines, the week announcement, day summaries, entry lines, the picker's search
 // and groups, carry-over's words, and Home's card. Made-up items and tasks only.
 import { describe, expect, it } from "vitest";
-import type { PlanAutoRow, PlanEntryView, PlanPickItem } from "@/lib/plan";
+import type { ActionError } from "@/lib/action-result";
+import { PLAN_MESSAGES, type PlanAutoRow, type PlanEntryView, type PlanPickItem } from "@/lib/plan";
 import {
+  CARRY_WEEK_CHANGED,
   PLAN_COPY,
   addedFromEmptyText,
   addedText,
@@ -12,6 +14,7 @@ import {
   carryMoveLabel,
   carryResultText,
   chooseButtonLabel,
+  chooseRows,
   countsLine,
   daySummary,
   dialogSubLine,
@@ -24,6 +27,7 @@ import {
   homeMore,
   homeSub,
   homeTodayKicker,
+  isWeekTurned,
   matchesPick,
   movedWeekText,
   nextAddable,
@@ -243,6 +247,39 @@ describe("carry-over", () => {
     expect(carryResultText({ moved: 2, skipped: 2, overLimit: 0 })).toBe("Moved 2 entries to this week. 2 were skipped because they're done or already planned.");
     expect(carryResultText({ moved: 2, skipped: 0, overLimit: 1 })).toBe("Moved 2 entries to this week. 1 didn't fit: a week holds at most 15.");
     expect(carryResultText({ moved: 0, skipped: 2, overLimit: 0 })).toBe("Nothing was moved: those entries are done or already planned this week.");
+    // Both: what was skipped, then what didn't fit.
+    expect(carryResultText({ moved: 2, skipped: 1, overLimit: 1 })).toBe(
+      "Moved 2 entries to this week. 1 was skipped because it's done or already planned. 1 didn't fit: a week holds at most 15.",
+    );
+    expect(carryResultText({ moved: 1, skipped: 2, overLimit: 3 })).toBe(
+      "Moved 1 entry to this week. 2 were skipped because they're done or already planned. 3 didn't fit: a week holds at most 15.",
+    );
+  });
+
+  it("knows a press refused because the week turned, and says so", () => {
+    const refused: ActionError = { code: "invalid", field: "week", message: PLAN_MESSAGES.carryWeek };
+    expect(isWeekTurned(refused)).toBe(true);
+    expect(isWeekTurned({ code: "invalid", field: "ids" })).toBe(false);
+    expect(isWeekTurned({ code: "invalid" })).toBe(false);
+    expect(isWeekTurned({ code: "failed" })).toBe(false);
+    expect(CARRY_WEEK_CHANGED).toBe("A new week started while this page was open, so nothing was moved. Showing the new week.");
+  });
+
+  it("lists the Choose Dialog's entries in last week's day order, those planned meanwhile among them", () => {
+    const at = (n: number, day: PlanEntryView["day"], createdAt: string) =>
+      entry({ id: `00000000-0000-4000-8000-00000000000${n}`, day, createdAt, title: `Entry ${n}` });
+    const anyDay = at(1, null, "2026-12-01T08:00:00.000Z");
+    const tuesday = at(2, 2, "2026-12-02T08:00:00.000Z");
+    const monday = at(3, 1, "2026-12-03T08:00:00.000Z");
+    const tuesdayEarlier = at(4, 2, "2026-12-01T09:00:00.000Z");
+    const rows = chooseRows({ entries: [tuesday, anyDay], planned: [monday, tuesdayEarlier] });
+    expect(rows.map((r) => [r.entry.title, r.planned])).toEqual([
+      ["Entry 3", true],
+      ["Entry 4", true],
+      ["Entry 2", false],
+      ["Entry 1", false],
+    ]);
+    expect(chooseRows({ entries: [anyDay], planned: [] })).toEqual([{ entry: anyDay, planned: false }]);
   });
 
   it("words the Choose Dialog's button, room line and errors", () => {

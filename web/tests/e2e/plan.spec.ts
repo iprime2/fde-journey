@@ -7,6 +7,8 @@
 //   removes an entry, walks the weeks and the address, and hides the section again.
 // - "carry" (Plan on) moves two of last week's three unfinished entries with Choose….
 // - "carryall" (Plan on) moves them all with Move them.
+// - "carryplanned" (Plan on) plans last week's item this week first, so Choose… lists it disabled;
+//   then ticks a task that another tab removed, on /plan and on Home's card.
 // Serial within each describe, because the tests build on the same person's plan. They keep India's
 // zone (the default), so "today" is the IST date.
 import type { Page } from "@playwright/test";
@@ -181,9 +183,13 @@ test.describe("the weekly plan", () => {
     await day.getByRole("checkbox", { name: `Mark done: ${TASK}` }).check();
     await expect(day.getByRole("checkbox", { name: `Mark done: ${TASK}` })).toBeChecked();
     await day.getByRole("checkbox", { name: `Mark done: ${SEARCHED}` }).click();
-    // A roadmap task with core resources left asks first (the soft lock), as on its own page.
+    // A roadmap task with core resources left asks first (the soft lock), as on its own page. l1-4
+    // has core learning resources, and the seed ticks none of them for this made-up learner.
+    expect(trackerContent.resources["l1-4"].items.some((r) => r.core)).toBe(true);
     const lock = page.getByRole("dialog", { name: `Mark “${SEARCHED}” done?` });
-    if (await lock.isVisible().catch(() => false)) await lock.getByRole("button", { name: "Mark done anyway" }).click();
+    await expect(lock).toBeVisible();
+    await lock.getByRole("button", { name: "Mark done anyway" }).click();
+    await expect(lock).toBeHidden();
     await expect(day.getByRole("checkbox", { name: `Mark done: ${SEARCHED}` })).toBeChecked();
     await expect(page.getByText("2 of 3 planned done")).toBeVisible();
     await expect(day.getByText(/^2 of 2 done/)).toBeVisible();
@@ -359,10 +365,15 @@ test.describe("carry-over: Choose…", () => {
 
     await weeksNav(page).getByRole("link", { name: "Previous week" }).click();
     await expect(page.getByText("Last week", { exact: true })).toBeVisible();
+    // A day with nothing in it is a plain heading at every width: no button that opens nothing.
+    // Last week holds entries on Monday, Tuesday and Thursday only.
+    const wednesday = page.getByRole("heading", { level: 3, name: /^Wednesday / });
+    await expect(wednesday).toBeVisible();
+    await expect(wednesday.locator("button")).toHaveCount(0);
     // Below md every day of another week starts closed: open them all.
     if (isPhone(test.info())) {
       const closed = page.locator("main h3 button[aria-expanded=false]");
-      await expect(closed).toHaveCount(7);
+      await expect(closed).toHaveCount(3);
       while ((await closed.count()) > 0) await closed.first().click();
     }
     const moved = page.getByRole("link", { name: `Moved to the week of ${formatDayMonth(thisWeek())}` });
@@ -392,5 +403,89 @@ test.describe("carry-over: Move them", () => {
     // Moved entries can be ticked in their new week.
     await anyDay(page).getByRole("checkbox", { name: "Mark done: Read the reranking notes" }).check();
     await expect(anyDay(page).getByText("1 of 3 done")).toBeVisible();
+  });
+});
+
+test.describe("carry-over: an entry planned meanwhile, and a task removed in another tab", () => {
+  test.use({ as: "carryplanned" });
+
+  test("Choose… lists last week's item planned this week, disabled; a tick on a task removed elsewhere says so and the row goes", async ({ page, context }) => {
+    const TODAY_TASK = "Made-up task for today";
+    const RERANKING = "Read the reranking notes";
+    await gotoReady(page, "/plan");
+    await expect(carryBanner(page)).toHaveText(/^3 entries from last week aren't done\. Move them to this week\?/);
+
+    // Last week's item is planned this week (Any day) before choosing; a task goes on today.
+    await planButton(page).click();
+    const plan = planDialog(page);
+    await plan.getByRole("searchbox", { name: "Search items" }).fill(CARRIED_ITEM.split(",")[0]);
+    await plan.getByRole("button", { name: `Add: ${CARRIED_ITEM}` }).click();
+    await expect(plan.getByRole("status").filter({ hasText: `Added: ${CARRIED_ITEM}, any day.` })).toHaveCount(1);
+    await plan.getByRole("combobox", { name: "Day" }).selectOption({ label: `${todayName()} ${formatDayMonth(today())}` });
+    await plan.getByRole("tab", { name: "Write a task" }).click();
+    await plan.getByRole("textbox", { name: "Task" }).fill(TODAY_TASK);
+    await page.keyboard.press("Enter");
+    await expect(plan.getByText(`Added: ${TODAY_TASK}, ${todayName()}.`)).toBeVisible();
+    await plan.getByRole("button", { name: "Done" }).click();
+    await expect(plan).toBeHidden();
+    // The item can't move now, so the banner counts two.
+    const banner = carryBanner(page);
+    await expect(banner).toHaveText(/^2 entries from last week aren't done\. Move them to this week\?/);
+
+    await banner.getByRole("button", { name: "Choose which to move" }).click();
+    const dialog = page.getByRole("dialog", { name: "Move entries from last week" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("checkbox")).toHaveCount(3);
+    const planned = dialog.getByRole("checkbox", { name: CARRIED_ITEM });
+    await expect(planned).toBeDisabled();
+    await expect(planned).not.toBeChecked();
+    await expect(planned).toHaveAccessibleDescription(/^Already planned this week/);
+    // Focus on the first entry that can move; only those count.
+    await expect(dialog.getByRole("checkbox", { name: TASK })).toBeFocused();
+    await expect(dialog.getByRole("checkbox", { name: RERANKING })).toBeChecked();
+    await expect(dialog.getByRole("button", { name: "Move 2 entries" })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await dialog.getByRole("button", { name: "Move 2 entries" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("status").filter({ hasText: "Moved 2 entries to this week." })).toBeVisible();
+    await expect(anyDay(page).getByRole("heading", { name: "Any day this week" })).toBeFocused();
+    await expect(anyDay(page).getByRole("link", { name: CARRIED_ITEM })).toHaveCount(1);
+    await expect(anyDay(page).getByText("0 of 3 done", { exact: true })).toBeVisible();
+
+    // Another tab removes a task; this one still shows it. Its tick says so, with no Try again, and
+    // the row goes; focus moves to the next row's tick box, never the page.
+    const other = await context.newPage();
+    await gotoReady(other, "/plan");
+    await anyDay(other).getByRole("button", { name: `Edit: ${RERANKING}` }).click();
+    await other.getByRole("dialog", { name: /^Edit entry/ }).getByRole("button", { name: "Remove from plan" }).click();
+    await expect(announced(other, `Removed ${RERANKING} from this week.`)).toHaveCount(1);
+    await other.close();
+    const stale = anyDay(page).getByRole("checkbox", { name: `Mark done: ${RERANKING}` });
+    await stale.click();
+    await expect(page.getByRole("status").filter({ hasText: "That entry was already removed in another tab or on another device." })).toBeVisible();
+    await expect(stale).toHaveCount(0);
+    await expect(page.getByText("Couldn't save this tick.")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+    await expect(anyDay(page).locator("input[type=checkbox]:focus")).toHaveCount(1);
+    await expect(anyDay(page).getByText("0 of 2 done", { exact: true })).toBeVisible();
+
+    // The same on Home's card: the message in the card, focus to "Go to Weekly plan".
+    await gotoReady(page, "/");
+    const card = page.getByRole("region", { name: "This week's plan" });
+    const homeTick = card.getByRole("checkbox", { name: `Mark done: ${TODAY_TASK}` });
+    await expect(homeTick).toBeVisible();
+    const another = await context.newPage();
+    await gotoReady(another, "/plan");
+    await another.getByRole("button", { name: `Edit: ${TODAY_TASK}` }).click();
+    await another.getByRole("dialog", { name: /^Edit entry/ }).getByRole("button", { name: "Remove from plan" }).click();
+    await expect(announced(another, `Removed ${TODAY_TASK} from this week.`)).toHaveCount(1);
+    await another.close();
+    await homeTick.click();
+    await expect(card.getByRole("status").filter({ hasText: "That entry was already removed in another tab or on another device." })).toBeVisible();
+    await expect(homeTick).toHaveCount(0);
+    await expect(card.getByText("Nothing planned for today.")).toBeVisible();
+    await expect(card.getByText("Couldn't save this tick.")).toHaveCount(0);
+    await expect(card.getByRole("link", { name: /^Go to Weekly plan/ })).toBeFocused();
+    await expectNoSidewaysScroll(page);
   });
 });

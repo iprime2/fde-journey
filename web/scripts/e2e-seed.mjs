@@ -165,7 +165,7 @@ try {
   }
 
   // M12: the weekly plan's users (tests/e2e/plan.spec.ts). "plan" starts with one item In progress
-  // (nothing done, so Home still shows the first-visit banner). All three have last week's entries
+  // (nothing done, so Home still shows the first-visit banner). All four have last week's entries
   // (IST weeks: they keep the default zone); the carry-over users have the Plan section on.
   for (const u of Object.values(E2E_USERS).filter((x) => x.id.startsWith("e2e-plan-"))) {
     await db.query(`insert into progress (user_id, item_id, started_at, updated_at) values ($1, $2, now() - interval '1 day', now())`, [u.id, E2E_PLAN_STARTED]);
@@ -196,7 +196,7 @@ try {
     }
   }
 
-  // M6c: made-up suggestions: each "suggester" target has two waiting for the owner to act on.
+  // M6c: made-up suggestions: each "suggester" target has four waiting for the owner to act on (e2eSuggesterSeed).
   const seedSuggestions = async (userId, rows) => {
     for (const r of rows) {
       const decided = r.status === "declined";
