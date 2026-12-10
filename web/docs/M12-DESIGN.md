@@ -27,7 +27,7 @@ It is a short weekly list, not a calendar or a time tracker: no hours, no time b
 
 ### 1. A new section, "Plan"
 - A new switchable section `plan` with its own page `/plan`, in the menu **after Home** (it's about the week across all sections). Settings' Sections card gets a "Weekly plan" switch.
-- **Off for new users, on for the owner** (migration 0013 sets the owner's row, as 0009 and 0011 did).
+- **Off for new users, on for the owner** (migration 0013 sets the owner's row, as 0009 and 0011 did, but only when the database holds exactly one user; production has more than one, so there the owner turns Plan on in Settings after the deploy).
 - When the section is off, the page shows the existing "hidden section" banner and the data stays saved. The Home card is hidden too.
 
 ### 2. The week

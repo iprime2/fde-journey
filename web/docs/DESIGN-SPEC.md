@@ -5252,7 +5252,7 @@ Built like an ItemRow's grid (`[44px] [minmax(0,1fr)] [auto]`, padding 4 px 16 p
 
 - The kicker is the row's first text, so screen readers hear "Scaler class, 09:00 to 11:30 IST" and "Revision due, Reranking, link, Overdue by 2 days". The icons repeat the menu's, so the picture means the same thing everywhere.
 - A class that starts on a different day in the person's zone (19:30 the day before in Los Angeles) is shown on that day. Monday's class can therefore sit on the week's Sunday or on the previous week's Sunday; each day shows whatever starts on it.
-- **Past weeks:** classes only (revisions and job steps only know their next date, which is now or later). **Future weeks:** classes, revisions due on those days, job steps due on those days.
+- **Past weeks:** classes, and job steps still open whose due date falls on that day (an application keeps its step's date until it's changed, so a missed step shows where it was due). No revisions: a revision only knows its next date, which is now or later. (Changed 2026-12-10 to match the built code, agreed by the lead.) **Future weeks:** classes, revisions due on those days, job steps due on those days.
 - Links follow WCAG 2.5.8 (one-line links pass by spacing, section 4). The class row has no link (question 6).
 
 ### 15.6 Planned entries
