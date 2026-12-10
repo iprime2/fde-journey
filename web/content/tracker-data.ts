@@ -2997,7 +2997,7 @@ export const trackerContent = {
      "by": "vLLM docs",
      "type": "docs",
      "length": "",
-     "level": "advanced",
+     "level": "intermediate",
      "why": "Optional, needs a GPU. vLLM is the common production server for open models and also exposes an OpenAI-compatible API; this is what a customer running models in their own cloud is likely to use."
     }
    ]
