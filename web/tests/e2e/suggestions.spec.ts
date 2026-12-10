@@ -364,10 +364,24 @@ test.describe("admin suggestions at every width", () => {
       await expect(pageHeading(page)).toBeVisible();
       await expectNoSidewaysScroll(page);
     }
-    const use = page.locator("[data-use-draft]").first();
-    if ((await use.count()) > 0) {
+    // Other tests decline, use and withdraw suggestions at the same time (both screen sizes run at
+    // once), so the first one listed can stop waiting before it's opened. The add page then says so
+    // instead of filling in; open a fresh list and try again. One of the tries must fill in.
+    const panel = page.getByText("From a suggestion", { exact: true });
+    const missing = page.getByText("That suggestion isn't waiting any more, so nothing was filled in.", { exact: true });
+    let listed = false;
+    let opened = false;
+    for (let attempt = 0; attempt < 3 && !opened; attempt++) {
+      if (attempt > 0) await gotoReady(page, "/admin/content/suggestions");
+      const use = page.locator("[data-use-draft]").first();
+      listed = (await use.count()) > 0;
+      if (!listed) break;
       await use.click();
-      await expect(page.getByText("From a suggestion", { exact: true })).toBeVisible();
+      await expect(panel.or(missing)).toBeVisible();
+      opened = await panel.isVisible();
+    }
+    if (listed) expect(opened, "a waiting suggestion fills in the add form").toBe(true);
+    if (opened) {
       for (const width of [320, 390, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await expectNoSidewaysScroll(page);

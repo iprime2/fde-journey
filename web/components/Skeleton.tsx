@@ -458,3 +458,26 @@ export function TopicSkeleton() {
     </Wrapper>
   );
 }
+
+/**
+ * /plan (design spec 15.12): the week bar (a 12 by 80 px kicker, a 22 by 160 px range, a 44 by
+ * 280 px block for the week links, a 16 by 220 px counts line), a 44 by 170 px "Plan something",
+ * then one 180 px card and three day cards, 56 px below md and 120 px from md.
+ */
+export function PlanSkeleton() {
+  return (
+    <Wrapper>
+      <div className="grid gap-2">
+        <Block className="h-3 w-20" />
+        <Block className="h-[22px] w-40" />
+        <Block className="h-11 w-[280px] max-w-full" />
+        <Block className="h-4 w-[220px] max-w-full" />
+      </div>
+      <Block className="h-11 w-[170px]" />
+      <div className="h-[180px] rounded-lg border border-line bg-surface" />
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="h-14 rounded-lg border border-line bg-surface md:h-[120px]" />
+      ))}
+    </Wrapper>
+  );
+}

@@ -2,7 +2,7 @@
 // it shows while the list is closed, follows a resource's tick at once, survives a reload, is full
 // when every resource is done, and stays apart from the task's own tick. It never causes sideways
 // scrolling. Every test that saves uses its own task, different on desktop and phone (helpers.ts).
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Response } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone } from "./helpers";
 
@@ -53,6 +53,25 @@ async function clear(page: Page, task: Task, taskTick: Locator) {
 
 const isSave = (request: { method(): string; headers(): Record<string, string> }) =>
   request.method() === "POST" && !!request.headers()["next-action"];
+
+/**
+ * Resolves with each save's `ok` once `count` saves have answered. Next sends queued Server Actions
+ * one at a time, so on a busy machine `networkidle` can come in the gap between two of them, and a
+ * reload then drops the ones still waiting: wait for the answers themselves before reloading.
+ */
+function savesAnswered(page: Page, count: number): Promise<boolean[]> {
+  const oks: boolean[] = [];
+  return new Promise((resolve) => {
+    const onResponse = (response: Response) => {
+      if (!isSave(response.request())) return;
+      oks.push(response.ok());
+      if (oks.length < count) return;
+      page.off("response", onResponse);
+      resolve(oks);
+    };
+    page.on("response", onResponse);
+  });
+}
 
 /**
  * Hold every save on `path` for `ms`, so a test can see what shows before the server answers.
@@ -123,8 +142,10 @@ test.describe("learning resources progress bar", () => {
     await page.waitForLoadState("networkidle");
 
     // Every resource done: a full bar, still with the task unticked.
+    const rest = savesAnswered(page, task.resources - 1);
     for (let n = 2; n <= task.resources; n++) await resourceTick(page, task.id, n).click();
     await expect.poll(() => fillOf(row)).toBe(100);
+    expect(await rest).toEqual(Array(task.resources - 1).fill(true));
     await page.waitForLoadState("networkidle");
     await page.reload();
     await page.waitForLoadState("networkidle");
@@ -133,8 +154,10 @@ test.describe("learning resources progress bar", () => {
     await expect(taskTick).not.toBeChecked();
 
     // Unticking brings it down, at once and after a reload.
+    const untick = savesAnswered(page, 1);
     await resourceTick(page, task.id, task.resources).click();
     await expect.poll(() => fillOf(row)).toBeCloseTo((100 * (task.resources - 1)) / task.resources);
+    expect(await untick).toEqual([true]);
     await page.waitForLoadState("networkidle");
     await page.reload();
     await page.waitForLoadState("networkidle");

@@ -60,8 +60,8 @@ export function YourDataCard() {
       <div className={BODY}>
         <p className={TEXT}>
           Download everything you&apos;ve saved: your GitHub profile details, ticks, stars, what&apos;s in progress, notes, links, Weekly notes, section
-          choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions, your job applications and your
-          learning log. It comes as a JSON file (a plain text format other apps can read).
+          choices, weekly goal, time zone, activity history, the devices you get notifications on, your suggestions, your job applications, your
+          learning log and your weekly plan. It comes as a JSON file (a plain text format other apps can read).
         </p>
         <div className="grid gap-1">
           <button
@@ -180,7 +180,7 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
       <div className={BODY}>
         <p className={TEXT}>
           An export key lets Claude (the AI assistant) read your progress (ticks, stars, what&apos;s in progress, notes, links, section choices, weekly
-          goal and time zone), your job applications without their contact line, and your learning log while it&apos;s on. A key can&apos;t change
+          goal and time zone), your job applications without their contact line, and your learning log and weekly plan while they&apos;re on. A key can&apos;t change
           anything, unless you let it add to your learning log when you create it. Give Claude the key and the export address below. Each key is
           shown once, so copy it when you create it, and revoke any key you no longer use.
         </p>
@@ -425,7 +425,7 @@ export function DeleteAccountCard({ canDelete, githubLogin }: { canDelete: boole
           <>
             <p className={TEXT}>
               Deletes your account and everything in it: progress, notes, links, Weekly notes, settings, suggestions, job
-              applications, learning log, notification devices and sign-ins. It can&apos;t be undone, so download your data first if you want a copy.
+              applications, learning log, weekly plan, notification devices and sign-ins. It can&apos;t be undone, so download your data first if you want a copy.
             </p>
             {githubLogin ? (
               <button type="button" disabled={!canWrite} onClick={() => setOpen(true)} className={buttonStyles.dangerSecondary}>
@@ -443,7 +443,7 @@ export function DeleteAccountCard({ canDelete, githubLogin }: { canDelete: boole
         <ConfirmDialog
           tone="danger"
           title="Delete your account?"
-          body="This deletes your progress, notes, links, Weekly notes, settings, suggestions, job applications, learning log, notification devices and sign-ins at once. It can't be undone."
+          body="This deletes your progress, notes, links, Weekly notes, settings, suggestions, job applications, learning log, weekly plan, notification devices and sign-ins at once. It can't be undone."
           confirmLabel="Delete my account"
           pendingLabel="Deleting…"
           typed={{ expected: githubLogin, check: (value) => usernameProblem(value, githubLogin) }}

@@ -209,11 +209,11 @@ describe("weeks (lib/plan.ts)", () => {
   });
 
   it("labels the week, its kicker and its days", () => {
-    expect(weekLabel(NEXT_WEEK, TODAY)).toBe("14 – 20 Dec");
-    expect(weekLabel(LAST_WEEK, TODAY)).toBe("30 Nov – 6 Dec");
-    expect(weekLabel("2026-12-28", TODAY)).toBe("28 Dec 2026 – 3 Jan 2027");
-    expect(weekLabel("2027-01-04", TODAY)).toBe("4 – 10 Jan 2027");
-    expect(weekLabel("2027-01-04", "2027-01-05")).toBe("4 – 10 Jan");
+    expect(weekLabel(NEXT_WEEK, TODAY)).toBe("14 to 20 Dec");
+    expect(weekLabel(LAST_WEEK, TODAY)).toBe("30 Nov to 6 Dec");
+    expect(weekLabel("2026-12-28", TODAY)).toBe("28 Dec 2026 to 3 Jan 2027");
+    expect(weekLabel("2027-01-04", TODAY)).toBe("4 to 10 Jan 2027");
+    expect(weekLabel("2027-01-04", "2027-01-05")).toBe("4 to 10 Jan");
     expect([0, 1, 3, -1, -5].map((n) => weekKicker(new Date(Date.parse(`${THIS_WEEK}T00:00:00Z`) + n * 7 * 86_400_000).toISOString().slice(0, 10), THIS_WEEK))).toEqual([
       "This week",
       "Next week",
@@ -872,7 +872,7 @@ describe("the page reads", () => {
     const first = await getMyPlan(undefined);
     expect(first.canonical).toBe(true);
     let view = first.view;
-    expect(view).toMatchObject({ week: THIS_WEEK, label: "7 – 13 Dec", kicker: "This week", tense: "current", canPlan: true, prevWeek: LAST_WEEK, nextWeek: NEXT_WEEK, weeklyGoal: null });
+    expect(view).toMatchObject({ week: THIS_WEEK, label: "7 to 13 Dec", kicker: "This week", tense: "current", canPlan: true, prevWeek: LAST_WEEK, nextWeek: NEXT_WEEK, weeklyGoal: null });
     expect(view.days).toHaveLength(7);
     expect(view.days[2]).toMatchObject({ date: TODAY, heading: "Wednesday 9 Dec", isToday: true, counts: { done: 0, planned: 1 } });
     expect(view.days[2].entries.map((e) => e.title)).toEqual(["Wednesday task"]);

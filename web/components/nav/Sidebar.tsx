@@ -14,8 +14,12 @@ import { getNavData, getUnread } from "./navData";
 import { INSIGHTS_HREF, NOTIFICATIONS_HREF, NOTIFICATIONS_ITEM, sectionFor } from "./sections";
 import { UnreadBadge, UnreadLabel } from "./Unread";
 
-/** Home, Insights (always, right after Home; design spec 10.7), then the visible sections. */
+/**
+ * Home, Insights (always, right after Home; design spec 10.7), then the visible sections. When the
+ * weekly plan shows, it comes between Home and Insights (design spec 15.2: Home, Plan, Insights, Log).
+ */
 function SectionLinks({ hrefs }: { hrefs: readonly string[] }) {
+  const insightsAfter = hrefs.includes("/plan") ? "/plan" : "/";
   return (
     <ul className="grid gap-1">
       {hrefs.map((href) => {
@@ -67,7 +71,7 @@ function SectionLinks({ hrefs }: { hrefs: readonly string[] }) {
                 />
               )}
             </li>
-            {href === "/" && (
+            {href === insightsAfter && (
               <li>
                 <NavLink href={INSIGHTS_HREF} item="insights" />
               </li>

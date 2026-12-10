@@ -78,9 +78,9 @@ test.describe("the learning log", () => {
     const log = page.getByRole("switch", { name: "Learning log" });
     await expect(log).not.toBeChecked();
     await expect(log).toHaveAccessibleDescription("Topics you've learned, when each one is due for revision, and your weak areas.");
-    // The last row, after Jobs.
+    // After Jobs; the weekly plan's row is the last one (design spec 15.2).
     const rowNames = await page.locator("section", { has: page.getByRole("heading", { name: "Sections" }) }).locator("li .type-body-strong").allTextContents();
-    expect(rowNames.slice(-2)).toEqual(["Jobs", "Learning log"]);
+    expect(rowNames.slice(-3)).toEqual(["Jobs", "Learning log", "Weekly plan"]);
     await log.click();
     await expect(log).toBeChecked();
     await expect(sectionLinks(page)).not.toHaveCount(0);

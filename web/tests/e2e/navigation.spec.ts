@@ -106,7 +106,7 @@ test.describe("phone bottom bar", () => {
   });
 
   test("in phone landscape the More sheet stays on screen and every row can be reached", async ({ page }) => {
-    // 844 by 390: the owner's sheet (Insights, Log, Certifications, Courses, Projects, Career, Jobs,
+    // 844 by 390: the owner's sheet (Plan, Insights, Log, Certifications, Courses, Projects, Career, Jobs,
     // Notifications, Settings, Admin and the account row) is taller than the space above the compact bar, so it scrolls on its own
     // (design spec 3.1, sheet height, v0.7).
     await page.setViewportSize({ width: 844, height: 390 });
@@ -115,8 +115,8 @@ test.describe("phone bottom bar", () => {
     const more = bar.getByRole("button", { name: "More" });
     await more.click();
     const sheet = page.locator(`[id="${await more.getAttribute("aria-controls")}"]`);
-    // Insights is the first row (design spec 10.7), then the sections not in the bar.
-    await expect(bar.getByRole("link", { name: "Insights", exact: true })).toBeFocused();
+    // Plan is the first row (design spec 15.2), then Insights (10.7) and the sections not in the bar.
+    await expect(bar.getByRole("link", { name: "Plan", exact: true })).toBeFocused();
     const certs = bar.getByRole("link", { name: "Certifications", exact: true });
 
     const sheetBox = (await sheet.boundingBox())!;
@@ -151,13 +151,19 @@ test.describe("phone bottom bar", () => {
     const bar = page.getByRole("navigation", { name: "Sections" });
     const more = bar.getByRole("button", { name: "More" });
     await more.click();
-    await expect(bar.getByRole("link", { name: "Insights" })).toBeFocused();
+    // The owner's first row is Plan (design spec 15.2).
+    await expect(bar.getByRole("link", { name: "Plan", exact: true })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(more).toHaveAttribute("aria-expanded", "false");
     await expect(more).toBeFocused();
 
     await more.click();
-    await page.mouse.click(195, 100); // the scrim, above the sheet
+    // The scrim, halfway above the sheet. Measured, as the owner's sheet grows with each section
+    // (with Plan, v0.18, its top is about 98 px down on a 390 by 844 phone).
+    const sheet = page.locator(`[id="${await more.getAttribute("aria-controls")}"]`);
+    const top = (await sheet.boundingBox())!.y;
+    expect(top).toBeGreaterThanOrEqual(8);
+    await page.mouse.click(195, top / 2);
     await expect(more).toHaveAttribute("aria-expanded", "false");
     await expect(page).toHaveURL("/reading");
   });

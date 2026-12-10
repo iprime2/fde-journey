@@ -70,21 +70,24 @@ test.describe("a fresh user", () => {
 });
 
 test.describe("navigation", () => {
-  test("Insights is in the sidebar right after Home", async ({ page }) => {
+  // v0.18: the owner has the weekly plan on, so Plan sits between them (design spec 3.5, 15.2).
+  test("Insights is in the sidebar right after Home and Plan", async ({ page }) => {
     test.skip(isPhone(test.info()), "desktop only");
     await gotoReady(page, "/");
     const nav = page.getByRole("navigation", { name: "Sections" });
     const links = nav.getByRole("link");
     await expect(links.nth(0)).toHaveAccessibleName("Home");
-    await expect(links.nth(1)).toHaveAccessibleName("Insights");
-    await links.nth(1).click();
+    await expect(links.nth(1)).toHaveAccessibleName("Plan");
+    await expect(links.nth(2)).toHaveAccessibleName("Insights");
+    await links.nth(2).click();
     await expect(page).toHaveURL("/insights");
     await expect(pageHeading(page)).toHaveText("Insights");
     await expect(pageHeading(page)).toBeFocused();
     await expect(nav.getByRole("link", { name: "Insights" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("Insights is the first row of the More sheet; the bottom bar doesn't change", async ({ page }) => {
+  // v0.18: Plan (on for the owner) is the first row, above Insights (design spec 3.5, 15.2).
+  test("Insights is the More sheet's row after Plan; the bottom bar doesn't change", async ({ page }) => {
     test.skip(!isPhone(test.info()), "phone only");
     await gotoReady(page, "/");
     const nav = page.getByRole("navigation", { name: "Sections" });
@@ -92,6 +95,8 @@ test.describe("navigation", () => {
     await expect(bar.getByRole("link")).toHaveText(["Home", "Roadmap", "Reading", "Scaler"]);
     const more = nav.getByRole("button", { name: "More" });
     await more.click();
+    await expect(nav.getByRole("link", { name: "Plan", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     const insights = nav.getByRole("link", { name: "Insights", exact: true });
     await expect(insights).toBeFocused();
     await insights.click();

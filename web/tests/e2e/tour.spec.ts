@@ -140,7 +140,7 @@ test.describe("a new person", () => {
       if (n === 4) {
         // A new person's sections: the defaults, the off sentence and the link to Settings.
         await expect(tour(page).getByText("Roadmap, Reading, Certifications and Courses.", { exact: false })).toBeVisible();
-        await expect(tour(page).getByText("Scaler, Projects, Career, Jobs and the learning log are off.", { exact: false })).toBeVisible();
+        await expect(tour(page).getByText("Scaler, Projects, Career, Jobs, the learning log and the weekly plan are off.", { exact: false })).toBeVisible();
         await expect(tour(page).getByRole("link", { name: "Show me in Settings, ends the tour" })).toBeVisible();
         await expectShape(page);
       }

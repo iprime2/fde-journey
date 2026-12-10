@@ -1,9 +1,10 @@
 "use client";
 
 // Phone and tablet navigation, below 1024 px (design spec 3.1 and 3.5): Home and the first three
-// visible sections at the bottom of the screen, then More, which opens a sheet with Insights (always
-// its first row, design spec 10.7), the other visible sections, Notifications (design spec 11.6),
-// Settings, Admin (admins only) and the account row. When a notification is unread, the More icon
+// visible sections at the bottom of the screen, then More, which opens a sheet with the weekly plan
+// when shown (its first row, design spec 15.2), Insights (always there, design spec 10.7), the other
+// visible sections, Notifications (design spec 11.6), Settings, Admin (admins only) and the account
+// row. When a notification is unread, the More icon
 // carries the badge; the bar's cells never change for it. On short screens (phone landscape) the
 // bar is 48 px with icons beside the labels.
 import Link from "next/link";
@@ -149,8 +150,9 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
         {/* On wider screens (tablets, phone landscape) the rows keep a readable width. */}
         <div className="md:mx-auto md:max-w-[560px]">
           <ul className="mb-2 border-b border-line pb-2">
-            {row("insights", INSIGHTS_HREF, INSIGHTS_ITEM.label, INSIGHTS_ITEM.Icon, isCurrentExtra(pathname, "insights"))}
-            {more.map((href) => {
+            {/* The weekly plan, when shown, is the first row, above Insights (design spec 15.2). */}
+            {[...more.filter((href) => href === "/plan"), INSIGHTS_HREF, ...more.filter((href) => href !== "/plan")].map((href) => {
+              if (href === INSIGHTS_HREF) return row("insights", INSIGHTS_HREF, INSIGHTS_ITEM.label, INSIGHTS_ITEM.Icon, isCurrentExtra(pathname, "insights"));
               const section = sectionFor(href);
               if (!section) return null;
               return row(href, href, section.label, section.Icon, isCurrentSection(pathname, href), undefined, section.countKey === "log" ? logDue : undefined);

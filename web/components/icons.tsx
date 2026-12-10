@@ -110,6 +110,20 @@ export const ClipboardListIcon = (p: IconProps) => (
   </Line>
 );
 
+/**
+ * Lucide "calendar-check" (checked against lucide-static 1.89.0, whose rectangle now sits at (3, 3)
+ * with 3 px rings): the weekly plan (design spec 15.2).
+ */
+export const CalendarCheckIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M8 2v3" />
+    <path d="M16 2v3" />
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M3 9h18" />
+    <path d="m9 15 2 2 4-4" />
+  </Line>
+);
+
 export const EllipsisIcon = (p: IconProps) => (
   <Line {...p}>
     <circle cx="12" cy="12" r="1" />

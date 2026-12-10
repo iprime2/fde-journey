@@ -64,6 +64,13 @@ const SPARE_USER_BASES = {
   // M11 (a user_tour row marked seen, as migration 0012 makes, banner not dismissed) and one done
   // item, so Home shows the one-time "New" banner, not the first-visit banner. Every other made-up
   // person is seeded as having seen the tour and dismissed that banner (scripts/e2e-seed.mjs).
+  // M12: the weekly plan (tests/e2e/plan.spec.ts). Each starts with last week's made-up entries
+  // (E2E_PLAN_LAST_WEEK), so the carry-over banner asks: "plan" answers Not now, "carry" uses
+  // Choose…, "carryall" Move them. "plan" has the new-user sections (Plan off) and one item In
+  // progress; the other two have Plan on.
+  plan: { status: "active", desktop: ["Pam Planning", "pam-planning"], phone: ["Pip Planning", "pip-planning"] },
+  carry: { status: "active", desktop: ["Cal Carrying", "cal-carrying"], phone: ["Cy Carrying", "cy-carrying"] },
+  carryall: { status: "active", desktop: ["Ada Moving", "ada-moving"], phone: ["Abe Moving", "abe-moving"] },
   tour: { status: "active", newUser: true, desktop: ["Tom Touring", "tom-touring"], phone: ["Tia Touring", "tia-touring"] },
   tourbanner: { status: "active", desktop: ["Ben Bannered", "ben-bannered"], phone: ["Bo Bannered", "bo-bannered"] },
   tournothanks: { status: "active", desktop: ["Nia Declining", "nia-declining"], phone: ["Ned Declining", "ned-declining"] },
@@ -299,3 +306,20 @@ export function e2eSuggesterSeed(tag) {
     },
   ];
 }
+
+/** M12: the item the "plan" users start with In progress (an empty week's suggestion, design spec 15.9). */
+export const E2E_PLAN_STARTED = "l1-2";
+/** M12: the roles whose users start with last week's entries (E2E_PLAN_LAST_WEEK). */
+export const E2E_PLAN_ROLES = ["plan", "carry", "carryall"];
+/** M12: of those, the roles that start with the Plan section on. */
+export const E2E_PLAN_ON_ROLES = ["carry", "carryall"];
+/**
+ * M12: last week's made-up entries for the carry-over users, in the plan's order: three unfinished
+ * (two tasks and an item) and one ticked task, which never moves.
+ */
+export const E2E_PLAN_LAST_WEEK = [
+  { title: "Rewatch CMU lecture 3", itemId: null, day: 2, note: "Made-up note: the overlap part first.", done: false },
+  { title: null, itemId: "l1-3", day: 4, note: null, done: false },
+  { title: "Read the reranking notes", itemId: null, day: null, note: null, done: false },
+  { title: "Sketch the chunking demo", itemId: null, day: 1, note: null, done: true },
+];

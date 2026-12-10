@@ -114,9 +114,9 @@ export function weekProblem(week: string, currentWeek: string): "past" | "too-fa
 const yearOf = (iso: string) => iso.slice(0, 4);
 
 /**
- * The week's range (design spec 15.3.1 with section 8's dash): "14 – 20 Dec", "28 Dec – 3 Jan";
- * with the year when the week isn't in today's year or spans two: "4 – 10 Jan 2027",
- * "28 Dec 2026 – 3 Jan 2027".
+ * The week's range (design spec 15.3.1; "to" rather than section 8's dash, which reads better aloud in
+ * a heading that changes, lead's decision 2026-12-10): "14 to 20 Dec", "28 Dec to 3 Jan"; with the
+ * year when the week isn't in today's year or spans two: "4 to 10 Jan 2027", "28 Dec 2026 to 3 Jan 2027".
  */
 export function weekLabel(week: string, today: string): string {
   const end = weekEndOf(week);
@@ -124,8 +124,8 @@ export function weekLabel(week: string, today: string): string {
   const withYear = spansYears || yearOf(week) !== yearOf(today);
   const [startDay, startMonth] = formatDayMonth(week).split(" ");
   const endText = `${formatDayMonth(end)}${withYear ? ` ${yearOf(end)}` : ""}`;
-  if (spansYears) return `${formatDayMonth(week)} ${yearOf(week)} – ${endText}`;
-  return formatDayMonth(end).endsWith(` ${startMonth}`) ? `${startDay} – ${endText}` : `${formatDayMonth(week)} – ${endText}`;
+  if (spansYears) return `${formatDayMonth(week)} ${yearOf(week)} to ${endText}`;
+  return formatDayMonth(end).endsWith(` ${startMonth}`) ? `${startDay} to ${endText}` : `${formatDayMonth(week)} to ${endText}`;
 }
 
 /** The week bar's kicker (design spec 15.3.1): "This week", "Next week", "In 3 weeks", "Last week", "5 weeks ago". */
@@ -790,7 +790,7 @@ export interface PlanWeekView {
   currentWeek: string;
   week: string;
   weekEnd: string;
-  /** "14 – 20 Dec". */
+  /** "14 to 20 Dec". */
   label: string;
   /** "This week", "Next week", "In 3 weeks", "Last week", "5 weeks ago". */
   kicker: string;

@@ -82,9 +82,9 @@ test.describe("job applications", () => {
     const jobs = page.getByRole("switch", { name: "Jobs" });
     await expect(jobs).not.toBeChecked();
     await expect(jobs).toHaveAccessibleDescription("Job applications: where each one stands and the next step.");
-    // After Career; the learning log's row is the last one (design spec 13.2).
+    // After Career; the learning log's and the weekly plan's rows come last (design spec 13.2 and 15.2).
     const rowNames = await page.locator("section", { has: page.getByRole("heading", { name: "Sections" }) }).locator("li .type-body-strong").allTextContents();
-    expect(rowNames.slice(-3)).toEqual(["Career", "Jobs", "Learning log"]);
+    expect(rowNames.slice(-4)).toEqual(["Career", "Jobs", "Learning log", "Weekly plan"]);
     await jobs.click();
     await expect(jobs).toBeChecked();
     await expect(page.locator('nav[aria-label="Sections"] a[href="/jobs"]')).not.toHaveCount(0);
@@ -333,7 +333,7 @@ test.describe("job applications", () => {
 
   test("Download my data and the privacy page include job applications", async ({ page }, testInfo) => {
     await gotoReady(page, "/settings");
-    await expect(page.getByText(/the devices you get notifications on, your suggestions, your job applications and your learning log\. It comes as a JSON file/)).toBeVisible();
+    await expect(page.getByText(/the devices you get notifications on, your suggestions, your job applications, your learning log and your weekly plan\. It comes as a JSON file/)).toBeVisible();
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download my data" }).click()]);
     const data = JSON.parse(readFileSync(await download.path(), "utf8")) as {
       profile: { githubLogin: string };
@@ -349,8 +349,8 @@ test.describe("job applications", () => {
     await gotoReady(page, "/privacy");
     await expect(page.getByText(/^Job applications, if you use Jobs: the company, role, posting link, where you found it, stage/)).toBeVisible();
     await expect(page.getByText(/it's deleted with the application\.$/)).toBeVisible();
-    await expect(page.getByText(/and they don't read your notes, links, Weekly notes, job applications or learning log\.$/)).toBeVisible();
-    await expect(page.getByText(/time zone, job applications \(without their contact line\) and, while it's on, your learning log, until you revoke the key in Settings\./)).toBeVisible();
+    await expect(page.getByText(/and they don't read your notes, links, Weekly notes, job applications, learning log or weekly plan\.$/)).toBeVisible();
+    await expect(page.getByText(/time zone, job applications \(without their contact line\) and, while they're on, your learning log and weekly plan, until you revoke the key in Settings\./)).toBeVisible();
     // Search text kept in the address (?q=) reaches the host's request logs on a reload.
     await expect(page.getByText(/These logs record page addresses, which can include what you typed in a search box\./)).toBeVisible();
   });

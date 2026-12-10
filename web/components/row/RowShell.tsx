@@ -14,6 +14,10 @@
 // (optimistic, back to the saved value with an inline failure line and the page's banner). Ticking
 // done hides In progress in the same optimistic step, because the tick's save also clears it; if
 // that save fails, both go back.
+//
+// The weekly plan (M12, design spec 15.6 and 15.10) reuses it: `domId` gives its rows their own
+// element id (`entry-{id}`), so a page kept mounted in the background never holds a second
+// `item-{id}`; `saveTick` saves a task's own tick (togglePlanTask) instead of an item's.
 import { createContext, startTransition, use, useCallback, useEffect, useId, useOptimistic, useRef, useState } from "react";
 import { toggleDone, toggleStar, toggleStarted } from "@/app/actions/progress";
 import { type CoreCount, askBeforeDone, coreHint } from "@/lib/core-lock";
@@ -65,6 +69,9 @@ const NO_RESOURCES: ResourceTick[] = [];
 
 const RowContext = createContext<RowState | null>(null);
 
+/** What a tick's save answers: SaveResult, or a plan task's ActionResult (only `ok` and the error's code and field are read). */
+export type TickResult = { ok: true } | { ok: false; error: { code: string; field?: string } };
+
 export function RowShell({
   id,
   done,
@@ -73,6 +80,8 @@ export function RowShell({
   readOnly,
   resources,
   className,
+  domId,
+  saveTick,
   children,
 }: {
   id: string;
@@ -86,6 +95,10 @@ export function RowShell({
   /** A roadmap task's learning resources and their saved done state, in list order. */
   resources?: ResourceTick[];
   className?: string;
+  /** The <li>'s id; `item-{id}` by default. */
+  domId?: string;
+  /** Saves the tick instead of toggleDone(id) (a plan task, M12). Must never throw: return "failed" instead. */
+  saveTick?: (next: boolean) => Promise<TickResult>;
   children: React.ReactNode;
 }) {
   const f = useFilter();
@@ -124,7 +137,7 @@ export function RowShell({
   }, [done, clearFailure, startedKey]);
 
   /** After a save returns: clear its failure, show the signed-out banner, or keep its Try again. */
-  function settle(result: SaveResult, key: string, setFailed: (target: boolean | null) => void, next: boolean) {
+  function settle(result: SaveResult | TickResult, key: string, setFailed: (target: boolean | null) => void, next: boolean) {
     if (result.ok) {
       setFailed(null);
       page.clearFailure(key);
@@ -150,7 +163,7 @@ export function RowShell({
       // The tick's save clears In progress on the server too (one write); a failure brings both back.
       if (next) setShownStarted(false);
       reportResourceTick?.(id, next);
-      const result = await safeCall(() => toggleDone(id, next));
+      const result = saveTick ? await saveTick(next) : await safeCall(() => toggleDone(id, next));
       settle(result, failureKey, setFailedTarget, next);
       if (result.ok && next) {
         // Done clears In progress, so an old In progress failure has nothing left to retry.
@@ -224,7 +237,7 @@ export function RowShell({
 
   return (
     <RowContext value={state}>
-      <li ref={rowRef} id={`item-${id}`} hidden={f.provided && !f.visibility.items.has(id)} className={className}>
+      <li ref={rowRef} id={domId ?? `item-${id}`} hidden={f.provided && !f.visibility.items.has(id)} className={className}>
         {children}
       </li>
     </RowContext>

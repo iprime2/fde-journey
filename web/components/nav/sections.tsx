@@ -6,6 +6,7 @@ import {
   BellIcon,
   BookOpenIcon,
   BriefcaseIcon,
+  CalendarCheckIcon,
   ChartColumnIcon,
   ClipboardListIcon,
   FolderGitIcon,
@@ -37,6 +38,9 @@ export interface Section {
 
 export const SECTIONS: readonly Section[] = [
   { href: "/", label: "Home", Icon: HouseIcon },
+  // M12 (design spec 15.2): right after Home, before Insights in the sidebar; no count; never a
+  // phone bar cell, and the More sheet's first row (lib/nav.ts phoneSplit).
+  { href: "/plan", label: "Plan", Icon: CalendarCheckIcon },
   // M10 (design spec 13.2): after Insights in the sidebar; never a phone bar cell (lib/nav.ts phoneSplit).
   { href: "/log", label: "Log", countKey: "log", Icon: NotebookPenIcon },
   { href: "/roadmap", label: "Roadmap", countKey: "roadmap", Icon: MapIcon },
@@ -55,7 +59,8 @@ export const isCurrentSection = (pathname: string, href: string) =>
 
 /**
  * Insights (design spec 10.7): always shown, no count, and not a section, so it never takes a
- * bottom-bar cell. Right after Home in the sidebar; the first row of the More sheet on phones.
+ * bottom-bar cell. Right after Home in the sidebar (after Plan when the weekly plan shows, design
+ * spec 15.2); the first row of the More sheet on phones (the second, after Plan, when it shows).
  */
 export const INSIGHTS_HREF = "/insights";
 export const INSIGHTS_ITEM = { label: "Insights", Icon: ChartColumnIcon } as const;
