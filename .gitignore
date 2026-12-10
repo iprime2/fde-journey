@@ -6,3 +6,6 @@ scratch/
 
 # Personal mentor notes (context, learning log, quizzes, CV work) stay private
 mentor/
+
+# graphify code map (rebuilt per session; see CLAUDE.md)
+graphify-out/
