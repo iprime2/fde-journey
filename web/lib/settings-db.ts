@@ -6,7 +6,7 @@
 // anywhere else, lacks the filter. The one lookup that can't have it (finding a key's user from the
 // key's hash, for /api/export) is the reviewed statement in lib/export-auth.ts.
 import "server-only";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { type SQL, and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { exportToken, userSettings, userTour } from "@/db/schema";
 import { SCALER_TRIES_PER_HOUR, type SwitchableSection } from "./access-types";
@@ -148,13 +148,25 @@ export async function setTimeZone(userId: string, db: Db, zone: string, now = ne
   return rows[0]?.timeZone ?? null;
 }
 
+/**
+ * The statement that makes the owner's row (every section on and Scaler unlocked), keeping any
+ * choices already made. Not run here: ensureOwnerSettings runs it alone, and lib/plan-db.ts runs it
+ * in the same transaction as a carry-over answer, so the answer can't create the row with the
+ * new-user defaults.
+ */
+export function ownerSettingsStatement(userId: string, db: Db, now = new Date()): SQL {
+  checkUserId(userId);
+  return db
+    .insert(userSettings)
+    .values({ userId, showReading: true, showScaler: true, showCerts: true, showProjects: true, showCareer: true, showJobs: true, showLog: true, showPlan: true, scalerUnlockedAt: now, updatedAt: now })
+    .onConflictDoUpdate({ target: userSettings.userId, set: { scalerUnlockedAt: sql`coalesce(${userSettings.scalerUnlockedAt}, excluded."scaler_unlocked_at")` } })
+    .getSQL();
+}
+
 /** The owner's row: every section on and Scaler unlocked. Keeps any choices already made. */
 export async function ensureOwnerSettings(userId: string, db: Db, now = new Date()): Promise<void> {
   checkUserId(userId);
-  await db
-    .insert(userSettings)
-    .values({ userId, showReading: true, showScaler: true, showCerts: true, showProjects: true, showCareer: true, showJobs: true, showLog: true, showPlan: true, scalerUnlockedAt: now, updatedAt: now })
-    .onConflictDoUpdate({ target: userSettings.userId, set: { scalerUnlockedAt: sql`coalesce(${userSettings.scalerUnlockedAt}, excluded."scaler_unlocked_at")` } });
+  await db.execute(ownerSettingsStatement(userId, db, now));
 }
 
 /** Wrong access-code tries allowed per user per hour (M4-DESIGN 10.2). */

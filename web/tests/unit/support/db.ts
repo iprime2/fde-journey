@@ -131,3 +131,41 @@ export function recordStatements(db: Db): string[] {
   recorded.set(client, statements);
   return statements;
 }
+
+/** One statement the in-memory database ran: its text, its parameters, and its transaction (a number per transaction, null outside one). */
+export interface RecordedQuery {
+  text: string;
+  params: unknown[];
+  tx: number | null;
+}
+const recordedQueries = new WeakMap<object, RecordedQuery[]>();
+let transactions = 0;
+
+/**
+ * Like recordStatements, with each statement's parameters and the transaction it ran in, so a test
+ * can check that a write ran after a lock in the same transaction. Patches the database's client
+ * once; clear the returned array (`length = 0`) to start again.
+ */
+export function recordQueries(db: Db): RecordedQuery[] {
+  const client = (db as unknown as { $client: Client }).$client;
+  const existing = recordedQueries.get(client);
+  if (existing) return existing;
+  const queries: RecordedQuery[] = [];
+  const record = (runner: Runner, tx: number | null) => {
+    const real = runner.query.bind(runner);
+    runner.query = (...args: unknown[]) => {
+      if (typeof args[0] === "string") queries.push({ text: args[0], params: Array.isArray(args[1]) ? [...(args[1] as unknown[])] : [], tx });
+      return real(...args);
+    };
+  };
+  record(client, null);
+  const realTransaction = client.transaction.bind(client);
+  client.transaction = (fn, ...rest) =>
+    realTransaction((tx: Runner) => {
+      transactions += 1;
+      record(tx, transactions);
+      return fn(tx);
+    }, ...rest);
+  recordedQueries.set(client, queries);
+  return queries;
+}

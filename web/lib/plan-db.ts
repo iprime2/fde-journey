@@ -8,16 +8,23 @@
 // fails if a query here, or anywhere else, lacks the filter. Nothing reads this table across users:
 // admins never see plans (not in lists, counts or the audit log).
 //
-// Every write is one statement (Neon's HTTP driver has no interactive transactions). Adding and
+// Every write is one statement (Neon's HTTP driver has no interactive transactions), or, where one
+// change needs two, one batch of statements in a single transaction (runLockedSteps). Adding and
 // carry-over also run under the person's own advisory lock (runLocked, lib/places.ts), so the
 // 15-per-week limit and "an item once per week" are checked in the insert's own transaction and
-// two quick adds can't both see 14.
+// two quick adds can't both see 14. A carry-over move and its answer to the banner are one
+// transaction: both are saved, or neither.
+//
+// The stale-tab guard (`updated_at`) is for edits (day, note, a task's text) and carry-over only. A
+// task's tick (`done_at`) leaves `updated_at` alone, as an item's tick (its progress row) does, so
+// ticking never makes a later edit read "changed in another tab".
 import "server-only";
 import { type SQL, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { type PlanEntryRow, isPlanId } from "./plan";
 import { PLAN_WEEK_MAX, type PlanDay, type PlanSource } from "./plan-types";
-import { runLocked } from "./places";
+import { runLocked, runLockedSteps } from "./places";
+import { ownerSettingsStatement } from "./settings-db";
 import type { TimeZone } from "./time-zone";
 
 /** A user id from the session or a key: a non-empty string. Anything else is a bug, so it throws. */
@@ -225,7 +232,8 @@ export type TickTaskResult = { ok: true; entry: PlanEntryRow; changed: boolean }
 /**
  * Ticks (`done_at` = now) or unticks (null) one of the user's tasks; ticking one already ticked
  * keeps its first time. Never an item entry (its done state is the item's progress): "not-found"
- * then, as for an entry that isn't the user's. Ticking the same way again writes nothing.
+ * then, as for an entry that isn't the user's. Ticking the same way again writes nothing. Leaves
+ * `updated_at` alone: the edit guard compares it, and a tick isn't an edit (`done_at` records it).
  */
 export async function setPlanTaskDone(userId: string, db: Db, id: string, done: boolean): Promise<TickTaskResult> {
   checkUserId(userId);
@@ -233,7 +241,7 @@ export async function setPlanTaskDone(userId: string, db: Db, id: string, done: 
   const [row] = await run<EntryRow>(
     db,
     sql`
-    update "plan_entry" set "done_at" = case when ${done}::boolean then date_trunc('milliseconds', now()) else null end, "updated_at" = ${NEXT_UPDATED_AT}
+    update "plan_entry" set "done_at" = case when ${done}::boolean then date_trunc('milliseconds', now()) else null end
     where "user_id" = ${userId} and "id" = ${id}::uuid and "item_id" is null and ("done_at" is null) = ${done}::boolean
     returning ${PLAN_COLUMNS}`,
   );
@@ -248,15 +256,21 @@ export async function setPlanTaskDone(userId: string, db: Db, id: string, done: 
  * (day cleared, note kept, added by the person), in the order given, and marks each original
  * "moved to" `toWeek`. In one statement under the user's lock, it skips any that were moved or
  * ticked since, items already planned in `toWeek`, and whatever doesn't fit in `toWeek`'s room
- * (15 minus its entries). Returns the new entries, in order.
+ * (15 minus its entries). It also answers `toWeek`'s carry-over banner (setCarryOverDismissed), in
+ * the same transaction: if that write fails, nothing moves. Returns the new entries, in order.
  */
-export async function moveEntries(userId: string, db: Db, fromWeek: string, toWeek: string, ids: readonly string[]): Promise<PlanEntryRow[]> {
+export async function moveEntries(userId: string, db: Db, fromWeek: string, toWeek: string, ids: readonly string[], answer: { isOwner: boolean }): Promise<PlanEntryRow[]> {
   checkUserId(userId);
   const wanted = ids.filter(isPlanId);
-  if (wanted.length === 0) return [];
-  const rows = await runLocked<EntryRow>(
+  const answerSteps = carryOverAnswerSteps(userId, db, toWeek, answer.isOwner);
+  if (wanted.length === 0) {
+    await runLockedSteps(db, answerSteps, planLock(userId));
+    return [];
+  }
+  const [rows] = await runLockedSteps<EntryRow>(
     db,
-    sql`
+    [
+      sql`
     with mine as (
       select count(*)::int as n from "plan_entry" where "user_id" = ${userId} and "week_start" = ${toWeek}::date
     ), wanted as (
@@ -279,21 +293,30 @@ export async function moveEntries(userId: string, db: Db, fromWeek: string, toWe
       returning "id"
     )
     select ins.* from ins order by ins.created_ms, ins."id"`,
+      ...answerSteps,
+    ],
     planLock(userId),
   );
   return rows.map(toRow);
 }
 
 /**
- * Remembers "Not now" on the carry-over banner for the week starting `week`, creating the user's
- * settings row with the defaults when they have none (the caller makes the owner's row first, as
- * the settings actions do).
+ * The statements that answer the carry-over banner for the week starting `week`: the owner's
+ * settings row first when `isOwner` (every section on; ensureOwnerSettings), then the answer, which
+ * creates a settings row with the new-user defaults when there is none.
  */
-export async function setCarryOverDismissed(userId: string, db: Db, week: string): Promise<void> {
+function carryOverAnswerSteps(userId: string, db: Db, week: string, isOwner: boolean): SQL[] {
+  const answer = sql`insert into "user_settings" ("user_id", "plan_carryover_dismissed", "updated_at") values (${userId}, ${week}::date, now())
+    on conflict ("user_id") do update set "plan_carryover_dismissed" = excluded."plan_carryover_dismissed", "updated_at" = excluded."updated_at"`;
+  return isOwner ? [ownerSettingsStatement(userId, db), answer] : [answer];
+}
+
+/**
+ * Remembers "Not now" on the carry-over banner for the week starting `week` (the owner's settings
+ * row is made first, in the same transaction, when `isOwner`). A move answers the banner itself
+ * (moveEntries).
+ */
+export async function setCarryOverDismissed(userId: string, db: Db, week: string, answer: { isOwner: boolean }): Promise<void> {
   checkUserId(userId);
-  await run(
-    db,
-    sql`insert into "user_settings" ("user_id", "plan_carryover_dismissed", "updated_at") values (${userId}, ${week}::date, now())
-    on conflict ("user_id") do update set "plan_carryover_dismissed" = excluded."plan_carryover_dismissed", "updated_at" = excluded."updated_at"`,
-  );
+  await runLockedSteps(db, carryOverAnswerSteps(userId, db, week, answer.isOwner), planLock(userId));
 }

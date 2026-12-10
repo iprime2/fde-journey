@@ -213,7 +213,8 @@ export interface MyData {
   /**
    * The person's weekly plan (M12), whether or not the Plan section is shown: every entry of every
    * week, oldest week first (by day, Any day last, then when added). No ids. Scaler items only once
-   * Scaler is unlocked, as in `progress`.
+   * Scaler is unlocked, as in `progress`. Entries of admin-added items stay after the item is
+   * hidden, as their progress does: it is still the person's own record.
    */
   weeklyPlan: PlanEntryExport[];
 }
@@ -323,7 +324,8 @@ export interface ClaudeExport {
    * The weekly plan (M12): the current week (in the person's zone) and the 4 weeks before and after
    * it, entry by entry (week, day, item id or task text, note, done, moved, source), so a session
    * can help plan the week and see what slipped. Only while the Plan section is on; null while it
-   * is off. No ids. Scaler items only once Scaler is unlocked.
+   * is off. No ids. Scaler items only once Scaler is unlocked, admin-added items only while
+   * published (as in `progress`).
    */
   weeklyPlan: WeeklyPlanExport | null;
 }
@@ -334,8 +336,9 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
   const [settings, published, jobs] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db), readJobsForExport(userId, db)]);
   const currentWeek = planWeekOf(dateIn(now.getTime(), settings.timeZone));
   const weeks = exportWeeks(currentWeek);
+  const publishedIds = new Set(published.map((i) => i.id));
   const [progress, log, plan, progressMap] = await Promise.all([
-    progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id))),
+    progressList(db, userId, settings.scalerUnlocked, publishedIds),
     settings.sections.log ? readLogForExport(userId, db) : Promise.resolve(null),
     settings.sections.plan ? readPlanRange(userId, db, weeks.fromWeek, weeks.toWeek) : Promise.resolve(null),
     settings.sections.plan ? readProgress(userId, db) : Promise.resolve(null),
@@ -383,7 +386,8 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
       })),
       weakAreas: log.weakAreas.map((w) => ({ text: w.text, topic: w.topic, openedOn: w.openedOn, resolvedOn: w.resolvedOn, source: w.source, createdAt: w.createdAt })),
     },
-    // Field by field (lib/plan.ts claudeEntry); an item's `done` is its own progress.
+    // Field by field (lib/plan.ts claudeEntry); an item's `done` is its own progress. Entries of
+    // admin-added items only while published, as in `progress`: a hidden item's state isn't sent.
     weeklyPlan:
       plan && progressMap
         ? {
@@ -391,6 +395,7 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
             ...weeks,
             entries: plan
               .filter(planEntryShown(settings.scalerUnlocked))
+              .filter((r) => r.itemId === null || !isContentItemId(r.itemId) || publishedIds.has(r.itemId))
               .sort((a, b) => (a.week < b.week ? -1 : a.week > b.week ? 1 : byPlanOrder(a, b)))
               .map((r) => claudeEntry(r, progressMap)),
           }

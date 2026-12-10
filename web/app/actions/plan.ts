@@ -55,7 +55,6 @@ import {
 } from "@/lib/plan-db";
 import { requireUser } from "@/lib/session";
 import { userSettingsFor } from "@/lib/settings";
-import { ensureOwnerSettings } from "@/lib/settings-db";
 import { guarded } from "./guard";
 
 /** /plan, Home's card, and the item pages whose ticks the plan shows: the whole layout. */
@@ -210,28 +209,30 @@ export async function togglePlanTask(id: string, done: boolean): Promise<ActionR
   });
 }
 
-/** The owner's settings row starts with every section on (and Scaler unlocked), so make it before a write creates the row with the new-user defaults. */
-async function answerWeek(db: Db, me: { userId: string; isSuperAdmin: boolean }, week: string) {
-  if (me.isSuperAdmin) await ensureOwnerSettings(me.userId, db);
-  await setCarryOverDismissed(me.userId, db, week);
-}
-
 /**
- * The carry-over banner's "Move them" (`"all"`) and "Choose…" (the ticked entries' ids): last
- * week's unfinished entries become new entries in this week (day cleared, note kept), and the old
- * ones read "Moved to the week of …". Skips entries done or moved since, items now done, hidden or
- * already planned this week, and whatever doesn't fit in this week's 15. A move also answers this
- * week's banner (lead's decision, 2026-12-10: it doesn't come back for the entries left behind).
+ * The carry-over banner's "Move them" (`"all"`) and "Choose…" (the ticked entries' ids), for the
+ * week the banner was shown on (`week`, the page's week, which must still be this week in the
+ * person's zone): last week's unfinished entries become new entries in this week (day cleared,
+ * note kept), and the old ones read "Moved to the week of …". Skips entries done or moved since,
+ * items now done, hidden or already planned this week, and whatever doesn't fit in this week's 15.
+ * A move also answers this week's banner (lead's decision, 2026-12-10: it doesn't come back for the
+ * entries left behind), in the same transaction as the move: both are saved, or neither. The
+ * owner's settings row is made first (every section on), as the settings actions do.
  * Answers:
  * - `ok({ week, moved, skipped, overLimit })`: `moved` are the new entries; `skipped` counts the
  *   chosen ids that couldn't move (done, moved or planned since); `overLimit` those left for lack
  *   of room.
  * - `limit` ("planWeek"): this week is full, so nothing moved (the banner stays).
+ * - `invalid` (field "week") when the week has changed since the page loaded (past the person's
+ *   Monday midnight): nothing moves, and the new week's banner isn't answered.
  * - `invalid` (field "ids") for a malformed choice.
  */
-export async function moveCarryOver(choice: string[] | "all"): Promise<ActionResult<{ week: string; moved: PlanEntryView[]; skipped: number; overLimit: number }>> {
+export async function moveCarryOver(week: string, choice: string[] | "all"): Promise<ActionResult<{ week: string; moved: PlanEntryView[]; skipped: number; overLimit: number }>> {
   return guarded("Moving last week's entries", async () => {
     const { me, db, settings, currentWeek } = await context();
+    const shown = checkPlanWeek(week);
+    if (!shown.ok) return invalid(shown.message, shown.field);
+    if (shown.value !== currentWeek) return invalid(PLAN_MESSAGES.carryWeek, "week");
     const check = checkCarryChoice(choice);
     if (!check.ok) return invalid(check.message, check.field);
     const lastWeek = addDays(currentWeek, -7);
@@ -250,8 +251,8 @@ export async function moveCarryOver(choice: string[] | "all"): Promise<ActionRes
       lastWeek,
       currentWeek,
       move.map((m) => m.id),
+      { isOwner: me.isSuperAdmin },
     );
-    await answerWeek(db, me, currentWeek);
     // Anything picked that the statement itself skipped (ticked or planned between the read and the move) counts as skipped.
     return afterWrite(db, me.userId, ok({ week: currentWeek, moved: moved.map((r) => entryView(r, ctx)), skipped: skipped + (move.length - moved.length), overLimit }));
   });
@@ -259,8 +260,9 @@ export async function moveCarryOver(choice: string[] | "all"): Promise<ActionRes
 
 /**
  * The carry-over banner's "Not now": hides it for this week (`week`, the week the page shows, which
- * must be this week). Nothing moves. Answers `ok({ week })`, or `invalid` (field "week") when the
- * week has changed since the page loaded.
+ * must be this week). Nothing moves. The owner's settings row is made first, in the same
+ * transaction. Answers `ok({ week })`, or `invalid` (field "week") when the week has changed since
+ * the page loaded.
  */
 export async function answerCarryOver(week: string): Promise<ActionResult<{ week: string }>> {
   return guarded("Hiding the carry-over", async () => {
@@ -268,7 +270,7 @@ export async function answerCarryOver(week: string): Promise<ActionResult<{ week
     const check = checkPlanWeek(week);
     if (!check.ok) return invalid(check.message, check.field);
     if (check.value !== currentWeek) return invalid(PLAN_MESSAGES.carryWeek, "week");
-    await answerWeek(db, me, currentWeek);
+    await setCarryOverDismissed(me.userId, db, currentWeek, { isOwner: me.isSuperAdmin });
     return afterWrite(db, me.userId, ok({ week: currentWeek }));
   });
 }

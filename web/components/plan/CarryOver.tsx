@@ -30,12 +30,15 @@ type Moved = ActionResult<{
 }>;
 
 export function CarryOverBanner({
+  week,
   carryOver,
   room,
   onMoved,
   onNotNow,
   answer,
 }: {
+  /** The week the page shows (this week when it loaded): a move once that week has ended is refused. */
+  week: string;
   carryOver: PlanCarryOver;
   /** How many more entries this week can hold. */
   room: number;
@@ -70,7 +73,7 @@ export function CarryOverBanner({
   async function moveAll() {
     if (pending) return;
     setPending("move");
-    const result = await callAction(() => moveCarryOver("all"));
+    const result = await callAction(() => moveCarryOver(week, "all"));
     setPending(null);
     settle(result);
   }
@@ -126,7 +129,7 @@ export function CarryOverBanner({
             chooseButton.current?.focus();
           }}
           onMove={async (ids) => {
-            const result = await callAction(() => moveCarryOver(ids));
+            const result = await callAction(() => moveCarryOver(week, ids));
             if (result.ok) {
               // After the Dialog has closed (closing a modal dialog puts focus back where it was).
               return () => {

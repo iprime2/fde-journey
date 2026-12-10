@@ -76,7 +76,7 @@ import { readPlanTickDays } from "@/lib/plan-db";
 import type { ProgressMap, ProgressRecord } from "@/lib/progress";
 import { buildClaudeExport, buildMyData, deleteUserAccount, getMySettings } from "@/lib/settings";
 import { checkSqlText } from "./support/query-guard";
-import { OWNER_ID, emptyDb, recordStatements, seedUser, setTestEnv } from "./support/db";
+import { OWNER_ID, type RecordedQuery, emptyDb, recordQueries, recordStatements, seedUser, setTestEnv } from "./support/db";
 
 setTestEnv();
 
@@ -124,6 +124,33 @@ async function seedEntry(userId: string, values: { week: string; itemId?: string
       ${values.doneAt ?? null}::timestamptz, ${values.movedTo ?? null}::date, coalesce(${values.createdAt ?? null}::timestamptz, now()), now())
     returning "id"`);
   return row.id;
+}
+
+/**
+ * `write` ran inside a transaction that first took the person's own plan lock
+ * (`pg_advisory_xact_lock(724340, hashtext(userId))`), for the same person the write names.
+ */
+function expectUnderPlanLock(queries: readonly RecordedQuery[], write: RecordedQuery, userId: string) {
+  expect(write.tx, write.text).not.toBeNull();
+  expect(write.params, write.text).toContain(userId);
+  const sameTx = queries.filter((q) => q.tx === write.tx);
+  const lockAt = sameTx.findIndex((q) => /^select pg_advisory_xact_lock\(724340, hashtext\(\$1\)\)$/.test(q.text.trim()) && q.params[0] === userId);
+  expect(lockAt, `no plan lock for ${userId} before: ${write.text}`).toBeGreaterThanOrEqual(0);
+  expect(lockAt).toBeLessThan(sameTx.indexOf(write));
+}
+
+/** Makes every write of a carry-over answer (plan_carryover_dismissed) fail, until `allowAnswers`. */
+async function failAnswers() {
+  await db.execute(sql.raw(`create or replace function test_fail_carry_answer() returns trigger language plpgsql as $$
+    begin
+      if new."plan_carryover_dismissed" is not null then raise exception 'made-up failure'; end if;
+      return new;
+    end $$`));
+  await db.execute(sql.raw(`create trigger test_fail_carry_answer before insert or update on "user_settings" for each row execute function test_fail_carry_answer()`));
+}
+async function allowAnswers() {
+  await db.execute(sql.raw(`drop trigger if exists test_fail_carry_answer on "user_settings"`));
+  await db.execute(sql.raw(`drop function if exists test_fail_carry_answer()`));
 }
 
 async function plan(userId: string, input: Parameters<typeof actions.addPlanEntry>[0]) {
@@ -495,7 +522,7 @@ describe("who may do what", () => {
     updatePlanEntry: () => actions.updatePlanEntry(id, { note: "Changed" }, updatedAt),
     removePlanEntry: () => actions.removePlanEntry(id),
     togglePlanTask: () => actions.togglePlanTask(id, true),
-    moveCarryOver: () => actions.moveCarryOver("all"),
+    moveCarryOver: () => actions.moveCarryOver(THIS_WEEK, "all"),
     answerCarryOver: () => actions.answerCarryOver(THIS_WEEK),
   });
   const NAMES = ["addPlanEntry", "updatePlanEntry", "removePlanEntry", "togglePlanTask", "moveCarryOver", "answerCarryOver"] as const;
@@ -526,7 +553,7 @@ describe("who may do what", () => {
   it("moveCarryOver never moves another person's entries, even by id; answerCarryOver is each person's own", async () => {
     const { old } = await alexsPlan();
     as("sam");
-    expect(await actions.moveCarryOver([old])).toEqual({ ok: true, value: { week: THIS_WEEK, moved: [], skipped: 1, overLimit: 0 } });
+    expect(await actions.moveCarryOver(THIS_WEEK, [old])).toEqual({ ok: true, value: { week: THIS_WEEK, moved: [], skipped: 1, overLimit: 0 } });
     expect(await count("sam")).toBe(0);
     expect((await rowsOf(sql`select "moved_to_week" from "plan_entry" where "id" = ${old}::uuid`))[0]).toEqual({ moved_to_week: null });
     as("alex");
@@ -563,7 +590,7 @@ describe("who may do what", () => {
     await actions.addPlanEntry(item("l1-1"));
     expect((await actions.updatePlanEntry(entry.id, { note: "After the class" }, entry.updatedAt)).ok).toBe(true);
     expect((await actions.togglePlanTask(entry.id, true)).ok).toBe(true);
-    expect((await actions.moveCarryOver("all")).ok).toBe(true);
+    expect((await actions.moveCarryOver(THIS_WEEK, "all")).ok).toBe(true);
     expect((await actions.answerCarryOver(THIS_WEEK)).ok).toBe(true);
     expect((await actions.removePlanEntry(entry.id)).ok).toBe(true);
     await getMyPlan(undefined);
@@ -638,13 +665,22 @@ describe("adding", () => {
     expect((await actions.addPlanEntry(task("Sam's"))).ok).toBe(true);
   });
 
-  it("checks the limit in the insert's own transaction: quick adds can't both see 14", async () => {
+  it("checks the limit in the insert's own transaction, under the person's lock: quick adds can't both see 14", async () => {
     for (let i = 0; i < 13; i++) await plan("alex", task(`Task ${i + 1}`));
     as("alex");
+    const queries = recordQueries(db);
+    queries.length = 0;
     const results = await Promise.all([1, 2, 3, 4].map((n) => actions.addPlanEntry(task(`Quick ${n}`))));
     expect(results.filter((r) => r.ok)).toHaveLength(2);
     expect(results.filter((r) => !r.ok && r.error.code === "limit")).toHaveLength(2);
     expect(await count("alex")).toBe(15);
+    // PGlite runs one transaction at a time, so the counts above would hold without the lock: check
+    // that each insert ran after the person's own lock, in the same transaction (as on Neon, where
+    // transactions do run side by side).
+    const inserts = queries.filter((q) => q.text.includes('insert into "plan_entry"'));
+    expect(inserts).toHaveLength(4);
+    expect(new Set(inserts.map((q) => q.tx)).size).toBe(4);
+    for (const insert of inserts) expectUnderPlanLock(queries, insert, "alex");
   });
 
   it("plans this week and up to 4 ahead; a past week or a later one is refused", async () => {
@@ -678,6 +714,27 @@ describe("editing and removing", () => {
     expect(await actions.updatePlanEntry(t.id, { note: "Stale" }, t.updatedAt)).toEqual({ ok: false, error: { code: "conflict", message: PLAN_MESSAGES.conflict } });
     expect(await actions.updatePlanEntry(t.id, { note: "Later" }, saved.value.entry.updatedAt)).toMatchObject({ ok: true, value: { changed: false } });
     expect(await actions.updatePlanEntry(t.id, { note: "x" }, "yesterday")).toEqual({ ok: false, error: { code: "invalid", message: PLAN_MESSAGES.badLoadedAt } });
+  });
+
+  it("a tick isn't an edit: an edit after a tick (same tab or another device) saves; a real edit in between still conflicts", async () => {
+    const t = await plan("alex", task("A made-up task", { note: "First note" }));
+    as("alex");
+    await db.execute(sql`update "user" set "last_active_at" = null where "id" = 'alex'`);
+    const ticked = await actions.togglePlanTask(t.id, true);
+    expect(ticked).toMatchObject({ ok: true, value: { changed: true, entry: { done: true, updatedAt: t.updatedAt } } });
+    // The tick still records activity ("last active").
+    expect(await rowsOf(sql`select "last_active_at" is not null as active from "user" where "id" = 'alex'`)).toEqual([{ active: true }]);
+    // Edited with the updatedAt from before the tick: saved, and the tick kept.
+    const edited = await actions.updatePlanEntry(t.id, { note: "After the tick" }, t.updatedAt);
+    expect(edited).toMatchObject({ ok: true, value: { changed: true, entry: { note: "After the tick", done: true } } });
+    if (!edited.ok) throw new Error("expected a save");
+    // Unticking isn't an edit either.
+    expect(await actions.togglePlanTask(t.id, false)).toMatchObject({ ok: true, value: { entry: { done: false, updatedAt: edited.value.entry.updatedAt } } });
+    expect(await actions.updatePlanEntry(t.id, { day: 4 }, edited.value.entry.updatedAt)).toMatchObject({ ok: true, value: { changed: true, entry: { day: 4 } } });
+    // A real edit since the page loaded still conflicts, tick or not.
+    await actions.togglePlanTask(t.id, true);
+    expect(await actions.updatePlanEntry(t.id, { note: "Stale tab" }, t.updatedAt)).toEqual({ ok: false, error: { code: "conflict", message: PLAN_MESSAGES.conflict } });
+    expect(await rowsOf(sql`select "note", "day", "done_at" is not null as done from "plan_entry" where "id" = ${t.id}::uuid`)).toEqual([{ note: "After the tick", day: 4, done: true }]);
   });
 
   it("never changes an item's text, and refuses edits and removals in a past week", async () => {
@@ -779,7 +836,7 @@ describe("carry-over", () => {
   it("moves them all (day cleared, note kept), marks the old ones moved, and answers the week", async () => {
     const ids = await lastWeek();
     as("alex");
-    const moved = await actions.moveCarryOver("all");
+    const moved = await actions.moveCarryOver(THIS_WEEK, "all");
     expect(moved).toMatchObject({ ok: true, value: { week: THIS_WEEK, skipped: 0, overLimit: 0 } });
     if (!moved.ok) throw new Error("expected a move");
     expect(moved.value.moved.map((e) => [e.title, e.day, e.note, e.week])).toEqual([
@@ -802,7 +859,7 @@ describe("carry-over", () => {
   it("moves only the chosen ones, skips those done since, and answers the week for the rest", async () => {
     const ids = await lastWeek();
     as("alex");
-    expect(await actions.moveCarryOver([ids.item, ids.ticked])).toMatchObject({ ok: true, value: { moved: [{ itemId: "l1-1" }], skipped: 1, overLimit: 0 } });
+    expect(await actions.moveCarryOver(THIS_WEEK, [ids.item, ids.ticked])).toMatchObject({ ok: true, value: { moved: [{ itemId: "l1-1" }], skipped: 1, overLimit: 0 } });
     expect((await getMyPlan(undefined)).view.carryOver).toBeNull();
   });
 
@@ -810,11 +867,90 @@ describe("carry-over", () => {
     await lastWeek();
     for (let i = 0; i < 14; i++) await plan("alex", task(`Task ${i + 1}`));
     as("alex");
-    expect(await actions.moveCarryOver("all")).toMatchObject({ ok: true, value: { moved: [{ title: "Open task" }], overLimit: 1 } });
+    expect(await actions.moveCarryOver(THIS_WEEK, "all")).toMatchObject({ ok: true, value: { moved: [{ title: "Open task" }], overLimit: 1 } });
     expect(await count("alex")).toBe(5 + 15);
     await rowsOf(sql`update "user_settings" set "plan_carryover_dismissed" = null where "user_id" = 'alex'`);
-    expect(await actions.moveCarryOver("all")).toEqual({ ok: false, error: { code: "limit", limit: "planWeek", message: PLAN_MESSAGES.limit } });
+    expect(await actions.moveCarryOver(THIS_WEEK, "all")).toEqual({ ok: false, error: { code: "limit", limit: "planWeek", message: PLAN_MESSAGES.limit } });
     expect(await rowsOf(sql`select "plan_carryover_dismissed" from "user_settings" where "user_id" = 'alex'`)).toEqual([{ plan_carryover_dismissed: null }]);
+  });
+
+  it("moves for the week the banner showed: past the person's Monday midnight, a press from the old page moves nothing and leaves the new week's banner", async () => {
+    await setZone("alex", "Asia/Kolkata");
+    await extendSessions();
+    // Loaded at 23:30 on Sunday 13 Dec in India: this week (7 Dec) offers last week's entries.
+    vi.setSystemTime(Date.parse("2026-12-13T18:00:00Z"));
+    await lastWeek();
+    const thisWeeks = await seedEntry("alex", { week: THIS_WEEK, title: "Unfinished this week" });
+    as("alex");
+    const loaded = (await getMyPlan(undefined)).view;
+    expect(loaded).toMatchObject({ week: THIS_WEEK, carryOver: { fromWeek: LAST_WEEK, count: 2 } });
+    const ids = loaded.carryOver!.entries.map((e) => e.id);
+    // 00:01 on Monday 14 Dec in India (still Sunday in London): the page's week has ended.
+    vi.setSystemTime(Date.parse("2026-12-13T18:31:00Z"));
+    const before = await everything();
+    const stale = { ok: false, error: { code: "invalid", field: "week", message: PLAN_MESSAGES.carryWeek } };
+    expect(await actions.moveCarryOver(loaded.week, "all")).toEqual(stale);
+    expect(await actions.moveCarryOver(loaded.week, ids)).toEqual(stale);
+    expect(await actions.moveCarryOver("soon", "all")).toMatchObject({ ok: false, error: { code: "invalid", field: "week" } });
+    expect(await everything()).toEqual(before);
+    // The new week's own banner is still there, offering the week that just ended.
+    const fresh = (await getMyPlan(undefined)).view;
+    expect(fresh).toMatchObject({ week: NEXT_WEEK, carryOver: { fromWeek: THIS_WEEK, count: 1 } });
+    expect(await actions.moveCarryOver(fresh.week, "all")).toMatchObject({ ok: true, value: { week: NEXT_WEEK, moved: [{ title: "Unfinished this week" }] } });
+    expect((await rowsOf(sql`select to_char("moved_to_week", 'YYYY-MM-DD') as m from "plan_entry" where "id" = ${thisWeeks}::uuid`))[0]).toEqual({ m: NEXT_WEEK });
+    // In London it is still Sunday: Sam's banner of 7 Dec still moves.
+    await seedEntry("sam", { week: LAST_WEEK, title: "Sam's leftover" });
+    as("sam");
+    expect(await actions.moveCarryOver(THIS_WEEK, "all")).toMatchObject({ ok: true, value: { week: THIS_WEEK, moved: [{ title: "Sam's leftover" }] } });
+  });
+
+  it("a move and its answer are one transaction under the person's lock: if the answer fails, nothing moves", async () => {
+    await lastWeek();
+    as("alex");
+    const errors: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => void errors.push(args.join(" ")));
+    const before = await everything();
+    await failAnswers();
+    try {
+      const failed = { ok: false, error: { code: "failed", message: "That didn't work, and nothing was changed. Try again." } };
+      expect(await actions.moveCarryOver(THIS_WEEK, "all")).toEqual(failed);
+      expect(await everything()).toEqual(before);
+      // The owner: their settings row (every section on) is part of the same transaction too.
+      await seedEntry("owner", { week: LAST_WEEK, title: "The owner's leftover" });
+      const owners = await everything();
+      as("owner");
+      expect(await actions.moveCarryOver(THIS_WEEK, "all")).toEqual(failed);
+      expect(await actions.answerCarryOver(THIS_WEEK)).toEqual(failed);
+      expect(await everything()).toEqual(owners);
+      expect(await rowsOf(sql`select 1 from "user_settings" where "user_id" = 'owner'`)).toEqual([]);
+    } finally {
+      await allowAnswers();
+    }
+    expect(errors.join("\n")).toContain("Moving last week's entries failed");
+    expect(errors.join("\n")).not.toContain("made-up failure");
+    // With the answer working again, the same press moves them and answers the week, in one locked transaction.
+    as("alex");
+    const queries = recordQueries(db);
+    queries.length = 0;
+    expect(await actions.moveCarryOver(THIS_WEEK, "all")).toMatchObject({ ok: true, value: { moved: [{ title: "Open task" }, { itemId: "l1-1" }] } });
+    const move = queries.filter((q) => q.text.includes('update "plan_entry" set "moved_to_week"'));
+    const answer = queries.filter((q) => q.text.includes('do update set "plan_carryover_dismissed" = excluded'));
+    expect(move).toHaveLength(1);
+    expect(answer).toHaveLength(1);
+    expect(answer[0].tx).toBe(move[0].tx);
+    expectUnderPlanLock(queries, move[0], "alex");
+    expectUnderPlanLock(queries, answer[0], "alex");
+    // The owner's settings row is made in the answer's transaction, before it.
+    as("owner");
+    queries.length = 0;
+    expect((await actions.moveCarryOver(THIS_WEEK, "all")).ok).toBe(true);
+    const ownerTx = queries.find((q) => q.text.includes('update "plan_entry" set "moved_to_week"'))!.tx;
+    const inTx = queries.filter((q) => q.tx === ownerTx).map((q) => q.text);
+    const ownerRow = inTx.findIndex((t) => t.includes('insert into "user_settings"') && t.includes('"show_plan"'));
+    const ownerAnswer = inTx.findIndex((t) => t.includes('do update set "plan_carryover_dismissed" = excluded'));
+    expect(ownerRow).toBeGreaterThan(0);
+    expect(ownerAnswer).toBeGreaterThan(ownerRow);
+    expect((await getMySettings()).sections).toEqual(OWNER_SECTIONS);
   });
 
   it("Not now hides the banner for this week only; a stale tab's week is refused", async () => {
@@ -998,6 +1134,34 @@ describe("exports and deletion", () => {
     expect(JSON.stringify(claude)).not.toMatch(/Sam's|Five weeks ago/);
     // The owner's export has the section on by default.
     expect((await buildClaudeExport(db, "owner", true, new Date(NOW))).weeklyPlan).toEqual({ currentWeek: THIS_WEEK, fromWeek: "2026-11-09", toWeek: "2027-01-04", entries: [] });
+  });
+
+  it("leaves entries of admin-added items out of the Claude export once they are hidden or unpublished, as progress is; Download my data keeps them", async () => {
+    await rowsOf(sql`
+      insert into "content_item" ("id", "kind", "title", "url", "status", "published_at") values
+        ('xb1', 'book', 'A made-up book', 'https://example.com/book', 'published', '2026-12-01T00:00:00Z'),
+        ('xb2', 'book', 'Another made-up book', 'https://example.com/book-2', 'published', '2026-12-01T00:00:00Z'),
+        ('xb3', 'book', 'A draft book', 'https://example.com/book-3', 'draft', null)`);
+    for (const [n, id] of ["xb1", "xb2", "xb3"].entries()) {
+      await rowsOf(sql`insert into "progress" ("user_id", "item_id", "done", "done_at", "updated_at") values ('alex', ${id}, true, now(), now())`);
+      await seedEntry("alex", { week: LAST_WEEK, itemId: id, createdAt: `2026-12-0${n + 1}T09:00:00Z` });
+    }
+    as("alex");
+    await setSectionVisible("plan", true);
+    const exported = async () => (await buildClaudeExport(db, "alex", false, new Date(NOW))).weeklyPlan!.entries.map((e) => [e.itemId, e.done]);
+    expect(await exported()).toEqual([
+      ["xb1", true],
+      ["xb2", true],
+    ]);
+    await rowsOf(sql`update "content_item" set "status" = 'hidden' where "id" = 'xb2'`);
+    expect(await exported()).toEqual([["xb1", true]]);
+    const claude = await buildClaudeExport(db, "alex", false, new Date(NOW));
+    expect(claude.progress.map((p) => p.itemId)).toEqual(["xb1"]);
+    expect(JSON.stringify(claude)).not.toMatch(/xb2|xb3/);
+    // Download my data is the person's own copy: it keeps them, as it keeps their progress on them.
+    const mine = await buildMyData(db, "alex", false);
+    expect(mine.weeklyPlan.map((e) => e.itemId)).toEqual(["xb1", "xb2", "xb3"]);
+    expect(mine.progress.map((p) => p.itemId)).toEqual(["xb1", "xb2", "xb3"]);
   });
 
   it("deleting the account deletes the person's entries; others' stay", async () => {

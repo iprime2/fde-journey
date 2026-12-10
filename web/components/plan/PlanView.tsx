@@ -244,6 +244,7 @@ export function PlanView({
       <NoticeBanners banners={banners} />
       {view.carryOver && canWrite && (
         <CarryOverBanner
+          week={view.week}
           carryOver={view.carryOver}
           room={view.counts.room}
           onMoved={(text) => {

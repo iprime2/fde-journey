@@ -52,16 +52,26 @@ export interface PlanSettings {
  * What an entry needs to know about items: those the person can see now (their shown sections,
  * Scaler only while unlocked, published admin items), those that exist with every section on (so
  * an item in a section turned off reads "Not shown: section off" rather than "No longer
- * available"), and the person's progress.
+ * available"), and the person's progress. Memoised per request (per user and section choices), so
+ * one /plan render (the week and the picker) reads the published items and the progress once.
  */
-export async function itemContext(db: Db, userId: string, settings: Pick<PlanSettings, "sections" | "scalerUnlocked">): Promise<ItemContext & { visibleList: MarkableItem[] }> {
+export function itemContext(db: Db, userId: string, settings: Pick<PlanSettings, "sections" | "scalerUnlocked">): Promise<ItemContext & { visibleList: MarkableItem[] }> {
+  return itemContextFor(db, userId, sectionsKey(settings.sections), settings.scalerUnlocked);
+}
+
+/** The section choices as a string, keys in order: React's cache compares arguments by identity, so objects would never match. */
+const sectionsKey = (sections: SectionChoices) =>
+  JSON.stringify(Object.fromEntries(Object.entries(sections).sort(([a], [b]) => a.localeCompare(b))));
+
+const itemContextFor = cache(async (db: Db, userId: string, sectionsJson: string, scalerUnlocked: boolean): Promise<ItemContext & { visibleList: MarkableItem[] }> => {
+  const sections = JSON.parse(sectionsJson) as SectionChoices;
   const [published, progress] = await Promise.all([readPublishedItems(db), readProgress(userId, db)]);
   const added = groupPublished(published);
-  const visibleList = listMarkableItems(trackerContent, COURSES, settings.sections, added);
-  const everySection: SectionChoices = { ...settings.sections, reading: true, certs: true, projects: true, career: true, scaler: settings.scalerUnlocked };
+  const visibleList = listMarkableItems(trackerContent, COURSES, sections, added);
+  const everySection: SectionChoices = { ...sections, reading: true, certs: true, projects: true, career: true, scaler: scalerUnlocked };
   const existing = listMarkableItems(trackerContent, COURSES, everySection, added);
   return { visible: new Map(visibleList.map((i) => [i.id, i])), existing: new Map(existing.map((i) => [i.id, i])), progress, visibleList };
-}
+});
 
 /** "YYYY-MM-DD" in the person's zone for a done time, for "Already done on 4 Dec". */
 const doneOnIn = (zone: TimeZone) => (doneAt: string | null) => {
