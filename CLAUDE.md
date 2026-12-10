@@ -26,5 +26,14 @@ Cloud sessions start from a fresh clone and discard anything not pushed. When yo
 
 This repo is **public**. Before every commit, check that nothing personal is staged: no `mentor/` files, CV content, learning-log entries, quiz answers, contact details or secrets. Personal progress belongs in the private notes, not here.
 
+## Working mode: the session that talks with the user is the PM
+- This session plans, splits the work, briefs subagents, checks what they report, integrates, commits and opens pull requests. It brings the user every decision that is theirs (scope, merges, production changes, anything public or hard to reverse).
+- It hands real building to the role agents in `.claude/agents/` (`backend-engineer`, `frontend-engineer`, `ux-designer`, then `code-reviewer`). Each one preloads `journey-app-dev` and the skills its job needs, so the brief carries only the task, the files and what's already ruled out.
+- It does small, mechanical changes itself: docs, a one-line fix, a config value. Mentoring, quizzes and planning stay in this session.
+- Only one agent builds or tests at a time; agents never commit, push or merge.
+
+## graphify (optional code map)
+`graphify` builds a map of the code from its syntax (no API calls). Use it to orient in an unfamiliar area, not for exact lookups, where `grep` is cheaper. When `graphify-out/graph.json` exists: `graphify query "<question>"` (about 2,000 tokens; add `--budget` to change), `graphify path "<A>" "<B>"`, `graphify explain "<name>"`. After changing code, `graphify update .` refreshes it. `graphify-out/` is not committed. If the `graphify` command is missing, carry on without it.
+
 ## Related repos
 - NexusRAG: https://github.com/iprime2/nexus-rag — the main portfolio project. For coding work, open a session on that repo (it has its own CLAUDE.md with teaching rules) or clone it into a scratch folder here. Don't commit it into this repo.
