@@ -71,13 +71,13 @@ export type SharedUser = (typeof SHARED_USERS)[number];
  * signs in as "deleter-desktop-0" or "deleter-phone-0" by the project, and as "…-1" on the retry,
  * so neither the two screen sizes nor a retry ever share one.
  */
-export const PER_PROJECT_USERS = ["settings", "deleter", "leaver", "joiner", "insights", "push", "pushfull", "goal", "zone", "suggest", "jobs", "stars", "log", "tour", "tourbanner", "tournothanks"] as const;
+export const PER_PROJECT_USERS = ["settings", "deleter", "leaver", "joiner", "insights", "push", "pushfull", "goal", "zone", "suggest", "jobs", "stars", "log", "plan", "carry", "carryall", "tour", "tourbanner", "tournothanks", "carryplanned"] as const;
 export type PerProjectUser = (typeof PER_PROJECT_USERS)[number];
 /**
  * Spare users used only in some projects get sessions only there, which keeps the seed under the
  * guard's limit of 192 (scripts/lib/e2e-guard.mjs). None of them is used by an @fresh test or by
- * the owner-only spec, so they all get sessions in the "desktop" and "phone" projects only (16 roles
- * × 2 projects × 3 attempts = 96 sessions, plus 6 second sessions for "push"). The Insights and goal
+ * the owner-only spec, so they all get sessions in the "desktop" and "phone" projects only (20 roles
+ * × 2 projects × 3 attempts = 120 sessions, plus 6 second sessions for "push"). The Insights and goal
  * users have saved history, so the @fresh projects must never use them.
  */
 const MAIN_PROJECTS = ["desktop", "phone"] as const;
@@ -95,9 +95,13 @@ const PER_PROJECT_USER_PROJECTS: Partial<Record<PerProjectUser, readonly string[
   jobs: MAIN_PROJECTS,
   stars: MAIN_PROJECTS,
   log: MAIN_PROJECTS,
+  plan: MAIN_PROJECTS,
+  carry: MAIN_PROJECTS,
+  carryall: MAIN_PROJECTS,
   tour: MAIN_PROJECTS,
   tourbanner: MAIN_PROJECTS,
   tournothanks: MAIN_PROJECTS,
+  carryplanned: MAIN_PROJECTS,
 };
 export type Screen = "desktop" | "phone";
 export type SpareUser = `${PerProjectUser}-${Screen}-${number}`;
@@ -136,8 +140,8 @@ export function secondSessionToken(user: SpareUser, project: string, attempt: nu
  * Every user session, as `user:token` pairs, for the seed (E2E_USER_SESSION_TOKENS). Shared users
  * get one per project and attempt; a spare user only the ones it is used in (projects of its screen
  * size, its own attempt, and for some roles only some projects), which keeps the list under the
- * seed guard's limit of 192: 162 in all (shared users 4 × 5 projects × 3 attempts = 60; spare users
- * 96, every one limited to the main projects; second sessions for SECOND_SESSION_ROLES 6).
+ * seed guard's limit of 192: 180 in all (shared users 4 × 5 projects × 3 attempts = 60; spare users
+ * 114, every one limited to the main projects; second sessions for SECOND_SESSION_ROLES 6).
  */
 export function userSessionTokens(projects: readonly string[]): string[] {
   const shared = SHARED_USERS.flatMap((user) =>

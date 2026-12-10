@@ -91,17 +91,20 @@ export const AUDIT_FILTERS = {
 } as const satisfies Record<string, readonly AuditAction[]>;
 export type AuditFilter = keyof typeof AUDIT_FILTERS;
 
-/** Sections a user can show or hide. Roadmap is always on and has no switch. Jobs: M8a (docs/M8-DESIGN.md). Log: M10 (docs/M10-DESIGN.md). */
-export const SECTIONS = ["roadmap", "reading", "scaler", "certs", "projects", "career", "jobs", "log"] as const;
+/**
+ * Sections a user can show or hide. Roadmap is always on and has no switch. Jobs: M8a
+ * (docs/M8-DESIGN.md). Log: M10 (docs/M10-DESIGN.md). Plan: M12, the weekly plan (docs/M12-DESIGN.md).
+ */
+export const SECTIONS = ["roadmap", "reading", "scaler", "certs", "projects", "career", "jobs", "log", "plan"] as const;
 export type Section = (typeof SECTIONS)[number];
 export type SwitchableSection = Exclude<Section, "roadmap">;
-export const SWITCHABLE_SECTIONS: readonly SwitchableSection[] = ["reading", "scaler", "certs", "projects", "career", "jobs", "log"];
+export const SWITCHABLE_SECTIONS: readonly SwitchableSection[] = ["reading", "scaler", "certs", "projects", "career", "jobs", "log", "plan"];
 export type SectionChoices = Record<Section, boolean>;
 
-/** New users (M4-DESIGN 5): Roadmap, Reading and Certifications on; Scaler, Projects, Career, Jobs (M8a) and Log (M10) off. */
-export const DEFAULT_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: false, certs: true, projects: false, career: false, jobs: false, log: false };
-/** The owner keeps all eight. */
-export const OWNER_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, log: true };
+/** New users (M4-DESIGN 5): Roadmap, Reading and Certifications on; Scaler, Projects, Career, Jobs (M8a), Log (M10) and Plan (M12) off. */
+export const DEFAULT_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: false, certs: true, projects: false, career: false, jobs: false, log: false, plan: false };
+/** The owner keeps all nine. */
+export const OWNER_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, log: true, plan: true };
 
 /** Wrong Scaler access codes a user may try per hour (M4-DESIGN 10.2). */
 export const SCALER_TRIES_PER_HOUR = 5;

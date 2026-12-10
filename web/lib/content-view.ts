@@ -3,7 +3,7 @@
 // anywhere, client components included. The rules themselves (ids, links, limits) live in
 // lib/content-items.ts; this file only words and arranges them, with the exact copy of spec 11.10.
 import { CONTENT_LIMITS, type ContentKind, type ContentLevel, type ContentResourceType, type ContentStatus } from "./content-types";
-import { type ContentDraftInput, type DuplicateMatch, NEW_FOR_DAYS, cleanUrl } from "./content-items";
+import { type ContentDraftInput, type DuplicateMatch, NEW_FOR_DAYS, cleanUrl, oneLine } from "./content-items";
 import { addDays, dateIn, daysBetween, formatDate, formatDayMonth, formatWeekdayDate, istDate, weekStartOf } from "./dates";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
 
@@ -134,8 +134,11 @@ export const EMPTY_FORM: ContentFormValues = {
   why: "",
 };
 
-/** One line of plain text, as the server stores it (lib/content-items.ts): what the limits measure. */
-export const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+/**
+ * One line of plain text, as the server stores it: what the limits measure. The server's own helper
+ * (lib/content-items.ts), so a count here never differs from the server's (direction controls included).
+ */
+export { oneLine };
 
 /** What the server receives. Fields that don't belong to the kind are left out. */
 export function formInput(v: ContentFormValues): ContentDraftInput {

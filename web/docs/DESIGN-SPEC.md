@@ -1,7 +1,15 @@
-# FDE Journey web app: design spec (v0.17)
+# FDE Journey web app: design spec (v0.18)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09.
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10.
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan.
+
+**Changes in v0.18** (M12 weekly plan, 2026-12-10; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
+- New section 15. A switchable section **Plan** (`/plan`, `h1` "Weekly plan"), right after Home in the sidebar, never in the phone bar (the More sheet's first row, above Insights), no menu count, a "Weekly plan" switch last in Settings' Sections card (off for new users, on for the owner), the hidden-section banner. New icon `CalendarCheckIcon` (15.2).
+- **`/plan`:** a week bar (kicker "This week", the range "14 to 20 Dec" as the `h2`, links Previous / This week / Next that stay links and turn `aria-disabled` at a limit, "3 of 8 planned done", the weekly goal line on the current week), "Plan something", an EmptyState with up to five one-tap suggestions (In progress, then starred), seven day cards (disclosures below `md` with today open; a plain list from `md`; "Today" chip and `accent` border) and "Any day this week" (15.3, 15.4, 15.9).
+- **Automatic rows** (Scaler class in the person's time, Revision due with overdue ones on today in `danger`, Job next step) have the section's icon instead of a tick box and a kicker label (15.5). **Entries** use the existing tick box, an "Edit" button and an Edit Dialog with Day, Note, Task text and "Remove from plan"; moved and unavailable entries are greyed with words, never opacity (15.6).
+- **"Plan something" Dialog:** a shared Day select, tabs "Pick an item" and "Write a task" (the app's first ARIA tabs), a search with In progress and starred suggestions, a visible "Add" or the reason in its place, "Done" at the top right; it stays open and announces each add (15.7).
+- **Carry-over:** an info banner with "Move them", "Choose…" and "Not now", and a Choose Dialog with checkboxes, the 15 limit and result banners (15.8).
+- **Home:** a "This week" card after the NowPanel (today's entries, up to three, tickable; "3 of 7 planned done this week."; "Go to Weekly plan"), or the one line "Plan your week" (15.10). Settings, tour, privacy page and export texts in 15.11; seventeen questions for the lead (15.19).
 
 **Changes in v0.17** (M11 welcome tour, 2026-12-09; designed from the approved scope and the code, no screens yet; no new colour tokens and no new icons)
 - New section 14. A **six-step tour** in a new stepped variant of the Dialog: a **bottom sheet below `md`**, a **512 px card from `md`** with a fixed top edge. Header "Step 2 of 6" (decorative dots) and **"Skip tour"** (also the close button; no "×"); icon, `h2`, two or three sentences, an optional **"Show me"** link (`/settings#sections`, `/insights`) that closes the tour; footer **Back** and **Next** ("Done" on the last step). Final copy for every step, and the per-person parts: sections on and off (step 4), the learning log and Claude export keys (step 6) (14.3).
@@ -557,6 +565,7 @@ Every user chooses which sections they see (`M4-DESIGN.md` section 5). New users
 
 - v0.14, **Jobs** (M8a) is a switchable section after Career, off for new users and on for the owner; it follows the bar and sheet rules above (the owner's bar doesn't change; Jobs is the sheet row after Career). Details in 11.15.2.
 - v0.16, **Log** (M10) is a switchable section placed after Insights in the sidebar; like Insights it never takes a bottom-bar cell and is the More sheet's second row, after Insights. Details in 13.2.
+- v0.18, **Plan** (M12) is a switchable section placed right after Home in the sidebar (Home, Plan, Insights, Log, Roadmap, …); it never takes a bottom-bar cell and is the More sheet's **first** row, above Insights, so opening the sheet focuses Plan. No count. Details in 15.2.
 
 **Home and section counts.** Sidebar counts, StatTiles and the NowPanel's Scaler part follow the same choices (section 5, Home).
 
@@ -5092,6 +5101,599 @@ Lowest text pair: 5.25 (`accent` on `surface`). All UI pairs 3.68:1 or more.
 
 M11-DESIGN.md is updated to match where these differ from it (points 4 and 5).
 
+## 15. Weekly plan (M12, v0.18)
+
+Scope and rules: `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10 with every proposed default ("Decided by the owner": build M12a; Plan in the menu after Home; In progress then starred items as suggestions in an empty week; the four defaults of its section 10: Monday weeks, 15 entries a week, carry-over asks first, Claude only reads in M12a). This section decides how it looks, reads and behaves. Written on 2026-12-10 from the scope and the code; no screens yet. **No new colour tokens**: every pair is already in section 2.2 or 11.15.10 (15.14). **One new icon**, `CalendarCheckIcon` (15.2).
+
+**Words.** The section is **"Plan"** in the menu and **"Weekly plan"** where a sentence or heading needs the full name (Settings, `h1`, `<title>`, the hidden banner, privacy page). One line in a week is an **"entry"**. An entry is either an **item** (anything the person can tick elsewhere in the app) or a **task** (a short line they type). The rows the app adds by itself (classes, revisions due, job next steps) have no collective name on screen; each has its own label. Moving last week's unfinished entries forward is "move" in the UI ("Move them"); "carry-over" is only the spec's name. Nowhere says "sprint", "backlog", "to-do", "agenda", "schedule" (except the Scaler class schedule) or "calendar". Examples use made-up generic content only ("Chunking strategies", "Reranking", "Rewatch CMU lecture 3", "Example Co").
+
+**Privacy rule for every screen here:** the plan is seen by the person and nobody else. No admin page, count or audit sentence mentions it. Task text and notes never go into a page address or `<title>`; the address holds only the week (`/plan?week=2026-12-14`).
+
+**What it never does** (the scope, restated as rules for the build): it never moves an entry by itself; it never unticks an item (removing an item entry leaves the item's tick alone); it never stores the automatic rows; it never counts planning, editing or moving as activity.
+
+### 15.1 Decisions at a glance
+
+| Question | Decision | Why |
+|---|---|---|
+| Phone bar | **Plan never takes a bar cell.** It is the **first row of the More sheet**, above Insights (15.2) | The bar is Home and the first three sections. As a bar cell Plan would push Scaler (the owner's after-class ticks) into More. Plan's daily part, today's entries, is on Home's card (15.10), which is one tap from anywhere (question 1) |
+| Menu count | **None** | A count of unfinished entries would nag all week, and the Home card already shows "3 of 7 planned done this week" (principle 5; question 2) |
+| Days on a phone | **Below `md`: each day is a disclosure; today is open, the others closed.** From `md`: every day open, no disclosure | The scope's "today open, the rest collapsible" on a phone and "a list" on a wide screen. One DOM: below `md` the day heading holds a button; from `md` the button is `display: none` and the plain heading shows, so there is never a stale `aria-expanded` (15.4) |
+| Open state | **Not stored.** Each visit: today open in the current week; every day closed in other weeks | Days change every week; a stored list would be wrong by Monday. Each closed day's heading says what's in it, so nothing is hidden without a hint |
+| Automatic rows vs entries | **No tick box.** An automatic row has its section's icon in the tick column and a **kicker label** ("Scaler class", "Revision due", "Job next step") above its text, and comes first in its day | Shape (icon, not box) and words (the label) both say "the app put this here", so it is never colour alone. They can't be ticked on the plan, so they must not look tickable |
+| "Today" | A **`now` chip "Today"** in the day's heading, an `accent` card border, and `aria-current="date"` on the heading | Words, a shape change and the semantics; the border alone would be colour alone |
+| Week label | Kicker **"This week"** (or "Next week", "Last week", "In 3 weeks", "5 weeks ago") above the range **"14 to 20 Dec"** as the page's `h2` | The scope's "14 to 20 Dec". Section 8's en dash ("24 Nov – 1 Dec") is kept for other ranges; "to" reads better aloud in a heading that changes (question 13) |
+| Week navigation | **Three links**, "Previous", "This week", "Next", that stay links at every week. At a limit (or on the current week for "This week") a link gets `aria-disabled="true"`, the disabled look and a click does nothing | Real links, so a week can be opened in a new tab. Keeping the same element means focus stays put when it reaches a limit (a disabled `<button>` swapped in would drop focus to the body) |
+| Edit and Remove | **One "Edit" button per entry** opening an Edit Dialog with Day, Note (and Task text), "Save changes", and **"Remove from plan"** inside it | One visible control per row keeps rows calm on a phone. Removing is two deliberate taps (Edit, then Remove), so no second confirmation (principle "nothing destroyed by one tap"; question 9) |
+| "Plan something" Dialog shape | **Tabs** "Pick an item" and "Write a task" (the app's first ARIA tabs), a shared **"Day"** select above them, **"Done" at the top right**, and a fixed-height box | Day above the tabs lets several picks go to one day. "Done" at the top stays reachable while the phone keyboard covers the bottom. A fixed height stops the box jumping as results change (15.7) |
+| Picker rows | **A visible "Add" button per row**; an item that can't be planned shows **its reason as text** in the button's place ("Already planned this week", "Already done on 4 Dec") | A disabled button can't say why (the v0.6 rule). The name "Add: Chunking strategies" starts with the visible word (WCAG 2.5.3) |
+| Carry-over "Choose…" | **Hidden when only one entry is unfinished**; the banner then says "Move it" | Choosing one of one is the same as "Move it" |
+| Moved and unavailable entries in "N of M" | **Left out of both numbers**; the header adds " · 2 moved" | A moved entry belongs to the new week now; an unavailable item can't be ticked. Counting either would make a past week look worse than it was, or a full week look unfinishable (question 3) |
+| Home card when nothing is planned | **The one-line link "Plan your week"**, hidden while the first-visit banner shows | The scope. "First visit" is read as "the first-visit banner is showing" (data-based, like that banner), so it needs no new flag (question 10) |
+| "Added by Claude" | **The `neutral` chip "Claude"** with a visually hidden "Added by " (read "Added by Claude"), as the learning log (13.1) | One look for Claude's additions across the app; the scope words are what screen readers hear (question 11) |
+
+### 15.2 The menu, the More sheet and the Settings switch
+
+**Icon.** New `CalendarCheckIcon`: Lucide "calendar-check" (a calendar page with two rings on top and a tick inside). Copy the path from `lucide-static`, check the current version on npm and note it in the comment, as for `NotebookPenIcon`. For reference, the paths are a 18 by 18 rounded rectangle at (3, 4) with 2 px corners, two rings `M8 2v4` and `M16 2v4`, a rule `M3 10h18`, and the tick `m9 16 2 2 4-4`, on the shared 24 px grid with the 1.75 px stroke. Why this one: no existing icon says "a week", and the tick inside says "things to get done", which `CalendarIcon` alone doesn't.
+
+**Menu.** A new switchable section `plan`: `{ href: "/plan", label: "Plan", Icon: CalendarCheckIcon }`, no `countKey`.
+- **Sidebar** (3.2, 3.5): **Home, Plan, Insights, Log, Roadmap, …** A 44 px link like the others, current on `/plan` (any `?week=`). No count. The owner's sidebar now has 15 links (about 928 px with the lockup and the foot), so at 1280×900 the nav part scrolls by about 28 px (the 3.5 rule; check on the build).
+- **Bottom bar:** Plan **never takes a cell**, like Insights and Log. Owner: Home, Roadmap, Reading, Scaler, More (unchanged). `phoneSplit` adds `/plan` to its never-in-bar set.
+- **More sheet:** Plan is the **first row**, above Insights (sidebar order). Owner: Plan, Insights, Log, Certifications, Courses, Projects, Career, Jobs, divider, Notifications, Settings, Admin, account row. **Opening the sheet now focuses Plan** (its first row). More takes the current style on `/plan`. The sheet grows by one 52 px row (about 684 px); the sheet-height rule (3.1) scrolls it on short screens.
+- **Hidden-section banner** (`hiddenSectionBanner("plan")`): **"You've hidden the weekly plan from your menu."** with "Turn it back on in Settings". The page works as usual (plan, tick, edit) and nothing is deleted. No nav item is current then.
+- **First-visit banner on Home** (section 8): short label **"the weekly plan"** (`SHORT_LABELS.plan`): "Want Scaler, Projects, Career, Jobs, the learning log or the weekly plan too? Turn them on in Settings."
+
+**Settings, Sections card:** a new switch row, **the last one, after Learning log** (add-ons go last, 13.1).
+- Label **"Weekly plan"**; description **"What you mean to do each week, next to your classes and what's due."** Off for new users; on for the owner (migration 0013).
+- Behaves as every switch row (section 4, Switch). Turning it off hides Plan from the menu and the Home card, and leaves the Claude export without `weeklyPlan`; nothing is deleted.
+
+### 15.3 The page `/plan`
+
+Route `app/(app)/plan`, `<title>` **"Weekly plan · FDE Journey"** (the same for every week). The usual app frame and the 960 px column. The PageHeader renders at once; everything that needs the person's time zone, settings and entries is in one Suspense boundary. The app frame's `MidnightRefresh` moves "today" at the person's midnight; on Monday's midnight a page with no `?week=` moves to the new week, and one with `?week=` stays on its week (now "Last week").
+
+**The address.** `/plan` is the current week. `/plan?week=2026-12-14` opens that week. A date that isn't a Monday is replaced (`router.replace`, no new history entry) by its week's Monday; a date more than 4 weeks ahead by the 4th week ahead; anything that isn't a date by `/plan`. Previous, This week and Next are links (`push`), so Back returns to the week before. They don't move focus (only `pathname` changes move it, `RouteFocus`); the page's live region announces the new week (15.13).
+
+**Order** (the same at every width):
+1. **PageHeader:** `h1` **"Weekly plan"**; description **"What you mean to do each week, next to your classes and what's due. Weeks run Monday to Sunday in your time zone. Admins never see this."**
+2. **Week bar** (15.3.1): the kicker, the range (`h2`), the three week links, the counts line and the goal line.
+3. **Banners** (section 6 order): hidden section, offline, save failed, signed out, the carry-over banner (15.8) and the result banners.
+4. **"Plan something"** (primary Button, 20 px `PlusIcon`, `w-fit`) and its limit line, on weeks that can be planned. On a past week, in its place, one line (`small`, `muted`): **"This week has passed. You can still tick its entries, but not plan or edit them."** ("this week" meaning the week shown).
+5. **EmptyState** when the week has no planned entries (15.9).
+6. **The days**, Monday to Sunday (15.4).
+7. **"Any day this week"** (15.4), when it has entries, or always on a week that can be planned (so the drop target of "Any day" is visible).
+
+#### 15.3.1 The week bar
+
+```
+390 px                                        1280 px (960 px column)
+THIS WEEK                                     THIS WEEK                                 [‹ Previous] [This week] [Next ›]
+14 to 20 Dec                       (h2)       14 to 20 Dec                       (h2)
+[‹ Previous] [This week] [Next ›]             3 of 8 planned done · 1 moved
+3 of 8 planned done · 1 moved                 Weekly goal: 5 of 8 done this week · Insights →
+Weekly goal: 5 of 8 done this week
+Insights →
+```
+- **Kicker** (`label`, `muted`): "This week", "Next week", "In 2 weeks" … "In 4 weeks", "Last week", "2 weeks ago" and so on.
+- **Range** (`h2`, `type-title`, `ink`, `tabindex="-1"`): **"14 to 20 Dec"**; across months **"28 Dec to 3 Jan"**; with the year when the week isn't in this calendar year, or spans two: "4 to 10 Jan 2027", "28 Dec 2026 to 3 Jan 2027". Dates in the person's time zone.
+- **Week links** (`<nav aria-label="Weeks">`, a `flex flex-wrap gap-2` row): secondary `sm` buttons styled as links (`buttonStyles.secondarySm`, `small` 500, 36 px visible in a 44 px hit area): **"‹ Previous"**, **"This week"**, **"Next ›"** (the chevrons `aria-hidden`). Names: "Previous week", "This week", "Next week" (the visible word first, WCAG 2.5.3). Below `md` they sit under the range, left-aligned; from `md` the kicker and range are on the left and the links on the right of the same row (`md:flex md:items-end md:justify-between`).
+  - **"This week"** is `aria-disabled="true"` (disabled look, click does nothing) while the current week is shown.
+  - **"Next"** is `aria-disabled="true"` on the 4th week ahead, and the line **"You can plan up to 4 weeks ahead."** (`small`, `muted`) shows under the links, tied to Next with `aria-describedby`.
+  - **"Previous"** has no limit (question 12).
+- **Counts line** (`small`, `muted`, numbers in `num`): **"3 of 8 planned done"**, plus **" · 2 moved"** on a week with moved entries. Hidden when the week has no planned entries. M counts entries shown with a tick (not moved, not unavailable); N those of them done (an item entry is done when the item is; a task when its own tick is).
+- **Goal line** (current week only, when the person has a weekly goal; M5b): **"Weekly goal: 5 of 8 done this week"**, **"· goal met"** once reached, then the link **"Insights"** (accent, underlined, " →" `aria-hidden`; name "Insights, weekly goal"). The number is Insights' own (`weekGlance`), so the two always agree. No goal: no line, and no prompt to set one.
+- The counts and goal lines follow ticks once the save returns (the page refreshes, as for any tick), not at the tap.
+
+### 15.4 The days, and "Any day this week"
+
+Each day is a card (`<section aria-labelledby>`, `CARD_STYLES`, 12 px between cards).
+
+```
+390 px, current week (Wednesday is today)            1280 px, the same week: every day open
++------------------------------------------+         +----------------------------------------------------------------------+
+| › Monday 14 Dec                          |         | Monday 14 Dec                                                        |
+|   1 of 1 done · Scaler class             |         | 1 of 1 done · Scaler class                                           |
++------------------------------------------+         |----------------------------------------------------------------------|
+| › Tuesday 15 Dec                         |         | [cap] SCALER CLASS                                                   |
+|   Nothing planned                        |         |       09:00 to 11:30 IST                                             |
++------------------------------------------+         |----------------------------------------------------------------------|
++==========================================+ accent  | [✓]   Embeddings and vector databases                       [ Edit ] |
+| ⌄ Wednesday 16 Dec               [TODAY] |         |       Roadmap · Phase 2                                              |
+|   1 of 3 done · Scaler class · 1 revision|         +----------------------------------------------------------------------+
+|   due                                    |         | Tuesday 15 Dec                                                       |
+|------------------------------------------|         | Nothing planned                                                      |
+| [cap] SCALER CLASS                       |         +----------------------------------------------------------------------+
+|       09:00 to 11:30 IST                 |         +======================================================================+
+|------------------------------------------|         | Wednesday 16 Dec  [TODAY]                                            |
+| [nb]  REVISION DUE                       |         | 1 of 3 done · Scaler class · 1 revision due                          |
+|       Reranking                          |         | … rows as on the left, Edit in column 3 …                            |
+|       Overdue by 2 days         (danger) |         +======================================================================+
+|------------------------------------------|         | … Thursday to Sunday …                                               |
+| [ ]   Chunking strategies                |         +----------------------------------------------------------------------+
+|       Roadmap · Phase 2                  |         | Any day this week                                                    |
+|       [CLAUDE]                           |         | 0 of 2 done                                                          |
+|       Read the overlap part first.       |         | [ ]   Rewatch CMU lecture 3                                 [ Edit ] |
+|       [ Edit ]                           |         |       Task                                                           |
+|------------------------------------------|         +----------------------------------------------------------------------+
+| [✓]   Rewatch CMU lecture 3              |
+|       Task                               |
+|       [ Edit ]                           |
++==========================================+
+| › Thursday 17 Dec  …                     |
++------------------------------------------+
+| Any day this week                        |
+| 0 of 2 done                              |
+| …                                        |
++------------------------------------------+
+```
+
+**Day head** (padding 14 px 16 px, at least 56 px tall, the Card head layout):
+- `h3` (`type-title`): **"Wednesday 16 Dec"** (weekday in full, then the date as section 8; the year only when it isn't this year). Today's heading carries `aria-current="date"`.
+- **Below `md`** the `h3` holds a `<button type="button" aria-expanded aria-controls>` with the caret (`Caret`, `aria-hidden`, 90° when open, `motion-safe` 200 ms) and the day; its `::after` stretches over the whole head (the CollapsibleCard rule: the head draws the ring, the `h3` and button aren't positioned). Today's button text ends with a visually hidden ", today". **From `md`** that button is `md:hidden` and a plain `<span>` with the same words shows (`hidden md:inline`), so wide screens have no disclosure at all.
+- **"Today" chip** (`now`: `accent-ink` on `accent`) in the chip group on the right (`self-start`, never splitting; section 4, Card). Today's card border is `accent` instead of `line`.
+- **Summary line** (`small`, `muted`, `num` for numbers), at every width, parts joined with " · " in this order: "1 of 3 done" (planned entries, as the counts line), "Scaler class", "1 revision due" / "2 revisions due", "1 job step" / "2 job steps". Nothing at all: **"Nothing planned"**. On today with overdue revisions: "2 revisions due (1 overdue)".
+- **Body** (`<ul>`, rows with 1 px `line` top dividers): below `md` it has `max-md:hidden` while closed (a class, not the `hidden` attribute, so from `md` it always shows); from `md` a day with nothing in it has no body, only its head.
+
+**Open state below `md`:** the current week opens **today** only; other weeks open nothing. A click on a head opens or closes it. **Opening by the app:** after the Plan something Dialog adds to a day, after an edit moves an entry to another day, and on arrival at `/plan#entry-{id}`, that entry's day opens (so focus can go to it). Never stored.
+
+**Order inside a day:** automatic rows first (Scaler class; revisions due, most overdue first; job next steps, soonest first), then planned entries in the order they were added (the scope: no reordering).
+
+**"Any day this week"** (on other weeks **"Any day that week"**): a card like a day, never collapsible at any width, after Sunday. Summary "0 of 2 done", or "Nothing planned" (shown only on weeks that can be planned). No automatic rows. Carried-over entries land here (their day is cleared).
+
+**Days and weeks in the past:** a day before today in the current week looks like any other day. No colour change: "past" is clear from the date and the Today chip.
+
+### 15.5 The automatic rows (read-only, nothing stored)
+
+Built like an ItemRow's grid (`[44px] [minmax(0,1fr)] [auto]`, padding 4 px 16 px 4 px 4 px) so their text lines up with the entries' text. **No tick box, no Edit.**
+
+| Kind | Shows when | Column 1 (20 px, `muted`, `aria-hidden`) | Kicker (`label`, `muted`) | Main line | Second line (`small`) |
+|---|---|---|---|---|---|
+| Scaler class | Scaler is on (and unlocked); on the person's day that holds the class start: Monday, Wednesday and Friday at 09:00 IST | `GraduationCapIcon` | **"Scaler class"** | The time in the person's zone, `body-strong`: **"09:00 to 11:30 IST"** for a person in India; elsewhere **"03:30 to 06:00"**, with **"next day"** after the end when it passes midnight ("23:30 to 02:00 next day") | Only outside India: **"09:00 to 11:30 IST"** (`muted`), so the class's own time is always there |
+| Revision due | The Log section is on; a topic's next revision falls on that day; **on today** also every overdue topic | `NotebookPenIcon` | **"Revision due"** | The topic name, a link to **`/log/{id}`** (`body-strong`, `accent`, underlined; question 6) | Today: **"Due today"** (`ink` 500) or **"Overdue by 2 days"** (`danger` 500, the 13.6 wording). Other days: no second line |
+| Job next step | The Jobs section is on; an **open** application's next step is due that day | `ClipboardListIcon` | **"Job next step"** | The next step's text ("Send the take-home task"), a link to **`/jobs/{id}`** (`body-strong`, `accent`, underlined) | "Example Co · Backend engineer" (`muted`); on today "Due today" (`ink` 500); on a past day of the current week, still open: **"Overdue by 2 days"** (`danger` 500) (question 5) |
+
+- The kicker is the row's first text, so screen readers hear "Scaler class, 09:00 to 11:30 IST" and "Revision due, Reranking, link, Overdue by 2 days". The icons repeat the menu's, so the picture means the same thing everywhere.
+- A class that starts on a different day in the person's zone (19:30 the day before in Los Angeles) is shown on that day. Monday's class can therefore sit on the week's Sunday or on the previous week's Sunday; each day shows whatever starts on it.
+- **Past weeks:** classes, and job steps still open whose due date falls on that day (an application keeps its step's date until it's changed, so a missed step shows where it was due). No revisions: a revision only knows its next date, which is now or later. (Changed 2026-12-10 to match the built code, agreed by the lead.) **Future weeks:** classes, revisions due on those days, job steps due on those days.
+- Links follow WCAG 2.5.8 (one-line links pass by spacing, section 4). The class row has no link (question 6).
+
+### 15.6 Planned entries
+
+**Row** (`<li>`, the ItemRow grid and padding: `grid-cols-[44px_minmax(0,1fr)]`, from `md` `md:grid-cols-[44px_minmax(0,1fr)_auto]`):
+1. **Tick box** (the existing `TickBox` in a `RowShell`): name **"Mark done: {title}"**. Item entries save through `toggleDone` (the item's own tick, soft lock and In progress clearing included, section 4 and 12.4); task entries through the plan's own save. Optimistic; on failure "Couldn't save this tick." with Try again, as every tick.
+2. **Text column** (`py-2.5`, `min-w-0`):
+   - **Title.** Item: a link to the item's row, `/{page}#item-{id}` (the Starred targets, 12.11), `body-strong`, `accent`, underlined, `[overflow-wrap:anywhere]`. Task: the text, `body-strong`, `ink`, not a link. Done: `muted` with a line-through (the `.item-row` CSS), links keep their underline.
+   - **Place line** (`small`, `muted`): item entries the Starred place ("Roadmap · Phase 2", "Reading · Paper", "Scaler course · Module 3", "Certifications · Example Cert (EX-01)", …); task entries **"Task"**.
+   - **Chip line** (`mt-1 flex flex-wrap gap-2`): the `neutral` chip **"Claude"** (hidden prefix "Added by ") when a Claude session added it (M12b; nothing writes it in M12a, but the row is built for it).
+   - **Note** (when set; `small`, `ink`, `max-w-[34em]`, `[overflow-wrap:anywhere]`, `dir="auto"`), 4 px above it.
+   - The tick failure line (`TickError`).
+3. **"Edit"** (secondary `sm` Button, name **"Edit: {title}"**): from `md` in column 3, top-aligned; below `md` under the text in column 2, `w-fit`. Not on past weeks, not on moved entries.
+
+No note button, In progress toggle or star on plan rows: the item's own page has them.
+
+**Moved entry** (a past week's entry that was carried forward): no tick box (the 44 px column stays, empty, so text lines up). Title in `muted` (a task) or a `muted` link (an item); place line as usual; then **"Moved to the week of 14 Dec"** (`small`, `muted`) where "the week of 14 Dec" is a link to `/plan?week=2026-12-14` (name "Moved to the week of 14 Dec"). Not counted in N or M (15.3.1).
+
+**Unavailable item entry** (its item was hidden by an admin, or its section is off): no tick box; title `muted`, not a link (the stored title when the item is admin-hidden; "An item that isn't available now (xr12)" with the id `dir="ltr"` when nothing is known); instead of the place line, **"Not shown: section off"** or **"No longer available"** (`small`, `muted`). "Edit" stays, so it can be removed. Greyed with `muted` text, **never opacity**, so it stays readable (4.5:1). Not counted in N or M. If the section is turned back on, the row is a normal entry again.
+
+**Past weeks:** ticks work (item and task entries); no Edit, no Plan something, no carry-over banner.
+
+#### The Edit Dialog
+
+The shared Dialog box in its **form variant** (13.6): `min(440px, 100% - 32px)`, `max-height` with its own scroll, not destructive (backdrop does nothing; Escape cancels unless pending).
+
+```
+390 px (box 358 px)
++--------------------------------------+
+| Edit entry                     (h2)  |
+| Chunking strategies · Roadmap ·      |   sub line, small muted
+| Phase 2                              |
+|                                      |
+| Day                                  |
+| [Wednesday 16 Dec               v]   |
+| Note (optional)                      |
+| Up to 300 characters.                |
+| [                                  ] |   textarea, 3 rows
+| 27 of 300 characters                 |
+|                                      |
+| [         Save changes            ]  |
+| [            Cancel               ]  |
+|--------------------------------------|
+| [       Remove from plan          ]  |   danger-secondary
+| Removing it from your plan doesn't   |   small muted
+| untick the item.                     |
++--------------------------------------+
+```
+- **Title** "Edit entry"; **sub line** "{title} · {place}" (`<bdi>` round user text). `aria-labelledby` both.
+- **Fields** (`<form noValidate class="grid gap-5">`, the shared field look of 11.4):
+  1. **"Task"** (task entries only, first): text, `autocomplete="off"`, hint "Up to 120 characters."
+  2. **"Day"**: a native select: **"Any day"**, then "Monday 14 Dec" … "Sunday 20 Dec" for the entry's week.
+  3. **"Note (optional)"**: textarea (`TEXTAREA_STYLES`, 3 rows, `min-h-[96px]`), hint "Up to 300 characters.", counter "27 of 300 characters" (`num`, `muted`, `danger` when over; described, not live).
+  4. The form error line (`role="alert"`, `small`, `danger`) and the stale-tab message (below).
+  5. **"Save changes"** (primary, loading "Saving…") and **"Cancel"** (secondary): stacked full width below `md`, one row right-aligned from `md`, as every Dialog.
+  6. A 1 px `line` divider, then **"Remove from plan"** (`danger-secondary`, `w-full` below `md`, `w-fit` from `md`, loading "Removing…") and its line (`small`, `muted`): item entries **"Removing it from your plan doesn't untick the item."**; task entries **"Removing a task deletes it and its note."**
+- **Focus:** on open, "Task" for a task, else "Day". Cancel and Escape return focus to the row's "Edit".
+- **Stale tab** (the `updatedAt` guard): **"This entry was changed in another tab or on another device after you opened it, so your changes weren't saved. Copy anything you need, then load the saved version."** with **"Load the saved version"** (fills the fields with the saved values; the line "Loaded the saved version." replaces the message).
+
+| Outcome | What shows | After | Focus |
+|---|---|---|---|
+| Saved, same day | Dialog closes; page announcement "Saved." | Row shows the new note or text | The row's "Edit" |
+| Saved, new day | Dialog closes; announcement **"Saved. Chunking strategies is now on Friday."** ("… is now on any day.") | The row moves to the end of that day's list; below `md` that day opens | The row's "Edit", in its new place |
+| Removed | Dialog closes; announcement **"Removed Chunking strategies from this week."** | The row goes; counts update | The next row's tick box in that day, else the previous row's, else the day's `h3` (`tabindex="-1"`) |
+| Field problem | The field's message; error line "Fix the 1 problem above, then save again." | Dialog stays | The first field with a problem |
+| `conflict` | The stale-tab message | Dialog stays | "Load the saved version" |
+| `not-found` (removed elsewhere) | Dialog closes; announcement **"That entry was already removed in another tab or on another device."** | The row goes on refresh | As Removed |
+| `past` (the week ended while it was open) | Error line **"This week has passed, so its entries can't be changed any more. You can still tick them."** | Dialog stays; Save and Remove answer the same | "Cancel" |
+| `failed` | Error line **"Couldn't save your changes. Check your connection and try again."** (Remove: **"Couldn't remove the entry. Nothing was changed. Try again."**) | Dialog stays, values kept | The button pressed |
+| `signed-out` | Dialog closes; `save.markSignedOut()` | | The row's "Edit" |
+
+### 15.7 The "Plan something" Dialog
+
+Opened by **"Plan something"** (15.3). A form-variant Dialog, larger than the others because it holds a list:
+- Box: width `min(560px, 100% - 32px)`, **height** `min(680px, 100dvh - 32px)` (fixed, so the box doesn't change size as results change or tabs switch), padding 24 px (20 px below `md`). Below `md` it sits at the **top** (`margin-top: max(16px, env(safe-area-inset-top))`), as the typed-confirm Dialog, so the keyboard never covers the search field.
+- A flex column: header, Day, tabs fixed; the tab panel scrolls (`overflow-y: auto`, `min-height: 0`, `overscroll-behavior: contain`).
+
+```
+390 px (box 358 px, inner 318 px)
++--------------------------------------+
+| Plan something (h2)          [Done]  |   Done: secondary sm, top right
+| For 14 to 20 Dec. 8 of 15 planned.   |   small muted
+| Day                                  |
+| [Any day                        v]   |
+| [ Pick an item ]  [ Write a task ]   |   tablist; selected: accent-soft + 2 px accent bar
+|--------------------------------------|
+| [⌕ Search items…                  ]  |
+| IN PROGRESS                          |   label kicker
+| Embeddings and vector      [ Add ]   |
+| databases                            |
+| Roadmap · Phase 2                    |
+| Building with the API     [ Added ]  |   accent, check icon, not a button
+| Courses & badges                     |
+| STARRED                              |
+| Agent design patterns                |
+| Reading · Paper                      |
+| Already planned this week            |   muted words in place of Add
+| …                     (scrolls)      |
++--------------------------------------+
+```
+- **Header:** `h2` **"Plan something"**; at the top right **"Done"** (secondary `sm`; closes, the same as Escape). Sub line (`small`, `muted`): **"For 14 to 20 Dec. 8 of 15 planned."** The count follows each add. At 15 the sub line is followed by **"This week has 15 entries, the most a week can hold. Remove one to plan something else."** (`small`, `warn`).
+- **"Day"**: a native select, full width, options **"Any day"**, "Monday 14 Dec" … "Sunday 20 Dec" (the week the Dialog plans). Default "Any day" on each open. It **stays as chosen** while the Dialog is open, so several picks can go to the same day, and applies to both tabs.
+- **Tabs** (WAI-ARIA tabs, automatic activation): a `role="tablist"` (`aria-label="What to plan"`) with two `role="tab"` buttons, **"Pick an item"** and **"Write a task"**, each 44 px tall, half the width (`grid grid-cols-2 gap-2`), `md` radius, `body-strong`. Selected: `aria-selected="true"`, `accent-soft` background, `accent` text and a 2 px `accent` bar along its bottom (a shape, not only colour); not selected: `ink` on `surface`, 1 px `line-strong` border, hover `hover`. Left and Right arrows move between the tabs and select (Home and End too); only the selected tab is in the Tab order (`tabindex="-1"` on the other); Tab goes on into the panel. Each panel is `role="tabpanel"` labelled by its tab. Opens on "Pick an item" every time.
+
+**Pick an item**
+- **Search** (`type="search"`, 44 px, 16 px text, magnifier icon), label **"Search items"** (visually hidden), placeholder **"Search items…"**. It matches every word typed, in any order, against the title and the place line (section, phase, module, certification or project name), ignoring case. A visually hidden live region says "12 items found" ("1 item found", "No items found") 400 ms after the last change.
+- **With the search empty**: two groups, each with a kicker (`label`, `muted`, an `h3`): **"In progress"** (oldest started first) then **"Starred"** (most recently starred first), each **up to 8**, an item listed once (In progress wins), done items left out. Under them, `small` `muted`: **"Search to find any other item: tasks, learning resources, papers, classes and more."** With nothing in progress or starred, only that line, worded **"Search for any item you can see: roadmap tasks, learning resources, papers and books, classes, courses, certification and project steps, career milestones."**
+- **With a search**: one list, In progress items first, then starred, then menu and content order; **up to 50**, then **"Showing 50 of 132. Type more to narrow it down."** No matches: **"No items match “vectr”."** and the inline text button **"Write it as a task"** (switches to "Write a task" with the typed text in the field, and focuses it).
+- **Which items:** every item the person can see (`listMarkableItems`): sections they show, published admin items, Scaler only while unlocked. Hidden ones never appear.
+- **Result row** (`<li>`, `grid grid-cols-[minmax(0,1fr)_auto] gap-x-3`, padding 8 px 0, 1 px `line` dividers): the title (`body` 500, `ink`, `[overflow-wrap:anywhere]`) and the place line (`small`, `muted`); on the right, one of:
+  - **"Add"**: secondary `sm` Button, name **"Add: {title}"**;
+  - **"Added"**: after adding it in this Dialog; `CheckIcon` 16 px and "Added" (`small` 600, `accent`); text, not a button;
+  - a reason, as text (`small`, `muted`, right-aligned, wraps): **"Already planned this week"**, **"Already done on 4 Dec"** (another year "4 Dec 2025"). The title stays `ink` so it reads normally.
+- **Adding:** the row's "Add" shows "Adding…" (loading, full opacity); on success it becomes "Added", the polite region in the Dialog says **"Added: Chunking strategies, Wednesday."** ("Added: Chunking strategies, any day."), the sub line's count goes up, and the page behind refreshes. **Focus** moves to the next row's "Add", else the previous row's, else the search field (the button removed itself).
+
+**Write a task**
+- **"Task"** text field (`autocomplete="off"`, `enterkeyhint="done"`), hint **"A short line, such as “Rewatch CMU lecture 3”. Up to 120 characters."**, then **"Add task"** (primary, `w-fit`, loading "Adding…"), then a status line (`small`, `role="status"`, `empty:sr-only`). Enter in the field adds.
+- **On success:** the field empties, focus stays in it, the status line says **"Added: Rewatch CMU lecture 3, any day."**
+- Problems under the field: empty **"Write the task first."**; over 120 **"Tasks can be up to 120 characters. This has 131."**
+
+**Answers shared by both tabs** (shown in the Dialog's error line under the tabs, `role="alert"`, `small`, `danger` on `danger-soft`, and the row or field keeps its button):
+
+| Answer | Words | Focus |
+|---|---|---|
+| `limit` | "This week has 15 entries, the most a week can hold. Remove one to plan something else." | Stays on the button pressed |
+| `duplicate` (planned in another tab) | "Chunking strategies is already planned this week." The row then shows "Already planned this week" | The next row's "Add" (as success) |
+| `done` (ticked elsewhere) | "Chunking strategies was already done on 4 Dec." The row shows the reason | As above |
+| `unavailable` | "That item isn't available now." The row leaves the list | As above |
+| `too-far` / `past` | "You can plan up to 4 weeks ahead." / "This week has passed, so it can't be planned any more." | "Done" |
+| `failed` | "Couldn't add it. Check your connection and try again." | Stays on the button pressed |
+| `signed-out` | The Dialog closes; `save.markSignedOut()` | "Plan something" |
+
+- **Closing** ("Done" or Escape, never while an add is on its way): focus returns to "Plan something". The added entries are already on the page; below `md` the days that received entries are open. No banner (each add was announced).
+- **Offline or read-only while open:** every "Add" and "Add task" is disabled; a line under the sub line, **"You're offline. Nothing can be added until you're back online."** (`small`, `warn`).
+
+### 15.8 Carry-over: the banner and the Choose Dialog
+
+**When:** the **current week** is shown; **last week** has unfinished entries (not done, not moved, not unavailable; an item done since then is finished); the person hasn't answered for this week (Not now, or a move); the page isn't offline, read-only or signed out. Never on other weeks, never on Home.
+
+**The banner** (info, in the banner area, `role="status"`), message then the actions group (`inline-flex flex-wrap gap-x-4`, wrapping under the message at 390 px), as the "New" banner (14.6):
+- **"3 entries from last week aren't done. Move them to this week?"** with **"Move them"**, **"Choose…"** and **"Not now"**.
+- One entry: **"1 entry from last week isn't done. Move it to this week?"** with **"Move it"** and **"Not now"** (no Choose…).
+- All three are inline text buttons (underlined, `inline-flex min-h-11 items-center`; Move them weight 600, the others 400). Names: "Move them", **"Choose which to move"** (starts with the visible "Choose"), "Not now".
+
+```
+390 px                                        1280 px
++------------------------------------+        +------------------------------------------------------------------------+
+| 3 entries from last week aren't    |        | 3 entries from last week aren't done. Move them to this week?          |
+| done. Move them to this week?      |        | Move them   Choose…   Not now                                         |
+| Move them   Choose…   Not now      |        +------------------------------------------------------------------------+
++------------------------------------+
+```
+
+- **Move them / Move it** (one tap; nothing is lost, last week keeps a record): moves every one that can move. Each becomes a new entry in this week with **no day** and the **same note**; the old one shows "Moved to the week of 14 Dec". Items done since, or already planned this week, are skipped; the 15 limit stops it at the room left.
+- **Not now:** the banner goes for this week (saved on the account, so it doesn't come back on the other device; question 7). Nothing moves. Announcement **"OK. Last week's entries stay in last week."**
+- **Answered:** after Move them, Not now, or a move from Choose…, the banner doesn't come back this week, even if unfinished entries are left.
+- **Focus:** the banner removes itself, so focus moves first: after a move, to the **"Any day this week"** `h3` (`tabindex="-1"`), where the entries landed; after Not now, to **"Plan something"**.
+
+**Results** (an info banner in the same place, `role="status"`, gone on the next visit; errors as the error banner):
+
+| Outcome | Banner |
+|---|---|
+| All moved | **"Moved 3 entries to this week."** ("Moved 1 entry to this week.") |
+| Some skipped | **"Moved 2 entries to this week. 1 was skipped because it's done or already planned."** ("… 2 were skipped …") |
+| Limit reached | **"Moved 2 entries to this week. 1 didn't fit: a week holds at most 15."** |
+| Nothing could move | **"Nothing was moved: those entries are done or already planned this week."** |
+| `failed` | Error banner **"Couldn't move last week's entries. Nothing was moved. Check your connection, then try again."**; the carry-over banner stays; focus stays on the button pressed |
+| `signed-out` | `save.markSignedOut()` |
+
+**The Choose Dialog** (form variant, `min(440px, 100% - 32px)`):
+
+```
+390 px (box 358 px)
++--------------------------------------+
+| Move entries from last week   (h2)   |
+| They go to “Any day this week” with  |
+| their notes. Last week keeps a note  |
+| of where they went.                  |
+|                                      |
+| Entries to move           (legend)   |
+| [✓] Chunking strategies              |
+|     Roadmap · Phase 2                |
+| [✓] Rewatch CMU lecture 3            |
+|     Task                             |
+| [ ] Agent design patterns            |
+|     Reading · Paper                  |
+| This week has room for 2 more.       |   small warn, only when short of room
+|                                      |
+| [          Move 2 entries         ]  |
+| [             Cancel              ]  |
++--------------------------------------+
+```
+- **Title** "Move entries from last week"; **body** "They go to “Any day this week” with their notes. Last week keeps a note of where they went."
+- A `fieldset` with the legend **"Entries to move"**: one native checkbox per unfinished entry (`TickCheckbox`, a 44 px row, the whole label clickable): the title (`body-strong`) and the place line ("Task" for tasks), then the note's first line (`small`, `muted`, one line, clipped with an ellipsis; the full note is moved). **All ticked at first.** Order: last week's day order, then "Any day".
+- An entry that can't move now (planned this week meanwhile) shows unticked and disabled with **"Already planned this week"** (`small`, `muted`) under its title; it isn't counted.
+- **Room line** (`small`, `warn`), only when more are ticked than fit: **"This week has room for 2 more."** ("room for 1 more", "has no room left: it holds at most 15.").
+- **Buttons:** "Cancel" and **"Move 2 entries"** (primary; the count follows the ticks: "Move 1 entry"; with none ticked "Move entries"; loading "Moving…").
+- **Answers:** none ticked: error line **"Tick at least one entry, or choose Cancel."**; more than fit: **"This week has room for 2 more entries. Untick 1, then move them."**; `failed`: **"Couldn't move the entries. Nothing was moved. Try again."** (Dialog stays, ticks kept, focus on the move button).
+- **Focus:** on open, the first checkbox. Cancel and Escape: back to "Choose…" (the banner stays). Success: as Move them (results table above), focus to "Any day this week".
+
+### 15.9 Empty week
+
+When the week shown has **no planned entries** (automatic rows don't count), an EmptyState sits under "Plan something", before the days, which still show (with their classes and anything due).
+
+```
+390 px
+[+ Plan something]
++ - - - - - - - - - - - - - - - - - - +    dashed line border, lg radius
+| Nothing planned yet.                 |   body, ink
+| Pick what you mean to do this week.  |   small muted
+| Started and starred items are a good |
+| place to begin:                      |
+| Embeddings and vector       [ Add ]  |
+| databases                            |
+| Roadmap · Phase 2 · In progress      |
+| Building with the API       [ Add ]  |
+| Courses & badges · In progress       |
+| Agent design patterns       [ Add ]  |
+| Reading · Paper · Starred            |
++ - - - - - - - - - - - - - - - - - - +
+```
+- The EmptyState look (section 4: `surface`, 1 px dashed `line`, `lg` radius), **left-aligned** here because it holds a list, padding 20 px. No "Plan something" inside it: the button is right above (the 13.3 precedent).
+- **Text:** **"Nothing planned yet."** (`body`, `ink`), then **"Pick what you mean to do this week. Started and starred items are a good place to begin:"** (`small`, `muted`).
+- **Suggestions:** up to **5**: In progress items first (oldest started first), then starred ones (most recently starred first), not done, each once. Rows as the picker's (15.7), with the place line ending " · In progress" or " · Starred", and **"Add"** (name "Add: {title}"). One tap adds it to **Any day** in the week shown.
+- **No suggestions** (nothing in progress or starred): the second sentence reads **"Use Plan something to pick any item or write a short task."** and there is no list.
+- **After the first add** the week isn't empty any more, so the EmptyState goes: focus moves to the **"Any day this week"** `h3`, and the page announces **"Added: Embeddings and vector databases, any day. Use Plan something to add more."**
+- **Past week with nothing planned:** **"Nothing was planned this week."** (`small`, `muted`, centred, the plain EmptyState), no suggestions.
+- Offline, read-only, signed out: the Add buttons are disabled; the offline banner explains.
+
+### 15.10 Home: the "This week's plan" card
+
+**Place:** after the NowPanel, **before** "Revision due" (section 5, Home, new item 4a; Revision due becomes 4b and Starred 4c). Today's own plan comes before what the log suggests and what's starred. It renders with the rest of `HomeContent`, has no skeleton of its own, and never pushes the tiles or the NowPanel down.
+
+**When:** the Weekly plan section is on. Then:
+- the week has planned entries → **the card**;
+- nothing is planned this week → **the one line "Plan your week"**, except while the first-visit banner shows (that is the person's first visit; question 10);
+- the section is off → nothing.
+
+```
+390 px                                         1280 px
++----------------------------------------+     +-------------------------------------------------------------+
+| This week                       (h2)   |     | This week                                            (h2)  |
+| 3 of 7 planned done this week.         |     | 3 of 7 planned done this week.                             |
+| TODAY, WED 16 DEC                      |     | TODAY, WED 16 DEC                                          |
+| [ ]  Chunking strategies               |     | [ ]  Chunking strategies          [✓]  Rewatch CMU lecture 3|
+|      Roadmap · Phase 2                 |     |      Roadmap · Phase 2                 Task                 |
+| [✓]  Rewatch CMU lecture 3             |     | [ ]  Agent design patterns                                 |
+|      Task                              |     |      Reading · Paper                                       |
+| [ ]  Agent design patterns             |     | and 2 more today · Go to Weekly plan                       |
+|      Reading · Paper                   |     +-------------------------------------------------------------+
+| and 2 more today · Go to Weekly plan   |
++----------------------------------------+
+```
+- **Card:** `<section aria-labelledby>`, `CARD_STYLES`; `h2` **"This week's plan"**; sub line **"3 of 7 planned done this week."** (`small`, `muted`, `num` numbers; the page's N and M). No count on the right.
+- **Today:** a kicker (`label`, `muted`) **"Today, Wed 16 Dec"**, then up to **3** of today's entries (those with today's day), not done first, then done, each in the order added. Rows: the plan row without "Edit" (tick box, linked title or task text, place line); from `md` two columns, filled row by row (`md:grid-cols-2 gap-x-6`). Ticks save exactly as on `/plan` (the item's own tick, with the soft lock where it applies; a task's own tick); failures "Couldn't save this tick." with Try again.
+- **Nothing for today** (but the week has entries): instead of the rows, **"Nothing planned for today."** (`small`, `muted`).
+- **Foot line** (`small`, `muted`): more than 3 today: **"and 2 more today · "**; then always the link **"Go to Weekly plan"** (to `/plan`; name "Go to Weekly plan, 3 of 7 done").
+- **The one line** (nothing planned this week): a link styled as the Insights line (section 10.7): `CalendarCheckIcon` 18 px `accent`, **"Plan your week"** (`ink` 500, hover `accent`), " →" (`accent`, `aria-hidden`), `min-h-11 w-fit`. Name "Plan your week". Not a heading, no card.
+- Updates at the person's midnight (`MidnightRefresh`); on a Monday it becomes the new week's card.
+- Offline, read-only and signed out: ticks disabled, as everywhere.
+
+### 15.11 Settings, the tour, the privacy page and the exports
+
+**Settings** (15.2 has the switch):
+- **Your data** card text: "… your suggestions, your job applications, your learning log and your weekly plan. It comes as a JSON file …"
+- **Claude export keys** card text, first sentence, adds: "… and your learning log and weekly plan while they're on." Key rows, the checkbox and the Revoke Dialog don't change (M12a keys only read the plan).
+- **Delete account** text and Dialog body: "… job applications, learning log, weekly plan, notification devices and sign-ins."
+
+**The tour** (14.3, step 6): with the section on, one more sentence after the learning log's: **"Plan, in your menu, holds what you mean to do this week."** The tour stays at six steps. Step 4's list of visible sections leaves Plan out, as it leaves out Log (each has its own sentence in step 6). Step 4's off sentence names "the weekly plan" through `SHORT_LABELS` ("… Jobs, the learning log and the weekly plan are off. You can turn them on in Settings.").
+
+**Privacy page** (`app/privacy/page.tsx`; change `LAST_UPDATED` in the same commit). The scope's two changes:
+- "What's stored", a **new bullet after the learning log bullet**: **"Weekly plan, if you use it: the entries you plan for each week (an item from the app, or a short task you type), each entry's day and note, whether a task is done, when an entry was moved to a later week, and whether you or a Claude session added it. The classes, revisions and job steps shown beside them aren't stored again."**
+- "Who can see it", the owner bullet: "… and they don't read your notes, links, Weekly notes, job applications, learning log or weekly plan."
+
+Recommended in the same commit, so the page stays true everywhere (question 14): "In short" ("… never your notes, links, Weekly notes, job applications, learning log, weekly plan or email address."); the Vercel bullet ("… job applications, learning log, weekly plan, email address or keys …"); the admin bullet's last sentence (the same list); the export key bullet ("… and, while they're on, your learning log and weekly plan …"); Download ("… your learning log (…), and your weekly plan, as a JSON file …"); Delete ("… learning log, weekly plan, export keys …").
+
+**Exports:** Download my data includes the plan entries (no ids). The Claude export's `weeklyPlan` is not shown on any screen.
+
+### 15.12 States
+
+| State | What shows | Behaviour |
+|---|---|---|
+| Loading | The PageHeader at once. Skeleton (`aria-busy="true"`, hidden "Loading", pulse `motion-safe` only): a 12 by 80 px bar (kicker), a 22 by 160 px bar (range), a 44 by 280 px block (week links), a 16 by 220 px bar (counts), a 44 by 170 px block (Plan something), then one 180 px card and three 56 px cards (below `md`) or three 120 px cards (from `md`) | After 3 s the "still loading" line (section 6) |
+| Page error | The app's error card, "This page didn't load." with Try again and Go to Home | `error.tsx` |
+| First visit, section just turned on | The current week, the EmptyState with suggestions (or the no-suggestions sentence), the days with classes and anything due | No carry-over (last week has nothing) |
+| Offline | Warning banner. Ticks, Plan something, Edit, the empty-state Add buttons and the carry-over banner's buttons are disabled; the carry-over banner itself is hidden until back online | Week links still work as links; the page shows what was loaded |
+| Read-only (the app's read-only mode) | The read-only banner; as offline, with the carry-over banner hidden | Every save refuses on the server anyway |
+| Signed out while using | The signed-out error banner with "Sign in" | As offline; an open Dialog closes (15.6, 15.7) |
+| Save failed | Inline "Couldn't save this tick." with Try again; the page's save-failed banner | As every tick |
+| Hidden section | "You've hidden the weekly plan from your menu." + "Turn it back on in Settings" | Everything works; no nav item current; the Home card is hidden |
+| Past week | No Plan something (the "has passed" line), no Edit, no carry-over banner; ticks work | Moved entries show where they went |
+| 4th week ahead | "Next" `aria-disabled` with "You can plan up to 4 weeks ahead." | Planning works as usual |
+| 15 entries | **"This week has 15 entries, the most a week can hold. Remove one to plan something else."** (`small`, `warn`, `max-w-[34em]`) under "Plan something", in the button's `aria-describedby`, not live | The button stays enabled; adding answers with the same words |
+| Section off for Scaler, Log or Jobs | Their automatic rows aren't there; nothing says so | The summary lines simply don't mention them |
+
+### 15.13 Announcements, focus and keyboard
+
+**One polite live region for the page** (`role="status"`, visually hidden, present from the first render, a new key each time so repeated words are read again): week changes (**"Showing 21 to 27 Dec. 2 entries planned."**, "Showing 14 to 20 Dec, this week. Nothing planned yet."), Saved / moved / removed (15.6), the empty-state add (15.9), Not now (15.8). Not on the first load. The Plan something Dialog has its own polite region (15.7). Errors in Dialogs are `role="alert"`; banners as section 4. "Saving…", "Adding…" and "Moving…" are shown on buttons, never announced.
+
+**No toast** anywhere: results are announcements, a status line in the Dialog, or a banner (13.1's rule).
+
+**Tab order on `/plan`:** skip link, nav; then Previous week, This week, Next week, the Insights link; banner buttons; Plan something; the empty-state Add buttons; then each day: its head button (below `md`), then each row: automatic row links, then entry tick box, title link, Edit; then Any day's rows.
+
+**Focus never falls to the page body:**
+- Week links keep focus (they stay the same elements at the limits).
+- After a Dialog closes: back to its opener ("Plan something", the row's "Edit", "Choose…"), or the documented fallback (15.6 removed: next row's tick, previous row's, the day's `h3`; carry-over moved: the "Any day this week" `h3`; Not now: "Plan something"; empty-state add: "Any day this week").
+- In the picker: after an add, the next "Add", else the previous, else the search.
+- Try again on a tick: the tick box first.
+
+**Keys:** native buttons, links, selects and checkboxes only, plus the tabs' arrow keys (15.7). Enter and Space open and close a day below `md`. Escape closes each Dialog (not while pending). Enter in "Task" adds; Enter in the search field does nothing (no implicit submit). No swipe or drag.
+
+**Targets (44 px):** tick cells 44 by 44; Edit, Add, week links (`sm`, 44 px hit areas); the tabs; "Done"; banner buttons and "Write it as a task" (`min-h-11`); day heads at least 56 px; checkbox rows 44 px. Title links, topic and job links follow WCAG 2.5.8 (one-line links pass by spacing).
+
+### 15.14 Contrast (pairs from section 2.2 and 11.15.10; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `page` | Week range, goal line | 15.41 | 15.50 |
+| Text | `muted` | `page` | Description, kicker, counts line, "has passed" and 4-week lines | 5.25 | 7.07 |
+| Text | `accent` | `page` | "Insights" link, "Plan your week" arrow | 4.83 | 9.57 |
+| Text | `warn` | `page` | 15-entry line under Plan something | 5.21 | 10.02 |
+| Text | `ink` | `surface` | Day headings, entry and task titles, notes, picker titles, Dialog text | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Summary lines, place lines, kickers, automatic second lines, reasons, greyed and moved rows, counters | 5.71 | 6.52 |
+| Text | `accent` | `surface` | Item title links, topic and job links, "Moved to the week of …", "Added", "Go to Weekly plan" | 5.25 | 8.82 |
+| Text | `danger` | `surface` | "Overdue by 2 days", tick failures, field errors | 6.57 | 8.11 |
+| Text | `warn` | `surface` | Limit lines in Dialogs, room line | 5.67 | 9.24 |
+| Text | `danger` | `danger-soft` | Dialog error lines | 5.75 | 7.36 |
+| Text | `accent-ink` | `accent` | "Today" chip, Plan something, Save changes, Add task, Move 2 entries | 5.25 | 8.69 |
+| Text | `accent` | `accent-soft` | Selected tab | 4.61 | 6.42 |
+| Text | `ink` | `hover` | Tab and secondary buttons on hover | 14.94 | 12.33 |
+| Text | `muted` | `sunk` | "Claude" chip (`neutral`) | 4.91 | 5.98 |
+| Text | `ink` | `sunk` | Carry-over and result banners, their buttons | 14.42 | 13.11 |
+| Text | `danger` | `surface` | "Remove from plan" (`danger-secondary`) | 6.57 | 8.11 |
+| UI | `line-strong` | `surface` | Tick boxes, fields, selects, checkboxes, tab and secondary borders | 3.93 | 3.68 |
+| UI | `accent` | `surface` | Checked boxes, selected tab bar, focus rings in cards and Dialogs | 5.25 | 8.82 |
+| UI | `accent` | `page` | Today's card border (with the chip and `aria-current`), focus rings on the page | 4.83 | 9.57 |
+| UI | `accent` | `sunk` | Focus ring on banner buttons | 4.52 | 8.09 |
+| UI | `muted` | `surface` | Automatic row icons (decorative; the kicker carries the meaning) | 5.71 | 6.52 |
+
+Lowest text pair: 4.61 (the selected tab, `accent` on `accent-soft`, already used by the `ok` chip). Lowest UI pair: 3.68 (dark `line-strong` on `surface`). Greyed and moved rows use `muted` text, not opacity, so they keep 5.71:1. Disabled controls (0.5 opacity, `aria-disabled` week links) are exempt, as everywhere.
+
+### 15.15 Responsive (320, 390, 768, 1280+; light and dark)
+
+| Width | `/plan` | Plan something Dialog | Edit and Choose Dialogs | Home card |
+|---|---|---|---|---|
+| 320 | Text column of rows 222 px (as ItemRow); week links fit one row (about 98 + 86 + 73 px plus two 8 px gaps = 273 of 288 px); counts and goal lines wrap; day summaries wrap to two lines; Edit under the text; kickers ("Job next step", about 107 px) fit | Box 288 px, top-aligned, inner 248 px; tabs 120 px each ("Pick an item" about 92 px of text); result text column about 190 px beside a 52 px "Add"; reasons wrap under each other in the right column; Done beside the `h2` (the title wraps first) | 288 px box; buttons stacked; Remove full width | One column; rows 222 px text |
+| 390 | As drawn in 15.4 (inner 358 px) | 358 px box, as drawn in 15.7 | As drawn | As drawn in 15.10 |
+| 768 | Every day open, no disclosure; Edit in column 3; week bar in one row (range left, links right) | 560 px box, centred; result rows 444 px of text | 440 px box; buttons in one row, right-aligned | Two columns of rows |
+| 1280 to 1920 | The 960 px column, one column of day cards | 560 px, centred in the viewport | 440 px | Two columns, about 450 px each |
+| Phone landscape (844×390) | As 768 (every day open); the compact bottom bar | Height `100dvh - 32px` (358 px): header, Day and tabs take about 190 px, so the list scrolls in about 130 px; Done stays visible | Their own scroll keeps the buttons reachable | As 768 |
+
+- **No sideways scrolling, 320 to 1920:** titles, task text, notes, topic names and job steps use `[overflow-wrap:anywhere]`; grids use `minmax(0, …)`; selects and fields `w-full max-w-full`; long Day options and item titles are clipped by the native select, never the page.
+- **Light and dark:** existing tokens only. Dialogs on `surface` over the scrim (0.3 light, 0.6 dark); "Today" chip and border `accent`; the selected tab `accent-soft`.
+- **200% text zoom** on a 1280 px laptop: the page behaves as at 640 px (days become disclosures, Edit under the text); Dialogs scroll inside, Done and the buttons stay reachable.
+
+### 15.16 Accessibility (the checklist, applied)
+
+- **Text contrast:** every text pair in 15.14 is 4.61:1 or more; UI pairs 3.68:1 or more.
+- **Visible focus:** the shared ring on every control: week links, Plan something, Edit, tick boxes, tabs, Add, Done, banner buttons, checkboxes; the day head draws the ring for its button (the CollapsibleCard rule). `h2` range and `h3` day headings take programmatic focus with the ring only after keyboard use (`:focus-visible`, `w-fit`).
+- **Keyboard:** 15.13. Everything works without a pointer; nothing responds to swipes or drags.
+- **Names (WCAG 2.5.3, visible text first):** "Previous week", "This week", "Next week"; "Plan something"; "Mark done: {title}"; "Edit: {title}"; "Add: {title}"; "Add task"; "Done"; tabs "Pick an item", "Write a task"; "Move them", "Choose which to move", "Not now"; "Move 2 entries"; "Remove from plan"; "Save changes"; "Go to Weekly plan, 3 of 7 done"; "Plan your week"; "Insights, weekly goal"; day buttons "Wednesday 16 Dec, today" with `aria-expanded`.
+- **Labelled controls:** visible labels on Day, Task, Note and the checkbox rows; the search label "Search items" is visually hidden (with a magnifier and placeholder), as every search field. Hints and errors through `aria-describedby`; errors set `aria-invalid`.
+- **Structure:** one `h1` "Weekly plan"; the range is the `h2`; each day and "Any day this week" is a `section` with an `h3`; Dialogs have their own `h2`; the picker's groups are `h3` kickers; rows are `<ul>`; Home's card is a `section` with `h2` "This week's plan". `nav aria-label="Weeks"` for the week links.
+- **Tabs:** `role="tablist"` with a label, `role="tab"` with `aria-selected` and `aria-controls`, `role="tabpanel"` with `aria-labelledby`; roving `tabindex`; arrows, Home and End.
+- **Status messages:** 15.13; one page region, one Dialog region, the picker's result count after 400 ms; errors `role="alert"`; limit lines not live.
+- **Not colour alone:** Today has a chip in words, `aria-current="date"` and a border; overdue is "Overdue by 2 days" in words; automatic rows have a kicker in words and an icon instead of a tick box; done is a checked box plus line-through; greyed and moved rows say why in words; the selected tab has a bar as well as a fill.
+- **User text:** text only, never HTML; titles, tasks, notes and topic names inside sentences (announcements, Dialog sub lines, error lines) in `<bdi>`; item ids `dir="ltr"`.
+- **Reduced motion:** nothing moves. Rows appear, move days and leave without animation; only the caret rotation, the shared colour transitions, the button spinner and the skeleton pulse, all `motion-safe`.
+- **Reflow and zoom:** 320 px and 200% text without sideways scrolling (15.15).
+
+### 15.17 Copy
+
+| Where | Copy |
+|---|---|
+| Menu | "Plan" (no count); More sheet row "Plan" |
+| Settings, Sections | "Weekly plan" / "What you mean to do each week, next to your classes and what's due." |
+| Home first-visit sentence | "Want Scaler, Projects, Career, Jobs, the learning log or the weekly plan too? Turn them on in Settings." |
+| Hidden banner | "You've hidden the weekly plan from your menu." + "Turn it back on in Settings" |
+| Page | `<title>` "Weekly plan · FDE Journey"; `h1` "Weekly plan"; "What you mean to do each week, next to your classes and what's due. Weeks run Monday to Sunday in your time zone. Admins never see this." |
+| Week bar | Kickers "This week" / "Next week" / "In 2 weeks" / "Last week" / "2 weeks ago"; range "14 to 20 Dec" / "28 Dec to 3 Jan" / "28 Dec 2026 to 3 Jan 2027"; links "Previous", "This week", "Next" (names "Previous week", "This week", "Next week"); "You can plan up to 4 weeks ahead."; "3 of 8 planned done" + " · 2 moved"; "Weekly goal: 5 of 8 done this week" + " · goal met" + "Insights" |
+| Past week | "This week has passed. You can still tick its entries, but not plan or edit them." |
+| Days | "Monday 14 Dec"; chip "Today"; summaries "1 of 3 done", "Scaler class", "1 revision due" / "2 revisions due (1 overdue)", "1 job step" / "2 job steps", "Nothing planned"; "Any day this week" / "Any day that week" |
+| Automatic rows | Kickers "Scaler class", "Revision due", "Job next step"; "09:00 to 11:30 IST" / "03:30 to 06:00" + "09:00 to 11:30 IST" / "23:30 to 02:00 next day"; "Due today" / "Overdue by 2 days"; "Example Co · Backend engineer" |
+| Entry rows | "Task" (task place line); chip "Claude" (hidden "Added by "); "Edit" (name "Edit: {title}"); "Moved to the week of 14 Dec"; "Not shown: section off" / "No longer available" / "An item that isn't available now (xr12)" |
+| Edit Dialog | "Edit entry" / "{title} · {place}"; "Task" + "Up to 120 characters."; "Day" ("Any day", "Monday 14 Dec" …); "Note (optional)" + "Up to 300 characters."; "27 of 300 characters"; "Save changes" ("Saving…"), "Cancel"; "Remove from plan" ("Removing…") + "Removing it from your plan doesn't untick the item." / "Removing a task deletes it and its note." |
+| Edit results | "Saved." / "Saved. Chunking strategies is now on Friday." / "… is now on any day." / "Removed Chunking strategies from this week." / "That entry was already removed in another tab or on another device." / "This week has passed, so its entries can't be changed any more. You can still tick them." / "Couldn't save your changes. Check your connection and try again." / "Couldn't remove the entry. Nothing was changed. Try again."; stale tab "This entry was changed in another tab or on another device after you opened it, so your changes weren't saved. Copy anything you need, then load the saved version." + "Load the saved version"; "Loaded the saved version." |
+| Plan something | Button "Plan something"; `h2` "Plan something"; "For 14 to 20 Dec. 8 of 15 planned."; "Done"; "Day"; tabs "Pick an item", "Write a task" (tablist "What to plan"); search "Search items" / "Search items…"; groups "In progress", "Starred"; "Search to find any other item: tasks, learning resources, papers, classes and more." / "Search for any item you can see: roadmap tasks, learning resources, papers and books, classes, courses, certification and project steps, career milestones."; "12 items found" / "1 item found" / "No items found"; "Showing 50 of 132. Type more to narrow it down."; "No items match “vectr”." + "Write it as a task"; "Add" ("Adding…"), "Added"; reasons "Already planned this week" / "Already done on 4 Dec"; announcement "Added: Chunking strategies, Wednesday." / "Added: Chunking strategies, any day." |
+| Write a task | "Task" + "A short line, such as “Rewatch CMU lecture 3”. Up to 120 characters."; "Add task" ("Adding…"); "Added: Rewatch CMU lecture 3, any day."; "Write the task first."; "Tasks can be up to 120 characters. This has 131." |
+| Plan answers | "This week has 15 entries, the most a week can hold. Remove one to plan something else." / "Chunking strategies is already planned this week." / "Chunking strategies was already done on 4 Dec." / "That item isn't available now." / "You can plan up to 4 weeks ahead." / "This week has passed, so it can't be planned any more." / "Couldn't add it. Check your connection and try again." / "You're offline. Nothing can be added until you're back online." |
+| Carry-over banner | "3 entries from last week aren't done. Move them to this week?" + "Move them", "Choose…" (name "Choose which to move"), "Not now"; "1 entry from last week isn't done. Move it to this week?" + "Move it", "Not now"; "OK. Last week's entries stay in last week." |
+| Carry-over results | "Moved 3 entries to this week." / "Moved 2 entries to this week. 1 was skipped because it's done or already planned." / "Moved 2 entries to this week. 1 didn't fit: a week holds at most 15." / "Nothing was moved: those entries are done or already planned this week." / "Couldn't move last week's entries. Nothing was moved. Check your connection, then try again." |
+| Choose Dialog | "Move entries from last week" / "They go to “Any day this week” with their notes. Last week keeps a note of where they went."; legend "Entries to move"; "Already planned this week"; "This week has room for 2 more." / "This week has no room left: it holds at most 15."; "Cancel", "Move 2 entries" / "Move 1 entry" / "Move entries" ("Moving…"); "Tick at least one entry, or choose Cancel." / "This week has room for 2 more entries. Untick 1, then move them." / "Couldn't move the entries. Nothing was moved. Try again." |
+| Empty week | "Nothing planned yet." / "Pick what you mean to do this week. Started and starred items are a good place to begin:" / "Use Plan something to pick any item or write a short task."; place suffixes " · In progress", " · Starred"; "Added: Embeddings and vector databases, any day. Use Plan something to add more."; past "Nothing was planned this week." |
+| Week change (announced) | "Showing 21 to 27 Dec. 2 entries planned." / "Showing 14 to 20 Dec, this week. Nothing planned yet." |
+| Home | `h2` "This week's plan"; "3 of 7 planned done this week."; "Today, Wed 16 Dec"; "Nothing planned for today."; "and 2 more today · " + "Go to Weekly plan"; one line "Plan your week" |
+| Tour, step 6 | "Plan, in your menu, holds what you mean to do this week." |
+| Privacy, Settings, exports | 15.11 |
+
+### 15.18 What the back end provides (proposed names; nothing built yet)
+
+1. **Sections:** `plan` in `SECTIONS`, `SWITCHABLE_SECTIONS`, `DEFAULT_SECTIONS` (off), `OWNER_SECTIONS` (on), `SECTION_LABELS` ("Weekly plan"), `SHORT_LABELS` ("the weekly plan"), `hiddenSectionBanner("plan")` with the phrase of 15.2. `"/plan"` in `NAV_HREFS` **right after Home** (before `/log`), with Insights still placed by the nav components after **Plan**: the sidebar order is Home, Plan, Insights, Log. `phoneSplit` adds `/plan` to `NEVER_IN_BAR` and puts it **first** in `more`; the More sheet then lists Plan before Insights (today it writes Insights first, so `BottomBar` changes too). No `countKey`.
+2. **Week helpers** (client-safe): `weekStartOf` (exists), the week label and kicker, the 4-weeks-ahead check, `?week=` normalisation (15.3), the class time in a zone with "next day", and the day list for the Day selects.
+3. **Reads:** `getMyPlan(week)` → `week`, `today`, `kind` ("past" | "current" | "future"), `canPlan`, `atLimit`, `days[7]` and `anyDay`, each with `auto[]` (kind, text, link, second line and tone) and `entries[]` (id, kind, itemId or text, title, place, href, done, doneAt, note, day, movedToWeek, source, available: "yes" | "section-off" | "gone", updatedAt), counts `{ done, planned, moved }`, the weekly-goal glance (current week only), `carryOver` (`{ count, entries[] }` or null when answered or nothing to move), and `suggestions` (up to 5, 15.9). The picker's list: `listMarkableItems` plus, per item, `inProgress`, `starredAt`, `startedAt`, `doneAt`, and whether it's planned in the week. Home: `getMyPlanToday()` → `{ planned, done, today: entries (first 3, 15.10 order), todayTotal }` or null when the section is off.
+4. **Writes** (`app/actions/plan.ts`): `addPlanEntry({ week, itemId | text, day })`, `updatePlanEntry(id, { day, note, text }, loadedUpdatedAt)`, `removePlanEntry(id)`, `togglePlanTask(id, done)`, `moveCarryOver(ids | "all")` → `{ moved, skipped, overLimit }`, `answerCarryOver(week)` (Not now). Item ticks stay `toggleDone`. Error codes: `invalid` (with `field`), `duplicate`, `done` (with `doneAt`), `unavailable`, `limit`, `too-far`, `past`, `conflict`, `not-found`, `signed-out`, `failed`. Every write: session and active checks, own rows only, read-only refusals; `touchActivity` only for `togglePlanTask` (a task tick is an active day, not a completion); revalidate `/plan`, `/` and the layout.
+5. **"Not now" storage:** not in the scope's data model (question 7). The draft migration 0013 (in progress, 2026-12-10) already adds `user_settings.plan_carryover_dismissed date` (nullable, checked to be a Monday): the week whose banner was answered. The spec uses it for "Not now" and for a move (15.8).
+
+### 15.19 Questions for the lead
+
+**Answered by the lead, 2026-12-10** (the owner approved M12 with "go with your proposals"):
+- 1, 2, 3, 4, 6, 8, 9, 11, 13, 14, 15, 16, 17: as recommended (13: "14 to 20 Dec" stays).
+- 5: overdue job next steps are treated like revisions: on today in the current week, in `danger` with "Overdue by N days", including steps due before this week.
+- 7: confirmed. A move also sets `plan_carryover_dismissed` to this week.
+- 10: "first visit" as read here. The card title is **"This week's plan"**, so it doesn't repeat the Insights line.
+- 12: no limit on Previous.
+
+**Added by the lead after the code review, 2026-12-10:**
+- Week turned while the carry-over banner was open (the server refuses a stale week): an info banner **"A new week started while this page was open, so nothing was moved. Showing the new week."**, focus on the week-range heading, then the page reloads on the current week.
+- Choose Dialog: an entry already planned this week shows unticked and disabled with **"Already planned this week"** between its title and its place line.
+- A task removed elsewhere and then ticked: info banner **"That entry was already removed in another tab or on another device."**, no Try again; the row goes on refresh.
+- An empty day is a plain heading at every width, never a disclosure.
+
+The questions as asked:
+
+1. **Plan never in the phone bar** (15.1). Recommended, so the owner's bar keeps Scaler. Alternative: Plan takes the first bar cell after Home (owner: Home, Plan, Roadmap, Reading, More), and Scaler moves to More.
+2. **No menu count** (15.1). Alternative: today's unfinished entries, hidden at 0, like Log's due count.
+3. **Moved and unavailable entries are left out of "N of M"**, and the header says " · 2 moved" (15.3.1). The scope doesn't say how they count.
+4. **Item entries show the item's state now** (the scope's one-tick rule), so a past week can show an item ticked weeks later as done, and its "N of M" can change after the week ends. Accepted as a consequence of the scope; no design change proposed.
+5. **Overdue job next steps.** The scope puts overdue revisions on today but job steps only "on that day", so a step due before this week never shows and one due earlier this week stays on its past day (shown "Overdue by 2 days"). Recommended: treat overdue open job steps like revisions (on today, in `danger`). The spec follows the scope until the lead decides.
+6. **Revision rows link to `/log/{id}`**, not `/log` as the scope says, matching Home's "Revision due" card, because the topic page has Record revision. The class row has no link (none in the scope).
+7. **Where "Not now" is kept.** The scope's data model has no field for it; the draft migration adds `user_settings.plan_carryover_dismissed` (15.18), so the answer holds on every device. Confirm that column, and that a move ("Move them", or a move from Choose…) also sets it, so the banner doesn't come back the same week for the entries left behind.
+8. **"Choose…" hidden for a single entry** (15.8).
+9. **Edit and Remove through one Edit Dialog**, and Remove with no second confirmation, even for a task (its text is lost) (15.1, 15.6).
+10. **Home card on the first visit:** "first visit" is read as "the first-visit banner shows" (nothing saved yet). Then only the one-line "Plan your week" is hidden; if the person has planned something, the card shows. The card title stays the scope's "This week", although Home's Insights line just above also starts "This week: 5 of 8 done". Alternative title: "This week's plan".
+11. **"Claude" chip with a hidden "Added by "**, as the learning log, instead of a visible "Added by Claude" (15.1).
+12. **No limit on Previous.** The scope limits planning ahead but not looking back. Weeks before the person's first entry show the EmptyState "Nothing was planned this week." Alternative: stop Previous at the week the account was created.
+13. **"14 to 20 Dec"** (the scope's wording) for the week range, where section 8 uses an en dash for date ranges.
+14. **The privacy page:** the scope names two places (What's stored, the owner bullet). The spec recommends the same change in four more bullets and the Settings card texts (15.11), so the page never says the weekly plan is missing from a list it belongs in.
+15. **Tabs** are new to the app (15.7). The alternative, two radio buttons above one panel, has fewer keyboard rules but reads as a form choice rather than two ways to add.
+16. **Days collapse below `md` (768 px) only**, so a tablet in portrait and a phone in landscape get the full list (15.4).
+17. **Weekly goal line on the current week only** (15.3.1). Past weeks could show "9 done that week", but the goal compared would be today's (there is no goal history; Later in 10.10).
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -5181,5 +5783,12 @@ M11-DESIGN.md is updated to match where these differ from it (points 4 and 5).
 - Out of scope in `M11-DESIGN.md`: spotlights that point at real controls, per-page tips ("What's this page?"), a Getting started checklist card on Home, a video or help centre, tours for admins, translating the tour.
 - A step that depends on one switchable section (for example a Jobs or learning log step that shows only when that section is on); the step list and counter already allow it (14.14, question 1).
 - A "Show me" on step 6 to Notifications or Settings, if people look for one.
+
+**From M12 (v0.18), not in M12a:**
+- Out of scope in `M12-DESIGN.md`: Claude adding to the plan (M12b), a "Plan this week" action on every item row, reminders for planned entries or due revisions, calendar sync, time blocks and study hours, reordering entries by dragging, recurring tasks, an Insights card for plan completion over time.
+- A "Plan for Wednesday" button in each day card that opens the Plan something Dialog with that day chosen.
+- A link on the class row to the Scaler page, and on a "Not shown: section off" row to Settings.
+- A "From last week" mark on entries that were moved in.
+- A weekly goal line on past weeks, once there is a goal history (15.19, question 17).
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.

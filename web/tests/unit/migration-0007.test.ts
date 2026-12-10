@@ -113,7 +113,7 @@ describe("migration 0007", () => {
     const columns = await rows<{ column_name: string }>(`select column_name from information_schema.columns where table_name = 'user_settings' order by ordinal_position`);
     expect(columns.map((c) => c.column_name).slice(0, OLD_COLUMNS.length + 1)).toEqual([...OLD_COLUMNS, "time_zone"]);
     // Migration 0009 (M8a) adds show_jobs after it, then 0011 (M10) show_log and current_focus.
-    expect(columns.map((c) => c.column_name).slice(OLD_COLUMNS.length + 1)).toEqual(["show_jobs", "show_log", "current_focus"]);
+    expect(columns.map((c) => c.column_name).slice(OLD_COLUMNS.length + 1)).toEqual(["show_jobs", "show_log", "current_focus", "show_plan", "plan_carryover_dismissed"]);
   });
 
   it("refuses an empty name or one over 64 characters (check user_settings_time_zone), and accepts zone names and null", async () => {

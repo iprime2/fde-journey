@@ -36,7 +36,7 @@ const ADDED: PublishedContent = {
   },
   ids: ["xp1", "xb1", "xr1-1-1"],
 };
-const NEW_USER: SectionChoices = { roadmap: true, reading: true, scaler: false, certs: true, projects: false, career: false, jobs: false, log: false };
+const NEW_USER: SectionChoices = { roadmap: true, reading: true, scaler: false, certs: true, projects: false, career: false, jobs: false, log: false, plan: false };
 
 describe("isStarred and isInProgress", () => {
   it("read the saved times; a done record is never In progress", () => {

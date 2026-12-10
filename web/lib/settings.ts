@@ -18,6 +18,8 @@ import { readJobsForExport } from "./jobs-db";
 import type { LearningLogExport } from "./log";
 import { readLogForExport } from "./log-db";
 import { waitlistPosition } from "./places";
+import { type PlanEntryExport, type WeeklyPlanExport, byPlanOrder, claudeEntry, exportWeeks, exportedEntry, planWeekOf } from "./plan";
+import { readAllPlanEntries, readCarryOverDismissed, readPlanRange } from "./plan-db";
 import { readEvents, readProgress } from "./progress-db";
 import { describeError, rethrowNextControl, withSafeErrors } from "./safe-log";
 import { type SectionSettings, effectiveSections, isScalerItemId } from "./sections";
@@ -174,9 +176,17 @@ export interface MyData {
    * `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name.
    * `tourSeenAt` and `tourBannerDismissedAt` (M11, the user_tour table): when the welcome tour was
    * first closed (accounts from before M11 were marked seen when it shipped) and when its "New"
-   * banner was dismissed, or null. Never in the Claude export.
+   * banner was dismissed, or null. Never in the Claude export. `planCarryoverDismissed` (M12): the
+   * Monday of the week whose carry-over banner was answered ("Not now", or a move), or null.
    */
-  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone; tourSeenAt: string | null; tourBannerDismissedAt: string | null };
+  settings: SectionSettings & {
+    scalerUnlockedAt: string | null;
+    weeklyGoal: WeeklyGoal;
+    timeZone: TimeZone;
+    tourSeenAt: string | null;
+    tourBannerDismissedAt: string | null;
+    planCarryoverDismissed: string | null;
+  };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
   notifications: {
@@ -200,7 +210,17 @@ export interface MyData {
    * topics (oldest first) with their revisions, and weak areas. No ids.
    */
   learningLog: LearningLogExport;
+  /**
+   * The person's weekly plan (M12), whether or not the Plan section is shown: every entry of every
+   * week, oldest week first (by day, Any day last, then when added). No ids. Scaler items only once
+   * Scaler is unlocked, as in `progress`. Entries of admin-added items stay after the item is
+   * hidden, as their progress does: it is still the person's own record.
+   */
+  weeklyPlan: PlanEntryExport[];
 }
+
+/** Plan entries of Scaler items are left out while Scaler is locked, as their progress is. */
+const planEntryShown = (scalerUnlocked: boolean) => (r: { itemId: string | null }) => scalerUnlocked || r.itemId === null || !isScalerItemId(r.itemId);
 
 /**
  * The user's saved items, by id. Scaler items only once Scaler is unlocked for them. With
@@ -224,7 +244,7 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs, learningLog, tour] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs, learningLog, tour, planEntries, planDismissed] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
@@ -233,6 +253,8 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     readJobsForExport(userId, db),
     readLogForExport(userId, db),
     readTourFacts(userId, db),
+    readAllPlanEntries(userId, db),
+    readCarryOverDismissed(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -249,6 +271,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
       timeZone: zoneOrDefault(settingsRow?.timeZone),
       tourSeenAt: tour.tourSeenAt?.toISOString() ?? null,
       tourBannerDismissedAt: tour.tourBannerDismissedAt?.toISOString() ?? null,
+      planCarryoverDismissed: planDismissed,
     },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
@@ -256,6 +279,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     suggestions,
     jobs,
     learningLog,
+    weeklyPlan: planEntries.filter(planEntryShown(settings.scalerUnlocked)).map(exportedEntry),
   };
 }
 
@@ -267,8 +291,9 @@ export const myDataFileName = (zone: TimeZone, now = new Date()) => `fde-journey
  * only once Scaler is unlocked for the user; admin-added items only while published),
  * `addedItems`, every published admin-added item's public fields, so a session can tell what an
  * `x…` id in `progress` is, the user's job applications (M8a, owner's choice 2026-12-09) with
- * their stage history, without the Contact line or any ids, and the learning log (M10) while the
- * Log section is on. Nothing else.
+ * their stage history, without the Contact line or any ids, the learning log (M10) while the
+ * Log section is on, and the weekly plan (M12) around the current week while the Plan section is
+ * on. Nothing else.
  */
 export interface ClaudeExport {
   format: "fde-journey-export";
@@ -295,15 +320,28 @@ export interface ClaudeExport {
    * on; null while it is off. No ids.
    */
   learningLog: LearningLogExport | null;
+  /**
+   * The weekly plan (M12): the current week (in the person's zone) and the 4 weeks before and after
+   * it, entry by entry (week, day, item id or task text, note, done, moved, source), so a session
+   * can help plan the week and see what slipped. Only while the Plan section is on; null while it
+   * is off. No ids. Scaler items only once Scaler is unlocked, admin-added items only while
+   * published (as in `progress`).
+   */
+  weeklyPlan: WeeklyPlanExport | null;
 }
 
 /** The Claude export for the key's user (the caller looked the key up; lib/export-auth.ts). */
 export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<ClaudeExport> {
   // One read of the published items gives both the filter for progress and addedItems.
   const [settings, published, jobs] = await Promise.all([userSettingsFor(db, userId, isSuperAdmin), readPublishedItems(db), readJobsForExport(userId, db)]);
-  const [progress, log] = await Promise.all([
-    progressList(db, userId, settings.scalerUnlocked, new Set(published.map((i) => i.id))),
+  const currentWeek = planWeekOf(dateIn(now.getTime(), settings.timeZone));
+  const weeks = exportWeeks(currentWeek);
+  const publishedIds = new Set(published.map((i) => i.id));
+  const [progress, log, plan, progressMap] = await Promise.all([
+    progressList(db, userId, settings.scalerUnlocked, publishedIds),
     settings.sections.log ? readLogForExport(userId, db) : Promise.resolve(null),
+    settings.sections.plan ? readPlanRange(userId, db, weeks.fromWeek, weeks.toWeek) : Promise.resolve(null),
+    settings.sections.plan ? readProgress(userId, db) : Promise.resolve(null),
   ]);
   return {
     format: "fde-journey-export",
@@ -348,6 +386,20 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
       })),
       weakAreas: log.weakAreas.map((w) => ({ text: w.text, topic: w.topic, openedOn: w.openedOn, resolvedOn: w.resolvedOn, source: w.source, createdAt: w.createdAt })),
     },
+    // Field by field (lib/plan.ts claudeEntry); an item's `done` is its own progress. Entries of
+    // admin-added items only while published, as in `progress`: a hidden item's state isn't sent.
+    weeklyPlan:
+      plan && progressMap
+        ? {
+            currentWeek,
+            ...weeks,
+            entries: plan
+              .filter(planEntryShown(settings.scalerUnlocked))
+              .filter((r) => r.itemId === null || !isContentItemId(r.itemId) || publishedIds.has(r.itemId))
+              .sort((a, b) => (a.week < b.week ? -1 : a.week > b.week ? 1 : byPlanOrder(a, b)))
+              .map((r) => claudeEntry(r, progressMap)),
+          }
+        : null,
   };
 }
 
@@ -357,7 +409,7 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
  * Deletes the user and, through the foreign keys, everything that is theirs: sessions, GitHub
  * account link, progress, events, settings, export keys, permissions, push devices, job
  * applications and their stage history (M8a), the learning log (M10: topics, revisions, weak areas,
- * the endpoint's remembered answers), and suggestions (M6c; an item an admin made from one stays: it is public content and doesn't record who
+ * the endpoint's remembered answers), the weekly plan (M12: every plan entry), and suggestions (M6c; an item an admin made from one stays: it is public content and doesn't record who
  * suggested it; a suggestion an admin decided keeps its row with the admin set to null). The audit
  * log keeps its rows with the person shown as "a deleted account" (user ids set to null), and gets one more:
  * `account_deleted`, with no user on it at all. One statement, so both happen or neither does.

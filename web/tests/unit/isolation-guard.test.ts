@@ -22,6 +22,7 @@ const ALLOWED = new Set([
   "lib/suggestions-db.ts", // content_suggestion, a learner's own rows (M6c)
   "lib/jobs-db.ts", // job_application and job_application_event, a person's own rows (M8a)
   "lib/log-db.ts", // learning_topic, learning_revision, weak_area, log_request and the current focus, a person's own rows (M10)
+  "lib/plan-db.ts", // plan_entry and the carry-over answer in user_settings, a person's own rows (M12)
   "scripts/lib/import-core.mjs", // npm run db:import, for the owner
   "scripts/e2e-seed.mjs", // end-to-end test data
 ]);
@@ -163,6 +164,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     expect(tables).not.toContain("weakArea");
     expect(tables).not.toContain("logRequest");
     expect(tables).not.toContain("userTour");
+    expect(tables).not.toContain("planEntry");
   });
 
   it("would object if a filter were removed from the settings layer, or a permission check from an admin function", () => {
@@ -372,6 +374,70 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     }
   });
 
+  it("covers the weekly plan (M12): a removed or weakened filter, another user's id, any other file, or an admin module is caught", () => {
+    const data = readFileSync(path.join(WEB, "lib/plan-db.ts"), "utf8");
+    const NO_FILTER = (keyword: string, table: string) => `${keyword} ${table} without a top-level user_id = $n condition`;
+    const OTHER = "user_id is bound to ${otherId}, not the user's id";
+    const probes: [string, string, string][] = [
+      // Reads: a week range, one entry, everything (Download my data), the carry-over answer, Insights' tick days.
+      ['from "plan_entry" where "user_id" = ${userId} and "week_start" between', 'from "plan_entry" where "week_start" between', NO_FILTER("from", "plan_entry")],
+      ['where "user_id" = ${userId} and "id" = ${id}::uuid`);', 'where "id" = ${id}::uuid`);', NO_FILTER("from", "plan_entry")],
+      ['from "plan_entry" where "user_id" = ${userId} order by', 'from "plan_entry" order by', "from plan_entry without a where clause"],
+      ['from "user_settings" where "user_id" = ${userId}`', 'from "user_settings" where "user_id" = ${otherId}`', NO_FILTER("from", "user_settings")],
+      ['where "user_id" = ${userId} and "done_at" >= ', 'where "user_id" = ${userId} or "done_at" >= ', "from plan_entry has a top-level or in its where clause"],
+      // Adding: the week's count and the insert.
+      ['where "user_id" = ${userId} and "week_start" = ${entry.week}::date', 'where "week_start" = ${entry.week}::date', NO_FILTER("from", "plan_entry")],
+      ["select ${userId}, ${entry.week}::date", "select ${otherId}, ${entry.week}::date", OTHER],
+      // Editing, removing, ticking.
+      ['where "user_id" = ${userId} and "id" = ${current.id}::uuid', 'where "id" = ${current.id}::uuid', NO_FILTER("update", "plan_entry")],
+      ['delete from "plan_entry" where "user_id" = ${userId} and "id"', 'delete from "plan_entry" where "id"', NO_FILTER("from", "plan_entry")],
+      ['where "user_id" = ${userId} and "id" = ${id}::uuid and "item_id" is null', 'where "id" = ${id}::uuid and "item_id" is null', NO_FILTER("update", "plan_entry")],
+      // Carry-over: the candidates, the insert and marking the originals moved.
+      ['where p."user_id" = ${userId} and p."week_start" = ${fromWeek}::date', 'where p."week_start" = ${fromWeek}::date', NO_FILTER("from", "plan_entry")],
+      ["select ${userId}, ${toWeek}::date, pick", "select ${otherId}, ${toWeek}::date, pick", OTHER],
+      ['where "user_id" = ${userId} and "id" in (select pick."id" from pick)', 'where "id" in (select pick."id" from pick)', NO_FILTER("update", "plan_entry")],
+      // "Not now": the settings row.
+      ["values (${userId}, ${week}::date, now())", "values (${otherId}, ${week}::date, now())", OTHER],
+      ['on conflict ("user_id") do update set "plan_carryover_dismissed"', 'on conflict ("plan_carryover_dismissed") do update set "plan_carryover_dismissed"', "on conflict without user_id in its target"],
+      // A data function that doesn't take the user's id first.
+      ["export async function deletePlanEntry(userId: string, db: Db, id: string)", "export async function deletePlanEntry(db: Db, userId: string, id: string)", "deletePlanEntry must take userId: string as its required first argument"],
+    ];
+    for (const [from, to, problem] of probes) {
+      const broken = data.replace(from, to);
+      expect(broken, from).not.toBe(data);
+      expect(problems("lib/plan-db.ts", broken), from).toContain(problem);
+    }
+    // Drizzle's builder on the table is held to the same rules.
+    const builder = `import { eq } from "drizzle-orm";\nimport { planEntry } from "@/db/schema";\nimport type { Db } from "@/db/client";\n`;
+    expect(problems("lib/plan-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.select().from(planEntry); }`)).toContain(
+      "from(planEntry) needs one where() with eq(planEntry.userId, userId) at its top level",
+    );
+    expect(problems("lib/plan-db.ts", `${builder}export async function f(userId: string, db: Db) { return db.delete(planEntry).where(eq(planEntry.itemId, userId)); }`)).toContain(
+      "delete(planEntry) needs one where() with eq(planEntry.userId, userId) at its top level",
+    );
+    // Anywhere else, the table can't be read, imported or reached through the relational API: the
+    // pages, actions and exports go through lib/plan-db.ts.
+    for (const rel of ["lib/my-plan.ts", "lib/plan.ts", "app/actions/plan.ts", "lib/settings.ts", "lib/data.ts"]) {
+      expect(files, rel).toContain(rel);
+      expect(problems(rel, 'const q = sql`select * from "plan_entry" where "title" = \'x\'`;'), rel).toContain("SQL that names a per-user table outside the allowed files");
+      expect(problems(rel, "const q = sql`select count(*) from plan_entry where user_id = ${userId}`;"), rel).toContain("SQL that names a per-user table outside the allowed files");
+      expect(problems(rel, `import { planEntry } from "@/db/schema";`)[0], rel).toMatch(/^imports the planEntry table: only /);
+    }
+    expect(problems("lib/my-plan.ts", "const rows = await db.query.planEntry.findMany();")).toEqual(["reaches planEntry through the relational API (db.query), which has no user filter"]);
+    // Admins never see plans: not even a count, nor who has the section on.
+    const admin = readFileSync(path.join(WEB, "lib/admin-db.ts"), "utf8");
+    const counted = admin.replace('from "progress" where "done" and "done_at"', 'from "plan_entry" where "done_at" is not null and "done_at"');
+    expect(counted).not.toBe(admin);
+    expect(problems("lib/admin-db.ts", counted)).toContain("admin SQL that names the weekly plan");
+    const helper = `${admin}\nexport async function listAdminUsersPlan() { await requirePermission("users.view"); return sql\`select count(*) from "plan_entry"\`; }`;
+    expect(problems("lib/admin-db.ts", helper)).toEqual(["cross-user SQL outside the reviewed admin functions", "admin SQL that names the weekly plan"]);
+    const adminCode = files.filter((f) => /^(lib\/(admin|suggestions-admin|content-db)|app\/\(app\)\/admin\/|app\/actions\/(admin|content)\.ts$)/.test(f));
+    expect(adminCode.length).toBeGreaterThan(10);
+    for (const rel of adminCode) {
+      expect(readFileSync(path.join(WEB, rel), "utf8"), rel).not.toMatch(/plan_entry|planEntry|plan-db|my-plan|show_plan|showPlan|plan_carryover|planCarryover/);
+    }
+  });
+
   it("every reviewed admin function exists and is exported", () => {
     for (const [file, names] of ADMIN_FILES) {
       const source = readFileSync(path.join(WEB, file), "utf8");
@@ -472,7 +538,7 @@ describe("the checker catches", () => {
   it("any other file that imports the tables or writes SQL naming them", () => {
     const page = `import { progress } from "@/db/schema";\nconst q = "select note from progress where user_id = $1";`;
     expect(problems("app/(app)/page.tsx", page)).toEqual([
-      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, lib/suggestions-db.ts, lib/jobs-db.ts, lib/log-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
+      "imports the progress table: only lib/progress-db.ts, lib/settings-db.ts, lib/notification-db.ts, lib/push-db.ts, lib/suggestions-db.ts, lib/jobs-db.ts, lib/log-db.ts, lib/plan-db.ts, scripts/lib/import-core.mjs, scripts/e2e-seed.mjs may query it",
       "SQL that names a per-user table outside the allowed files",
     ]);
   });

@@ -9,6 +9,7 @@ import { getPublishedContent } from "./content";
 import { type Insights, activityWindowStart, computeInsights, monthStart } from "./insights";
 import type { ProgressMap } from "./progress";
 import { readRevisionDays } from "./log-db";
+import { readPlanTickDays } from "./plan-db";
 import { readInsightRows, readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
 import { requireUser } from "./session";
@@ -45,11 +46,13 @@ export const getInsights = cache(async (): Promise<Insights> => {
   const [nowMs, settings] = await Promise.all([getNowMs(), getMySettings()]);
   const timeZone = settings.timeZone;
   const window = { since: activityWindowStart(nowMs, timeZone), notesSince: monthStart(nowMs, timeZone), timeZone };
-  const [rows, added, revisions] = await Promise.all([
+  const [rows, added, revisions, planTicks] = await Promise.all([
     withSafeErrors("Reading insights", async () => readInsightRows(me.userId, await getDb(), window)),
     getPublishedContent(),
     // M10: revisions count as active days, only while the Log section shows.
     settings.sections.log ? withSafeErrors("Reading revision days", async () => readRevisionDays(me.userId, await getDb(), window.since, timeZone)) : Promise.resolve([]),
+    // M12: ticked plan tasks count as active days, only while the Plan section shows.
+    settings.sections.plan ? withSafeErrors("Reading plan tick days", async () => readPlanTickDays(me.userId, await getDb(), window.since, timeZone)) : Promise.resolve([]),
   ]);
   return computeInsights({
     nowMs,
@@ -63,5 +66,6 @@ export const getInsights = cache(async (): Promise<Insights> => {
     weeklyGoal: settings.weeklyGoal,
     timeZone,
     revisions,
+    planTicks,
   });
 });

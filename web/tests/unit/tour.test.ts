@@ -299,6 +299,6 @@ describe("exports", () => {
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(text).not.toMatch(/tourSeenAt|tourBannerDismissedAt|tour_/);
-    expect(Object.keys(JSON.parse(text)).sort()).toEqual(["addedItems", "exportedAt", "format", "jobs", "learningLog", "progress", "sections", "timeZone", "version", "weeklyGoal"]);
+    expect(Object.keys(JSON.parse(text)).sort()).toEqual(["addedItems", "exportedAt", "format", "jobs", "learningLog", "progress", "sections", "timeZone", "version", "weeklyGoal", "weeklyPlan"]);
   });
 });

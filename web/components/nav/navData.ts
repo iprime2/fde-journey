@@ -57,8 +57,8 @@ export async function hiddenSectionBanner(section: Exclude<keyof SectionChoices,
   return {
     id: "hidden-section",
     tone: "info",
-    // The learning log reads as a phrase in a sentence (design spec 13.2).
-    text: section === "log" ? LOG_COPY.hiddenBanner : `You've hidden ${SECTION_LABELS[section]} from your menu.`,
+    // The learning log and the weekly plan read as phrases in a sentence (design spec 13.2 and 15.2).
+    text: section === "log" ? LOG_COPY.hiddenBanner : section === "plan" ? "You've hidden the weekly plan from your menu." : `You've hidden ${SECTION_LABELS[section]} from your menu.`,
     action: { label: "Turn it back on in Settings", href: "/settings" },
   };
 }

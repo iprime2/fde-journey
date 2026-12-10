@@ -10,8 +10,9 @@
 // - A completion is an item that is done now, counted in the week (in the person's zone) of its `done_at`. An item
 //   ticked and then unticked doesn't count; one done without a `done_at` (an old import) counts in
 //   the totals but in no week.
-// - Activity counts saves (progress_event rows of any kind), and learning-log revisions while the Log
-//   section shows (M10), per day in the person's zone. Up to and including the
+// - Activity counts saves (progress_event rows of any kind), learning-log revisions while the Log
+//   section shows (M10), and ticked weekly-plan tasks while the Plan section shows (M12), per day in
+//   the person's zone. Up to and including the
 //   day the event history began (the M4a release, EVENT_HISTORY_START), a day counts the larger of
 //   its saves and its `done_at` completions, as a best-effort estimate: ticks made before the
 //   release (that morning too) have no events, and taking the larger never counts a tick twice.
@@ -105,6 +106,12 @@ export interface InsightsInput {
    * the Log section is shown. None when left out.
    */
   revisions?: readonly { day: string; count: number }[];
+  /**
+   * Weekly-plan tasks ticked per day (M12), in `timeZone`, from the activity window's start (a task
+   * ticked and then unticked no longer counts). Each counts as activity on its day, never as a
+   * completion. Counted only while the Plan section is shown. None when left out.
+   */
+  planTicks?: readonly { day: string; count: number }[];
 }
 
 // ---- Output
@@ -377,6 +384,7 @@ export function computeInsights({
   weeklyGoal = null,
   timeZone = DEFAULT_TIME_ZONE,
   revisions = [],
+  planTicks = [],
 }: InsightsInput): Insights {
   const goal = validGoalOrNull(weeklyGoal);
   const today = dateIn(nowMs, timeZone);
@@ -435,6 +443,13 @@ export function computeInsights({
     for (const r of revisions) {
       if (!ISO_DAY.test(r.day) || r.day < windowStart || r.day > today) continue;
       add(savesPerDay, r.day, Number.isInteger(r.count) && r.count > 0 ? r.count : 0);
+    }
+  }
+  // M12: a ticked plan task is activity on its day (never a completion), while the Plan section shows.
+  if (settings.sections.plan) {
+    for (const t of planTicks) {
+      if (!ISO_DAY.test(t.day) || t.day < windowStart || t.day > today) continue;
+      add(savesPerDay, t.day, Number.isInteger(t.count) && t.count > 0 ? t.count : 0);
     }
   }
   const completionsPerDay = new Map<string, number>();

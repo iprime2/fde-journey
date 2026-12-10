@@ -7,6 +7,7 @@ import { AUDIT_ACTIONS, PERMISSIONS, USER_STATUSES } from "../lib/access-types";
 import { CONTENT_KINDS, CONTENT_LEVELS, CONTENT_RESOURCE_TYPES, CONTENT_STATUSES, SUGGESTION_STATUSES } from "../lib/content-types";
 import { JOB_SOURCES, JOB_STAGES } from "../lib/jobs-types";
 import { LOG_RESULTS, LOG_SOURCES } from "../lib/log-types";
+import { PLAN_SOURCES } from "../lib/plan-types";
 
 const tz = { withTimezone: true, mode: "date" } as const;
 
@@ -280,6 +281,13 @@ export const userSettings = pgTable(
     showLog: boolean("show_log").notNull().default(false),
     /** The learning log's "Current focus" line (M10-DESIGN 6): null, or one line of 1 to 200 characters. */
     currentFocus: text("current_focus"),
+    /** The Plan section (M12, docs/M12-DESIGN.md): off for new users; migration 0013 turns it on for the owner's row. */
+    showPlan: boolean("show_plan").notNull().default(false),
+    /**
+     * The Monday (a date in the person's time zone) of the week whose carry-over banner the person
+     * dismissed with "Not now" (M12-DESIGN 6), or null. The banner stays hidden for that week only.
+     */
+    planCarryoverDismissed: date("plan_carryover_dismissed", { mode: "string" }),
   },
   (t) => [
     check("user_settings_scaler_unlocked", sql`NOT ${t.showScaler} OR ${t.scalerUnlockedAt} IS NOT NULL`),
@@ -287,6 +295,7 @@ export const userSettings = pgTable(
     check("user_settings_weekly_goal", sql`${t.weeklyGoal} IS NULL OR ${t.weeklyGoal} BETWEEN 1 AND 50`),
     check("user_settings_time_zone", sql`${t.timeZone} IS NULL OR char_length(${t.timeZone}) BETWEEN 1 AND 64`),
     check("user_settings_current_focus", sql`${t.currentFocus} IS NULL OR char_length(${t.currentFocus}) BETWEEN 1 AND 200`),
+    check("user_settings_plan_carryover_dismissed", sql`${t.planCarryoverDismissed} IS NULL OR extract(isodow from ${t.planCarryoverDismissed}) = 1`),
   ],
 );
 
@@ -775,6 +784,61 @@ export const logRequest = pgTable(
     check("log_request_op_hash", sql`${t.opHash} ~ '^[0-9a-f]{64}$'`),
     check("log_request_ref_length", sql`char_length(${t.ref}) BETWEEN 1 AND 64`),
     check("log_request_result_object", sql`jsonb_typeof(${t.result}) = 'object'`),
+  ],
+);
+
+// ---- M12: the weekly plan (docs/M12-DESIGN.md)
+
+/**
+ * One planned entry of a week (Monday to Sunday in the person's time zone): an item the person can
+ * see (`item_id`) or a short task (`title`), never both. An item's done state is its `progress`
+ * row, so `done_at` is only ever set on a task. `moved_to_week` marks an unfinished entry that the
+ * carry-over copied into a later week (the copy is a new row; this one stays, so the history stays
+ * true). An item appears at most once per week (partial unique index). The 15-per-week limit is
+ * checked in the insert's own transaction (lib/plan-db.ts). Private to the person: every query
+ * filters on user_id (the isolation guard checks it), admins never read it, and it goes with the
+ * account (cascade). Dates are dates in the person's time zone, never times.
+ */
+export const planEntry = pgTable(
+  "plan_entry",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The week's Monday. */
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    /** An item id (`l1-3`, `r1-1-3`, `pp7`, `cr14`, `xr2-1-1`); null for a task. */
+    itemId: text("item_id"),
+    /** A task's text, one line of 1 to 120 characters; null for an item. */
+    title: text("title"),
+    /** 1 = Monday to 7 = Sunday; null for "Any day this week". */
+    day: smallint("day"),
+    /** One line of 1 to 300 characters, or null. */
+    note: text("note"),
+    /** When a task was ticked; null while not done, and always null for an item. */
+    doneAt: timestamp("done_at", tz),
+    /** The Monday of the week this unfinished entry was moved to, or null. */
+    movedToWeek: date("moved_to_week", { mode: "string" }),
+    source: text("source", { enum: PLAN_SOURCES }).notNull().default("app"),
+    createdAt: timestamp("created_at", tz).notNull().defaultNow(),
+    /** Every change; the edit form's stale-tab guard compares it (to the millisecond). */
+    updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
+  },
+  (t) => [
+    index("plan_entry_user_week_idx").on(t.userId, t.weekStart),
+    uniqueIndex("plan_entry_user_week_item_idx").on(t.userId, t.weekStart, t.itemId).where(sql`${t.itemId} IS NOT NULL`),
+    check("plan_entry_week_start", sql`extract(isodow from ${t.weekStart}) = 1 AND ${t.weekStart} BETWEEN '2000-01-03' AND '2100-12-27'`),
+    // Exactly one of item and task.
+    check("plan_entry_kind", sql`(${t.itemId} IS NULL) <> (${t.title} IS NULL)`),
+    check("plan_entry_item_id", sql`${t.itemId} IS NULL OR ${t.itemId} ~ '^[a-z][a-z0-9-]{0,63}$'`),
+    check("plan_entry_title_length", sql`${t.title} IS NULL OR char_length(${t.title}) BETWEEN 1 AND 120`),
+    check("plan_entry_day", sql`${t.day} IS NULL OR ${t.day} BETWEEN 1 AND 7`),
+    check("plan_entry_note_length", sql`${t.note} IS NULL OR char_length(${t.note}) BETWEEN 1 AND 300`),
+    // An item's done state is its progress row.
+    check("plan_entry_done_task", sql`${t.doneAt} IS NULL OR ${t.itemId} IS NULL`),
+    check("plan_entry_moved_to_week", sql`${t.movedToWeek} IS NULL OR (extract(isodow from ${t.movedToWeek}) = 1 AND ${t.movedToWeek} > ${t.weekStart} AND ${t.movedToWeek} <= '2100-12-27')`),
+    check("plan_entry_source", sql`${t.source} IN ('app', 'claude')`),
   ],
 );
 

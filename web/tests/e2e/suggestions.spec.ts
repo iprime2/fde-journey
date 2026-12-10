@@ -357,21 +357,25 @@ test.describe("suggestions at every width", () => {
 });
 
 test.describe("admin suggestions at every width", () => {
-  test("/admin/content/suggestions and the add form from one never scroll sideways from 320 to 1280 px", async ({ page }) => {
+  test("/admin/content/suggestions and the add form from one never scroll sideways from 320 to 1280 px", async ({ page }, testInfo) => {
     await gotoReady(page, "/admin/content/suggestions");
     for (const width of [320, 390, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(pageHeading(page)).toBeVisible();
       await expectNoSidewaysScroll(page);
     }
-    const use = page.locator("[data-use-draft]").first();
-    if ((await use.count()) > 0) {
-      await use.click();
-      await expect(page.getByText("From a suggestion", { exact: true })).toBeVisible();
-      for (const width of [320, 390, 1280]) {
-        await page.setViewportSize({ width, height: 900 });
-        await expectNoSidewaysScroll(page);
-      }
+    // Other tests decline, use and withdraw suggestions at the same time (both screen sizes run at
+    // once), so any other waiting one can stop waiting before it's opened. This one is the seed's,
+    // for this test's screen size and attempt only (e2eSuggesterSeed): nothing else acts on it, so
+    // it is always listed and always fills in the add form.
+    const title = `Made-up paper for the width check ${tagOf(testInfo)}`;
+    await adminCard(page, title).getByRole("link", { name: `Use as draft: “${title}”` }).click();
+    await expect(page).toHaveURL(/\/admin\/content\/new\?suggestion=[0-9a-f-]+$/);
+    await expect(page.getByText("From a suggestion", { exact: true })).toBeVisible();
+    await expect(field(page, "Title")).toHaveValue(title);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoSidewaysScroll(page);
     }
   });
 });

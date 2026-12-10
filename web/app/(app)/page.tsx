@@ -22,6 +22,9 @@ import { getMyRevisionDue } from "@/lib/my-log";
 import { getNowMs } from "@/lib/today";
 import { getMyTour } from "@/lib/settings";
 import { HomeTour } from "@/components/tour/HomeTour";
+import { PlanTodayCard, PlanYourWeekLink } from "@/components/plan/PlanTodayCard";
+import { planResourceTicks } from "@/components/plan/softLock";
+import { getMyPlanToday } from "@/lib/my-plan";
 
 const phases = trackerContent.phases;
 const JOURNEY = `${formatDate(phases[0].start)} – ${formatDate(phases[phases.length - 1].end)}`;
@@ -79,7 +82,7 @@ const ALWAYS_TILES = new Set(["milestones", "learning", "resources", "courses"])
 async function HomeContent() {
   // One clock reading per request (getNowMs), so the phase and this week's line agree across
   // midnight. Both follow the person's time zone (M5c).
-  const [progress, readOnly, settings, nowMs, added, revisionDue, tour] = await Promise.all([
+  const [progress, readOnly, settings, nowMs, added, revisionDue, tour, planToday] = await Promise.all([
     getProgress(),
     isReadOnly(),
     mySettings(),
@@ -87,6 +90,7 @@ async function HomeContent() {
     getPublishedContent(),
     getMyRevisionDue(),
     getMyTour(),
+    getMyPlanToday(),
   ]);
   const today = dateIn(nowMs, settings.timeZone);
   const { sections } = settings;
@@ -96,6 +100,10 @@ async function HomeContent() {
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);
   // Stars in shown sections and published admin items only (design spec 12.11); null hides the card.
   const starred = starredCard(listMarkableItems(trackerContent, COURSES, sections, added), progress);
+  // The first-visit banner shows (lib/banners.ts pageBanners): the plan's one-line "Plan your week"
+  // waits until it has gone (design spec 15.10, question 10).
+  const firstVisit = !readOnly && !model.hasProgress;
+  const planResources = planToday && !planToday.empty ? planResourceTicks(planToday.today, trackerContent, progress, today, added, settings.timeZone) : {};
   // The welcome tour (M11, design spec 14): opens over Home once its data is in; its banners' buttons.
   return (
     <HomeTour view={tour}>
@@ -105,6 +113,8 @@ async function HomeContent() {
       <StatTiles tiles={tiles} />
       <InsightsLink done={week.done} streak={week.currentStreak} goal={week.goal} />
       <NowPanel now={model.now} showScaler={sections.scaler} />
+      {/* Only while the weekly plan is on (design spec 15.10): the card, or one line when nothing is planned. */}
+      {planToday && (planToday.empty ? !firstVisit && <PlanYourWeekLink /> : <PlanTodayCard card={planToday} readOnly={readOnly} resources={planResources} />)}
       {/* Only while the learning log is on and a topic is due (design spec 13.11). */}
       {revisionDue && <RevisionDueCard due={revisionDue} />}
       {starred && <StarredCard card={starred} />}

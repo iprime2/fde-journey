@@ -1,7 +1,7 @@
 // Static check that every query on the per-user tables (progress, progress_event, user_settings,
 // export_token, user_notification_state, push_subscription, content_suggestion, job_application,
-// job_application_event, M10's learning_topic, learning_revision, weak_area and log_request, and
-// M11's user_tour) is scoped to a user. Used by tests/unit/isolation-guard.test.ts on the app's own
+// job_application_event, M10's learning_topic, learning_revision, weak_area and log_request,
+// M11's user_tour and M12's plan_entry) is scoped to a user. Used by tests/unit/isolation-guard.test.ts on the app's own
 // files, and on small bad examples (the reviewer's probes among them) to prove it catches them. It
 // reads code with the TypeScript parser; nothing is run.
 //
@@ -34,7 +34,8 @@
 //      content_suggestion (M6c: the admin queue, where admins read what learners suggested, and
 //      accepting or declining one); never note or link columns (nor email or token_hash anywhere),
 //      and never the job application tables (M8a: admins never see applications), nor the star and
-//      In progress columns (M9: private to the person), nor the learning log's tables (M10);
+//      In progress columns (M9: private to the person), nor the learning log's tables (M10), nor
+//      the weekly plan (M12);
 //    - the module imports no table object for a per-user table (raw SQL only, so all of it is seen).
 import ts from "typescript";
 
@@ -53,6 +54,7 @@ export const TABLE_OBJECTS = [
   "weakArea",
   "logRequest",
   "userTour",
+  "planEntry",
 ] as const;
 export const TABLE_NAMES = [
   "progress",
@@ -69,6 +71,7 @@ export const TABLE_NAMES = [
   "weak_area",
   "log_request",
   "user_tour",
+  "plan_entry",
 ] as const;
 const TABLE_KEYS: readonly string[] = [...TABLE_OBJECTS, ...TABLE_NAMES];
 
@@ -98,7 +101,7 @@ export interface Finding {
 // ---- SQL text
 
 const TABLE_ALTERNATION =
-  "progress_event|progress|user_settings|export_token|user_notification_state|push_subscription|content_suggestion|job_application_event|job_application|learning_topic|learning_revision|weak_area|log_request|user_tour";
+  "progress_event|progress|user_settings|export_token|user_notification_state|push_subscription|content_suggestion|job_application_event|job_application|learning_topic|learning_revision|weak_area|log_request|user_tour|plan_entry";
 const TABLE_REF_SOURCE = String.raw`\b(from|into|update|join)\s+(?:"public"\.)?"?(${TABLE_ALTERNATION})"?(?![\w."])`;
 /** A fresh regex each time: a shared global one carries `lastIndex` between calls. */
 const tableRefs = () => new RegExp(TABLE_REF_SOURCE, "gi");
@@ -134,6 +137,7 @@ const PER_USER = new Set<string>([
   "weak_area",
   "log_request",
   "user_tour",
+  "plan_entry",
 ]);
 /** An `on conflict` on a per-user table (or one whose table can't be told). */
 const perUserConflicts = (text: string) => conflicts(text).filter((c) => c.table === null || PER_USER.has(c.table));
@@ -593,6 +597,8 @@ export function checkSource(rel: string, source: string, { allowed, seedFiles = 
     if (/\bjob_application(_event)?\b/i.test(text)) add(node, "admin SQL that names job_application or job_application_event");
     // M10: admins never see the learning log, not even as counts.
     if (/\b(learning_topic|learning_revision|weak_area|log_request|current_focus|can_write_log)\b/i.test(text)) add(node, "admin SQL that names the learning log");
+    // M12: admins never see weekly plans, not even as counts, nor whether someone uses one.
+    if (/\b(plan_entry|show_plan|plan_carryover_dismissed)\b/i.test(text)) add(node, "admin SQL that names the weekly plan");
     // M9 (design spec 12): stars and In progress are private; admins never see or count them.
     if (/\b(starred_at|started_at)\b/i.test(text)) add(node, "admin SQL that names starred_at or started_at");
   }

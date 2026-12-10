@@ -35,6 +35,10 @@ import {
   E2E_OTHER_LINK,
   E2E_OTHER_NOTE,
   E2E_OTHER_USER,
+  E2E_PLAN_LAST_WEEK,
+  E2E_PLAN_ON_ROLES,
+  E2E_PLAN_ROLES,
+  E2E_PLAN_STARTED,
   E2E_PUSH_DEVICE_LABELS,
   E2E_SCALER_CODE,
   E2E_TOUR_BANNER_DONE,
@@ -160,6 +164,25 @@ try {
     await db.query(`insert into progress (user_id, item_id, done, done_at, updated_at) values ($1, $2, true, now(), now())`, [id, E2E_TOUR_BANNER_DONE]);
   }
 
+  // M12: the weekly plan's users (tests/e2e/plan.spec.ts). "plan" starts with one item In progress
+  // (nothing done, so Home still shows the first-visit banner). All four have last week's entries
+  // (IST weeks: they keep the default zone); the carry-over users have the Plan section on.
+  for (const u of Object.values(E2E_USERS).filter((x) => x.id.startsWith("e2e-plan-"))) {
+    await db.query(`insert into progress (user_id, item_id, started_at, updated_at) values ($1, $2, now() - interval '1 day', now())`, [u.id, E2E_PLAN_STARTED]);
+  }
+  const lastWeek = e2eIstDate(e2eIstMonday(seedNow, 1));
+  const hasRole = (roles, u) => roles.some((role) => u.id.startsWith(`e2e-${role}-`));
+  for (const u of Object.values(E2E_USERS).filter((x) => hasRole(E2E_PLAN_ROLES, x))) {
+    if (hasRole(E2E_PLAN_ON_ROLES, u)) await db.query(`insert into user_settings (user_id, show_plan) values ($1, true)`, [u.id]);
+    for (const [i, e] of E2E_PLAN_LAST_WEEK.entries()) {
+      await db.query(
+        `insert into plan_entry (user_id, week_start, item_id, title, day, note, done_at, created_at, updated_at)
+         values ($1, $2, $3, $4, $5, $6, case when $7 then now() end, now() - make_interval(days => 7, mins => $8), now() - make_interval(days => 7, mins => $8))`,
+        [u.id, lastWeek, e.itemId, e.title, e.day, e.note, e.done, 60 - i],
+      );
+    }
+  }
+
   // M6b: every spare "pushfull" user starts with the most devices allowed (E2E_PUSH_DEVICE_LABELS).
   // Made-up endpoints and keys in the stored format (p256dh 65 bytes starting 0x04, auth 16 bytes).
   const fakeP256dh = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString("base64url");
@@ -173,7 +196,7 @@ try {
     }
   }
 
-  // M6c: made-up suggestions: each "suggester" target has two waiting for the owner to act on.
+  // M6c: made-up suggestions: each "suggester" target has four waiting for the owner to act on (e2eSuggesterSeed).
   const seedSuggestions = async (userId, rows) => {
     for (const r of rows) {
       const decided = r.status === "declined";

@@ -56,6 +56,13 @@ When asked for a plan:
 2. Use the `ai-engineering-guide` skill's `references/roadmap.md` to see which stage they're in and what's missing alongside the course.
 3. Produce a realistic plan that fits their stated hours: course work first (it has deadlines), then one gap-filling topic, one hands-on build task, and due revisions.
 
+**The app's weekly plan (from M12).** When the Plan section is on, the Claude export has a `weeklyPlan` block: `currentWeek`, `fromWeek` and `toWeek` (Mondays; the current week and 4 before and after it) and `entries`. Each entry has `week`, `day` (null means "Any day this week"), `kind` (item or task), `itemId` or `task`, `note`, `done`, `movedToWeek` and `source`. The block is `null` while the section is off.
+- Before proposing a plan, read what's already planned for the week and build around it: don't repeat an entry, and count it toward the hours. Last week's entries with `done: false` and no `movedToWeek` are the carry-over; mention them, but the person decides in the app whether they move.
+- A week holds at most 15 entries, and an item can be planned once per week. Done items can't be planned.
+- Until M12b, Claude can't write to the plan. Give the proposal as a short list the person can add with "Plan something" in the app: for roadmap and other items, the item's title (its id in brackets), and for anything else, a task of at most 120 characters, each with a suggested day.
+- Classes, due revisions and job next steps appear in the app's plan by themselves: refer to them, but don't propose them as entries.
+- If `weeklyPlan` is missing or `null`, use the Markdown format below and say in one line that the Plan section is off (they can turn it on in Settings).
+
 Plan format:
 ```
 ## This week (<dates>) — ~<N> hrs

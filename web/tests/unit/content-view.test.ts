@@ -262,6 +262,9 @@ describe("the add and edit form (design spec 11.4)", () => {
     // Runs of spaces count once and the ends are trimmed, as the server does.
     expect(fieldProblem("title", { ...resource, title: `  ${"x".repeat(100)}     ${"y".repeat(99)}  ` }, { required: true, publish: false })).toBeNull();
     expect(characterCount("Made  up  reason ", 600)).toBe("14 of 600 characters");
+    // Direction controls are dropped on save (lib/content-items.ts oneLine), so they don't count either.
+    expect(fieldProblem("title", { ...resource, title: `${"x".repeat(200)}\u202e` }, { required: true, publish: false })).toBeNull();
+    expect(characterCount("Made up\u2066 reason", 600)).toBe("14 of 600 characters");
   });
 
   it("checks links with the server's rules", () => {

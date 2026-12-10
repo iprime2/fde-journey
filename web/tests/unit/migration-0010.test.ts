@@ -74,7 +74,7 @@ async function fingerprint() {
     progress: await rows(`select ${OLD_COLUMNS.join(", ")} from progress order by user_id, item_id`),
     events: await rows(`select * from progress_event order by id`),
     // Without show_log and current_focus, which migration 0011 (M10, applied after this one here) adds.
-    settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => column !== "show_log" && column !== "current_focus"))),
+    settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => !["show_log", "current_focus", "show_plan", "plan_carryover_dismissed"].includes(column)))),
     permissions: await rows(`select * from user_permission order by user_id, permission`),
     audit: await rows(`select * from admin_audit order by id`),
     appSettings: await rows(`select * from app_setting order by key`),
