@@ -169,6 +169,10 @@ export const trackerContent = {
     [
      "OpenAI SDKs: the Agents SDK and the Codex SDK. Rebuild the same agent and compare the two",
      "SDKs · OpenAI"
+    ],
+    [
+     "Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model",
+     "Open models"
     ]
    ]
   },
@@ -887,6 +891,15 @@ export const trackerContent = {
      "length": "",
      "level": "beginner",
      "why": "The burger analogy explains concurrency, await, and when to use async def versus plain def."
+    },
+    {
+     "title": "The Missing Semester: the shell, Git, debugging and the development environment",
+     "url": "https://missing.csail.mit.edu/",
+     "by": "MIT CSAIL (2026 edition)",
+     "type": "course",
+     "length": "",
+     "level": "beginner",
+     "why": "Optional. The tools no course teaches: the shell, Git, editors, debugging and profiling, and packaging code. The 2026 edition adds agentic coding. Do the shell, version control and debugging lectures first."
     }
    ]
   },
@@ -1331,6 +1344,26 @@ export const trackerContent = {
      "length": "",
      "level": "beginner",
      "why": "Covers receiving uploaded files with File and UploadFile, what form data is, optional uploads and multiple file uploads. This is the front door of your ingestion API."
+    },
+    {
+     "core": true,
+     "title": "OAuth2 with Password (and hashing), Bearer with JWT tokens",
+     "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/",
+     "by": "FastAPI docs",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Put NexusRAG's API behind sign-in: hashed passwords, bearer tokens and a dependency that checks them on each request."
+    },
+    {
+     "core": true,
+     "title": "SlowApi: rate limiting for FastAPI",
+     "url": "https://slowapi.readthedocs.io/en/latest/",
+     "by": "SlowApi (open source)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Per-client request limits on the API, so one user or a runaway script can't run up your LLM bill. The library calls itself alpha quality, so pin the version."
     }
    ]
   },
@@ -2914,6 +2947,58 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Start Codex from code, create a thread and run a prompt, with sandbox presets such as read-only."
+    }
+   ]
+  },
+  "l4-12": {
+   "start": "Install Ollama and pull a small model with the quickstart, then point NexusRAG at its OpenAI-compatible endpoint. Read the Hugging Face inference section for the vocabulary; try vLLM only if you have a GPU.",
+   "items": [
+    {
+     "core": true,
+     "title": "Quickstart",
+     "url": "https://docs.ollama.com/quickstart",
+     "by": "Ollama docs",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Install Ollama, pull a model and chat with it on your laptop in a few minutes."
+    },
+    {
+     "core": true,
+     "title": "OpenAI compatibility",
+     "url": "https://docs.ollama.com/api/openai-compatibility",
+     "by": "Ollama docs",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Ollama serves an OpenAI-style API, so swapping it into NexusRAG is mostly a base URL and model name change. That swap is the exercise."
+    },
+    {
+     "title": "Inference with LLMs",
+     "url": "https://huggingface.co/learn/llm-course/chapter1/8",
+     "by": "Hugging Face LLM Course",
+     "type": "course",
+     "length": "",
+     "level": "intermediate",
+     "why": "How generation actually runs: prefill and decode, the KV cache, batching and sampling. Explains why local models are slower and what the knobs do."
+    },
+    {
+     "title": "Using 🤗 Transformers",
+     "url": "https://huggingface.co/learn/llm-course/chapter2/1",
+     "by": "Hugging Face LLM Course",
+     "type": "course",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Load an open model and its tokenizer in Python yourself, the layer under tools like Ollama."
+    },
+    {
+     "title": "Quickstart",
+     "url": "https://docs.vllm.ai/en/latest/getting_started/quickstart/",
+     "by": "vLLM docs",
+     "type": "docs",
+     "length": "",
+     "level": "advanced",
+     "why": "Optional, needs a GPU. vLLM is the common production server for open models and also exposes an OpenAI-compatible API; this is what a customer running models in their own cloud is likely to use."
     }
    ]
   }
