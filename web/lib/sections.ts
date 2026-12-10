@@ -11,6 +11,8 @@ export interface StoredSections {
   jobs: boolean;
   /** M10, the learning log. */
   log: boolean;
+  /** M12, the weekly plan. */
+  plan: boolean;
   scalerUnlockedAt: Date | null;
 }
 
@@ -27,7 +29,7 @@ export interface SectionSettings {
  */
 export function effectiveSections(stored: StoredSections | null, isSuperAdmin: boolean): SectionSettings {
   const scalerUnlocked = isSuperAdmin || !!stored?.scalerUnlockedAt;
-  const base = stored ? { roadmap: true, reading: stored.reading, scaler: stored.scaler, certs: stored.certs, projects: stored.projects, career: stored.career, jobs: stored.jobs, log: stored.log } : isSuperAdmin ? OWNER_SECTIONS : DEFAULT_SECTIONS;
+  const base = stored ? { roadmap: true, reading: stored.reading, scaler: stored.scaler, certs: stored.certs, projects: stored.projects, career: stored.career, jobs: stored.jobs, log: stored.log, plan: stored.plan } : isSuperAdmin ? OWNER_SECTIONS : DEFAULT_SECTIONS;
   return { sections: { ...base, roadmap: true, scaler: base.scaler && scalerUnlocked }, scalerUnlocked };
 }
 

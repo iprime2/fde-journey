@@ -27,6 +27,8 @@ export interface SettingsRow {
   jobs: boolean;
   /** The Log section (M10). */
   log: boolean;
+  /** The Plan section (M12). */
+  plan: boolean;
   scalerUnlockedAt: Date | null;
   /** Items per week to aim for (M5b), or null for no goal. */
   weeklyGoal: number | null;
@@ -48,6 +50,7 @@ export async function readSettingsRow(userId: string, db: Db): Promise<SettingsR
       career: userSettings.showCareer,
       jobs: userSettings.showJobs,
       log: userSettings.showLog,
+      plan: userSettings.showPlan,
       scalerUnlockedAt: userSettings.scalerUnlockedAt,
       weeklyGoal: userSettings.weeklyGoal,
       timeZone: userSettings.timeZone,
@@ -83,6 +86,9 @@ export async function setSection(userId: string, db: Db, section: Exclude<Switch
       return;
     case "log":
       await db.insert(userSettings).values({ userId, showLog: on, updatedAt: now }).onConflictDoUpdate({ target: userSettings.userId, set: { showLog: on, updatedAt: now } });
+      return;
+    case "plan":
+      await db.insert(userSettings).values({ userId, showPlan: on, updatedAt: now }).onConflictDoUpdate({ target: userSettings.userId, set: { showPlan: on, updatedAt: now } });
       return;
   }
 }
@@ -147,7 +153,7 @@ export async function ensureOwnerSettings(userId: string, db: Db, now = new Date
   checkUserId(userId);
   await db
     .insert(userSettings)
-    .values({ userId, showReading: true, showScaler: true, showCerts: true, showProjects: true, showCareer: true, showJobs: true, showLog: true, scalerUnlockedAt: now, updatedAt: now })
+    .values({ userId, showReading: true, showScaler: true, showCerts: true, showProjects: true, showCareer: true, showJobs: true, showLog: true, showPlan: true, scalerUnlockedAt: now, updatedAt: now })
     .onConflictDoUpdate({ target: userSettings.userId, set: { scalerUnlockedAt: sql`coalesce(${userSettings.scalerUnlockedAt}, excluded."scaler_unlocked_at")` } });
 }
 

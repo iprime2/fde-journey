@@ -23,9 +23,9 @@ export type ActionError =
    * Suggestions (M6c): the person already has the most suggestions waiting that are allowed (5).
    * Job applications (M8a): the person already has the most applications allowed (300).
    * Learning log (M10): `limit` says which one: 500 topics, 50 revisions of one topic, or 50 open
-   * weak areas. Nothing was saved.
+   * weak areas. Weekly plan (M12): "planWeek", the week already holds 15 entries. Nothing was saved.
    */
-  | { code: "limit"; message: string; limit?: "topics" | "revisions" | "weakAreas" }
+  | { code: "limit"; message: string; limit?: "topics" | "revisions" | "weakAreas" | "planWeek" }
   /**
    * Suggestions (M6c): the link is already in the app (the message says where), or the person is
    * already waiting on a suggestion with it. Always about the link field.
@@ -36,6 +36,16 @@ export type ActionError =
    * `topic` is the saved one (its name as saved), for "Open it".
    */
   | { code: "duplicate"; field: "name"; message: string; topic: { id: string; name: string } }
+  /** Weekly plan (M12): the item is already planned in that week (perhaps from another tab). Nothing was saved. */
+  | { code: "duplicate"; field: "itemId"; message: string }
+  /** Weekly plan (M12): the item is already done (`doneAt`, ISO, or null for an old import). Nothing was saved. */
+  | { code: "done"; message: string; doneAt: string | null }
+  /** Weekly plan (M12): the item isn't one the person can see now (hidden, section off, or unknown). Nothing was saved. */
+  | { code: "unavailable"; message: string }
+  /** Weekly plan (M12): the week is more than 4 weeks ahead. Nothing was saved. */
+  | { code: "too-far"; message: string }
+  /** Weekly plan (M12): the week has passed, so it can't be planned or changed (only ticked). Nothing was saved. */
+  | { code: "past"; message: string }
   /** Learning log (M10): a revision of a topic that is Learned (finished elsewhere). Nothing was saved. */
   | { code: "learned"; message: string }
   /**

@@ -72,7 +72,8 @@ async function fingerprint() {
     accounts: await rows(`select * from account order by id`),
     progress: await rows(`select * from progress order by user_id, item_id`),
     events: await rows(`select * from progress_event order by id`),
-    settings: await rows(`select * from user_settings order by user_id`),
+    // Without show_plan and plan_carryover_dismissed (0013), which a later migration adds to every row.
+    settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => !["show_plan", "plan_carryover_dismissed"].includes(column)))),
     permissions: await rows(`select * from user_permission order by user_id, permission`),
     audit: await rows(`select * from admin_audit order by id`),
     appSettings: await rows(`select * from app_setting order by key`),

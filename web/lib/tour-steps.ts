@@ -65,7 +65,7 @@ export function andList(items: readonly string[]): string {
 
 /**
  * The off sections' short names, as the first-visit sentence says them (lib/nav.ts SHORT_LABELS),
- * in the same order: the menu's order with the learning log last.
+ * in the same order: the menu's order with the learning log, then the weekly plan (M12), last.
  */
 const OFF_LABELS: Record<SwitchableSection, string> = {
   reading: "Reading",
@@ -75,13 +75,14 @@ const OFF_LABELS: Record<SwitchableSection, string> = {
   career: "Career",
   jobs: "Jobs",
   log: "the learning log",
+  plan: "the weekly plan",
 };
-const OFF_ORDER: readonly SwitchableSection[] = ["reading", "scaler", "certs", "projects", "career", "jobs", "log"];
+const OFF_ORDER: readonly SwitchableSection[] = ["reading", "scaler", "certs", "projects", "career", "jobs", "log", "plan"];
 
-/** Step 4's visible list: the nav labels in menu order, without Log (it has its own sentence in step 6). */
+/** Step 4's visible list: the nav labels in menu order, without Log and Plan (each has its own sentence in step 6; design spec 15.11). */
 export function visibleSectionLabels(sections: SectionChoices): string[] {
   return visibleHrefs(sections)
-    .filter((href) => href !== "/" && href !== "/log")
+    .filter((href) => href !== "/" && href !== "/log" && href !== "/plan")
     .map((href) => (href === "/courses" ? "Courses" : SECTION_LABELS[sectionOfHref(href) ?? "roadmap"]));
 }
 
@@ -155,6 +156,8 @@ export function tourSteps(content: TourContent): TourStep[] {
         "Notifications tell you when new reading or learning resources are added.",
         settingsSentence,
         content.logOn ? "Log, in your menu, shows which topics to revise each day." : null,
+        // M12 (design spec 15.2): with the Weekly plan section on, one more sentence after the log's.
+        content.sections.plan ? "Plan, in your menu, holds what you mean to do this week." : null,
       ]
         .filter(Boolean)
         .join(" "),

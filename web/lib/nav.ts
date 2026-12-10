@@ -7,9 +7,11 @@ import type { SectionChoices, SwitchableSection } from "./access-types";
  * no switch (always shown). Courses sits after Certifications, so the phone bar of the owner and
  * of new users (Home and their first three sections) stays as it was. The learning log (M10,
  * design spec 13.2) comes right after Home, so the sidebar shows it after Insights (which the nav
- * components place after Home); it never takes a phone bar cell (phoneSplit).
+ * components place after Home); it never takes a phone bar cell (phoneSplit). The weekly plan (M12,
+ * design spec 15.2) comes right after Home, before the learning log: the sidebar reads Home, Plan,
+ * Insights, Log; it never takes a phone bar cell either, and is the More sheet's first section row.
  */
-export const NAV_HREFS = ["/", "/log", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"] as const;
+export const NAV_HREFS = ["/", "/plan", "/log", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"] as const;
 export type NavHref = (typeof NAV_HREFS)[number];
 
 /** Always shown: no Settings switch and nothing stored. */
@@ -24,6 +26,7 @@ const SECTION_OF: Record<Exclude<NavHref, "/" | "/courses">, keyof SectionChoice
   "/career": "career",
   "/jobs": "jobs",
   "/log": "log",
+  "/plan": "plan",
 };
 
 /** Section names as Settings and the hidden-section banner say them. */
@@ -36,6 +39,8 @@ export const SECTION_LABELS: Record<keyof SectionChoices, string> = {
   career: "Career",
   jobs: "Jobs",
   log: "Learning log",
+  /** M12: the menu says "Plan"; Settings and the hidden-section banner say "Weekly plan". */
+  plan: "Weekly plan",
 };
 
 /**
@@ -51,23 +56,25 @@ const SHORT_LABELS: Record<SwitchableSection, string> = {
   jobs: "Jobs",
   /** M10 (design spec 13.2): "Want Scaler, Projects, Career, Jobs or the learning log too?" */
   log: "the learning log",
+  /** M12. */
+  plan: "the weekly plan",
 };
 
 /** Every section on: the owner's default, and what shows while the choices can't be read. */
-export const ALL_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, log: true };
+export const ALL_SECTIONS: SectionChoices = { roadmap: true, reading: true, scaler: true, certs: true, projects: true, career: true, jobs: true, log: true, plan: true };
 
 /** Home plus the visible sections, in order. Roadmap and Courses are always visible. */
 export function visibleHrefs(choices: SectionChoices): NavHref[] {
   return NAV_HREFS.filter((href) => ALWAYS_SHOWN.has(href) || choices[SECTION_OF[href as keyof typeof SECTION_OF]]);
 }
 
-/** Shown in the More sheet only, never in the phone bar (design spec 13.2): the learning log. */
-const NEVER_IN_BAR: ReadonlySet<NavHref> = new Set(["/log"]);
+/** Shown in the More sheet only, never in the phone bar (design spec 13.2 and 15.2): the weekly plan and the learning log. */
+const NEVER_IN_BAR: ReadonlySet<NavHref> = new Set(["/plan", "/log"]);
 
 /**
  * The phone layout: Home and the first three visible sections in the bar, the rest in the More
- * sheet (design spec 3.5). The learning log never takes a bar cell: when shown, it is the sheet's
- * first section row (after Insights, which the sheet always shows first; design spec 13.2).
+ * sheet (design spec 3.5). The weekly plan and the learning log never take a bar cell: when shown,
+ * they are the sheet's first section rows, Plan first (design spec 13.2 and 15.2).
  */
 export function phoneSplit(choices: SectionChoices): { bar: NavHref[]; more: NavHref[] } {
   const visible = visibleHrefs(choices);

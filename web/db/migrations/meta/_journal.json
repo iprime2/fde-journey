@@ -92,6 +92,13 @@
       "when": 1796854893692,
       "tag": "0012_m11_tour",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796882380448,
+      "tag": "0013_m12_weekly_plan",
+      "breakpoints": true
     }
   ]
 }

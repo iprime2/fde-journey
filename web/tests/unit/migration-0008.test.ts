@@ -64,7 +64,7 @@ async function violation(text: string, params?: unknown[]): Promise<string> {
   throw new Error("expected the statement to fail");
 }
 
-const LATER_SETTINGS = ["show_jobs", "show_log", "current_focus"];
+const LATER_SETTINGS = ["show_jobs", "show_log", "current_focus", "show_plan", "plan_carryover_dismissed"];
 
 async function fingerprint() {
   return {
@@ -72,7 +72,8 @@ async function fingerprint() {
     // Named columns: 0010 (M9) adds starred_at and started_at, which aren't there before.
     progress: await rows(`select user_id, item_id, done, note, link, done_at, updated_at from progress order by user_id, item_id`),
     events: await rows(`select * from progress_event order by id`),
-    // Without show_jobs (0009) and show_log and current_focus (0011), which later migrations
+    // Without show_jobs (0009), show_log and current_focus (0011), and show_plan and
+    // plan_carryover_dismissed (0013), which later migrations
     // (applied after this one here) add to every row.
     settings: (await rows(`select * from user_settings order by user_id`)).map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => !LATER_SETTINGS.includes(column)))),
     permissions: await rows(`select * from user_permission order by user_id, permission`),

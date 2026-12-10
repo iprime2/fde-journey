@@ -46,7 +46,7 @@ describe("tour steps (design spec 14.3)", () => {
   it("step 4 for a new user: the four default sections, the off sentence and Show me in Settings", () => {
     const s4 = step(DEFAULT_SECTIONS)[3];
     expect(s4.body).toBe(
-      "Each section in your menu is a list to work through: Roadmap, Reading, Certifications and Courses. On a phone, the first few are in the bar at the bottom and the rest are under More. Scaler, Projects, Career, Jobs and the learning log are off. You can turn them on in Settings.",
+      "Each section in your menu is a list to work through: Roadmap, Reading, Certifications and Courses. On a phone, the first few are in the bar at the bottom and the rest are under More. Scaler, Projects, Career, Jobs, the learning log and the weekly plan are off. You can turn them on in Settings.",
     );
     expect(s4.showMe).toEqual({ label: "Show me in Settings", href: `/settings#${SECTIONS_ANCHOR}` });
     expect(SECTIONS_ANCHOR).toBe("sections");
@@ -92,6 +92,12 @@ describe("tour steps (design spec 14.3)", () => {
     expect(step(DEFAULT_SECTIONS, { logOn: true })[5].body).toBe(
       "Notifications tell you when new reading or learning resources are added. In Settings you choose your sections, weekly goal and time zone, and can download or delete your data. Log, in your menu, shows which topics to revise each day.",
     );
+    // M12 (design spec 15.2): the weekly plan's sentence comes after the log's.
+    expect(step({ ...DEFAULT_SECTIONS, log: true, plan: true }, { logOn: true })[5].body).toMatch(
+      /Log, in your menu, shows which topics to revise each day\. Plan, in your menu, holds what you mean to do this week\.$/,
+    );
+    // Step 4 leaves Plan out of its list, as it leaves out Log.
+    expect(step({ ...DEFAULT_SECTIONS, plan: true })[3].body).not.toMatch(/Plan|weekly plan/);
   });
 
   it("only steps 4 and 5 have Show me links", () => {

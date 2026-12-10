@@ -31,6 +31,8 @@ const DESCRIPTIONS: Record<keyof SectionChoices, string> = {
   career: "Career milestones and your Weekly notes.",
   jobs: "Job applications: where each one stands and the next step.",
   log: "Topics you've learned, when each one is due for revision, and your weak areas.",
+  // M12 (design spec 15.2).
+  plan: "What you mean to do each week, next to your classes and what's due.",
 };
 
 const SCALER_LOCKED = "Enter your access code below to unlock it.";

@@ -29,7 +29,7 @@ import { offSectionsPrompt, orList, phoneSplit, sectionOfHref, visibleHrefs } fr
 
 describe("navigation with chosen sections (design spec 3.5)", () => {
   it("shows Home and the visible sections in today's order", () => {
-    expect(visibleHrefs(OWNER_SECTIONS)).toEqual(["/", "/log", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"]);
+    expect(visibleHrefs(OWNER_SECTIONS)).toEqual(["/", "/plan", "/log", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"]);
     expect(visibleHrefs(DEFAULT_SECTIONS)).toEqual(["/", "/roadmap", "/reading", "/certs", "/courses"]);
   });
 
@@ -38,7 +38,7 @@ describe("navigation with chosen sections (design spec 3.5)", () => {
   });
 
   it("always shows Courses: it has no switch and nothing stored", () => {
-    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false };
+    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false, plan: false };
     expect(visibleHrefs(fewest)).toEqual(["/", "/roadmap", "/courses"]);
     expect(sectionOfHref("/courses")).toBeNull();
   });
@@ -46,18 +46,21 @@ describe("navigation with chosen sections (design spec 3.5)", () => {
   it("puts Home and the first three visible sections in the bar, the rest in More", () => {
     // Courses sits after Certifications, so the owner's and new users' bars are as before.
     // The learning log never takes a bar cell: it is the first section row of More (design spec 13.2).
-    expect(phoneSplit(OWNER_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/scaler"], more: ["/log", "/certs", "/courses", "/projects", "/career", "/jobs"] });
+    // Nor does the weekly plan: it comes first in More, before the log (design spec 15.18).
+    expect(phoneSplit(OWNER_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/scaler"], more: ["/plan", "/log", "/certs", "/courses", "/projects", "/career", "/jobs"] });
     expect(phoneSplit(DEFAULT_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: ["/courses"] });
-    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false };
+    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false, plan: false };
     expect(phoneSplit(fewest)).toEqual({ bar: ["/", "/roadmap", "/courses"], more: [] });
     expect(phoneSplit({ ...fewest, log: true })).toEqual({ bar: ["/", "/roadmap", "/courses"], more: ["/log"] });
     expect(phoneSplit({ ...DEFAULT_SECTIONS, log: true })).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: ["/log", "/courses"] });
+    expect(phoneSplit({ ...fewest, plan: true })).toEqual({ bar: ["/", "/roadmap", "/courses"], more: ["/plan"] });
   });
 
   it("names a page's section", () => {
     expect(sectionOfHref("/scaler")).toBe("scaler");
     expect(sectionOfHref("/jobs")).toBe("jobs");
     expect(sectionOfHref("/log")).toBe("log");
+    expect(sectionOfHref("/plan")).toBe("plan");
     expect(sectionOfHref("/")).toBeNull();
     expect(sectionOfHref("/settings")).toBeNull();
   });
@@ -66,19 +69,21 @@ describe("navigation with chosen sections (design spec 3.5)", () => {
     expect(orList(["A"])).toBe("A");
     expect(orList(["A", "B"])).toBe("A or B");
     expect(orList(["A", "B", "C"])).toBe("A, B or C");
-    expect(offSectionsPrompt(DEFAULT_SECTIONS)).toBe("Want Scaler, Projects, Career, Jobs or the learning log too? Turn them on in");
+    expect(offSectionsPrompt(DEFAULT_SECTIONS)).toBe("Want Scaler, Projects, Career, Jobs, the learning log or the weekly plan too? Turn them on in");
     expect(offSectionsPrompt({ ...OWNER_SECTIONS, career: false })).toBe("Want Career too? Turn it on in");
     // Jobs (M8a, design spec 11.15.2): short label "Jobs", last, as in the menu.
     expect(offSectionsPrompt({ ...OWNER_SECTIONS, jobs: false })).toBe("Want Jobs too? Turn it on in");
     // The learning log (M10, design spec 13): short label "the learning log", last.
     expect(offSectionsPrompt({ ...OWNER_SECTIONS, log: false })).toBe("Want the learning log too? Turn it on in");
+    // The weekly plan (M12): "the weekly plan", after the learning log.
+    expect(offSectionsPrompt({ ...OWNER_SECTIONS, plan: false })).toBe("Want the weekly plan too? Turn it on in");
     expect(offSectionsPrompt(OWNER_SECTIONS)).toBeNull();
   });
 
   it("adds the Settings link to the first-visit banner only when a section is off", () => {
     expect(firstVisitBanner(null)).toBe(FIRST_VISIT_BANNER);
     const banner = firstVisitBanner(offSectionsPrompt(DEFAULT_SECTIONS));
-    expect(banner.text).toBe(`${FIRST_VISIT_BANNER.text} Want Scaler, Projects, Career, Jobs or the learning log too? Turn them on in`);
+    expect(banner.text).toBe(`${FIRST_VISIT_BANNER.text} Want Scaler, Projects, Career, Jobs, the learning log or the weekly plan too? Turn them on in`);
     expect(banner.action).toEqual({ label: "Settings", href: "/settings", after: "." });
   });
 });
