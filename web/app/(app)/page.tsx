@@ -20,6 +20,8 @@ import { offSectionsPrompt } from "@/lib/nav";
 import { weekGlance } from "@/lib/insights-view";
 import { getMyRevisionDue } from "@/lib/my-log";
 import { getNowMs } from "@/lib/today";
+import { getMyTour } from "@/lib/settings";
+import { HomeTour } from "@/components/tour/HomeTour";
 
 const phases = trackerContent.phases;
 const JOURNEY = `${formatDate(phases[0].start)} – ${formatDate(phases[phases.length - 1].end)}`;
@@ -77,13 +79,14 @@ const ALWAYS_TILES = new Set(["milestones", "learning", "resources", "courses"])
 async function HomeContent() {
   // One clock reading per request (getNowMs), so the phase and this week's line agree across
   // midnight. Both follow the person's time zone (M5c).
-  const [progress, readOnly, settings, nowMs, added, revisionDue] = await Promise.all([
+  const [progress, readOnly, settings, nowMs, added, revisionDue, tour] = await Promise.all([
     getProgress(),
     isReadOnly(),
     mySettings(),
     getNowMs(),
     getPublishedContent(),
     getMyRevisionDue(),
+    getMyTour(),
   ]);
   const today = dateIn(nowMs, settings.timeZone);
   const { sections } = settings;
@@ -93,15 +96,18 @@ async function HomeContent() {
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);
   // Stars in shown sections and published admin items only (design spec 12.11); null hides the card.
   const starred = starredCard(listMarkableItems(trackerContent, COURSES, sections, added), progress);
+  // The welcome tour (M11, design spec 14): opens over Home once its data is in; its banners' buttons.
   return (
-    <>
-      <BannerArea banners={pageBanners({ readOnly, isHome: true, hasProgress: model.hasProgress, offPrompt: offSectionsPrompt(sections) })} />
+    <HomeTour view={tour}>
+      <BannerArea
+        banners={pageBanners({ readOnly, isHome: true, hasProgress: model.hasProgress, offPrompt: offSectionsPrompt(sections), tourBanner: tour.showTourBanner })}
+      />
       <StatTiles tiles={tiles} />
       <InsightsLink done={week.done} streak={week.currentStreak} goal={week.goal} />
       <NowPanel now={model.now} showScaler={sections.scaler} />
       {/* Only while the learning log is on and a topic is due (design spec 13.11). */}
       {revisionDue && <RevisionDueCard due={revisionDue} />}
       {starred && <StarredCard card={starred} />}
-    </>
+    </HomeTour>
   );
 }

@@ -13,11 +13,14 @@ export function Banner({
   tone,
   children,
   action,
+  extra,
 }: {
   tone: BannerTone;
   children: React.ReactNode;
   /** Optional action after the message, as an underlined text link. */
   action?: BannerAction;
+  /** Inline buttons after the message and its link (the welcome tour's, design spec 14.5 and 14.6). */
+  extra?: React.ReactNode;
 }) {
   return (
     <div
@@ -42,6 +45,7 @@ export function Banner({
           {action.after}
         </>
       )}
+      {extra}
     </div>
   );
 }

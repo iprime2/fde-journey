@@ -1,5 +1,6 @@
 // /settings (design spec 5): sections, the Scaler access code, the weekly goal (M5b, 10.10.2), the
-// time zone (M5c, 10.11.2), notifications on this device (M6b, 11.13), your data (download and Claude export keys) and deleting the account. Every active user. The content column is 640 px, left
+// time zone (M5c, 10.11.2), notifications on this device (M6b, 11.13), your data (download and Claude export keys), help (the
+// welcome tour, M11, 14.7) and deleting the account. Every active user. The content column is 640 px, left
 // in the 960 px column: switch rows across 960 px would put each label far from its switch.
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -13,7 +14,8 @@ import { TimeZoneCard } from "@/components/settings/TimeZoneCard";
 import { WeeklyGoalCard } from "@/components/settings/WeeklyGoalCard";
 import { CardsSkeleton } from "@/components/Skeleton";
 import { getMyPushState } from "@/lib/push";
-import { getMyExportKeys, getMySettings } from "@/lib/settings";
+import { getMyExportKeys, getMySettings, getMyTour } from "@/lib/settings";
+import { HelpCard } from "@/components/settings/HelpCard";
 import { timeZoneOptions } from "@/lib/time-zone";
 import { getNowMs } from "@/lib/today";
 
@@ -34,7 +36,7 @@ export default function SettingsPage() {
 }
 
 async function SettingsContent() {
-  const [settings, keys, push, address] = await Promise.all([getMySettings(), getMyExportKeys(), getMyPushState(), exportAddress()]);
+  const [settings, keys, push, address, tour] = await Promise.all([getMySettings(), getMyExportKeys(), getMyPushState(), exportAddress(), getMyTour()]);
   const nowMs = await getNowMs();
   return (
     <>
@@ -44,6 +46,8 @@ async function SettingsContent() {
       <PushCard initial={push} />
       <YourDataCard />
       <ExportKeysCard initial={keys} nowMs={nowMs} address={address} />
+      {/* M11 (design spec 14.7): replays the welcome tour. */}
+      <HelpCard content={{ sections: tour.sections, logOn: tour.logOn, canExport: tour.canExport }} />
       <DeleteAccountCard canDelete={settings.canDeleteAccount} githubLogin={settings.githubLogin} />
     </>
   );

@@ -1,10 +1,9 @@
 // Static check that every query on the per-user tables (progress, progress_event, user_settings,
 // export_token, user_notification_state, push_subscription, content_suggestion, job_application,
-// job_application_event, and M10's learning_topic, learning_revision, weak_area and log_request) is
-// scoped to a user. Used by
-// tests/unit/isolation-guard.test.ts on the app's own files, and on small bad examples (the
-// reviewer's probes among them) to prove it catches them. It reads code with the TypeScript
-// parser; nothing is run.
+// job_application_event, M10's learning_topic, learning_revision, weak_area and log_request, and
+// M11's user_tour) is scoped to a user. Used by tests/unit/isolation-guard.test.ts on the app's own
+// files, and on small bad examples (the reviewer's probes among them) to prove it catches them. It
+// reads code with the TypeScript parser; nothing is run.
 //
 // Rules:
 // 1. Only allow-listed files may import the Drizzle table objects (`progress`, `progressEvent`)
@@ -53,6 +52,7 @@ export const TABLE_OBJECTS = [
   "learningRevision",
   "weakArea",
   "logRequest",
+  "userTour",
 ] as const;
 export const TABLE_NAMES = [
   "progress",
@@ -68,6 +68,7 @@ export const TABLE_NAMES = [
   "learning_revision",
   "weak_area",
   "log_request",
+  "user_tour",
 ] as const;
 const TABLE_KEYS: readonly string[] = [...TABLE_OBJECTS, ...TABLE_NAMES];
 
@@ -97,7 +98,7 @@ export interface Finding {
 // ---- SQL text
 
 const TABLE_ALTERNATION =
-  "progress_event|progress|user_settings|export_token|user_notification_state|push_subscription|content_suggestion|job_application_event|job_application|learning_topic|learning_revision|weak_area|log_request";
+  "progress_event|progress|user_settings|export_token|user_notification_state|push_subscription|content_suggestion|job_application_event|job_application|learning_topic|learning_revision|weak_area|log_request|user_tour";
 const TABLE_REF_SOURCE = String.raw`\b(from|into|update|join)\s+(?:"public"\.)?"?(${TABLE_ALTERNATION})"?(?![\w."])`;
 /** A fresh regex each time: a shared global one carries `lastIndex` between calls. */
 const tableRefs = () => new RegExp(TABLE_REF_SOURCE, "gi");
@@ -132,6 +133,7 @@ const PER_USER = new Set<string>([
   "learning_revision",
   "weak_area",
   "log_request",
+  "user_tour",
 ]);
 /** An `on conflict` on a per-user table (or one whose table can't be told). */
 const perUserConflicts = (text: string) => conflicts(text).filter((c) => c.table === null || PER_USER.has(c.table));
@@ -586,6 +588,8 @@ export function checkSource(rel: string, source: string, { allowed, seedFiles = 
     }
     if (/\b(note|link|token_hash|email)\b/i.test(text)) add(node, "admin SQL that names note, link, token_hash or email");
     if (/\b(user_settings|export_token|user_notification_state|push_subscription)\b/i.test(text)) add(node, "admin SQL that names user_settings, export_token, user_notification_state or push_subscription");
+    // M11: whether someone has seen the welcome tour is theirs alone.
+    if (/\buser_tour\b/i.test(text)) add(node, "admin SQL that names user_tour");
     if (/\bjob_application(_event)?\b/i.test(text)) add(node, "admin SQL that names job_application or job_application_event");
     // M10: admins never see the learning log, not even as counts.
     if (/\b(learning_topic|learning_revision|weak_area|log_request|current_focus|can_write_log)\b/i.test(text)) add(node, "admin SQL that names the learning log");

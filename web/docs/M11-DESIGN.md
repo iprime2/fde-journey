@@ -1,6 +1,6 @@
 # M11: Welcome tour (design and scope)
 
-Status: v0.1, 2026-12-09. **Draft for the owner's approval.** The owner asked for "a first-time tour which explains everything" on 2026-12-09. The decisions below are defaults the owner can change. Anything that needs the owner's call is under "Open for the owner" at the end.
+Status: v0.2, 2026-12-09. **Approved by the owner on 2026-12-09**, with every proposed default (see "Decided by the owner" at the end). The owner asked for "a first-time tour which explains everything" on 2026-12-09. The decisions below are defaults the owner can change. Anything that needs the owner's call is under "Open for the owner" at the end.
 
 ## Why
 A new learner signs in to a Home full of zeros and a menu of sections. Today the only guidance is the first-visit banner on Home ("Nothing ticked yet …", plus a Settings link for sections that are off). Since M4 the app has gained many features a newcomer can't guess:
@@ -64,19 +64,20 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
 - **Desktop:** a centred card, at most 32rem wide. **Phone:** a bottom sheet the full width of the screen. There is no sideways scroll from 320 to 1920 px, in light and dark.
 - **Controls:** "Back" (hidden on step 1), "Next" ("Done" on the last step), and "Skip tour" as a quiet text button. The close button and Escape count as Skip.
 - **Progress:** "Step 2 of 6" as text. Optional dots are decoration only (`aria-hidden`).
-- **Focus:** each step's heading gets focus when it appears, and the dialog is labelled by that heading. Closing returns focus to the page's main heading on Home, or to the button that opened the tour on Settings.
+- **Focus:** each step's heading gets focus when it appears, and the dialog is labelled by that heading. Closing returns focus to the button that opened the tour (Settings, or the first-visit banner's "Take the tour"), and otherwise to Home's main heading.
 - **Motion:** no animation between steps. A fade happens only when the dialog opens, and only with `motion-safe`.
 - **Touch targets** are at least 44 px. Text meets the 4.5:1 contrast rule.
 - **Never blocks saving:** the tour only appears on Home, and while it is open nothing behind it is reachable (it's modal). When it closes, the page is exactly as it was.
 
 ### 5. Data and privacy
 - No step-by-step tracking: the app doesn't record which steps were read or how long they took. It only records that the tour has been seen.
-- Download my data adds `tourSeenAt`. The Claude export leaves it out: it isn't learning data.
+- Download my data adds `tourSeenAt` and `tourBannerDismissedAt`. The Claude export leaves both out: they aren't learning data.
 
 ## Data (migration 0012, additive)
-- `user_settings.tour_seen_at timestamptz` (null means not seen) and `user_settings.tour_banner_dismissed_at timestamptz` (for the one-time "New: a short tour" banner).
-- The migration sets `tour_seen_at = now()` for every existing `user_settings` row. A person without a settings row yet (it's created on first save) also counts as seen if their account was created before the release. A `created_at` cut-off written into the migration handles this, so a row created later can't wrongly start the tour.
-- Old code never reads the new columns, so the usual release order holds: rehearse on a Neon branch, migrate production with the owner's separate yes, then merge.
+- A new table, `user_tour (user_id text primary key, references the user, deleted with the account; seen_at timestamptz; banner_dismissed_at timestamptz)`. No row, or a null `seen_at`, means not seen. It isn't kept in `user_settings`, because a settings row freezes a person's section choices (`lib/sections.ts`), and closing the tour must not do that.
+- The migration gives every existing account a row with `seen_at = now()` and `banner_dismissed_at` null, so nobody from before the release is interrupted and each sees the "New" banner once. An account created later has no row until it closes the tour.
+- Read: `getMyTour()` in `lib/settings.ts` (pure part: `tourView` in `lib/tour.ts`); if the read fails, the tour neither opens nor shows its banner. Writes: `markTourSeen()` and `dismissTourBanner()` in `app/actions/tour.ts`, upserts into `user_tour` that fill a date only while it is null.
+- Old code never reads the new table, so the usual release order holds: rehearse on a Neon branch, migrate production with the owner's separate yes, then merge.
 
 ## Out of scope for M11a (later or never)
 - Spotlights that point at real controls.
@@ -90,7 +91,7 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
 - **Unit:**
   - which steps show for each combination of sections, owner, export key and learning log;
   - the step counter;
-  - the existing-user rules (the migration cut-off, the banner shown once);
+  - the existing-user rules (the migration marks existing accounts seen, the banner shown once);
   - read-only mode and inactive users never get it;
   - migration 0012 (data kept, existing users marked seen, new users not).
 - **e2e (desktop and phone):**
@@ -103,9 +104,9 @@ Each step has a small icon taken from the menu's own icons, so the step matches 
   - keyboard only and focus order;
   - no sideways scroll from 320 to 1280 px.
 
-## Open for the owner
-1. Approve M11a as scoped?
-2. Use the stepped dialog with "Show me" links (proposed), or spotlights on real controls?
-3. Existing users: the one-time "New: a short tour" banner (proposed), the full tour once, or nothing (only the Settings button)?
-4. Six steps at most (proposed), or shorter (three steps: welcome, tick and star, where things are)?
-5. Should the "Getting started" checklist card (out of scope above) come next as M11b?
+## Decided by the owner (2026-12-09)
+1. ~~Approve M11a as scoped?~~ Yes, build it.
+2. ~~Stepped dialog or spotlights?~~ The stepped dialog, with "Show me" links.
+3. ~~Existing users?~~ The one-time "New: a short tour" banner on Home; no interruption.
+4. ~~How many steps?~~ Six at most, as listed.
+5. ~~Getting started checklist?~~ No proposal was made; it stays under "Out of scope" until the owner asks for it.

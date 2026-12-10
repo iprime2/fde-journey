@@ -14,7 +14,6 @@
 // also on a return visit, when Cache Components shows the kept page again (its effects run again),
 // and when the cards stream in after the navigation (the hash target didn't exist yet when the
 // browser and Next looked for it). Once per history entry: Back to it doesn't do it again.
-import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { setWeeklyGoal } from "@/app/actions/settings";
 import { GOAL_COPY, WEEKLY_GOAL_ANCHOR, checkGoalText, goalChip, savedLine, turnOffFailedLine } from "@/lib/weekly-goal-card";
@@ -24,6 +23,7 @@ import { cn } from "../cn";
 import { callAction } from "../notices";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, StatusChip, buttonStyles } from "../ui";
+import { useHashArrival } from "./useHashArrival";
 
 type Busy = "save" | "off" | null;
 type FocusTarget = "field" | "save" | "off" | "heading";
@@ -34,19 +34,6 @@ interface FieldError {
   invalid: boolean;
   /** A new key per error, so the alert is announced again even when the words repeat. */
   key: number;
-}
-
-/** Frames to wait for the page's address and the card to be on screen after a navigation (about a second). */
-const ARRIVAL_FRAMES = 60;
-
-/**
- * Which history entry this is: the Navigation API's entry key, new for every navigation (so following
- * the link again acts again) and the same on Back and Forward (so returning doesn't). Where the
- * browser has no Navigation API, the address, as ScrollToHash uses.
- */
-function historyEntryKey(): string {
-  const nav = (window as { navigation?: { currentEntry?: { key?: string } | null } }).navigation;
-  return nav?.currentEntry?.key ?? window.location.href;
 }
 
 const goalText = (goal: WeeklyGoal) => (goal === null ? "" : String(goal));
@@ -96,43 +83,7 @@ export function WeeklyGoalCard({ initial }: { initial: WeeklyGoal }) {
   });
 
   // ---- Arriving at /settings#weekly-goal (see the top of this file).
-  const pathname = usePathname();
-  // The history entry already handled: act once per entry, as ScrollToHash acts once per address, so
-  // Back to a Settings page the person had scrolled away from doesn't pull focus to the card again.
-  const handled = useRef<string | null>(null);
-  useEffect(() => {
-    let frames = 0;
-    let handle = 0;
-    const arrive = () => {
-      const card = root.current;
-      // The page can be shown before the address changes, and the card can be hidden for a moment:
-      // wait for both, briefly.
-      const waiting = window.location.pathname !== "/settings" || !card || card.getClientRects().length === 0;
-      if (waiting) {
-        if (++frames < ARRIVAL_FRAMES) handle = requestAnimationFrame(arrive);
-        return;
-      }
-      if (window.location.hash !== `#${WEEKLY_GOAL_ANCHOR}`) return;
-      const entry = historyEntryKey();
-      if (handled.current === entry) return;
-      handled.current = entry;
-      card.scrollIntoView({ block: "start" });
-      // The heading, not the field: arriving with the phone keyboard open would hide the explanation.
-      heading.current?.focus({ preventScroll: true });
-    };
-    // In the next frame, after the navigation's own focus move to the page's h1 (RouteFocus).
-    const start = () => {
-      cancelAnimationFrame(handle);
-      frames = 0;
-      handle = requestAnimationFrame(arrive);
-    };
-    start();
-    window.addEventListener("hashchange", start);
-    return () => {
-      cancelAnimationFrame(handle);
-      window.removeEventListener("hashchange", start);
-    };
-  }, [pathname]);
+  useHashArrival(WEEKLY_GOAL_ANCHOR, root, heading);
 
   // ---- Actions
 

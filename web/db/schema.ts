@@ -291,6 +291,24 @@ export const userSettings = pgTable(
 );
 
 /**
+ * The welcome tour (M11, docs/M11-DESIGN.md), per person. A table of its own rather than
+ * user_settings columns: a user_settings row freezes that user's section choices (users without one
+ * get the defaults, lib/sections.ts), so closing the tour must not create one. No row means the
+ * tour hasn't been seen: migration 0012 gives every account that existed then a row with `seen_at`
+ * set. Both dates are set once and never changed (lib/settings-db.ts). Per-user: every query
+ * filters on user_id.
+ */
+export const userTour = pgTable("user_tour", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** When the tour was first closed (any way), or null: not seen. */
+  seenAt: timestamp("seen_at", tz),
+  /** When the one-time "New: a short tour" banner on Home was dismissed (or the tour closed), or null. */
+  bannerDismissedAt: timestamp("banner_dismissed_at", tz),
+});
+
+/**
  * Keys for the Claude export (`/api/export`). The key is shown once; only its SHA-256 hash is kept.
  * Per-user: every query filters on user_id, except the reviewed lookup by hash (lib/export-auth.ts).
  */

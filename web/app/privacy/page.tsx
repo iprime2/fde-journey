@@ -64,7 +64,7 @@ export default function PrivacyPage() {
               What you add: what you mark done and when, the items you star or mark in progress and when, your notes and
               links, your Weekly notes, which sections you
               show, your weekly goal if you set one, your time zone if you choose one, and the papers, books and learning
-              resources you suggest.
+              resources you suggest. The app also notes when you first saw the welcome tour, and nothing else about it.
             </li>
             <li>
               Job applications, if you use Jobs: the company, role, posting link, where you found it, stage, the dates

@@ -35,7 +35,7 @@ test.describe("core learning resources", () => {
   test("a task without core resources shows one count, as before", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const toggle = toggleIn(page.locator("#item-l1-1"));
-    await expect(toggle).toHaveAccessibleName(/^Learning resources \d+ of 10 done$/);
+    await expect(toggle).toHaveAccessibleName(/^Learning resources \d+ of 11 done$/);
     await expect(toggle).not.toContainText("core");
     await openList(page.locator("#item-l1-1"));
     await expect(coreChip(page.locator("#item-l1-1"))).toHaveCount(0);

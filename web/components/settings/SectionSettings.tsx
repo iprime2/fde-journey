@@ -11,6 +11,7 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { setSectionVisible, unlockScalerSection } from "@/app/actions/settings";
 import { type SectionChoices, SWITCHABLE_SECTIONS, type SwitchableSection } from "@/lib/access-types";
 import { SECTION_LABELS } from "@/lib/nav";
+import { SECTIONS_ANCHOR } from "@/lib/tour-steps";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { callAction, useNotices } from "../notices";
@@ -19,6 +20,7 @@ import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { LockIcon } from "../icons";
 import { Switch } from "../Switch";
 import { Spinner, buttonStyles } from "../ui";
+import { useHashArrival } from "./useHashArrival";
 
 const DESCRIPTIONS: Record<keyof SectionChoices, string> = {
   roadmap: "Phases, tasks and learning resources.",
@@ -67,11 +69,16 @@ export function SectionSettings({ initial, scalerUnlocked: initialUnlocked }: { 
     scalerSwitch.current?.focus();
   }, [scalerUnlocked]);
   const titleId = useId();
+  // The welcome tour's "Show me in Settings" lands here (/settings#sections, design spec 14.4).
+  const root = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useHashArrival(SECTIONS_ANCHOR, root, heading);
 
   return (
     <>
-      <section aria-labelledby={titleId} className={CARD_STYLES}>
+      <section ref={root} id={SECTIONS_ANCHOR} aria-labelledby={titleId} className={cn(CARD_STYLES, "scroll-mt-4")}>
         <CardHead
+          titleRef={heading}
           titleId={titleId}
           title="Sections"
           sub="Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time."

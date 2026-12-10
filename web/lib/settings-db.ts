@@ -1,4 +1,4 @@
-// Reads and writes of the user_settings and export_token tables. Server-only.
+// Reads and writes of the user_settings, export_token and user_tour (M11) tables. Server-only.
 //
 // Isolation rule (M4), as in lib/progress-db.ts: every function takes the user's id as its required
 // first argument, and every query filters on it. Callers get the id from the server session only
@@ -8,7 +8,7 @@
 import "server-only";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { exportToken, userSettings } from "@/db/schema";
+import { exportToken, userSettings, userTour } from "@/db/schema";
 import { SCALER_TRIES_PER_HOUR, type SwitchableSection } from "./access-types";
 import { runLocked } from "./places";
 
@@ -181,6 +181,80 @@ export async function unlockScaler(userId: string, db: Db, now = new Date()): Pr
     .update(userSettings)
     .set({ scalerUnlockedAt: sql`coalesce(${userSettings.scalerUnlockedAt}, ${now.toISOString()}::timestamptz)`, showScaler: true, scalerAttempts: 0, scalerAttemptsSince: null, updatedAt: now })
     .where(eq(userSettings.userId, userId));
+}
+
+// ---- The welcome tour (M11): its own table, user_tour, never user_settings (a settings row
+// freezes a person's sections, so closing the tour must not make one).
+
+export interface TourFacts {
+  /** user_tour.seen_at (null without a row: not seen). */
+  tourSeenAt: Date | null;
+  /** user_tour.banner_dismissed_at (null without a row). */
+  tourBannerDismissedAt: Date | null;
+  /** At least one unrevoked export key. */
+  hasExportKey: boolean;
+}
+
+/** What the tour needs from the database (lib/tour.ts turns it into the tour's state). Reads only. */
+export async function readTourFacts(userId: string, db: Db): Promise<TourFacts> {
+  checkUserId(userId);
+  const [tour, keys] = await Promise.all([
+    db
+      .select({ tourSeenAt: userTour.seenAt, tourBannerDismissedAt: userTour.bannerDismissedAt })
+      .from(userTour)
+      .where(eq(userTour.userId, userId))
+      .limit(1),
+    db
+      .select({ id: exportToken.id })
+      .from(exportToken)
+      .where(and(eq(exportToken.userId, userId), isNull(exportToken.revokedAt)))
+      .limit(1),
+  ]);
+  return { tourSeenAt: tour[0]?.tourSeenAt ?? null, tourBannerDismissedAt: tour[0]?.tourBannerDismissedAt ?? null, hasExportKey: keys.length > 0 };
+}
+
+export interface TourMarks {
+  tourSeenAt: Date | null;
+  tourBannerDismissedAt: Date | null;
+}
+
+/**
+ * The tour was closed (any way): sets seen_at and banner_dismissed_at to `now`, each only where it
+ * is still null, in one statement (an upsert into user_tour). Never changes a date already set.
+ * Returns the dates as now stored.
+ */
+export async function markTourSeen(userId: string, db: Db, now = new Date()): Promise<TourMarks> {
+  checkUserId(userId);
+  const rows = await db
+    .insert(userTour)
+    .values({ userId, seenAt: now, bannerDismissedAt: now })
+    .onConflictDoUpdate({
+      target: userTour.userId,
+      set: {
+        seenAt: sql`coalesce(${userTour.seenAt}, excluded."seen_at")`,
+        bannerDismissedAt: sql`coalesce(${userTour.bannerDismissedAt}, excluded."banner_dismissed_at")`,
+      },
+    })
+    .returning({ tourSeenAt: userTour.seenAt, tourBannerDismissedAt: userTour.bannerDismissedAt });
+  return rows[0] ?? { tourSeenAt: null, tourBannerDismissedAt: null };
+}
+
+/**
+ * The one-time "New" banner was dismissed ("No thanks", or "Take the tour" from it): sets
+ * banner_dismissed_at to `now` only if it is null, in one statement. Never touches seen_at.
+ * Returns the dates as now stored.
+ */
+export async function dismissTourBanner(userId: string, db: Db, now = new Date()): Promise<TourMarks> {
+  checkUserId(userId);
+  const rows = await db
+    .insert(userTour)
+    .values({ userId, bannerDismissedAt: now })
+    .onConflictDoUpdate({
+      target: userTour.userId,
+      set: { bannerDismissedAt: sql`coalesce(${userTour.bannerDismissedAt}, excluded."banner_dismissed_at")` },
+    })
+    .returning({ tourSeenAt: userTour.seenAt, tourBannerDismissedAt: userTour.bannerDismissedAt });
+  return rows[0] ?? { tourSeenAt: null, tourBannerDismissedAt: null };
 }
 
 // ---- Claude export keys

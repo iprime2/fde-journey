@@ -196,10 +196,11 @@ test.describe("admin actions (the owner)", () => {
     await expect(lower).toHaveAccessibleDescription(/already have places\. Nobody loses theirs/);
     await lower.getByRole("button", { name: "Cancel" }).click();
 
-    // One real change, on one screen size only: down to 99 (nobody is let in, free places stay).
-    // The notice names both values, and the Cap fact follows the saved value.
+    // One real change, on one screen size only: down by one (nobody is let in, free places stay; the
+    // seed keeps the cap well above the places taken). The notice names both values, and the Cap
+    // fact follows the saved value.
     if (!isPhone(testInfo)) {
-      const next = current === 99 ? 98 : 99;
+      const next = current - 1;
       await field.fill(String(next));
       await saveButton.click();
       await expect(page.getByRole("status").filter({ hasText: `Cap changed from ${current} to ${next} places.` })).toBeVisible();

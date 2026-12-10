@@ -8,7 +8,7 @@ import { eq, sql } from "drizzle-orm";
 import { cache } from "react";
 import { type Db, getDb } from "@/db/client";
 import { adminAudit, user } from "@/db/schema";
-import type { SectionChoices } from "./access-types";
+import { DEFAULT_SECTIONS, OWNER_SECTIONS, type SectionChoices } from "./access-types";
 import { readPublishedItems } from "./content";
 import { type AddedItemExport, exportedItem } from "./content-items";
 import { isContentItemId } from "./content-types";
@@ -19,15 +19,17 @@ import type { LearningLogExport } from "./log";
 import { readLogForExport } from "./log-db";
 import { waitlistPosition } from "./places";
 import { readEvents, readProgress } from "./progress-db";
-import { withSafeErrors } from "./safe-log";
+import { describeError, rethrowNextControl, withSafeErrors } from "./safe-log";
 import { type SectionSettings, effectiveSections, isScalerItemId } from "./sections";
 import { requireUser } from "./session";
 import { readSeenAt } from "./notification-db";
 import { listDevices } from "./push-db";
-import { listExportKeys, readSettingsRow } from "./settings-db";
+import { isReadOnly } from "./mode";
+import { listExportKeys, readSettingsRow, readTourFacts } from "./settings-db";
 import type { SuggestionExport } from "./suggestions";
 import { readSuggestionsForExport } from "./suggestions-db";
 import { type TimeZone, zoneOrDefault } from "./time-zone";
+import { type TourView, tourFallback, tourView } from "./tour";
 import { type WeeklyGoal, validGoalOrNull } from "./weekly-goal";
 
 /** A user's sections, as stored or by default (the owner's are all on). */
@@ -77,6 +79,36 @@ export async function getMyTimeZone(): Promise<TimeZone> {
 export async function getMySections(): Promise<SectionChoices> {
   return (await getMySettings()).sections;
 }
+
+/**
+ * The welcome tour's state for the signed-in user (M11, design spec 14.13): whether it opens by
+ * itself on Home (`showTour`), whether the one-time "New" banner shows (`showTourBanner`), and what
+ * steps 4 and 6 need (sections, `logOn`, `canExport`). Redirects as requireUser() does. Read once per
+ * request (React cache); shares the settings read with the navigation and the page.
+ *
+ * Never takes a page down: if the read fails, it is logged (names and codes only) and the tour
+ * neither opens by itself nor shows its banner (lib/tour.ts tourFallback).
+ */
+export const getMyTour = cache(async (): Promise<TourView> => {
+  const me = await requireUser();
+  try {
+    const [readOnly, settings, facts] = await Promise.all([isReadOnly(), getMySettings(), getDb().then((db) => readTourFacts(me.userId, db))]);
+    return tourView({
+      readOnly,
+      tourSeenAt: facts.tourSeenAt?.toISOString() ?? null,
+      tourBannerDismissedAt: facts.tourBannerDismissedAt?.toISOString() ?? null,
+      sections: settings.sections,
+      isOwner: me.isSuperAdmin,
+      hasExportKey: facts.hasExportKey,
+    });
+  } catch (error) {
+    rethrowNextControl(error);
+    console.error(`Reading the tour state failed (${describeError(error)})`);
+    // The signed-in check has passed, so this can't redirect; the sections only shape the steps.
+    const sections = await getMySettings().then((s) => s.sections, () => (me.isSuperAdmin ? OWNER_SECTIONS : DEFAULT_SECTIONS));
+    return tourFallback(sections, me.isSuperAdmin);
+  }
+});
 
 export interface ExportKeyView {
   id: string;
@@ -138,8 +170,13 @@ export interface MyData {
   version: 1;
   exportedAt: string;
   profile: { name: string; githubLogin: string | null };
-  /** `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name. */
-  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone };
+  /**
+   * `weeklyGoal` (M5b): items per week to aim for, or null for no goal. `timeZone` (M5c): an IANA name.
+   * `tourSeenAt` and `tourBannerDismissedAt` (M11, the user_tour table): when the welcome tour was
+   * first closed (accounts from before M11 were marked seen when it shipped) and when its "New"
+   * banner was dismissed, or null. Never in the Claude export.
+   */
+  settings: SectionSettings & { scalerUnlockedAt: string | null; weeklyGoal: WeeklyGoal; timeZone: TimeZone; tourSeenAt: string | null; tourBannerDismissedAt: string | null };
   progress: ProgressItemExport[];
   events: { itemId: string; kind: string; at: string }[];
   notifications: {
@@ -187,7 +224,7 @@ async function progressList(db: Db, userId: string, scalerUnlocked: boolean, pub
  * user's own saved data (the note they wrote), and this is the copy of everything they saved.
  */
 export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean, now = new Date()): Promise<MyData> {
-  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs, learningLog] = await Promise.all([
+  const [profileRows, settingsRow, seenAt, devices, suggestions, jobs, learningLog, tour] = await Promise.all([
     db.select({ name: user.name, githubLogin: user.githubLogin }).from(user).where(eq(user.id, userId)).limit(1),
     readSettingsRow(userId, db),
     readSeenAt(userId, db),
@@ -195,6 +232,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     readSuggestionsForExport(userId, db),
     readJobsForExport(userId, db),
     readLogForExport(userId, db),
+    readTourFacts(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
   const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
@@ -209,6 +247,8 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
       scalerUnlockedAt: settingsRow?.scalerUnlockedAt?.toISOString() ?? null,
       weeklyGoal: validGoalOrNull(settingsRow?.weeklyGoal ?? null),
       timeZone: zoneOrDefault(settingsRow?.timeZone),
+      tourSeenAt: tour.tourSeenAt?.toISOString() ?? null,
+      tourBannerDismissedAt: tour.tourBannerDismissedAt?.toISOString() ?? null,
     },
     progress,
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
