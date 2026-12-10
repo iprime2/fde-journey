@@ -38,9 +38,9 @@ It is a short weekly list, not a calendar or a time tracker: no hours, no time b
 ### 3. Filled in automatically (read-only, nothing stored)
 Shown in the week's days, each with a small label so it's clear the app put it there:
 - **Scaler class**, 09:00 to 11:30 IST, on Monday, Wednesday and Friday, shown in the person's own time zone. Only when the Scaler section is on.
-- **Revision due**: topics whose next revision falls in the week (M10), on their due day; overdue ones on today, in the danger colour with "Overdue by N days". Links to `/log`. Only when the Log section is on.
-- **Job next step**: applications whose next step is due in the week (M8a), on that day. Links to the application. Only when the Jobs section is on.
-- **Weekly goal**: "5 of 8 done this week", in the page header, when the person has a goal (M5b). The count is Insights' own, so the two always agree.
+- **Revision due**: topics whose next revision falls in the week (M10), on their due day; overdue ones on today, in the danger colour with "Overdue by N days". Links to the topic page. Only when the Log section is on.
+- **Job next step**: applications whose next step is due in the week (M8a), on that day; in the current week, overdue ones (including those due before the week) on today, like revisions. Links to the application. Only when the Jobs section is on.
+- **Weekly goal**: "5 of 8 done this week", in the page header of the current week, when the person has a goal (M5b). The count is Insights' own, so the two always agree.
 
 ### 4. Planned entries
 An entry is one of two kinds:
@@ -69,18 +69,18 @@ Rules:
 ### 6. Carry-over
 - When the person opens the current week and **last week has unfinished entries**, a banner asks: "3 entries from last week aren't done. Move them to this week?" with **Move them**, **Choose…** and **Not now**.
 - **Choose…** lists them with tick boxes. Moving creates new entries in this week (day cleared, note kept) and marks the old ones "Moved to the week of 14 Dec". Last week's view keeps them, so the history stays true.
-- **Not now** hides the banner for that week. Nothing moves by itself (decision 3).
+- **Not now**, or a move, answers the banner for that week (`user_settings.plan_carryover_dismissed`). Nothing moves by itself (decision 3).
 - Moving respects the 15-entry limit and skips items that got done or are already planned this week.
 
 ### 7. The page `/plan`
-- **Header:** the week ("14 to 20 Dec"), Previous / This week / Next, "N of M planned done", and the weekly goal line.
+- **Header:** the week ("14 to 20 Dec"), Previous / This week / Next, "N of M planned done" (moved and unavailable entries don't count), and the weekly goal line.
 - **Days:** Monday to Sunday, with today highlighted. On a phone, one column with today's day open and the rest collapsible; on a wide screen, the days in a list with the automatic rows and planned entries together, automatic rows first.
 - **Any day this week:** entries without a day.
 - **Empty week:** "Nothing planned yet" with **Plan something**, and below it the person's In progress items as one-tap suggestions.
 - Phone first: one column at 320 px, no sideways scroll from 320 to 1920 px, light and dark, keyboard and screen-reader use as in the rest of the app. Ticks use the existing row and tick components.
 
 ### 8. Home
-A **"This week"** card when the section is on:
+A **"This week's plan"** card when the section is on:
 - today's planned entries (up to three, "and N more"), each tickable from the card;
 - "N of M planned done this week";
 - a link to `/plan`.
@@ -119,6 +119,7 @@ The Claude export (`GET /api/export`) gains a `weeklyPlan` block while the secti
 
 ## Data (migration 0013, additive)
 - `user_settings.show_plan boolean not null default false`, with the owner's row set to true.
+- `user_settings.plan_carryover_dismissed date` (nullable): the Monday of the week whose carry-over banner was answered ("Not now" or a move).
 - `plan_entry`:
   - `id uuid`, `user_id` (→ user, on delete cascade);
   - `week_start date`, checked to be a Monday (`extract(isodow from week_start) = 1`);
@@ -173,3 +174,5 @@ The tour's last step gets one more optional sentence, like the learning log's: "
 1. ~~Approve M12a as scoped?~~ Yes, build it.
 2. ~~Menu place?~~ After Home.
 3. ~~Suggestions in an empty week?~~ In progress and starred items, In progress first.
+
+The lead's answers to the UX questions (design spec 15.19) are recorded there and reflected above.
