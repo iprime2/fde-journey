@@ -1,6 +1,6 @@
 # M12: Weekly plan (design and scope)
 
-Status: v0.1, 2026-12-10, **for the owner's approval**. Scope set by the lead from `PLAN.md` section 7, candidate new section 2: "Weekly plan (classes, tasks due, revision due)". `M10-DESIGN.md` lists it under "Out of scope" as the place that will read due revisions. The owner chose it as M12 on 2026-12-10, with four defaults (section 10). Nothing is built until this note is approved.
+Status: v0.2, 2026-12-10. **Approved by the owner on 2026-12-10**, with every proposed default (see "Decided by the owner" at the end). Scope set by the lead from `PLAN.md` section 7, candidate new section 2: "Weekly plan (classes, tasks due, revision due)". `M10-DESIGN.md` lists it under "Out of scope" as the place that will read due revisions. The owner chose it as M12 on 2026-12-10, with four defaults (section 10).
 
 ## Why
 The app already knows most of what a week holds, but each piece lives on its own page:
@@ -169,7 +169,7 @@ The tour's last step gets one more optional sentence, like the learning log's: "
   - the hidden-section banner;
   - no sideways scroll at 320 px.
 
-## Open for the owner
-1. Approve M12a as scoped?
-2. Menu place: after Home (proposed) or after Insights, next to Log?
-3. Should starred items also show as suggestions in the empty week, or only In progress ones (proposed: both, In progress first)?
+## Decided by the owner (2026-12-10)
+1. ~~Approve M12a as scoped?~~ Yes, build it.
+2. ~~Menu place?~~ After Home.
+3. ~~Suggestions in an empty week?~~ In progress and starred items, In progress first.
