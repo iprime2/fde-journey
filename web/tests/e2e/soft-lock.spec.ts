@@ -246,7 +246,7 @@ test.describe("soft lock on task ticks", () => {
   });
 
   test("the hint and the dialog fit at 320 px, with no sideways scroll", async ({ page }, testInfo) => {
-    // Opens the dialog and answers Not yet, so nothing is saved. l3-1 and l3-2: two core resources each.
+    // Opens the dialog and answers Not yet, so nothing is saved. l3-1 has four core resources (since 2026-12-10), l3-2 two.
     const task = forProject(testInfo, { id: "l3-1" }, { id: "l3-2" });
     await page.setViewportSize({ width: 320, height: 700 });
     await gotoReady(page, "/roadmap");
@@ -254,7 +254,7 @@ test.describe("soft lock on task ticks", () => {
     const tick = taskTick(page, task);
     await expect(tick).not.toBeChecked();
     const hint = hintOf(page, task);
-    await expect(hint).toHaveText(/^Finish the core resources first \(\d of 2 done\)$/);
+    await expect(hint).toHaveText(/^Finish the core resources first \(\d of [24] done\)$/);
 
     // Inside the text column.
     const text = await taskRow(page, task).locator(":scope > .item-text").boundingBox();
