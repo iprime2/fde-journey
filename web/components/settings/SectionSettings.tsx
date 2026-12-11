@@ -15,6 +15,7 @@ import { SECTIONS_ANCHOR } from "@/lib/tour-steps";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { callAction, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { LockIcon } from "../icons";
@@ -61,6 +62,14 @@ function AlwaysOnRow({ label, description }: { label: string; description: strin
 export function SectionSettings({ initial, scalerUnlocked: initialUnlocked }: { initial: SectionChoices; scalerUnlocked: boolean }) {
   const [sections, setSections] = useState(initial);
   const [scalerUnlocked, setScalerUnlocked] = useState(initialUnlocked);
+  // Fresh choices from the server (a change on another device, brought by the page refresh on
+  // return, M13) replace the card's copy. A switch whose save is on its way shows that change.
+  const [seen, setSeen] = useState({ initial, initialUnlocked });
+  if (seen.initial !== initial || seen.initialUnlocked !== initialUnlocked) {
+    setSeen({ initial, initialUnlocked });
+    setSections(initial);
+    setScalerUnlocked(initialUnlocked);
+  }
   const scalerSwitch = useRef<HTMLInputElement>(null);
   // After unlocking, focus moves to the switch once React has rendered it, not in the next frame:
   // on a slow device the frame can come first, and the switch isn't there yet.
@@ -230,6 +239,8 @@ function ScalerCodeCard({ onUnlocked }: { onUnlocked(next: SectionChoices): void
   const notices = useNotices();
   const canWrite = useCanWrite(false);
   const [code, setCode] = useState("");
+  // A code typed and not sent: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(code !== "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // After a refused code, focus returns to the field once React has re-enabled it (it is disabled

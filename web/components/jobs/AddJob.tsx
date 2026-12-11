@@ -34,6 +34,7 @@ import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { PlusIcon } from "../icons";
 import { callAction } from "../notices";
+import { sameFields, useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 import { JobField, STAGE_SELECT_STYLES, StageOptions, isStage } from "./fields";
@@ -118,6 +119,8 @@ function AddForm({ onFocused, onDone }: { onFocused(): void; onDone(result: Adde
   const readOnly = save.signedOut;
 
   const [values, setValues] = useState<AddValues>(EMPTY_ADD);
+  // Typed and not added yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(!sameFields(values, EMPTY_ADD));
   const [errors, setErrors] = useState<JobProblems>({});
   // The form's error line after a failed save; `n` changes on every save, so the same words are announced again.
   const [formError, setFormError] = useState<{ text: string; n: number } | { fields: true; n: number } | null>(null);

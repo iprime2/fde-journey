@@ -17,6 +17,7 @@ import { suggestionCountShown } from "@/lib/suggest-view";
 import { cn } from "../cn";
 import { PlusIcon } from "../icons";
 import { callAction, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, StatusChip, buttonStyles } from "../ui";
 import { AdminToolbar, type ToolbarState } from "./AdminToolbar";
@@ -111,6 +112,8 @@ export function ContentListView({
     setRows(page.rows);
     setNextOffset(page.nextOffset);
   }
+  // Once "Load more" has added rows, a quiet refresh (M13) would cut the list back to its first page.
+  useHoldRefresh(nextOffset !== page.nextOffset);
   const [loading, setLoading] = useState(false);
 
   const filtered = status !== "all" || kind !== "all";

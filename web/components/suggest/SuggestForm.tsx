@@ -32,6 +32,7 @@ import { CARD_STYLES } from "../Card";
 import { cn } from "../cn";
 import { INPUT_STYLES, RadioGroup, SELECT_STYLES, TEXTAREA_STYLES, fieldBorder } from "../form/fields";
 import { callAction } from "../notices";
+import { sameFields, useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 
@@ -54,6 +55,8 @@ export function SuggestForm({
   const canWrite = useCanWrite(false);
 
   const [values, setValues] = useState<SuggestValues>(() => emptySuggestValues(task));
+  // Typed and not sent yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(!sameFields(values, emptySuggestValues(task)));
   const [errors, setErrors] = useState<SuggestProblems>({});
   // The form error line: after a failed Send, the problem count, or the server's limit or failure.
   // `n` changes on every Send, so the same words are announced again.

@@ -9,6 +9,7 @@ import type { AuditEntry, AuditPage } from "@/lib/admin-db";
 import { type SentencePart, auditSentence, formatCount, formatIstDateTime } from "@/lib/admin-format";
 import { cn } from "../cn";
 import { callAction, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 import { AdminToolbar } from "./AdminToolbar";
@@ -58,6 +59,8 @@ export function AuditView({ page, filter }: { page: AuditPage; filter: string })
     setRows(page.rows);
     setNextOffset(page.nextOffset);
   }
+  // Once "Load more" has added rows, a quiet refresh (M13) would cut the list back to its first page.
+  useHoldRefresh(nextOffset !== page.nextOffset);
   const [loading, setLoading] = useState(false);
 
   async function loadMore() {

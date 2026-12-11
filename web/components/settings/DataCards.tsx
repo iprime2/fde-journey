@@ -125,6 +125,15 @@ export function ExportKeysCard({ initial, nowMs, address }: { initial: ExportKey
   const canWrite = useCanWrite(false);
   const [keys, setKeys] = useState(initial);
   const [fresh, setFresh] = useState<{ id: string; key: string; canWriteLog: boolean } | null>(null);
+  // A fresh list from the server (after this card's own action, or the page refresh on return that
+  // brings keys made, revoked or used elsewhere, M13) replaces the card's copy. The key just made
+  // stays shown while it is still on the list.
+  const [seen, setSeen] = useState(initial);
+  if (initial !== seen) {
+    setSeen(initial);
+    setKeys(initial);
+    if (fresh && !initial.some((k) => k.id === fresh.id)) setFresh(null);
+  }
   // "Can add to my learning log" (design spec 13.2): off every time the card loads and after each key.
   const [canWriteLog, setCanWriteLog] = useState(false);
   const writeId = useId();

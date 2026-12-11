@@ -58,6 +58,7 @@ import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { INPUT_STYLES, RadioGroup, SELECT_STYLES, fieldBorder } from "../form/fields";
 import { NoticeBanners, callAction, useNotices } from "../notices";
 import { Facts } from "../PageHeader";
+import { useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, StatusChip, buttonStyles } from "../ui";
 import { CONTENT_STATUS_CHIPS } from "./ContentListView";
@@ -212,6 +213,10 @@ export function ContentForm({
   const [reloadAsked, setReloadAsked] = useState(false);
   // Counts the reloads that brought the item, so an effect can show the result and move focus.
   const [reloaded, setReloaded] = useState(0);
+  // A newer version arrived while the form had typed changes, and the typing was kept (below): the
+  // tab keeps sending the `updatedAt` those changes were based on, so the next save is refused with
+  // the conflict message instead of overwriting the other tab's edit.
+  const [keptOverNewer, setKeptOverNewer] = useState(false);
   if (item !== source) {
     // A fresh reading from the server (the actions refresh the page, and so does "Load their version").
     setSource(item);
@@ -227,8 +232,13 @@ export function ContentForm({
       // the midnight refresh): nothing changed on the server, so what was typed since stays. Any
       // newer version (another tab's save, "Load their version") replaces the values.
       const sameVersion = !!item && !!current && item.id === current.id && item.updatedAt === current.updatedAt && !reloadAsked;
-      if (item && !sameVersion) setValues(toValues(item));
+      // Typing over a newer version (the quiet refresh on return, M13) stays too, as in the
+      // learning log and job editors; only an untouched form takes the newer values.
+      const keepTyping = !!item && !sameVersion && !reloadAsked && !sameValues(values, saved);
+      if (item && !sameVersion && !keepTyping) setValues(toValues(item));
       if (item) setSaved(toValues(item));
+      if (keepTyping) setKeptOverNewer(true);
+      else if (!sameVersion) setKeptOverNewer(false);
       if (conflict) {
         setConflict(null);
         setErrors({});
@@ -293,7 +303,7 @@ export function ContentForm({
   // A fresh reading from the server carries the item's current `updatedAt`, unless the conflict
   // still shows: then the typed values were kept (above), and so is the `updatedAt` they were based on.
   const onFreshItem = useEffectEvent(() => {
-    if (source && !conflict) loadedAt.current = source.updatedAt;
+    if (source && !conflict && !keptOverNewer) loadedAt.current = source.updatedAt;
   });
   useEffect(() => onFreshItem(), [source]);
   // After "Load their version": the fresh item has replaced the values (above).
@@ -325,6 +335,8 @@ export function ContentForm({
   const hidden = status === "hidden";
   const kind = values.kind;
   const changed = !sameValues(values, saved);
+  // Typed changes not saved: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(changed);
   const allTasks: TaskChoice[] = groups.flatMap((g) => g.tasks);
   const chosenTask = allTasks.find((t) => t.id === values.taskId) ?? null;
   const taskTitle = fixedTask?.title ?? chosenTask?.title ?? null;
@@ -438,6 +450,7 @@ export function ContentForm({
 
   function applyItem(next: AdminContentItem) {
     loadedAt.current = next.updatedAt;
+    setKeptOverNewer(false);
     setConflict(null);
     setCurrent(next);
     setValues(toValues(next));

@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { dateIn, msUntilNextMidnightIn } from "@/lib/dates";
 import type { TimeZone } from "@/lib/time-zone";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+import { lastRefreshedAt, markRefreshed } from "./refreshStamp";
 import { useUserTimeZone } from "./UserTimeZone";
 
 /** A second after midnight, so the server is sure to see the new date. */
@@ -31,6 +32,10 @@ export function MidnightRefresh() {
       const now = todayKey(zones, Date.now());
       if (now === today) return;
       today = now;
+      // The quiet refresh on return (PageFreshness) may already have asked since midnight: coming
+      // back to the tab fires both. One refresh is enough.
+      if (todayKey(zones, lastRefreshedAt()) === now) return;
+      markRefreshed(Date.now());
       router.refresh();
     };
     const schedule = () => {
