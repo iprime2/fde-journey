@@ -1,7 +1,7 @@
 // What each section page shows, built from the content files and saved progress. Pure functions:
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
-import type { CourseGroup } from "@/content/courses";
+import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
 import type { Book, Course, Paper, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
 import { isNewOnDay } from "@/lib/content-view";
@@ -369,13 +369,22 @@ export function phaseLabel(names: PhaseNames, n: number): string {
   return names[n] ? `Phase ${n} · ${names[n]}` : `Phase ${n}`;
 }
 
-/** "2–4 h · Intermediate", "67 lessons · 9 h", or "" when the provider gives neither. */
-export const courseMeta = (course: Course) => [course.length, course.level].filter(Boolean).join(" · ");
+/**
+ * "2–4 h · Intermediate", "67 lessons · 9 h", or "" when the provider gives neither. A course whose
+ * length isn't confirmed shows its note instead ("Length: see the path page", M14).
+ */
+export const courseMeta = (course: Course) => [course.length || course.lengthNote, course.level].filter(Boolean).join(" · ");
 
 /** Tag filter values on Courses & badges. */
 export const BADGE_TAG = "badge";
 export const TOP_PICK_TAG = "top-pick";
 export const phaseTag = (n: number) => `phase-${n}`;
+
+/** A course on Anthropic's Partner Academy (M14): an attribute, so an outlined tag. */
+export const PARTNER_CHIP: ChipState = { label: "Partner Academy", variant: "tag" };
+
+/** The row label of a Claude FDE path course (M14): an attribute, so an outlined tag. */
+export const pathChip = (path: Pick<ClaudePath, "name">): ChipState => ({ label: path.name, variant: "tag" });
 
 /** Full phase names (search) and short ones (chips and filter options). */
 export interface CoursePhaseNames {
@@ -383,51 +392,140 @@ export interface CoursePhaseNames {
   short: PhaseNames;
 }
 
+/** Where each path course sits: its step (with the path's name for it) and its number, 1 to 11. */
+export function pathSteps(path: ClaudePath): Map<string, { step: PathStep; n: number; part: string }> {
+  const out = new Map<string, { step: PathStep; n: number; part: string }>();
+  let n = 0;
+  for (const part of path.parts) for (const step of part.steps) out.set(step.id, { step, n: ++n, part: part.key });
+  return out;
+}
+
+/**
+ * One course's row, the same in its provider card and in the path view: chips Badge, Partner
+ * Academy, the path label, then the phase; all of them searchable, with the provider and the full
+ * phase name. A path course whose step has a note (cr29) shows it as the why line.
+ */
+function courseRow(
+  course: Course,
+  i: number,
+  phaseNames: CoursePhaseNames,
+  progress: ProgressMap,
+  path: ClaudePath | null,
+  steps: ReturnType<typeof pathSteps>,
+  index?: string,
+): RowModel {
+  const id = courseId(i);
+  const inPath = path ? steps.get(id) : undefined;
+  const chips: ChipState[] = [
+    ...(course.badge ? [BADGE_CHIP] : []),
+    ...(course.access === "partner" ? [PARTNER_CHIP] : []),
+    ...(path && inPath ? [pathChip(path)] : []),
+    { label: phaseLabel(phaseNames.short, course.phase), variant: "neutral" },
+  ];
+  const why = course.topPick
+    ? { whyLead: TOP_PICK_LEAD, why: `${course.topPick}.` }
+    : inPath?.step.note
+      ? { why: inPath.step.note }
+      : {};
+  return row(progress, id, {
+    title: course.title,
+    url: course.url,
+    ...(index ? { index } : {}),
+    meta: courseMeta(course) || undefined,
+    ...why,
+    searchExtra: [course.provider, ...chips.map((c) => c.label), phaseLabel(phaseNames.full, course.phase), ...(path && inPath ? [path.fullName] : [])].join(" "),
+    notePlaceholder: NOTE_PLACEHOLDERS.course,
+    chips,
+    tags: [
+      ...(course.badge ? [BADGE_TAG] : []),
+      ...(course.topPick ? [TOP_PICK_TAG] : []),
+      ...(path && inPath ? [path.tag] : []),
+      phaseTag(course.phase),
+    ],
+  });
+}
+
 /**
  * One card per provider, in COURSE_GROUPS order; rows keep their list position for the id. The
- * chips, the provider and the full phase name are searchable too.
+ * chips, the provider and the full phase name are searchable too. With `path` (M14), its courses
+ * carry its label and tag.
  */
 export function coursesView(
   courses: readonly Course[],
   groups: readonly CourseGroup[],
   phaseNames: CoursePhaseNames,
   progress: ProgressMap,
+  path: ClaudePath | null = null,
 ): CardModel[] {
+  const steps: ReturnType<typeof pathSteps> = path ? pathSteps(path) : new Map();
   return groups.map((g) => {
-    const rows = courses.flatMap((course, i) => {
-      if (course.provider !== g.provider) return [];
-      const chips: ChipState[] = [
-        ...(course.badge ? [BADGE_CHIP] : []),
-        { label: phaseLabel(phaseNames.short, course.phase), variant: "neutral" },
-      ];
-      return [
-        row(progress, courseId(i), {
-          title: course.title,
-          url: course.url,
-          meta: courseMeta(course) || undefined,
-          ...(course.topPick ? { whyLead: TOP_PICK_LEAD, why: `${course.topPick}.` } : {}),
-          searchExtra: [course.provider, ...chips.map((c) => c.label), phaseLabel(phaseNames.full, course.phase)].join(" "),
-          notePlaceholder: NOTE_PLACEHOLDERS.course,
-          chips,
-          tags: [
-            ...(course.badge ? [BADGE_TAG] : []),
-            ...(course.topPick ? [TOP_PICK_TAG] : []),
-            phaseTag(course.phase),
-          ],
-        }),
-      ];
-    });
+    const rows = courses.flatMap((course, i) => (course.provider === g.provider ? [courseRow(course, i, phaseNames, progress, path, steps)] : []));
     return { key: g.key, title: g.title, sub: g.sub, done: doneIn(rows), rows };
   });
 }
 
-/** The tag filter's choices: everything, badges, top picks, then each phase that has a course. */
-export function courseTagOptions(courses: readonly Course[], shortPhaseNames: PhaseNames): TagOption[] {
+/** One part of the path view (Build or Deliver): its rows in path order, numbered on through the path. */
+export interface PathPartModel {
+  key: string;
+  title: string;
+  /** "Steps 1 to 9", "Steps 10 and 11". */
+  range: string;
+  done: number;
+  rows: RowModel[];
+}
+
+const stepRange = (first: number, last: number) =>
+  first === last ? `Step ${first}` : last === first + 1 ? `Steps ${first} and ${last}` : `Steps ${first} to ${last}`;
+
+/**
+ * The path's courses in path order (M14), the rows the page shows instead of the provider cards
+ * while the path filter is on. Each row is the same as in its provider card, plus its step number.
+ * A step whose id isn't a course is left out (a unit test makes sure there is none).
+ */
+export function coursePathView(courses: readonly Course[], path: ClaudePath, phaseNames: CoursePhaseNames, progress: ProgressMap): PathPartModel[] {
+  const steps = pathSteps(path);
+  return path.parts.map((part) => {
+    const rows = part.steps.flatMap((step) => {
+      const i = courses.findIndex((_, k) => courseId(k) === step.id);
+      if (i < 0) return [];
+      return [courseRow(courses[i], i, phaseNames, progress, path, steps, `${steps.get(step.id)!.n}.`)];
+    });
+    const numbers = part.steps.map((s) => steps.get(s.id)!.n);
+    return { key: part.key, title: part.title, range: stepRange(numbers[0], numbers[numbers.length - 1]), done: doneIn(rows), rows };
+  });
+}
+
+/** The path card's lines for steps whose course may not be the path's own (cr29), in path order. */
+export const pathNotes = (path: ClaudePath): string[] => path.parts.flatMap((part) => part.steps.flatMap((s) => (s.cardNote ? [s.cardNote] : [])));
+
+export interface PathProgress {
+  done: number;
+  total: number;
+  parts: { key: string; title: string; done: number; total: number }[];
+}
+
+/** Ticks on the path's courses: in all, and per part (the path card, M14). */
+export function pathProgress(path: ClaudePath, progress: ProgressMap): PathProgress {
+  const parts = path.parts.map((part) => ({
+    key: part.key,
+    title: part.title,
+    done: part.steps.filter((s) => progress.get(s.id)?.done === true).length,
+    total: part.steps.length,
+  }));
+  return { done: parts.reduce((n, p) => n + p.done, 0), total: parts.reduce((n, p) => n + p.total, 0), parts };
+}
+
+/**
+ * The tag filter's choices: everything, badges, top picks, the path (when given), then each phase
+ * that has a course.
+ */
+export function courseTagOptions(courses: readonly Course[], shortPhaseNames: PhaseNames, path: Pick<ClaudePath, "name" | "tag"> | null = null): TagOption[] {
   const used = [...new Set(courses.map((c) => c.phase))].sort((a, b) => a - b);
   return [
     { value: "", label: "All courses" },
     { value: BADGE_TAG, label: "With a badge" },
     { value: TOP_PICK_TAG, label: "Top picks" },
+    ...(path ? [{ value: path.tag, label: `${path.name}, in order` }] : []),
     ...used.map((n) => ({ value: phaseTag(n), label: phaseLabel(shortPhaseNames, n) })),
   ];
 }

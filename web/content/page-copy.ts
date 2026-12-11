@@ -12,7 +12,7 @@ export const CERTS_DESCRIPTION =
   "In the order to take them. A certification counts as passed when its last step is ticked.";
 
 export const COURSES_DESCRIPTION =
-  "29 courses from OpenAI and Anthropic, each placed in the roadmap phase where it fits. Tracked separately from roadmap progress.";
+  "32 courses from OpenAI and Anthropic, each placed in the roadmap phase where it fits. Tracked separately from roadmap progress.";
 
 export const PROJECTS_DESCRIPTION = "Three portfolio projects. A project is complete when every step is ticked.";
 

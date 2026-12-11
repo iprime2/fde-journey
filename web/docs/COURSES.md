@@ -43,6 +43,9 @@ Recheck badges and lengths before relying on them; providers change their catalo
 | cr27 | Anthropic | [Deploying Claude Enterprise with confidence](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence) | 14 lessons · 2.5 h | ✓ | 8 Portfolio and career |
 | cr28 | Anthropic | [AI Fluency for builders](https://academy.claude.com/courses/ai-fluency-for-builders) | 9 lessons · 3 h | ✓ | 1 Foundations |
 | cr29 | Anthropic | [Choosing a Claude model for work](https://academy.claude.com/tutorials/choosing-a-claude-model-for-work) | Tutorial · 7 min | — | 1 Foundations |
+| cr30 | Anthropic | [Claude Platform and Model Foundations](https://anthropic-partners.skilljar.com/path/claude-fde/claude-platform-model-foundations) | — | — | 1 Foundations |
+| cr31 | Anthropic | [Delivery Methodology](https://anthropic-partners.skilljar.com/path/claude-fde) | — | — | 8 Portfolio and career |
+| cr32 | Anthropic | [Driving enterprise adoption of Claude](https://anthropic.skilljar.com/driving-enterprise-adoption-of-claude) | — | — | 8 Portfolio and career |
 
 **Mentor's top picks for the FDE role** (reasons as the app shows them after "Top pick for the FDE role:", reworded in design spec v0.7; a unit test checks this list against `web/content/courses.ts`):
 - cr4: scoping a customer's problem into a solution plan.
@@ -52,6 +55,37 @@ Recheck badges and lengths before relying on them; providers change their catalo
 - cr28: breaking a customer problem into parts and writing acceptance tests before any code.
 
 **Added later:** cr29 on 2026-12-09 at the owner's request: the model-choice tutorial in Anthropic's FDE learning path. It is written for Claude app users; for choosing a model in the API, see the Claude docs page "Choosing the right model".
+
+## Claude FDE path (added 2026-12-11, M14)
+
+Anthropic's **"Claude Forward Deployed Engineer path"** on its **Partner Academy**: https://anthropic-partners.skilljar.com/path/claude-fde (owner's request 2026-12-11, plan approved the same day).
+- 11 courses, about 9.5 hours, free and self-paced, in two parts: **Build** (9 courses) and **Deliver** (2).
+- A learning path, not a certification. Registration is reported to be for Claude Partner Network members only.
+- The page shows a path card (progress out of 11, split into Build and Deliver), a "Claude FDE path" label on each of the 11 rows, a "Partner Academy" label on partner-only courses, and a filter option that lists the 11 in path order.
+
+**Sources** (web search, 2026-12-11): the path page and the three new courses' pages couldn't be opened, so only what the search results said is used. Where a length or a badge isn't confirmed, the table shows "—" and the row says "see the path page" (or "see the course page"); the badge column "—" there means "not confirmed", and the app never says "no badge". Recheck on the path page before relying on any of it.
+
+The path in order, and the course that tracks each step (a unit test checks `CLAUDE_FDE_PATH` in `web/content/courses.ts` against this table):
+
+| Step | Part | Title on the path | Course |
+|---|---|---|---|
+| 1 | Build | AI Capabilities and Limitations | cr15 |
+| 2 | Build | AI Fluency for Builders | cr28 |
+| 3 | Build | Claude Platform and Model Foundations | cr30 |
+| 4 | Build | Choosing the right Claude model | cr29 |
+| 5 | Build | Claude Platform 101 | cr13 |
+| 6 | Build | Claude Code 101 | cr16 |
+| 7 | Build | Claude Code in action | cr20 |
+| 8 | Build | Introduction to Model Context Protocol | cr18 |
+| 9 | Build | Introduction to agent skills | cr21 |
+| 10 | Deliver | Delivery Methodology | cr31 |
+| 11 | Deliver | Driving enterprise adoption of Claude | cr32 |
+
+Notes on the three courses added for the path (cr30 to cr32), and on step 4:
+- **cr30, Claude Platform and Model Foundations** (Partner Academy): the decisions before writing a prompt: entry point, capability features, model choice between Haiku, Sonnet and Opus, and context. Length and badge not confirmed. Phase 1, with the other Claude platform basics (cr13 Claude Platform 101).
+- **cr31, Delivery Methodology** (Partner Academy): qualifying use cases, designing pilots, capturing baselines, managing adoption and enabling champions. Its own link isn't confirmed, so it links to the path page. Third-party sources say about 40 minutes; the app shows that only as "About 40 min by third-party accounts; see the path page", never as a stated length. Badge not confirmed. Phase 8, beside cr27 Deploying Claude Enterprise with confidence.
+- **cr32, Driving enterprise adoption of Claude**: a three-phase change-management framework for moving a Claude Enterprise rollout from setup to lasting adoption. Linked to its public version on anthropic.skilljar.com. Length and badge not confirmed. Phase 8, beside cr27.
+- **Step 4, "Choosing the right Claude model"**, is tracked by cr29, the Academy tutorial "Choosing a Claude model for work". The path may use a different version; the row and the path card say so.
 
 **Left out on purpose:**
 - the product tours for Claude Cowork and Claude Tag

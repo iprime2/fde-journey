@@ -16,6 +16,19 @@ export function FilterSection({ section, className, children }: { section: strin
   );
 }
 
+/**
+ * A block of rows that aren't one section's (the Claude FDE path view on Courses & badges, M14,
+ * whose rows belong to the provider cards): hidden when none of `ids` matches.
+ */
+export function FilterItems({ ids, className, children }: { ids: readonly string[]; className?: string; children: React.ReactNode }) {
+  const f = useFilter();
+  return (
+    <div hidden={f.provided && !ids.some((id) => f.visibility.items.has(id))} className={className}>
+      {children}
+    </div>
+  );
+}
+
 /** "Core modules" and similar: hidden when nothing under it matches. */
 export function FilterGroupLabel({ group, children }: { group: string; children: React.ReactNode }) {
   const f = useFilter();
