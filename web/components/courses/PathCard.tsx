@@ -1,19 +1,26 @@
-// Courses & badges (M14): the Claude FDE path card at the top of the page, and the path view that
-// replaces the provider cards while the path filter is on. Server Components.
+// Courses & badges (M14): the Claude FDE path card at the top of the page, and the provider card
+// that holds the path's rows and puts them in path order while the path filter is on. Server
+// Components.
 import { useId } from "react";
 import type { ClaudePath } from "@/content/courses";
-import type { PathPartModel, PathProgress } from "@/lib/views";
-import { CARD_STYLES, CardHead } from "../Card";
-import { FilterItems } from "../filter/Filtered";
-import { ItemList } from "../ItemRow";
-import { Count, ExternalLink, ProgressBar } from "../ui";
+import type { CardModel, PathPartOrder, PathProgress } from "@/lib/views";
+import { CARD_STYLES, CardDescription, CardHead } from "../Card";
+import { FilterSection } from "../filter/Filtered";
+import { ItemRow } from "../ItemRow";
+import { Count, ExternalLink, NameWithCode, ProgressBar } from "../ui";
 import { PathFilterButton } from "./PathFilterButton";
+import { PathOrderedList } from "./PathOrderedList";
+import { PathViewStatus } from "./PathViewStatus";
+import { TagSwitch } from "./TagSwitch";
 
 /** The path's sub line: what it is, and that it isn't a certification. */
 export const PATH_SUB =
-  "Anthropic's learning path for Forward Deployed Engineers: 11 free, self-paced courses, about 9.5 h in all. A learning path, not a certification.";
-export const PATH_DELIVER_NOTE = "Deliver is the FDE-specific part: scoping a pilot, a baseline, a success metric and adoption.";
-export const PATH_PAGE_NOTE = "On Anthropic's Partner Academy, where registration is for Claude Partner Network members.";
+  "Anthropic's learning path for Forward Deployed Engineers: 11 courses, about 9.5 h in all. A learning path, not a certification.";
+/** Only what the content plan's cr31 and cr32 notes say (COURSES.md). */
+export const PATH_DELIVER_NOTE = "Deliver covers qualifying use cases, pilots, baselines and adoption.";
+export const PATH_PAGE_NOTE = "(on Anthropic's Partner Academy; registration is for Claude Partner Network members).";
+/** The host card's sub line while it shows the path in order. */
+export const PATH_ORDER_SUB = "Build first, then Deliver. Use Show all courses to see every course by provider.";
 
 /**
  * Progress out of the path's courses, split into its parts, the notes that keep it honest, a link
@@ -47,35 +54,44 @@ export function PathCard({ path, progress, notes }: { path: ClaudePath; progress
         </div>
         <div>
           <PathFilterButton tag={path.tag} />
+          <PathViewStatus tag={path.tag} />
         </div>
       </div>
     </section>
   );
 }
 
-/** The path's courses in path order, under "Build" and "Deliver" (shown while the path filter is on). */
-export function PathList({ path, parts, readOnly }: { path: ClaudePath; parts: PathPartModel[]; readOnly: boolean }) {
-  const titleId = useId();
-  const rows = parts.flatMap((p) => p.rows);
+/**
+ * The provider card that holds the path's rows (Anthropic). With the path filter on, its head
+ * becomes the path's and its rows go into path order (PathOrderedList); off, it is the plain
+ * provider card (SectionCard). Hidden when the filter leaves none of its rows, like every card.
+ */
+export function PathHostCard({
+  card,
+  path,
+  parts,
+  pathDone,
+  readOnly,
+}: {
+  card: CardModel;
+  path: ClaudePath;
+  parts: readonly PathPartOrder[];
+  /** The path's courses ticked done. */
+  pathDone: number;
+  readOnly: boolean;
+}) {
+  const total = parts.reduce((n, p) => n + p.ids.length, 0);
   return (
-    <FilterItems ids={rows.map((r) => r.id)} className="grid">
-      <section aria-labelledby={titleId} className={CARD_STYLES}>
-        <CardHead
-          title={`${path.name}, in order`}
-          titleId={titleId}
-          sub="Build first, then Deliver. Ticks, notes and stars are the same as in the provider cards."
-          done={rows.filter((r) => r.done).length}
-          total={rows.length}
+    <FilterSection section={card.key} className="grid">
+      <section className={CARD_STYLES}>
+        <TagSwitch
+          tag={path.tag}
+          on={<CardHead title={`${path.name}, in order`} sub={PATH_ORDER_SUB} done={pathDone} total={total} />}
+          off={<CardHead title={<NameWithCode name={card.title} />} sub={card.sub} subIsDate={card.subIsDate} chip={card.chip} done={card.done} total={card.rows.length} />}
         />
-        {parts.map((part) => (
-          <FilterItems key={part.key} ids={part.rows.map((r) => r.id)}>
-            <h3 className="type-label px-4 pt-1 pb-2 text-muted">
-              {part.title} · {part.range.toLowerCase()}
-            </h3>
-            <ItemList rows={part.rows} readOnly={readOnly} />
-          </FilterItems>
-        ))}
+        {card.desc && <CardDescription>{card.desc}</CardDescription>}
+        <PathOrderedList tag={path.tag} parts={parts} rows={card.rows.map((r) => ({ id: r.id, node: <ItemRow key={r.id} row={r} readOnly={readOnly} /> }))} />
       </section>
-    </FilterItems>
+    </FilterSection>
   );
 }

@@ -40,6 +40,11 @@ interface FilterContextValue {
   state: FilterState;
   /** Key of the filter the rows currently reflect; changes when a new search starts. */
   key: string;
+  /**
+   * The tag the rows currently reflect ("" for none): `state.tag` a moment later, as for the rows'
+   * visibility. Anything that changes with the rows (Courses' path order, M14) follows this.
+   */
+  appliedTag: string;
   active: boolean;
   visibility: Visibility;
   anyNotes: boolean;
@@ -135,6 +140,7 @@ export function FilterProvider({
   const value: FilterContextValue = {
     state,
     key: filterKey(applied),
+    appliedTag: applied.tag ?? "",
     active: isFilterActive(applied),
     visibility,
     anyNotes,
@@ -172,6 +178,7 @@ export function FilterProvider({
 const NO_FILTER: FilterContextValue = {
   state: EMPTY_FILTER,
   key: filterKey(EMPTY_FILTER),
+  appliedTag: "",
   active: false,
   visibility: { items: new Set(), sections: new Set(), groups: new Set(), openParents: new Set() },
   anyNotes: false,

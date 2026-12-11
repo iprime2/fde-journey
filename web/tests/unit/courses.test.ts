@@ -36,19 +36,21 @@ import {
   TOP_PICK_LEAD,
   courseFacts,
   courseMeta,
-  coursePathView,
+  coursePathOrder,
   courseTagOptions,
   coursesView,
   filterEntries,
   formatHours,
   knownHours,
   pathChip,
+  pathHostCard,
   pathNotes,
   pathProgress,
   pathSteps,
   phaseLabel,
   rowSearchText,
   statedLength,
+  stepRange,
 } from "@/lib/views";
 
 const PHASES = { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES };
@@ -158,7 +160,49 @@ describe("course content", () => {
   });
 });
 
+/**
+ * The titles of cr1 to cr29, frozen as they were before M14. Saved progress is keyed by position,
+ * so a reorder or rename of an existing course must fail here even when courses.ts and COURSES.md
+ * were changed together. Only append to COURSES; never edit this list.
+ */
+const FROZEN_TITLES: readonly string[] = Object.freeze([
+  "AI app development: concept to production",
+  "Building agents",
+  "Model optimization",
+  "Scope AI Solutions",
+  "Evaluate AI Applications",
+  "Design and Build Agentic Systems",
+  "Build with Retrieval-Augmented Generation",
+  "Optimize AI Application Performance",
+  "Get Started with Codex",
+  "Extend Codex Workflows",
+  "Scale Codex Across Governed Teams and Systems",
+  "Building with the Claude API",
+  "Claude Platform 101",
+  "AI Fluency: Framework and foundations",
+  "AI capabilities and limitations",
+  "Claude Code 101",
+  "Tool use with the Messages API",
+  "Introduction to Model Context Protocol",
+  "Model Context Protocol: Advanced topics",
+  "Claude Code in action",
+  "Introduction to agent skills",
+  "Introduction to subagents",
+  "Building effective human-agent teams (beta)",
+  "The AI-native SDLC playbook",
+  "Claude with Amazon Bedrock",
+  "Introduction to evals",
+  "Deploying Claude Enterprise with confidence",
+  "AI Fluency for builders",
+  "Choosing a Claude model for work",
+]);
+
 describe("course ids", () => {
+  it("keep cr1 to cr29 on the same courses, in the same order (frozen list)", () => {
+    expect(FROZEN_TITLES).toHaveLength(29);
+    expect(COURSES.slice(0, 29).map((c) => c.title)).toEqual([...FROZEN_TITLES]);
+  });
+
   const items = listCourseItems(COURSES);
 
   it("are cr1 to cr32, unique, with the course titles", () => {
@@ -475,17 +519,36 @@ describe("Claude FDE path (M14)", () => {
     for (const r of rows) for (const chip of r.chips ?? []) expect(["tag", "neutral"]).toContain(chip.variant);
   });
 
-  it("lists the path in order, numbered, as two parts", () => {
-    const parts = coursePathView(COURSES, CLAUDE_FDE_PATH, PHASES, done("cr15", "cr31"));
-    expect(parts.map((p) => [p.title, p.range, p.done, p.rows.length])).toEqual([
-      ["Build", "Steps 1 to 9", 1, 9],
-      ["Deliver", "Steps 10 and 11", 1, 2],
+  it("orders the path as two parts, and numbers each path row for the path view only", () => {
+    expect(coursePathOrder(CLAUDE_FDE_PATH)).toEqual([
+      { key: "build", title: "Build", range: "Steps 1 to 9", ids: steps.slice(0, 9).map((s) => s.id) },
+      { key: "deliver", title: "Deliver", range: "Steps 10 and 11", ids: ["cr31", "cr32"] },
     ]);
-    expect(parts.flatMap((p) => p.rows.map((r) => `${r.index} ${r.id}`))).toEqual(steps.map((s, i) => `${i + 1}. ${s.id}`));
-    // The same row as in its provider card, plus the step number.
-    const card = coursesView(COURSES, COURSE_GROUPS, PHASES, done("cr15", "cr31"), CLAUDE_FDE_PATH).flatMap((c) => c.rows);
-    const fromCard = card.find((r) => r.id === "cr15")!;
-    expect(parts[0].rows[0]).toEqual({ ...fromCard, index: "1." });
+    const cards = coursesView(COURSES, COURSE_GROUPS, PHASES, empty, CLAUDE_FDE_PATH);
+    const rows = cards.flatMap((c) => c.rows);
+    // The step number shows only under the path filter; the row has no index of its own.
+    expect(steps.map((s) => rows.find((r) => r.id === s.id)?.tagIndex)).toEqual(steps.map((_, i) => ({ tag: "claude-fde", index: `${i + 1}.` })));
+    for (const r of rows) expect(r.index, r.id).toBeUndefined();
+    expect(rows.filter((r) => r.tagIndex)).toHaveLength(11);
+    // Search doesn't match a step number.
+    expect(rowSearchText(rows.find((r) => r.id === "cr29")!)).not.toMatch(/\b4\./);
+    // Without the path, nothing changes on the rows.
+    expect(coursesView(COURSES, COURSE_GROUPS, PHASES, empty).flatMap((c) => c.rows).some((r) => r.tagIndex)).toBe(false);
+  });
+
+  it("keeps every path row in one card (the Anthropic one), so each row is mounted once", () => {
+    const cards = coursesView(COURSES, COURSE_GROUPS, PHASES, empty, CLAUDE_FDE_PATH);
+    expect(pathHostCard(cards, CLAUDE_FDE_PATH)?.key).toBe("anthropic");
+    expect(pathHostCard(cards.slice(0, 2), CLAUDE_FDE_PATH)).toBeUndefined();
+  });
+
+  it("words the step range, and gives a part with no steps no range", () => {
+    expect(stepRange([1, 2, 3, 4, 5, 6, 7, 8, 9])).toBe("Steps 1 to 9");
+    expect(stepRange([10, 11])).toBe("Steps 10 and 11");
+    expect(stepRange([3])).toBe("Step 3");
+    expect(stepRange([])).toBe("");
+    const withEmpty = { ...CLAUDE_FDE_PATH, parts: [...CLAUDE_FDE_PATH.parts, { key: "deliver" as const, title: "Later", steps: [] }] };
+    expect(coursePathOrder(withEmpty).at(-1)).toEqual({ key: "deliver", title: "Later", range: "", ids: [] });
   });
 
   it("counts progress out of 11, split into Build and Deliver", () => {

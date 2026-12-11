@@ -59,9 +59,10 @@ Recheck badges and lengths before relying on them; providers change their catalo
 ## Claude FDE path (added 2026-12-11, M14)
 
 Anthropic's **"Claude Forward Deployed Engineer path"** on its **Partner Academy**: https://anthropic-partners.skilljar.com/path/claude-fde (owner's request 2026-12-11, plan approved the same day).
-- 11 courses, about 9.5 hours, free and self-paced, in two parts: **Build** (9 courses) and **Deliver** (2).
+- 11 courses, about 9.5 hours, in two parts: **Build** (9 courses) and **Deliver** (2). Search results also called it free and self-paced; the app doesn't say so until the path page confirms it.
 - A learning path, not a certification. Registration is reported to be for Claude Partner Network members only.
-- The page shows a path card (progress out of 11, split into Build and Deliver), a "Claude FDE path" label on each of the 11 rows, a "Partner Academy" label on partner-only courses, and a filter option that lists the 11 in path order.
+- The page shows a path card (progress out of 11, split into Build and Deliver, and the line "Deliver covers qualifying use cases, pilots, baselines and adoption.", from the cr31 and cr32 notes below), a "Claude FDE path" label on each of the 11 rows, a "Partner Academy" label on partner-only courses, and a filter option that lists the 11 in path order.
+- With that filter on, the Anthropic card (which holds all 11) puts them in path order under "Build" and "Deliver", numbered 1 to 11; its other rows are hidden by the filter. The rows never move to another card, so each is on the page once: a `#item-cr…` link lands on the same row in either order.
 
 **Sources** (web search, 2026-12-11): the path page and the three new courses' pages couldn't be opened, so only what the search results said is used. Where a length or a badge isn't confirmed, the table shows "—" and the row says "see the path page" (or "see the course page"); the badge column "—" there means "not confirmed", and the app never says "no badge". Recheck on the path page before relying on any of it.
 

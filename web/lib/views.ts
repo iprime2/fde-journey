@@ -32,6 +32,11 @@ export interface RowModel {
   url?: string;
   /** "M1·01", "1.", "Week of 30 Nov". */
   index?: string;
+  /**
+   * An index shown only while the page's tag filter is `tag` (a Claude FDE path course's step
+   * number, "4.", M14). Search doesn't read it.
+   */
+  tagIndex?: { tag: string; index: string };
   meta?: string;
   why?: string;
   /** Bold start of the why line, in `ink` ("Top pick for the FDE role:"; design spec 5, /courses). */
@@ -401,9 +406,9 @@ export function pathSteps(path: ClaudePath): Map<string, { step: PathStep; n: nu
 }
 
 /**
- * One course's row, the same in its provider card and in the path view: chips Badge, Partner
- * Academy, the path label, then the phase; all of them searchable, with the provider and the full
- * phase name. A path course whose step has a note (cr29) shows it as the why line.
+ * One course's row: chips Badge, Partner Academy, the path label, then the phase; all of them
+ * searchable, with the provider and the full phase name. A path course whose step has a note (cr29)
+ * shows it as the why line, and carries its step number, shown only while the path filter is on.
  */
 function courseRow(
   course: Course,
@@ -412,7 +417,6 @@ function courseRow(
   progress: ProgressMap,
   path: ClaudePath | null,
   steps: ReturnType<typeof pathSteps>,
-  index?: string,
 ): RowModel {
   const id = courseId(i);
   const inPath = path ? steps.get(id) : undefined;
@@ -430,7 +434,7 @@ function courseRow(
   return row(progress, id, {
     title: course.title,
     url: course.url,
-    ...(index ? { index } : {}),
+    ...(path && inPath ? { tagIndex: { tag: path.tag, index: `${inPath.n}.` } } : {}),
     meta: courseMeta(course) || undefined,
     ...why,
     searchExtra: [course.provider, ...chips.map((c) => c.label), phaseLabel(phaseNames.full, course.phase), ...(path && inPath ? [path.fullName] : [])].join(" "),
@@ -448,7 +452,7 @@ function courseRow(
 /**
  * One card per provider, in COURSE_GROUPS order; rows keep their list position for the id. The
  * chips, the provider and the full phase name are searchable too. With `path` (M14), its courses
- * carry its label and tag.
+ * carry its label, tag and step number.
  */
 export function coursesView(
   courses: readonly Course[],
@@ -464,35 +468,42 @@ export function coursesView(
   });
 }
 
-/** One part of the path view (Build or Deliver): its rows in path order, numbered on through the path. */
-export interface PathPartModel {
+/** One part of the path, as the path order lists it: its course ids in path order. */
+export interface PathPartOrder {
   key: string;
   title: string;
-  /** "Steps 1 to 9", "Steps 10 and 11". */
+  /** "Steps 1 to 9", "Steps 10 and 11", "Step 3"; "" for a part with no steps. */
   range: string;
-  done: number;
-  rows: RowModel[];
+  ids: string[];
 }
 
-const stepRange = (first: number, last: number) =>
-  first === last ? `Step ${first}` : last === first + 1 ? `Steps ${first} and ${last}` : `Steps ${first} to ${last}`;
+/** "Steps 1 to 9", "Steps 10 and 11", "Step 3", or "" when there are none. Numbers in path order. */
+export function stepRange(numbers: readonly number[]): string {
+  if (numbers.length === 0) return "";
+  const first = numbers[0];
+  const last = numbers[numbers.length - 1];
+  return first === last ? `Step ${first}` : last === first + 1 ? `Steps ${first} and ${last}` : `Steps ${first} to ${last}`;
+}
 
 /**
- * The path's courses in path order (M14), the rows the page shows instead of the provider cards
- * while the path filter is on. Each row is the same as in its provider card, plus its step number.
- * A step whose id isn't a course is left out (a unit test makes sure there is none).
+ * The path's parts in path order (M14). While the path filter is on, the card that holds the
+ * path's rows puts them in this order, under the parts' labels; the rows themselves never move
+ * to another card, so each stays mounted once (its typed text and save state with it).
  */
-export function coursePathView(courses: readonly Course[], path: ClaudePath, phaseNames: CoursePhaseNames, progress: ProgressMap): PathPartModel[] {
+export function coursePathOrder(path: ClaudePath): PathPartOrder[] {
   const steps = pathSteps(path);
-  return path.parts.map((part) => {
-    const rows = part.steps.flatMap((step) => {
-      const i = courses.findIndex((_, k) => courseId(k) === step.id);
-      if (i < 0) return [];
-      return [courseRow(courses[i], i, phaseNames, progress, path, steps, `${steps.get(step.id)!.n}.`)];
-    });
-    const numbers = part.steps.map((s) => steps.get(s.id)!.n);
-    return { key: part.key, title: part.title, range: stepRange(numbers[0], numbers[numbers.length - 1]), done: doneIn(rows), rows };
-  });
+  return path.parts.map((part) => ({
+    key: part.key,
+    title: part.title,
+    range: stepRange(part.steps.map((s) => steps.get(s.id)!.n)),
+    ids: part.steps.map((s) => s.id),
+  }));
+}
+
+/** The card that holds every one of the path's rows (the Anthropic card), or undefined if none does. */
+export function pathHostCard(cards: readonly CardModel[], path: ClaudePath): CardModel | undefined {
+  const ids = path.parts.flatMap((p) => p.steps.map((s) => s.id));
+  return cards.find((card) => ids.every((id) => card.rows.some((r) => r.id === id)));
 }
 
 /** The path card's lines for steps whose course may not be the path's own (cr29), in path order. */

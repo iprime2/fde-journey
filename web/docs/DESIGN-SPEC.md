@@ -1,7 +1,16 @@
-# FDE Journey web app: design spec (v0.18)
+# FDE Journey web app: design spec (v0.19)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10.
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code.
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan.
+
+**Changes in v0.19** (M14 Claude FDE path on Courses & badges, 2026-12-11; written from the built code and the lead's final copy, no screens yet; no new tokens or icons)
+- New section 16. A **path card** above the toolbar on `/courses`: `h2` "Claude FDE path", a sub line (what the path is, 11 courses, about 9.5 h, "A learning path, not a certification."), the Count "3/11", **Build 2/9** and **Deliver 1/2**, each with a bar, the Deliver note, the step 4 note, "Open the path page ↗" with where it lives, and a secondary button **"Show the path in order"** ("Show all courses" while the path view is on) (16.2).
+- The page filter gains **"Claude FDE path, in order"** (`?tag=claude-fde`), after "Top picks"; its hidden label is now **"Filter by badge, top pick, path or phase"**. While that option is on, a **path view** takes the place of the three provider cards: `h2` "Claude FDE path, in order", `h3` "Build · steps 1 to 9" and "Deliver · steps 10 and 11", rows numbered "1." to "11." As built, it is the Anthropic card with its rows put in path order (16.3).
+- Rows: two new `tag` chips, **"Partner Academy"** (cr30, cr31) and **"Claude FDE path"** (the 11 path courses), between Badge and the phase chip. cr29 gets a why line saying it stands in for step 4 (16.4).
+- **Never a guess:** cr30 to cr32 show "Length: see the path page", "About 40 min by third-party accounts; see the path page" or "Length: see the course page" as their meta, no Badge chip (which here means "not confirmed", never "no badge"), and nothing about price. A second small-print line says where these facts come from (16.5).
+- Switching never unmounts a row, so typed notes and failed-save lines stay; each course's `item-{id}` exists once, so Home's links land on it in either order; whatever is inactive is hidden. A short polite message announces each switch (16.6).
+- Stale facts fixed: 32 courses ("Done 3 of 32", "Stated length 47–52 h (21 of 32 courses)", the Home tile "0/32", the nav count), the Anthropic card's sub line and the filter label (sections 3.2, 4, 5 and 8). "Badges earned" stays "of 22": none of the three new courses has a confirmed badge.
+- The Courses copy table (section 8) gains the path rows, with the lead's final strings for the card's sub line, the Deliver note and the link line. Four questions for the lead (16.12), all settled the same day.
 
 **Changes in v0.18** (M12 weekly plan, 2026-12-10; designed from the approved scope and the code, no screens yet; no new colour tokens; one new icon)
 - New section 15. A switchable section **Plan** (`/plan`, `h1` "Weekly plan"), right after Home in the sidebar, never in the phone bar (the More sheet's first row, above Insights), no menu count, a "Weekly plan" switch last in Settings' Sections card (off for new users, on for the owner), the hidden-section banner. New icon `CalendarCheckIcon` (15.2).
@@ -156,7 +165,7 @@ Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan d
 - Home tiles (section 5): one rule by tile count. With an **odd** count (5 or 7) the roadmap-milestones tile spans two columns so every row fills; with an even count (4 or 6) no tile spans. The 3-tile rule goes (Home always has at least 4 tiles now). The Home skeleton draws the 7-tile layout from the same grid helper (section 4, Skeleton). Tile progress bars sit at the bottom of the tile, so bars line up when a label wraps (StatTile).
 - StatusChip gains a **tag** variant (outlined) for attributes that are not a status: "Badge" uses it. "Top pick" is no longer a chip: it becomes the bold start of the why line, "Top pick for the FDE role: …". Status chips stay filled; tags are outlined, so nothing that isn't done can look "Complete" (section 4).
 - Phase chips and phase filter options use short phase names ("Phase 6 · AWS") so no chip wraps inside itself at 320 px; chips never wrap internally, the chip row wraps between chips (sections 4 and 5).
-- Toolbar: an optional third select for a page's own filter (Courses only). Below `md` it takes a full row; from `md` it sits in the one row at its natural width. Label "Filter by badge, top pick or phase" (section 4).
+- Toolbar: an optional third select for a page's own filter (Courses only). Below `md` it takes a full row; from `md` it sits in the one row at its natural width. Label "Filter by badge, top pick or phase" (section 4; v0.19: "Filter by badge, top pick, path or phase", 16.3).
 - Courses copy reviewed (section 8): facts, card titles and sub lines, top-pick reasons, note placeholder, filter label and sources rewritten where needed; description and Home tile label approved as built.
 - Recommended, for the lead: a locked "Always on" Courses row in Settings, so nobody looks for a switch that isn't there (section 5, `/settings`).
 - More sheet: a maximum height with its own scroll, so all rows stay reachable in phone landscape now that the owner's sheet has one more row (section 3.1).
@@ -360,6 +369,8 @@ Courses & badges pairs (v0.7; no new tokens, values from the tables above):
 | Text | `muted` | `sunk` | Phase chip (neutral) | 4.91 | 5.98 |
 | UI | `line-strong` | `surface` | Tag chip outline (decorative: the text carries the meaning) | 3.93 | 3.68 |
 
+v0.19: the Claude FDE path card and the path view use only pairs from these tables; they are listed in 16.9.
+
 Resource-list bar pairs (v0.8.1; no new tokens, values from the tables above, rechecked 2026-12-04). The bar sits on the card (`surface`), so the fill must stand out from both its track and the card:
 
 | Kind | Foreground | Background | Used for | Light | Dark |
@@ -477,7 +488,7 @@ Nothing smaller than 12 px. Body text lines stay under about 75 characters. **v0
   - Bottom, pinned: "Readiness review · N days left" (`small`, `muted`), then a 1 px `line` divider with 8 px above and below it, then the account button (v0.4, AccountMenu, section 4). It replaces the M2 ghost "Sign out" button.
 - **Main area**: left margin 248 px; content column at most 960 px wide, centred in the remaining space; padding 40 px top, 32 px sides, 64 px bottom.
 
-Nav counts (same as today's tabs): Roadmap = roadmap tasks done (`l` ids only); Reading = papers and books done; Scaler course = classes done; Certifications = passed of 7; Courses (v0.7) = courses done of 27; Projects = complete of 3; Career = career milestones done. Home has none.
+Nav counts (same as today's tabs): Roadmap = roadmap tasks done (`l` ids only); Reading = papers and books done; Scaler course = classes done; Certifications = passed of 7; Courses (v0.7) = courses done of 32 (27 in v0.7, 32 from v0.19); Projects = complete of 3; Career = career milestones done. Home has none.
 
 Icons: one set, line style, 1.75 px stroke, always next to a visible label, `aria-hidden`. Suggested `lucide-react` (1.80.0 on npm on 2026-11-25; adding it is the lead's call): house, map, book-open, graduation-cap, award, folder-git, briefcase, ellipsis; v0.7 badge-check for Courses (as built).
 
@@ -596,6 +607,7 @@ Shared rules:
 - v0.5: new variant **danger** (`danger` on `danger-soft`). Account labels on admin pages: Active (ok), Waitlisted (warn), Suspended (danger); roles: Owner (now), Admin (neutral). A person can show one status chip and one role chip, in that order.
 - v0.7: new variant **tag**, for an attribute of an item that is not its status. Outlined, not filled: `bg-transparent text-ink ring-1 ring-inset ring-line-strong` (an inset ring, so the chip keeps the same size as the filled ones; in forced-colours mode the ring disappears but the text stays, which is enough). Used for "Badge" on Courses & badges. **Rule: filled chips (ok, now, warn, danger, neutral) are statuses; outlined chips are tags.** `ok` (teal on pale teal) means Complete or Passed and `now` (solid teal) means Current or This phase, so neither may label anything else: a "Badge" in the `ok` style made a course that isn't done look done, and a solid "Top pick" looked like the current item.
 - v0.7, **row chips** (chips after the meta and why lines of an ItemRow, Courses only today): `mt-1 flex flex-wrap gap-2`. Each chip is `whitespace-nowrap`; the row wraps between chips, never inside one. Labels must fit the narrowest text column, about 222 px at 320 px wide (24 characters of `label` type at about 8.2 px each, plus 16 px of padding), which is why phase chips use short names (section 5, `/courses`). Drop the `wrap` prop (`text-balance [overflow-wrap:anywhere]`) for row chips; it made "Phase 6 · AWS cloud and deployment" a two-line pill at 390 px (`courses-390-dark-filtered.png`).
+- v0.19: two more `tag` labels on Courses & badges, **"Partner Academy"** and **"Claude FDE path"** (about 139 px each as a chip, estimated). Order in the row-chip line: Badge, Partner Academy, Claude FDE path, then the phase (16.4).
 
 **Count.** `num`, `muted`, shown as "3/7"; screen readers get "3 of 7 done" (visible text `aria-hidden`, plus a visually hidden span).
 
@@ -710,6 +722,7 @@ Shared rules:
   - From `md`: in the one row, at its natural width (`md:flex-none md:basis-auto`, select `md:w-auto`). With short phase names it is about 210 px wide instead of the build's 330 px, and the row fits in 712 px (1024) and 960 px (1280) with the search taking the rest.
   - Below `md`: on its own full-width row under search and status (wrapper `basis-full`, select `w-full`). At its natural width it left a ragged gap on the right (`courses-390-light-top.png`). At 320 px the toolbar is three rows: search, status at its natural width, then the page filter at full width.
   - Stored in the URL like the others (as built), and included in "Clear search and filter".
+  - v0.19: one option may also change how the page is laid out: on Courses & badges, "Claude FDE path, in order" (`?tag=claude-fde`) shows the path view instead of the provider cards (16.3). Its label is the longest option (25 characters), so the select is about 240 px wide from `md`; the 1024 px row still leaves the search more than its 180 px minimum.
 - Both stored in the URL (`?q=` and `?status=`, replace, don't push) so reload and Back keep them. A visually hidden live region says "{n} items shown" 400 ms after the last change.
 - "Clear search and filter" (in EmptyState) empties both, then moves focus to the search field: the button disappears with the empty state, and focus must not fall back to the page body.
 
@@ -839,7 +852,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 **`/` Home**
 1. PageHeader: eyebrow "AI Engineering & FDE · 24 Nov 2026 – 15 Feb 2027"; `h1` "FDE Journey"; facts "Scaler classes: Mon · Wed · Fri, 09:00–11:30 IST", "Next class: {value}", "Readiness review: 15 Feb 2027 · N days left". At 1280 px the facts sit on one line.
 2. Banners. v0.17: the first-visit banner ends with "Not sure where to start? Take the tour." (14.5); existing users see the one-time "New: a short tour of the app." banner (14.6). On a person's first visit to Home the welcome tour opens over the page once (section 14).
-3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/27", label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
+3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/32" from v0.19, label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
 4a. v0.16: the **Revision due** card, only when the learning log is on and something is due (13.11), then
@@ -874,19 +887,21 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 4. Cards in rank order (today's `CERT_ORDER`), 1 column below 1280 px, 2 columns from 1280 px (`xl`). Head: `h2` name, sub "{date} · {status}", StatusChip, Count; description; step rows without meta. v0.15: the chip reads "In progress" while the certification is started and not passed (12.6).
 
 **`/courses`** (v0.7; `<title>` "Courses & badges · FDE Journey"; content from `COURSES.md`, ids `cr{n}`). Always shown; no Settings switch (lead's decision, 2026-11-26). Built like Reading. Order is the same at 390 px and 1280 px.
-1. PageHeader: `h1` "Courses & badges"; description (section 8); facts **"Done" "3 of 29"**, **"Badges earned" "1 of 22"**, **"Stated length" "47–52 h (21 of 29 courses)"**. Drop the build's "Courses 27" fact: "Done 3 of 27" already says it, and three facts fit one line at 390 px instead of two. Done and Badges earned show "–" until progress loads (as built).
-2. Banners. 3. Toolbar: search ("Search courses…"), the status filter, and the page filter (Toolbar, v0.7) labelled "Filter by badge, top pick or phase", options "All courses", "With a badge", "Top picks", then one per phase that has a course, in phase order, with the **short phase labels** below.
-4. Three Cards, one per provider, in `COURSE_GROUPS` order: `h2` title, sub line, Count (no StatusChip in the head). Rows in list order (the id order), each an ItemRow:
+1. PageHeader: `h1` "Courses & badges"; description (section 8); facts **"Done" "3 of 32"**, **"Badges earned" "1 of 22"**, **"Stated length" "47–52 h (21 of 32 courses)"** (v0.19: 32 courses, 21 of them with a stated length; cr30 to cr32 give none and no confirmed badge, so the hours and the 22 don't change). The v0.7 build's "Courses 27" fact stays dropped: "Done" already gives the total, and three facts fit one line at 390 px instead of two. Done and Badges earned show "–" until progress loads (as built).
+2. Banners.
+2a. v0.19: the **Claude FDE path card** (16.2). Not affected by search or the filters.
+3. Toolbar: search ("Search courses…"), the status filter, and the page filter (Toolbar, v0.7) labelled **"Filter by badge, top pick, path or phase"** (v0.19), options "All courses", "With a badge", "Top picks", **"Claude FDE path, in order"** (v0.19, 16.3), then one per phase that has a course, in phase order, with the **short phase labels** below.
+4. Three Cards, one per provider, in `COURSE_GROUPS` order: `h2` title, sub line, Count (no StatusChip in the head). Rows in list order (the id order), each an ItemRow. v0.19: while the path option is on, the **path view** (16.3) shows here instead.
    - linked title (new tab, "↗");
-   - meta: "{length} · {level}" when the provider gives them ("2–4 h · Intermediate", "67 lessons · 9 h"); no meta line when neither is given;
-   - why line, top picks only: "**Top pick for the FDE role:** {reason}." The lead-in is `font-semibold text-ink`, the reason `muted` (the "**Start here:**" pattern of ResourceList). It replaces both the build's "TOP PICK" chip and its "For the FDE role: …" line, which said the same thing twice;
-   - row chips (StatusChip, v0.7 row rule): **Badge** (`tag` variant) when the provider awards one, then the **phase** (`neutral`, short label). There is no status chip in a course row; the tick, the line-through and the card Count carry done-ness;
+   - meta: "{length} · {level}" when the provider gives them ("2–4 h · Intermediate", "67 lessons · 9 h"); v0.19: a course whose length isn't confirmed shows its length note instead ("Length: see the path page", 16.5); no meta line when there is neither;
+   - why line, top picks only: "**Top pick for the FDE role:** {reason}." The lead-in is `font-semibold text-ink`, the reason `muted` (the "**Start here:**" pattern of ResourceList). It replaces both the build's "TOP PICK" chip and its "For the FDE role: …" line, which said the same thing twice. v0.19: cr29 (not a top pick) has the path's step 4 note as its why line (16.4);
+   - row chips (StatusChip, v0.7 row rule): **Badge** (`tag` variant) when the provider awards one, v0.19 **Partner Academy** and **Claude FDE path** (`tag`, 16.4), then the **phase** (`neutral`, short label). There is no status chip in a course row; the tick, the line-through and the card Count carry done-ness;
    - NoteButton and NoteEditor, with the course note placeholder (section 8).
 5. EmptyState when the filters hide everything.
-6. Small print under the cards (`small`, `muted`, `max-w-[34em]`, as built): the "checked on" sentence, then "Sources:" with one link per provider. Link labels match the card titles (section 8).
+6. Small print under the cards (`small`, `muted`, `max-w-[34em]`, as built): the "checked on" sentence; v0.19 the path sentence (16.5); then "Sources:" with one link per provider, ending "Claude FDE path: Claude Forward Deployed Engineer path." (a link). Link labels match the card titles (section 8).
 - **Short phase labels** (chips and filter options; the same words in both so a chip can be matched to its option): "Phase 1 · Foundations", "Phase 2 · RAG", "Phase 4 · Agents", "Phase 5 · Project 2", "Phase 6 · AWS", "Phase 7 · Evaluation", "Phase 8 · Portfolio". The longest, "Phase 1 · Foundations", is about 187 px as a chip and fits the 222 px text column at 320 px. A card's search still matches the full roadmap phase name if the engineer adds it to the row's search text (recommended: keep the full name in `searchExtra`).
 - 390 px: the chip row usually fits on one line ("BADGE" plus a phase chip is at most about 252 px of the 292 px column); at 320 px the phase chip moves under Badge as a whole. The NoteButton sits under the text (ItemRow rule). 1280 px: the NoteButton is on the right, chips on one line.
-- States: loading (ListSkeleton: toolbar and three cards, as built), offline and signed out as on every section page. First visit: zeros, nothing special.
+- States: loading (ListSkeleton: toolbar and three cards, as built; v0.19 with the path card's block first, 16.7), offline and signed out as on every section page. First visit: zeros, nothing special (the path card shows "0/11", "0/9" and "0/2" with empty bars).
 
 **`/projects`**
 1. PageHeader: `h1` "Projects"; description "Three portfolio projects. A project is complete when every step is ticked."
@@ -1267,21 +1282,26 @@ Each check is part of the M1 screen review at 390x844 and 1280x900, light and da
 | Example note in screenshots or tests | "Finished the quickstart. Next: try hybrid search on the sample set." with link "https://example.com/demo" |
 | Example account in screenshots or tests (v0.4) | Name "Sam Example" (initials "SE"); a long-name case "Samantha Example-Longname"; no image, or an abstract image the test generates |
 
-**Courses & badges copy (v0.7).** Reviewed on the build; "as built" means approved unchanged.
+**Courses & badges copy (v0.7; v0.19 rows for the Claude FDE path).** Reviewed on the build; "as built" means approved unchanged. The v0.19 rows are the lead's final copy (2026-12-11); where they differ from the code of that day, these strings win.
 
 | Where | Copy |
 |---|---|
 | Page title and nav | `h1` and `<title>` "Courses & badges" (as built; the content plan's name); nav label "Courses" (as built: short enough for the sidebar and the More sheet) |
-| Description | "29 courses from OpenAI and Anthropic, each placed in the roadmap phase where it fits. Tracked separately from roadmap progress." (as built; it mirrors Reading's description) |
-| Facts | "Done" "3 of 29"; "Badges earned" "1 of 22"; "Stated length" "47–52 h (21 of 29 courses)". Build: "Courses 27" (dropped, it repeats "of 27") and "Stated length 44–49 h · 19 courses", which read as if there were only 19 courses; the brackets say it is the total for the 19 that state a length |
+| Description | "32 courses from OpenAI and Anthropic, each placed in the roadmap phase where it fits. Tracked separately from roadmap progress." (as built; it mirrors Reading's description; the number follows the list: 32 from v0.19) |
+| Facts | "Done" "3 of 32"; "Badges earned" "1 of 22"; "Stated length" "47–52 h (21 of 32 courses)". v0.7 build: "Courses 27" (dropped, it repeats "of 27") and "Stated length 44–49 h · 19 courses", which read as if there were only 19 courses; the brackets say it is the total for the 19 that state a length |
 | Card 1 | `h2` "OpenAI developer tracks" (as built); sub "Self-paced tracks on OpenAI's developer site, each with a length and a level. No badge." (build: "… Each gives a length and a level; no badge is mentioned.") |
 | Card 2 | `h2` "OpenAI Academy" (build: "OpenAI Academy · Build with AI"; "Build with AI" isn't in the content plan or its sources, so the title names the provider only, like the other two); sub "Every course ends with an assessment and an official badge from Accredible, a service that issues digital certificates. No lengths are given." (defines Accredible, and explains why these rows have no meta line) |
-| Card 3 | `h2` "Anthropic Claude Academy" (as built); sub "Each course gives its lessons and length. Most award a completion badge, marked Badge." (build: "A completion badge where the course page lists one.", which didn't say which ones; the chip does) |
+| Card 3 | `h2` "Anthropic Claude Academy" (as built); sub, v0.19: "Most courses give their lessons and length, and most award a completion badge, marked Badge. Partner Academy marks a course on Anthropic's partner site, where registration is for Claude Partner Network members." It defines the new "Partner Academy" chip where the chip first appears, and no longer says every course gives its length (cr30 to cr32 don't). v0.7: "Each course gives its lessons and length. Most award a completion badge, marked Badge." (build: "A completion badge where the course page lists one.", which didn't say which ones; the chip does) |
 | Top-pick line (why line) | "**Top pick for the FDE role:** {reason}." Reasons, rewritten from the content plan's notes so they read as one sentence each and define "evals" once: cr4 "scoping a customer's problem into a solution plan." / cr5 and cr26 "evals, the tests that show whether an AI app's answers are good enough." / cr25 "it pairs with the AWS certifications." / cr27 "rolling Claude out at a customer." (build: "For the FDE role: evals." and "For the FDE role: lines up with the AWS certifications.") |
-| Chips | "Badge" (tag); phases "Phase 1 · Foundations", "Phase 2 · RAG", "Phase 4 · Agents", "Phase 5 · Project 2", "Phase 6 · AWS", "Phase 7 · Evaluation", "Phase 8 · Portfolio" (neutral). No "Top pick" chip |
-| Page filter | Hidden label "Filter by badge, top pick or phase" (build: "Badge, pick or phase": "pick" alone is unclear when read out); options "All courses", "With a badge", "Top picks" (as built), then the short phase labels |
-| Small print | "Lengths and badges from the providers' pages, checked 26 Nov 2026. Providers change their catalogues, so check before relying on them." (as built); "Sources:" then "OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy" (build: "OpenAI Academy courses", "Claude Academy courses"; the labels now match the card titles) |
-| Home tile | Value "2/27"; label "Courses done · 2 badges earned" / "Courses done · 1 badge earned" / "Courses done · 0 badges earned" (as built). Screen readers: "2 of 27 done, Courses done · 2 badges earned" (as for the other tiles) |
+| Chips | "Badge" (tag); v0.19 "Partner Academy" and "Claude FDE path" (tag); phases "Phase 1 · Foundations", "Phase 2 · RAG", "Phase 4 · Agents", "Phase 5 · Project 2", "Phase 6 · AWS", "Phase 7 · Evaluation", "Phase 8 · Portfolio" (neutral). No "Top pick" chip |
+| Page filter | Hidden label "Filter by badge, top pick, path or phase" (v0.19; v0.7 "Filter by badge, top pick or phase"; build: "Badge, pick or phase": "pick" alone is unclear when read out); options "All courses", "With a badge", "Top picks" (as built), "Claude FDE path, in order" (v0.19, value `claude-fde`), then the short phase labels |
+| Small print | "Lengths and badges from the providers' pages, checked 26 Nov 2026. Providers change their catalogues, so check before relying on them." (as built); v0.19 "The Claude FDE path and its three newest courses come from search results of 11 Dec 2026, as the path page couldn't be opened. Where a length or badge isn't confirmed, the row doesn't give one."; "Sources:" then "OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy" (build: "OpenAI Academy courses", "Claude Academy courses"; the labels now match the card titles), then v0.19 "Claude FDE path:" and the link "Claude Forward Deployed Engineer path" |
+| Home tile | Value "2/32"; label "Courses done · 2 badges earned" / "Courses done · 1 badge earned" / "Courses done · 0 badges earned" (as built). Screen readers: "2 of 32 done, Courses done · 2 badges earned" (as for the other tiles) |
+| Path card (v0.19, 16.2) | `h2` "Claude FDE path"; sub "Anthropic's learning path for Forward Deployed Engineers: 11 courses, about 9.5 h in all. A learning path, not a certification."; Count "3/11" ("3 of 11 done"); parts "Build" "2/9" ("2 of 9 done") and "Deliver" "1/2" ("1 of 2 done"); note "Deliver covers qualifying use cases, pilots, baselines and adoption."; note "Step 4, “Choosing the right Claude model”, is tracked by the tutorial “Choosing a Claude model for work”; the path may use a different version."; link line "Open the path page ↗ (on Anthropic's Partner Academy; registration is for Claude Partner Network members)." (link text "Open the path page", then the hidden "(opens in a new tab)"); button "Show the path in order" / "Show all courses" |
+| Path view (v0.19, 16.3) | `h2` "Claude FDE path, in order"; sub "Build first, then Deliver. Use Show all courses to see every course by provider." (16.12, question 2); Count "3/11"; `h3` "Build · steps 1 to 9", "Deliver · steps 10 and 11" (shown in capitals by the `label` style); row index "1." to "11." |
+| View switch, announced (v0.19, 16.6) | "Showing the Claude FDE path in order." / "Showing all courses by provider." (as built) |
+| Length notes (v0.19, meta line, 16.5) | cr30 "Length: see the path page"; cr31 "About 40 min by third-party accounts; see the path page"; cr32 "Length: see the course page" |
+| cr29 why line (v0.19, 16.4) | "In the path as “Choosing the right Claude model”. This Academy tutorial stands in for it; the path may use a different version." |
 
 **Who can sign in: one constant (v0.4).** Keep everything that depends on the sign-up mode in one place (for example `lib/login.ts`, `ACCESS_COPY[mode]`), with the mode set in one line. Only the access line changes on the default screen; the not-allowed error changes with it. The rest of the page (heading, tagline, button, fine print) is the same in every mode.
 
@@ -5694,6 +5714,173 @@ The questions as asked:
 16. **Days collapse below `md` (768 px) only**, so a tablet in portrait and a phone in landscape get the full list (15.4).
 17. **Weekly goal line on the current week only** (15.3.1). Past weeks could show "9 done that week", but the goal compared would be today's (there is no goal history; Later in 10.10).
 
+## 16. Claude FDE path on Courses & badges (M14, v0.19)
+
+The plan: the M14 row of `PLAN.md` (approved by the owner on 2026-12-11) and the "Claude FDE path" section of `COURSES.md`. Written from the code as read on 2026-12-11, while the build was still in progress (`components/courses/PathCard.tsx`, `PathFilterButton.tsx`, `PathOrderedList.tsx`, `PathViewStatus.tsx`, `TagSwitch.tsx`, `components/row/TagIndex.tsx`, `content/courses.ts`, `lib/views.ts`, `app/(app)/courses/page.tsx`), and the lead's final copy. No migration, no new tokens, no new icons, no new route.
+
+Anthropic's "Claude Forward Deployed Engineer path" is a learning path on its Partner Academy: 11 courses in two parts, **Build** (steps 1 to 9) and **Deliver** (steps 10 and 11). Eight of the 11 were already on the page; cr30 to cr32 were appended; cr29 stands in for step 4.
+
+### 16.1 Decisions at a glance
+
+| Topic | Decision |
+|---|---|
+| Where | One card at the top of `/courses`, between the banners and the toolbar. Nothing on Home, Insights or the menu (Later) |
+| Progress | Out of 11, then Build out of 9 and Deliver out of 2, each with a bar. Counts come from the same ticks as the provider cards; nothing new is stored |
+| The path in order | An option of the existing page filter, "Claude FDE path, in order" (`?tag=claude-fde`), plus a button on the card that sets the same option. While it is on, a path view replaces the three provider cards |
+| Labels on rows | `tag` chips "Claude FDE path" (the 11) and "Partner Academy" (cr30, cr31), in every view |
+| Unconfirmed facts | Never a guess: a length note in place of a length, no Badge chip, no price (16.5) |
+| Switching | No row unmounts and each `item-{id}` exists once; as built, the Anthropic card's rows are put in path order in place (16.6) |
+
+### 16.2 The path card
+
+A Card (`CARD_STYLES`, a `section` labelled by its `h2`). It is not inside any filter wrapper, so search, the status filter and the page filter never hide it, like the page facts: it is a summary, not a list.
+
+```
+390 px (inner 324 px)                          1280 px: the same order; the two parts are
++--------------------------------------------+  about 451 px wide each, and the sub line and
+| Claude FDE path                       3/11 |  notes stop at 34em
+| Anthropic's learning path for Forward      |
+| Deployed Engineers: 11 courses, about      |
+| 9.5 h in all. A learning path, not a       |
+| certification.                             |
+|                                            |
+| Build              2/9  Deliver        1/2 |   two columns at every width
+| [=====-----------]      [========--------] |
+|                                            |
+| Deliver covers qualifying use cases,       |   small, muted
+| pilots, baselines and adoption.            |
+| Step 4, "Choosing the right Claude model", |
+| is tracked by the tutorial "Choosing a     |
+| Claude model for work"; the path may use   |
+| a different version.                       |
+| Open the path page ↗ (on Anthropic's       |   link in accent, the rest muted
+| Partner Academy; registration is for       |
+| Claude Partner Network members).           |
+|                                            |
+| [ Show the path in order ]                 |   secondary button, natural width
++--------------------------------------------+
+```
+
+1. **Head** (CardHead): `h2` "Claude FDE path"; sub line (16.11); Count "3/11" in the chip-and-count group (no chip). Screen readers: "3 of 11 done".
+2. **Parts:** a `<ul>` of two `<li>` in a two-column grid at every width (`grid-cols-2 gap-x-6 gap-y-3`). Each: the part name (`body-strong`) and its Count on one baseline (`justify-between`), then a ProgressBar (done / total, not rounded, so it is full only when every course of the part is done; zero is an empty track). Columns are about 115 px at 320, 150 px at 390 and 451 px at 1280; "Deliver" plus "1/2" needs about 90 px.
+3. **Notes** (`small`, `muted`, `max-w-[34em]`, 4 px apart): the Deliver note; then each step note from `pathNotes()` (today only step 4); then the link line: `ExternalLink` "Open the path page" (`accent`, "↗", hidden "(opens in a new tab)") followed by the parenthesis in `muted`.
+4. **Button:** `buttonStyles.secondary` (44 px tall, natural width, left-aligned): "Show the path in order"; while the path option is on, "Show all courses". It sets or clears only the page filter; search and the status filter stay.
+
+States:
+- Default and first visit: as drawn; on a first visit "0/11", "0/9", "0/2" and empty bars.
+- Hover: the button's `hover` background; the link's underline as every link. Focus: the shared ring on the link and the button.
+- Loading: the skeleton's lead card (16.7). Facts that load later don't apply here: the card arrives with the rows.
+- After a tick: the Counts and bars follow once the tick saves (each save refreshes the page's data), as the provider cards' Counts do. A failed tick leaves them unchanged.
+- Disabled: never. The button is a view switch, not a save, so it works offline and signed out.
+- Error and empty: none of its own (the content is in code; a failed page load is handled as on every section page).
+
+### 16.3 The path filter and the path view
+
+**The option.** The Toolbar's page filter (section 4) gains "Claude FDE path, in order", value `claude-fde`, after "Top picks" and before the phases. Its hidden label becomes "Filter by badge, top pick, path or phase". It is stored in the URL like the other filters (`?tag=claude-fde`, replace, not push), so a reload keeps the view and Back doesn't step through switches. The select and the card's button are two ways to set the same state, so each shows the other's change at once.
+
+**The view.** While the option is on, the page shows one Card in place of the three provider cards. As built, it is the Anthropic card (it holds all 11 path courses) in a second form; the two OpenAI cards hide because the filter leaves them no rows:
+1. `h2` "Claude FDE path, in order"; sub "Build first, then Deliver. Use Show all courses to see every course by provider." (16.12, question 2); Count "3/11" (done among the 11).
+2. `h3` "Build · steps 1 to 9" (`label` type, `muted`, padding 4 px 16 px 8 px), then its 9 rows.
+3. `h3` "Deliver · steps 10 and 11", then its 2 rows.
+4. The card's other Anthropic rows stay in the list after the path's, hidden by the filter.
+
+Rows are the same ItemRows (16.4), now in path order, with an index "1." to "11." (`num`, `muted`) numbered on through both parts; the index shows only while the option is on. Titles are the app's course titles, which differ from the path's own only in case, except step 4 (cr29), whose why line says so. With the option off, the card returns to "Anthropic Claude Academy", its sub line, its Count of all its courses and list order.
+
+**Search and status inside the view.** They narrow the path's rows as they narrow any card: a part's `h3` hides when none of its rows shows, and the Card hides when nothing matches, leaving the EmptyState. "Clear search and filter" clears the path option too (so the provider cards return), then moves focus to the search field, as everywhere.
+
+### 16.4 Rows: path and Partner Academy tags
+
+- Row-chip order: **Badge** (when the provider awards one), **Partner Academy** (a course on Anthropic's partner site: cr30, cr31), **Claude FDE path** (the 11), then the **phase** (`neutral`). The three tags use the `tag` variant (outlined): they are attributes, not statuses.
+- The same row, chips included, in both orders (it is one row that moves, 16.6). In the path view every row carries "Claude FDE path"; accepted, so a row never changes between views.
+- All chip words are searchable, and so is the full name "Claude Forward Deployed Engineer path", so "partner" or "FDE path" finds them.
+- The "Anthropic Claude Academy" card's sub line defines "Partner Academy" (section 8), and the path card's link line repeats who can register.
+- cr29's why line: "In the path as “Choosing the right Claude model”. This Academy tutorial stands in for it; the path may use a different version." A top pick's why line wins over a step note; no path course is both today.
+- Widths (estimated, check in the screen review): "PARTNER ACADEMY" and "CLAUDE FDE PATH" are about 139 px each as chips. At 390 px (292 px text column) a row with Badge or Partner Academy plus the path tag fills the first chip line and the phase moves to the second; at 320 px each tag may take its own line. Chips never wrap inside themselves (v0.7 row rule). At 1280 px all chips sit on one line.
+
+### 16.5 Never a guess: lengths, badges and price
+
+The path page and the three new courses' pages couldn't be opened (`COURSES.md`), so the page states only what the search results said, and says where the rest is:
+- **Length:** a course with no confirmed length shows a length note in the meta line instead: cr30 "Length: see the path page", cr31 "About 40 min by third-party accounts; see the path page", cr32 "Length: see the course page". A note never counts as a stated length: these three are left out of "Stated length", which stays "47–52 h (21 of 32 courses)".
+- **Badge:** no Badge chip on cr30 to cr32. Here no chip means "not confirmed"; no copy anywhere says "no badge". They are not in "With a badge" or the 22 of "Badges earned".
+- **Price:** not stated anywhere (the card's sub line doesn't say "free").
+- **Small print** under the cards, second line: "The Claude FDE path and its three newest courses come from search results of 11 Dec 2026, as the path page couldn't be opened. Where a length or badge isn't confirmed, the row doesn't give one." The Sources line ends with the path page's link.
+- When the path page is read and confirms a length or a badge, the content changes (a length replaces the note, a Badge chip appears); the design doesn't.
+
+### 16.6 Behaviour: switching between the two orders
+
+What must hold, however it is built:
+- **Every row stays mounted** while the order switches: nothing unmounts, so an open note editor, typed text, a note waiting for the connection and a "Not saved." line with Try again are all still there after switching, and again after switching back.
+- **`item-{id}` exists once per course** on the page. Every link into the page (Home's Starred card, Insights' In progress card, notifications) points at `/courses#item-{id}` and lands on that row in whichever order shows. `ScrollToHash` is unchanged.
+- **The order follows the filter's applied tag**, the same moment the rows' visibility changes, so the rows never show in one order with the other's filter for a frame. Whatever is inactive is `hidden` (out of the layout, the tab order, the accessibility tree and find-in-page).
+
+How it is built (as built on 2026-12-11; `PathOrderedList`, `TagSwitch`, `TagIndex`): there are no separate path rows. The Anthropic card's rows are one keyed list; with the option on, the same rows are put in path order, with the two part headings as list items between them (`role="none"`, so the list reads as 11 items), and the card's head is swapped. React moves keyed rows without remounting them, which is what keeps their state. Only the head is swapped outright, which is fine because it holds no state of its own.
+
+- **Focus** stays where it is: on the button (it stays on the page, in the card above the list) or on the select.
+- **Announcement.** The button's words change while it has focus, and screen readers often don't read that change, so the switch is announced, politely, once per switch, from a visually hidden status line in the path card: "Showing the Claude FDE path in order." / "Showing all courses by provider." Silent on first load. The Toolbar's "{n} items shown" follows 400 ms later, as for any filter change.
+
+### 16.7 States
+
+| State | What shows |
+|---|---|
+| Loading | `ListSkeleton leadCard`: the path card's shape (head, two part blocks, one text line, a 44 px button block), then the toolbar and three cards. The two part blocks must sit **side by side at every width**, like the card; the build stacks them below `sm` (640 px, `sm:grid-cols-2`), so on a phone the toolbar jumps up by about 48 px when the card arrives. Use `grid-cols-2` |
+| Signed out | Rows read-only as on every section page; the card, the button, the filter and the link all work |
+| First visit | Zeros and empty bars; nothing special |
+| Save failed | As ItemRow: the row's inline line with Try again, and the page banner. The line moves with its row when the order switches (16.6) |
+| Offline | As every section page: ticks disabled, notes wait; the view switch works |
+| Filtered to nothing | The view's Card hides and the EmptyState shows; the path card stays |
+
+### 16.8 Responsive (320, 390, 768, 1280+; light and dark)
+
+| Width | Path card | Toolbar | Path view |
+|---|---|---|---|
+| 320 | Inner 254 px; parts about 115 px each; sub line about 5 lines; the button (about 200 px) fits | Three rows: search, status, the page filter full width | Index, title and meta in the 222 px text column; chips wrap between chips |
+| 390 | As drawn in 16.2 | Search and status, then the page filter full width | NoteButton and toggles under the text (ItemRow rule) |
+| 768 | Parts about 340 px each | One row: search, status, the page filter at its natural width (about 240 px) | Action cell in column 3 |
+| 1280 to 1920 | The 960 px column; parts about 451 px each; text lines stop at 34em | One row | As the provider cards |
+
+No sideways scrolling at any width: titles and notes wrap (`[overflow-wrap:anywhere]` on the `h2`), chips wrap between chips, the select is `w-full` below `md`. Light and dark use existing tokens only.
+
+### 16.9 Contrast (pairs from section 2.2; no new tokens)
+
+| Kind | Foreground | Background | Used for | Light | Dark |
+|---|---|---|---|---|---|
+| Text | `ink` | `surface` | Card titles, "Build" and "Deliver", the button text, tag chips | 16.76 | 14.29 |
+| Text | `muted` | `surface` | Sub lines, notes, Counts, `h3` part labels, row index and meta | 5.71 | 6.52 |
+| Text | `accent` | `surface` | "Open the path page", row title links | 5.25 | 8.82 |
+| Text | `muted` | `sunk` | Phase chip (`neutral`) | 4.91 | 5.98 |
+| Text | `ink` | `hover` | The button on hover | 14.94 | 12.33 |
+| UI | `accent` | `sunk` | Part bars: fill on its track | 4.52 | 8.09 |
+| UI | `accent` | `surface` | Part bars: fill next to the card; focus rings | 5.25 | 8.82 |
+| UI | `line-strong` | `surface` | Button border, tick boxes, tag chip outlines (decorative) | 3.93 | 3.68 |
+
+Lowest text pair 4.91 (light phase chip); lowest UI pair 3.68 (dark `line-strong` on `surface`).
+
+### 16.10 Accessibility (the checklist, applied)
+
+- **Heading order:** `h1` "Courses & badges" → `h2` "Claude FDE path" (the card) → then either the provider cards' three `h2`s, or `h2` "Claude FDE path, in order" with `h3` "Build · steps 1 to 9" and `h3` "Deliver · steps 10 and 11". No level is skipped. Hidden cards' headings leave the heading list, so it holds one set only. In the path view the two `h3`s sit inside the rows' `<ul>` as list items of their own, so a screen reader announces "list, 13 items" for 11 courses (question 3).
+- **Counts for screen readers:** every Count reads "x of y done" (visible "x/y" is `aria-hidden`): the card "3 of 11 done", the parts "Build, 2 of 9 done" and "Deliver, 1 of 2 done" (the part name, then its Count), the path view "3 of 11 done". The bars are `aria-hidden`; the numbers say the same.
+- **Button:** a native `<button type="button">`, 44 px tall, with the shared focus ring. Its words say what it will do next ("Show the path in order", "Show all courses"), so there is no `aria-pressed` (a changing label plus a pressed state would say the state twice). The switch is announced (16.6).
+- **Link:** "Open the path page" names where it goes; "↗" and the hidden "(opens in a new tab)" say it opens a new tab. The parenthesis after it is plain text.
+- **Select:** a native `<select>` with the hidden label "Filter by badge, top pick, path or phase", different from "Show".
+- **Keyboard:** native controls only. Tab order: the link, the button, then the toolbar, then the rows in the order shown. Nothing hidden takes focus.
+- **Not colour alone:** progress is in numbers; tags are words; done is a checked box and a line-through.
+- **Targets:** the button and the select are 44 px; tick cells 44 by 44; the text link follows WCAG 2.5.8 (one line, passes by spacing).
+- **Reduced motion:** only the bars' width transition moves, under `motion-safe`.
+- **Reflow and zoom:** 320 px and 200% text without sideways scrolling (16.8).
+
+### 16.11 Copy
+
+All in section 8, "Courses & badges copy", v0.19 rows: the path card, the path view, the length notes, cr29's why line, the filter label and option, the Anthropic card's sub line, the small print and the switch announcement.
+
+### 16.12 Questions for the lead (settled 2026-12-11)
+
+All four settled before merge: 1 to 3 were built as recommended; 4 is kept as recommended.
+
+1. **Skeleton:** change the lead card's part blocks to two columns at every width (16.7). Should fix: today the toolbar jumps on a phone when the card arrives.
+2. **The path view's sub line** "Build first, then Deliver. All courses brings back every course by provider." uses "All courses" (the filter option's name) as the subject of a sentence, which reads oddly, and the path card's button says "Show all courses". Recommended: "Build first, then Deliver. Use Show all courses to see every course by provider." Polish.
+3. **Part headings as list items.** The `h3`s are `<li>`s in the rows' list, so the list reads as 13 items, not 11. Recommended: `role="none"` on those two `<li>`s (their `h3`s stay in the heading list), so the list announces "11 items". Polish.
+4. **"About 9.5 h" in the card's sub line** comes from the same search results as cr31's "about 40 min", which the row credits to third-party accounts. The sub line states it without a source; the small print below the cards says the path's facts come from search results. Recommended: keep it (it's "about", and the small print covers it). Alternative: drop the hours from the sub line until the path page is read.
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -5790,5 +5977,10 @@ The questions as asked:
 - A link on the class row to the Scaler page, and on a "Not shown: section off" row to Settings.
 - A "From last week" mark on entries that were moved in.
 - A weekly goal line on past weeks, once there is a goal history (15.19, question 17).
+
+**From M14 (v0.19), not in M14:**
+- Recheck the path page when it can be opened, then fill in cr30 to cr32's lengths and badges and drop their length notes (a content change, 16.5).
+- The path's progress on Home or Insights (a tile, or a line under "Courses done"), if the owner wants it there too.
+- "Step 4 of the Claude FDE path" in the provider cards, so a row says where it sits in the path without switching views.
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.

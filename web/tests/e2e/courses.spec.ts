@@ -4,7 +4,9 @@
 // Tests that save use course ids no other test uses, different on desktop and phone (helpers.ts).
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { EXAMPLE_NOTE, announced, expectNoSidewaysScroll, forProject, gotoReady, isPhone, pageHeading, shownLine } from "./helpers";
+import type { Request } from "@playwright/test";
+import { msUntilNextIstMidnight } from "../../lib/dates";
+import { EXAMPLE_NOTE, SAVE_FAILED_TEXT, WAITING_TEXT, announced, expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone, pageHeading, shownLine } from "./helpers";
 
 const PROVIDER_CARDS = ["OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy"];
 const PATH_CARD = "Claude FDE path";
@@ -256,13 +258,15 @@ test.describe("Claude FDE path (M14)", () => {
     await gotoReady(page, "/courses");
     const region = page.getByRole("region", { name: PATH_CARD });
     await expect(region).toBeVisible();
-    await expect(region.getByText(/^Anthropic's learning path for Forward Deployed Engineers: 11 free, self-paced courses/)).toBeVisible();
-    await expect(region.getByText("Deliver is the FDE-specific part", { exact: false })).toBeVisible();
+    await expect(region.getByText("Anthropic's learning path for Forward Deployed Engineers: 11 courses, about 9.5 h in all. A learning path, not a certification.", { exact: true })).toBeVisible();
+    await expect(region.getByText("Deliver covers qualifying use cases, pilots, baselines and adoption.", { exact: true })).toBeVisible();
     await expect(region.getByText(/^Step 4, “Choosing the right Claude model”, is tracked by the tutorial “Choosing a Claude model for work”; the path may use a different version\.$/)).toBeVisible();
     const pathLink = region.getByRole("link", { name: /^Open the path page/ });
     await expect(pathLink).toHaveAttribute("href", "https://anthropic-partners.skilljar.com/path/claude-fde");
     await expect(pathLink).toHaveAttribute("target", "_blank");
-    await expect(region).toContainText("On Anthropic's Partner Academy, where registration is for Claude Partner Network members.");
+    // The sentence after the link (the link also holds a hidden "(opens in a new tab)").
+    const linkLine = region.locator("p").filter({ has: page.getByRole("link", { name: /^Open the path page/ }) });
+    await expect(linkLine).toContainText(/^Open the path page ↗.*\(on Anthropic's Partner Academy; registration is for Claude Partner Network members\)\.$/);
     // Out of 11, split 9 and 2, each with a count screen readers hear in words.
     await expect(region.getByText(/^\d+ of 11 done$/)).toHaveCount(1);
     await expect(region.getByRole("listitem")).toHaveCount(2);
@@ -324,9 +328,14 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(page).toHaveURL("/courses?tag=claude-fde");
     await expect(ticks(page).filter({ visible: true })).toHaveCount(11);
     await expect.poll(() => shownTickNames(page)).toEqual(PATH_TITLES.map((t) => `Mark done: ${t}`));
+    // Said politely, besides the toolbar's count.
+    await expect(page.getByRole("region", { name: PATH_CARD }).getByRole("status")).toHaveText("Showing the Claude FDE path in order.");
     // The provider cards give way to one card in path order, under Build and Deliver.
     await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, "Claude FDE path, in order"]);
     await expect(page.getByRole("heading", { level: 3 }).filter({ visible: true })).toHaveText(["Build · steps 1 to 9", "Deliver · steps 10 and 11"]);
+    await expect(page.getByText("Build first, then Deliver. Use Show all courses to see every course by provider.", { exact: true })).toBeVisible();
+    // The list counts its 11 courses: the Build and Deliver labels aren't list items.
+    await expect(page.locator("ul:has(> #item-cr29)").getByRole("listitem")).toHaveCount(11);
     // Each course is on the page once, numbered.
     await expect(page.locator("#item-cr29")).toHaveCount(1);
     await expect(page.locator("#item-cr29 .item-text > .type-num")).toHaveText("4.");
@@ -351,6 +360,9 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(page).toHaveURL("/courses");
     await expect(filter).toHaveValue("");
     await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+    await expect(region.getByRole("status")).toHaveText("Showing all courses by provider.");
+    // Back in list order, with no step numbers.
+    await expect(page.locator("#item-cr29 .item-text > .type-num")).toHaveCount(0);
     const show = region.getByRole("button", { name: "Show the path in order" });
     await expect(show).toBeFocused();
     if (!isPhone(testInfo)) {
@@ -397,6 +409,134 @@ test.describe("Claude FDE path (M14)", () => {
     await row.getByRole("button", { name: `In progress: ${item.title}` }).click();
     await expect(row.getByRole("button", { name: `In progress: ${item.title}` })).toHaveAttribute("aria-pressed", "false");
     await page.waitForLoadState("networkidle");
+  });
+
+  test.describe("switching views keeps every row's state", () => {
+    test.use({ allowedConsoleErrors: [/Failed to load resource: net::ERR_(FAILED|INTERNET_DISCONNECTED)/] });
+
+    test("a note typed offline stays in its row through both switches, then saves", async ({ page, context }, testInfo) => {
+      const item = forProject(testInfo, { id: "cr16", title: "Claude Code 101" }, { id: "cr20", title: "Claude Code in action" });
+      const text = `Offline draft for ${item.id}, typed in the path view.`;
+      await gotoReady(page, "/courses?tag=claude-fde");
+      const filter = page.getByRole("combobox", { name: FILTER_LABEL });
+      const row = page.locator(`#item-${item.id}`);
+      const note = row.getByRole("textbox", { name: `Note for ${item.title}` });
+
+      await context.setOffline(true);
+      await row.getByRole("button", { name: /^(Add note|Edit note)$/ }).click();
+      await note.fill(text);
+      await expect(shownLine(row, WAITING_TEXT)).toBeVisible();
+
+      // To all courses and back: the same row, the editor still open with the text, still waiting.
+      await filter.selectOption({ label: "All courses" });
+      await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+      await expect(page.locator(`#item-${item.id}`)).toHaveCount(1);
+      await expect(note).toHaveValue(text);
+      await expect(shownLine(row, WAITING_TEXT)).toBeVisible();
+      await filter.selectOption({ label: "Claude FDE path, in order" });
+      await expect(ticks(page).filter({ visible: true })).toHaveCount(11);
+      await expect(note).toHaveValue(text);
+      await expect(shownLine(row, WAITING_TEXT)).toBeVisible();
+
+      // Back online, it saves by itself.
+      await context.setOffline(false);
+      await expect(shownLine(row, WAITING_TEXT)).toHaveCount(0);
+      await expect(announced(row)).toHaveText("Saved");
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      await expect(row.getByText(text)).toBeVisible();
+
+      // Clean up.
+      await row.getByRole("button", { name: "Edit note" }).click();
+      await note.fill("");
+      await expect(announced(row)).toHaveText("Saved");
+    });
+
+    test("a failed tick keeps its Try again and the page's banner through both switches", async ({ page }, testInfo) => {
+      // Nothing is saved here, so the path's counts don't move.
+      const item = forProject(testInfo, { id: "cr21", title: "Introduction to agent skills" }, { id: "cr28", title: "AI Fluency for builders" });
+      await gotoReady(page, "/courses?tag=claude-fde");
+      const filter = page.getByRole("combobox", { name: FILTER_LABEL });
+      const row = page.locator(`#item-${item.id}`);
+      const tick = row.getByRole("checkbox", { name: `Mark done: ${item.title}` });
+      if (await tick.isChecked()) {
+        // A retried run starts from an unticked box.
+        await tick.click();
+        await expect(tick).not.toBeChecked();
+        await page.waitForLoadState("networkidle");
+      }
+
+      // Saves post to the page's address, which carries ?tag=.
+      const restore = await failSaves(page, "/courses*");
+      await tick.click();
+      await expect(row.getByText("Couldn't save this tick.")).toBeVisible();
+      await expect(page.getByRole("alert").filter({ hasText: SAVE_FAILED_TEXT })).toBeVisible();
+
+      for (const label of ["All courses", "Claude FDE path, in order"]) {
+        await filter.selectOption({ label });
+        await expect(row.getByText("Couldn't save this tick.")).toBeVisible();
+        await expect(row.getByRole("button", { name: "Try again" })).toBeVisible();
+        await expect(page.getByRole("alert").filter({ hasText: SAVE_FAILED_TEXT })).toBeVisible();
+      }
+      await restore();
+      await expect(tick).not.toBeChecked();
+    });
+  });
+
+  test("an empty path view says so, and Clear goes back to every course with focus on search", async ({ page }) => {
+    // cr21 is never ticked by any test, so a search for it under Done finds nothing.
+    await gotoReady(page, "/courses?tag=claude-fde");
+    const search = page.getByRole("searchbox", { name: "Search this page" });
+    await search.fill("agent skills");
+    await page.getByRole("combobox", { name: "Show" }).selectOption({ label: "Done" });
+    await expect(page.getByText("Nothing matches this search or filter.")).toBeVisible();
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 3 }).filter({ visible: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Clear search and filter" }).click();
+    await expect(search).toBeFocused();
+    await expect(page).toHaveURL("/courses");
+    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+  });
+
+  test("a link to a path row lands on it in path order; each row is on the page once", async ({ page }) => {
+    await gotoReady(page, "/courses?tag=claude-fde#item-cr32");
+    const row = page.locator("#item-cr32");
+    await expect(row).toHaveCount(1);
+    await expect(row).toBeVisible();
+    await expect(row).toBeInViewport();
+    await expect(row.locator(".item-text > .type-num")).toHaveText("11.");
+    // A row outside the path is there once too, hidden by the filter like any filtered-out row.
+    await expect(page.locator("#item-cr12")).toHaveCount(1);
+    await expect(page.locator("#item-cr12")).toBeHidden();
+    const ids = await page.locator('[id^="item-cr"]').evaluateAll((els) => els.map((el) => el.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toHaveLength(32);
+  });
+
+  test("a quiet data refresh keeps the path view", async ({ page }) => {
+    test.skip(msUntilNextIstMidnight(Date.now()) < 5 * 60_000, "too close to midnight in India for the clock jump");
+    await page.clock.install();
+    await gotoReady(page, "/courses?tag=claude-fde");
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(11);
+    const isRefresh = (r: Request) => {
+      const h = r.headers();
+      return r.method() === "GET" && h["rsc"] === "1" && !h["next-router-prefetch"] && !h["next-router-segment-prefetch"] && new URL(r.url()).pathname === "/courses";
+    };
+    const refreshed = page.waitForRequest(isRefresh);
+    // Coming back to the tab after 30 seconds refreshes the page's data (PageFreshness, M13).
+    await page.clock.fastForward("00:31");
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("focus"));
+    });
+    await refreshed;
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL("/courses?tag=claude-fde");
+    await expect(page.getByRole("combobox", { name: FILTER_LABEL })).toHaveValue("claude-fde");
+    await expect.poll(() => shownTickNames(page)).toEqual(PATH_TITLES.map((t) => `Mark done: ${t}`));
+    await expect(page.getByRole("heading", { level: 3 }).filter({ visible: true })).toHaveText(["Build · steps 1 to 9", "Deliver · steps 10 and 11"]);
   });
 
   test("the path card fits the screen at 320, 390 and 1280 px", async ({ page }) => {

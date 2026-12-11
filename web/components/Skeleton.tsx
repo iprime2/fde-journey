@@ -47,7 +47,7 @@ export function ListSkeleton({ leadCard = false }: { leadCard?: boolean }) {
         <div className="rounded-lg border border-line bg-surface">
           <HeadBlocks />
           <div className="grid gap-3 px-4 pb-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               <Block className="h-9 w-full" />
               <Block className="h-9 w-full" />
             </div>
