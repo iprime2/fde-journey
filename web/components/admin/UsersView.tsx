@@ -12,6 +12,7 @@ import type { ChipState } from "@/lib/status";
 import { cn } from "../cn";
 import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { callAction, useActionFailure, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, StatusChip, buttonStyles } from "../ui";
@@ -85,6 +86,8 @@ export function UsersView({
     setRows(page.rows);
     setNextOffset(page.nextOffset);
   }
+  // Once "Load more" has added rows, a quiet refresh (M13) would cut the list back to its first page.
+  useHoldRefresh(nextOffset !== page.nextOffset);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);

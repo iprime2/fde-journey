@@ -78,6 +78,10 @@ const SPARE_USER_BASES = {
   // last week's entries) plans last week's item this week before choosing, so the Choose Dialog
   // lists it disabled; then a task removed in another tab is ticked.
   carryplanned: { status: "active", desktop: ["Pia Replanning", "pia-replanning"], phone: ["Pax Replanning", "pax-replanning"] },
+  // M13: cross-device freshness (tests/e2e/freshness.spec.ts), last for the same reason. Signed in
+  // in two browsers at once: one ticks and changes Settings, the other shows it on return. Starts
+  // with nothing saved and the new-user sections.
+  refresh: { status: "active", desktop: ["Rhea Refreshing", "rhea-refreshing"], phone: ["Ross Refreshing", "ross-refreshing"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 

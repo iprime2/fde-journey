@@ -61,6 +61,14 @@ function AlwaysOnRow({ label, description }: { label: string; description: strin
 export function SectionSettings({ initial, scalerUnlocked: initialUnlocked }: { initial: SectionChoices; scalerUnlocked: boolean }) {
   const [sections, setSections] = useState(initial);
   const [scalerUnlocked, setScalerUnlocked] = useState(initialUnlocked);
+  // Fresh choices from the server (a change on another device, brought by the page refresh on
+  // return, M13) replace the card's copy. A switch whose save is on its way shows that change.
+  const [seen, setSeen] = useState({ initial, initialUnlocked });
+  if (seen.initial !== initial || seen.initialUnlocked !== initialUnlocked) {
+    setSeen({ initial, initialUnlocked });
+    setSections(initial);
+    setScalerUnlocked(initialUnlocked);
+  }
   const scalerSwitch = useRef<HTMLInputElement>(null);
   // After unlocking, focus moves to the switch once React has rendered it, not in the next frame:
   // on a slow device the frame can come first, and the switch isn't there yet.

@@ -19,6 +19,7 @@ import type { AdminSuggestion, AdminSuggestionList } from "@/lib/suggestions";
 import { cn } from "../cn";
 import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { callAction, useActionFailure, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { ExternalLink, Spinner, StatusChip, buttonStyles } from "../ui";
 import { PersonCell } from "./Person";
@@ -49,6 +50,8 @@ export function SuggestionsView({ list, tasks }: { list: AdminSuggestionList; ta
     setDecided(list.decided);
     setNextOffset(list.nextOffset);
   }
+  // Once "Load more" has added rows, a quiet refresh (M13) would cut the list back to its first page.
+  useHoldRefresh(nextOffset !== list.nextOffset);
   const [declining, setDeclining] = useState<AdminSuggestion | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
 

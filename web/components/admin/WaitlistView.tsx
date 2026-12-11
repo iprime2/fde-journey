@@ -11,6 +11,7 @@ import { CARD_STYLES } from "../Card";
 import { cn } from "../cn";
 import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { callAction, useActionFailure, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
@@ -35,6 +36,8 @@ export function WaitlistView({ queue, canChangeCap }: { queue: WaitlistPage; can
     setCounts({ free: queue.free, waiting: queue.waiting });
     setNextOffset(queue.nextOffset);
   }
+  // Once "Load more" has added rows, a quiet refresh (M13) would cut the list back to its first page.
+  useHoldRefresh(nextOffset !== queue.nextOffset);
   const [pending, setPending] = useState<string | null>(null);
   const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null);
   const [removing, setRemoving] = useState<WaitlistRow | null>(null);

@@ -7,6 +7,7 @@ import { BottomBar } from "@/components/nav/BottomBar";
 import { getNavData, getUnread, mySettings } from "@/components/nav/navData";
 import { RouteFocus } from "@/components/nav/RouteFocus";
 import { Sidebar } from "@/components/nav/Sidebar";
+import { PageFreshness } from "@/components/PageFreshness";
 import { SaveStatusProvider } from "@/components/save/SaveStatusProvider";
 import { SessionKeeper } from "@/components/SessionKeeper";
 import { UserTimeZone } from "@/components/UserTimeZone";
@@ -36,6 +37,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <RouteFocus />
       <SessionKeeper />
       <MidnightRefresh />
+      {/* Reloads the page's data when the person comes back to the tab, and once a minute (M13). */}
+      <PageFreshness />
       <Suspense fallback={null}>
         <SavedTimeZone />
       </Suspense>
