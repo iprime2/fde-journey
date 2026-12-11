@@ -5822,7 +5822,7 @@ How it is built (as built on 2026-12-11; `PathOrderedList`, `TagSwitch`, `TagInd
 
 | State | What shows |
 |---|---|
-| Loading | `ListSkeleton leadCard`: the path card's shape (head, two part blocks, one text line, a 44 px button block), then the toolbar and three cards. The two part blocks must sit **side by side at every width**, like the card; the build stacks them below `sm` (640 px, `sm:grid-cols-2`), so on a phone the toolbar jumps up by about 48 px when the card arrives. Use `grid-cols-2` |
+| Loading | `ListSkeleton leadCard`: the path card's shape (head, two part blocks, one text line, a 44 px button block), then the toolbar and three cards. The two part blocks sit **side by side at every width** (`grid-cols-2`), like the card, so the toolbar doesn't jump when the card arrives |
 | Signed out | Rows read-only as on every section page; the card, the button, the filter and the link all work |
 | First visit | Zeros and empty bars; nothing special |
 | Save failed | As ItemRow: the row's inline line with Try again, and the page banner. The line moves with its row when the order switches (16.6) |
@@ -5857,7 +5857,7 @@ Lowest text pair 4.91 (light phase chip); lowest UI pair 3.68 (dark `line-strong
 
 ### 16.10 Accessibility (the checklist, applied)
 
-- **Heading order:** `h1` "Courses & badges" → `h2` "Claude FDE path" (the card) → then either the provider cards' three `h2`s, or `h2` "Claude FDE path, in order" with `h3` "Build · steps 1 to 9" and `h3` "Deliver · steps 10 and 11". No level is skipped. Hidden cards' headings leave the heading list, so it holds one set only. In the path view the two `h3`s sit inside the rows' `<ul>` as list items of their own, so a screen reader announces "list, 13 items" for 11 courses (question 3).
+- **Heading order:** `h1` "Courses & badges" → `h2` "Claude FDE path" (the card) → then either the provider cards' three `h2`s, or `h2` "Claude FDE path, in order" with `h3` "Build · steps 1 to 9" and `h3` "Deliver · steps 10 and 11". No level is skipped. Hidden cards' headings leave the heading list, so it holds one set only. In the path view the two `h3`s sit inside the rows' `<ul>` as list items with `role="none"`, so the list announces 11 items (question 3).
 - **Counts for screen readers:** every Count reads "x of y done" (visible "x/y" is `aria-hidden`): the card "3 of 11 done", the parts "Build, 2 of 9 done" and "Deliver, 1 of 2 done" (the part name, then its Count), the path view "3 of 11 done". The bars are `aria-hidden`; the numbers say the same.
 - **Button:** a native `<button type="button">`, 44 px tall, with the shared focus ring. Its words say what it will do next ("Show the path in order", "Show all courses"), so there is no `aria-pressed` (a changing label plus a pressed state would say the state twice). The switch is announced (16.6).
 - **Link:** "Open the path page" names where it goes; "↗" and the hidden "(opens in a new tab)" say it opens a new tab. The parenthesis after it is plain text.
@@ -5876,7 +5876,7 @@ All in section 8, "Courses & badges copy", v0.19 rows: the path card, the path v
 
 All four settled before merge: 1 to 3 were built as recommended; 4 is kept as recommended.
 
-1. **Skeleton:** change the lead card's part blocks to two columns at every width (16.7). Should fix: today the toolbar jumps on a phone when the card arrives.
+1. **Skeleton:** the lead card's part blocks are two columns at every width (16.7), so the toolbar doesn't jump on a phone when the card arrives. Built.
 2. **The path view's sub line** "Build first, then Deliver. All courses brings back every course by provider." uses "All courses" (the filter option's name) as the subject of a sentence, which reads oddly, and the path card's button says "Show all courses". Recommended: "Build first, then Deliver. Use Show all courses to see every course by provider." Polish.
 3. **Part headings as list items.** The `h3`s are `<li>`s in the rows' list, so the list reads as 13 items, not 11. Recommended: `role="none"` on those two `<li>`s (their `h3`s stay in the heading list), so the list announces "11 items". Polish.
 4. **"About 9.5 h" in the card's sub line** comes from the same search results as cr31's "about 40 min", which the row credits to third-party accounts. The sub line states it without a source; the small print below the cards says the path's facts come from search results. Recommended: keep it (it's "about", and the small print covers it). Alternative: drop the hours from the sub line until the path page is read.

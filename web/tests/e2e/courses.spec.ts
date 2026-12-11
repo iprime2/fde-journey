@@ -454,6 +454,7 @@ test.describe("Claude FDE path (M14)", () => {
 
     test("a failed tick keeps its Try again and the page's banner through both switches", async ({ page }, testInfo) => {
       // Nothing is saved here, so the path's counts don't move.
+      // The empty-state test below relies on cr21 never being ticked: keep this tick failing.
       const item = forProject(testInfo, { id: "cr21", title: "Introduction to agent skills" }, { id: "cr28", title: "AI Fluency for builders" });
       await gotoReady(page, "/courses?tag=claude-fde");
       const filter = page.getByRole("combobox", { name: FILTER_LABEL });
