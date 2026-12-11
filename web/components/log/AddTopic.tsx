@@ -21,6 +21,7 @@ import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { PlusIcon } from "../icons";
 import { callAction } from "../notices";
+import { sameFields, useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 import { ItemPicker } from "./ItemPicker";
@@ -109,7 +110,10 @@ function AddTopicForm({ today, items, onFocused, onDone }: { today: string; item
   const canWrite = useCanWrite(false);
   const readOnly = save.signedOut;
 
-  const [values, setValues] = useState<AddTopicValues>(() => emptyAddTopic(today));
+  const [start] = useState<AddTopicValues>(() => emptyAddTopic(today));
+  const [values, setValues] = useState<AddTopicValues>(start);
+  // Typed and not added yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(!sameFields(values, start));
   const [errors, setErrors] = useState<Problems<AddTopicField>>({});
   // The duplicate's saved topic, for "Open it".
   const [duplicate, setDuplicate] = useState<{ id: string; name: string } | null>(null);

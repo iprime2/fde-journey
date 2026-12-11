@@ -13,9 +13,15 @@ import { cn } from "../cn";
 import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { CheckIcon, LockIcon } from "../icons";
 import { callAction, useActionFailure, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, StatusChip, buttonStyles } from "../ui";
 import { PersonCell } from "./Person";
+
+function hasPermissionChanges(before: readonly Permission[], after: readonly Permission[]): boolean {
+  const { give, take } = permissionDiff(before, after);
+  return give.length > 0 || take.length > 0;
+}
 
 export function AdminsView({ list, isSuperAdmin, meId }: { list: AdminList; isSuperAdmin: boolean; meId: string }) {
   const addHeading = useRef<HTMLHeadingElement>(null);
@@ -126,13 +132,17 @@ function AdminCard({ admin, shown, isMe, onRemoved }: { admin: AdminEntry; shown
   const [value, setValue] = useState(admin.permissions);
   const [source, setSource] = useState(admin);
   if (admin !== source) {
+    // A fresh reading from the server (an action, or the quiet refresh on return, M13). Ticks
+    // changed here and not saved yet stay; the card's own save sets both itself.
     setSource(admin);
     setSaved(admin.permissions);
-    setValue(admin.permissions);
+    if (!hasPermissionChanges(saved, value)) setValue(admin.permissions);
   }
   const [dialog, setDialog] = useState<"save" | "remove" | null>(null);
   const changed = permissionDiff(saved, value);
   const hasChanges = changed.give.length > 0 || changed.take.length > 0;
+  // Unsaved ticks: no quiet refresh, which could fail into a full page load on a bad connection.
+  useHoldRefresh(hasChanges);
   // Your own permissions can't be changed here (the server refuses too).
   const locked = isMe || !canWrite;
 
@@ -255,6 +265,8 @@ function AddAdmin({
   const [nowMs, setNowMs] = useState(0);
   const [picked, setPicked] = useState<Permission[]>([]);
   const [asking, setAsking] = useState(false);
+  // A username typed or permissions picked, not added yet: no quiet refresh (M13).
+  useHoldRefresh(login.trim() !== "" || picked.length > 0);
 
   async function find() {
     if (login.trim() === "") {

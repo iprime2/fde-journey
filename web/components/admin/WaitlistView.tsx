@@ -205,12 +205,19 @@ function LetPeopleIn({ free, waiting, cap, canChangeCap }: { free: number; waiti
   const [value, setValue] = useState(String(letInDefault(free, waiting)));
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState<number | null>(null);
-  // Keep the field in range when the counts change (after letting people in).
+  // A number typed here and not used yet. It stays through the quiet refresh on return (M13), and
+  // holds that refresh off: on a bad connection a failed refresh becomes a full page load.
+  const [typed, setTyped] = useState(false);
+  useHoldRefresh(typed);
+  // Keep the field in range when the counts change (after letting people in, or a change elsewhere
+  // while nothing was typed).
   const [lastMax, setLastMax] = useState(max);
   if (max !== lastMax) {
     setLastMax(max);
-    setValue(String(letInDefault(free, waiting)));
-    setError(null);
+    if (!typed) {
+      setValue(String(letInDefault(free, waiting)));
+      setError(null);
+    }
   }
   const full = free === 0;
   const disabled = !canWrite || max === 0;
@@ -227,6 +234,9 @@ function LetPeopleIn({ free, waiting, cap, canChangeCap }: { free: number; waiti
   }
 
   async function confirm(n: number): Promise<ConfirmOutcome> {
+    // Used: when the counts change, the field goes back to the default for them. Set before the
+    // action, whose answer can bring the new counts before it returns.
+    setTyped(false);
     const result = await callAction(() => letInNext(n));
     if (!result.ok) return failure(result.error);
     notices.info(letInResult(result.value.admitted));
@@ -275,7 +285,10 @@ function LetPeopleIn({ free, waiting, cap, canChangeCap }: { free: number; waiti
             type="text"
             inputMode="numeric"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setTyped(true);
+            }}
             disabled={disabled}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}

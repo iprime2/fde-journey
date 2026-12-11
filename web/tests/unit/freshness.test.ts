@@ -5,6 +5,7 @@ import {
   REFRESH_INTERVAL_MS,
   REFRESH_MIN_GAP_MS,
   type RefreshInput,
+  TYPING_PAUSE_MS,
   isEditing,
   isTextEntry,
   shouldRefresh,
@@ -27,10 +28,11 @@ const base = (over: Partial<RefreshInput> = {}): RefreshInput => ({
 });
 
 describe("the agreed timings", () => {
-  it("are 30 seconds, a minute and 15 minutes", () => {
+  it("are 30 seconds, a minute, 15 minutes and a 45-second typing pause", () => {
     expect(REFRESH_MIN_GAP_MS).toBe(30_000);
     expect(REFRESH_INTERVAL_MS).toBe(60_000);
     expect(IDLE_AFTER_MS).toBe(900_000);
+    expect(TYPING_PAUSE_MS).toBe(45_000);
   });
 });
 
@@ -128,17 +130,50 @@ describe("isTextEntry", () => {
 });
 
 describe("isEditing", () => {
+  const now = T0 + 10 * 60_000;
   const button = { tagName: "BUTTON" };
-  const none = { dialogOpen: false, unsavedText: false, held: false };
-  it("is true while typing, with a dialog open, with unsaved text, or while the page holds refreshes", () => {
-    expect(isEditing({ ...none, focused: { tagName: "TEXTAREA" } })).toBe(true);
-    expect(isEditing({ ...none, focused: button, dialogOpen: true })).toBe(true);
-    expect(isEditing({ ...none, focused: button, unsavedText: true })).toBe(true);
-    expect(isEditing({ ...none, focused: button, held: true })).toBe(true);
+  const field = { tagName: "INPUT", type: "search" };
+  const none = { now, focusedTypedAt: null, dialogOpen: false, unsavedText: false, held: false };
+
+  it("is true while typing: focus in a field typed in within the last 45 seconds", () => {
+    expect(isEditing({ ...none, focused: field, focusedTypedAt: now })).toBe(true);
+    expect(isEditing({ ...none, focused: { tagName: "TEXTAREA" }, focusedTypedAt: now - TYPING_PAUSE_MS + 1 })).toBe(true);
+    expect(isEditing({ ...none, focused: { tagName: "SELECT" }, focusedTypedAt: now - 1_000 })).toBe(true);
+  });
+
+  it("is false for focus alone: browsers put focus back on return, so a field left focused doesn't block refreshes", () => {
+    // Never typed in since (the last key was elsewhere), or the typing stopped 45 seconds ago.
+    expect(isEditing({ ...none, focused: field, focusedTypedAt: null })).toBe(false);
+    expect(isEditing({ ...none, focused: field, focusedTypedAt: now - TYPING_PAUSE_MS })).toBe(false);
+    // Keys pressed on a button aren't typing.
+    expect(isEditing({ ...none, focused: button, focusedTypedAt: now })).toBe(false);
+  });
+
+  it("is true with a dialog open, with unsaved text, or while the page holds refreshes, wherever focus is", () => {
+    for (const focused of [button, field, null]) {
+      expect(isEditing({ ...none, focused, dialogOpen: true })).toBe(true);
+      expect(isEditing({ ...none, focused, unsavedText: true })).toBe(true);
+      expect(isEditing({ ...none, focused, held: true })).toBe(true);
+    }
   });
 
   it("is false otherwise", () => {
     expect(isEditing({ ...none, focused: button })).toBe(false);
     expect(isEditing({ ...none, focused: null })).toBe(false);
+  });
+
+  it("feeds shouldRefresh: an open dialog or a typing pause decides between skipping and refreshing", () => {
+    const decide = (editing: boolean) => shouldRefresh(base({ trigger: "return", now, lastActivityAt: now, editing }));
+    expect(decide(isEditing({ ...none, focused: button, dialogOpen: true }))).toBe("editing");
+    expect(decide(isEditing({ ...none, focused: field, focusedTypedAt: now - 10_000 }))).toBe("editing");
+    expect(decide(isEditing({ ...none, focused: field, focusedTypedAt: now - 50_000 }))).toBe("refresh");
+  });
+});
+
+describe("sameFields", () => {
+  it("compares a form's values field by field", async () => {
+    const { sameFields } = await import("@/components/refreshHold");
+    expect(sameFields({ company: "", role: "", status: "interested" }, { company: "", role: "", status: "interested" })).toBe(true);
+    expect(sameFields({ company: "Example Co", role: "", status: "interested" }, { company: "", role: "", status: "interested" })).toBe(false);
   });
 });

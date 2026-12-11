@@ -15,6 +15,7 @@ import { SECTIONS_ANCHOR } from "@/lib/tour-steps";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
 import { callAction, useNotices } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { LockIcon } from "../icons";
@@ -238,6 +239,8 @@ function ScalerCodeCard({ onUnlocked }: { onUnlocked(next: SectionChoices): void
   const notices = useNotices();
   const canWrite = useCanWrite(false);
   const [code, setCode] = useState("");
+  // A code typed and not sent: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(code !== "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // After a refused code, focus returns to the field once React has re-enabled it (it is disabled

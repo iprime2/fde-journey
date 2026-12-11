@@ -25,3 +25,8 @@ export function useHoldRefresh(on: boolean) {
 
 /** Whether any shown component holds refreshes now. */
 export const refreshHeld = () => holds.size > 0;
+
+/** Whether two flat form records hold the same values (a draft against its empty or saved form). */
+export function sameFields<T extends object>(a: T, b: T): boolean {
+  return (Object.keys(a) as (keyof T)[]).every((k) => a[k] === b[k]);
+}

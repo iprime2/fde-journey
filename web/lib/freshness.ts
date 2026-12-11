@@ -13,6 +13,13 @@ export const REFRESH_INTERVAL_MS = 60_000;
  * open all day doesn't keep the database awake. Coming back to the tab, or any interaction, starts it again.
  */
 export const IDLE_AFTER_MS = 15 * 60_000;
+/**
+ * Focus in a field counts as typing only this long after the last key, input or change in it.
+ * Browsers put focus back where it was when the person returns to a tab, so focus alone would
+ * hold refreshes for good (a search box left focused, say). Typed text that isn't saved yet is
+ * protected separately: the forms hold refreshes while they have it (components/refreshHold.ts).
+ */
+export const TYPING_PAUSE_MS = 45_000;
 
 /**
  * What asked for a refresh:
@@ -93,12 +100,22 @@ export function isTextEntry(el: FocusedElement | null): boolean {
 
 /**
  * Whether the person is in the middle of something a refresh could disturb:
- * - typing (focus in a text entry control);
+ * - typing: focus in a text entry control that they typed or picked in within `TYPING_PAUSE_MS`;
  * - a dialog open (the app's dialogs are modal; their lists come from the page at open);
  * - a note, link or Weekly notes change not saved yet. A refresh keeps such text, but saves that
  *   fail usually mean a bad connection, and Next answers a failed refresh with a full page load;
- * - the page holds refreshes (an admin list showing more than its first page, components/refreshHold.ts).
+ * - the page holds refreshes: a form with typed changes not saved yet, or an admin list showing
+ *   more than its first page (components/refreshHold.ts).
  */
-export function isEditing(s: { focused: FocusedElement | null; dialogOpen: boolean; unsavedText: boolean; held: boolean }): boolean {
-  return isTextEntry(s.focused) || s.dialogOpen || s.unsavedText || s.held;
+export function isEditing(s: {
+  now: number;
+  focused: FocusedElement | null;
+  /** When the person last typed or picked in the focused element (null: their last key, input or change was elsewhere). */
+  focusedTypedAt: number | null;
+  dialogOpen: boolean;
+  unsavedText: boolean;
+  held: boolean;
+}): boolean {
+  const typing = isTextEntry(s.focused) && s.focusedTypedAt !== null && s.now - s.focusedTypedAt < TYPING_PAUSE_MS;
+  return typing || s.dialogOpen || s.unsavedText || s.held;
 }

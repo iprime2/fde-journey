@@ -13,6 +13,7 @@ import { cn } from "../cn";
 import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { callAction, useActionFailure, useNotices } from "../notices";
 import { Facts } from "../PageHeader";
+import { useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 
@@ -43,14 +44,17 @@ function UserCapCard({ settings }: { settings: SignupSettings }) {
   const [already, setAlready] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [asking, setAsking] = useState<{ cap: number; kind: "raise" | "lower"; admits: number } | null>(null);
-  // A fresh reading from the server (after saving) resets the field.
+  // A fresh reading from the server resets the field: after this card's save (the field holds the
+  // number just saved), or when nothing was typed. A number typed and not saved stays through the
+  // quiet refresh on return (M13).
   const [source, setSource] = useState(settings);
   if (settings !== source) {
     setSource(settings);
-    setValue(String(settings.cap));
+    if (value === String(source.cap) || Number(value.trim()) === settings.cap) setValue(String(settings.cap));
   }
   // The raw text, not the number: "0100" or " 100 " enables Save and reaches its message.
   const changed = value !== String(settings.cap);
+  useHoldRefresh(changed);
 
   async function saveCap(cap: number): Promise<ConfirmOutcome> {
     const result = await callAction(() => saveUserCap(cap));
@@ -172,6 +176,8 @@ function ScalerCodeCard({ set, updatedAt }: { set: boolean; updatedAt: string | 
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // A code typed and not saved: no quiet refresh (M13).
+  useHoldRefresh(value !== "");
 
   async function submit() {
     if (value.trim().length < 6 || value.trim().length > 64) {

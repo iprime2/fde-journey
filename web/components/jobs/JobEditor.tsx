@@ -60,6 +60,7 @@ import { type ConfirmOutcome, ConfirmDialog } from "../Dialog";
 import { SELECT_STYLES, TEXTAREA_STYLES, fieldBorder } from "../form/fields";
 import { NoticeBanners, callAction, useNotices } from "../notices";
 import { Facts } from "../PageHeader";
+import { useHoldRefresh } from "../refreshHold";
 import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
@@ -118,6 +119,8 @@ export function JobEditor({ job, timeZone, hidden }: { job: JobApplication; time
   const [reloadAsked, setReloadAsked] = useState(false);
   const [reloaded, setReloaded] = useState(0);
   const [reloading, startReload] = useTransition();
+  // Typed and not saved yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(!sameEditValues(values, saved));
 
   if (job !== source) {
     // A fresh reading from the server: the actions refresh the page, and so do "Load the saved

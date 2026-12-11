@@ -11,6 +11,7 @@ import { LOG_COPY } from "@/lib/log-view";
 import { cn } from "../cn";
 import { INPUT_STYLES, fieldBorder } from "../form/fields";
 import { callAction } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
 import { describe } from "./parts";
@@ -29,6 +30,8 @@ export function FocusLine({ focus }: { focus: string | null }) {
   }
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
+  // Edited and not saved yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(editing && value !== (shown ?? ""));
   const [error, setError] = useState<string | null>(null);
   const [failed, setFailed] = useState<number>(0);
   const [pending, setPending] = useState(false);

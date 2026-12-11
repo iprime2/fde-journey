@@ -21,6 +21,7 @@ import type { WeeklyGoal } from "@/lib/weekly-goal";
 import { CARD_STYLES } from "../Card";
 import { cn } from "../cn";
 import { callAction } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, StatusChip, buttonStyles } from "../ui";
 import { useHashArrival } from "./useHashArrival";
@@ -68,6 +69,8 @@ export function WeeklyGoalCard({ initial }: { initial: WeeklyGoal }) {
     setSaved(initial);
     if (busy === null && text.trim() === goalText(saved)) setText(goalText(initial));
   }
+  // Typed and not saved yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(text.trim() !== goalText(saved));
 
   // ---- Focus: set the target, then the next commit moves it (a button is enabled, or appears, only then).
   const pendingFocus = useRef<FocusTarget | null>(null);

@@ -19,6 +19,7 @@ import { cn } from "../cn";
 import { INPUT_STYLES, SELECT_STYLES, fieldBorder } from "../form/fields";
 import { PlusIcon } from "../icons";
 import { callAction } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { InlineButton } from "../save/SaveLines";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
 import { Spinner, buttonStyles } from "../ui";
@@ -299,6 +300,8 @@ function AddWeakForm({ topics, onDone }: { topics: readonly Pick<LogTopicRow, "i
   const canWrite = useCanWrite(false);
   const [text, setText] = useState("");
   const [topicId, setTopicId] = useState("");
+  // Typed and not added yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(text.trim() !== "" || topicId !== "");
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<{ text: string; n: number } | null>(null);
   const [pending, setPending] = useState(false);

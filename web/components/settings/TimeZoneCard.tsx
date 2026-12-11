@@ -28,6 +28,7 @@ import type { TimeZone, ZoneOptions } from "@/lib/time-zone";
 import { CARD_STYLES } from "../Card";
 import { cn } from "../cn";
 import { callAction } from "../notices";
+import { useHoldRefresh } from "../refreshHold";
 import { InlineButton } from "../save/SaveLines";
 import { setUserTimeZone } from "../UserTimeZone";
 import { useCanWrite, useSaveStatus } from "../save/SaveStatusProvider";
@@ -70,6 +71,8 @@ export function TimeZoneCard({ initial, options }: { initial: TimeZone; options:
 
   const [saved, setSaved] = useState<TimeZone>(initial);
   const [selected, setSelected] = useState<TimeZone>(initial);
+  // Picked and not saved yet: no quiet refresh (M13), which could fail into a full page load.
+  useHoldRefresh(selected !== saved);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setErrorState] = useState<FieldError | null>(null);
