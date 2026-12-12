@@ -186,16 +186,24 @@ describe("saveNote and saveJournal", () => {
 describe("course ids (cr…)", () => {
   beforeEach(signInAsOwner);
 
+  it("saves a tick on the Claude FDE path's new courses, cr30 to cr32 (M14)", async () => {
+    for (const id of ["cr30", "cr31", "cr32"]) {
+      expect(await toggleDone(id, true), id).toMatchObject({ ok: true, record: { itemId: id, done: true } });
+    }
+    const saved = await readProgress("owner", db);
+    for (const id of ["cr30", "cr31", "cr32"]) expect(saved.get(id), id).toMatchObject({ done: true });
+  });
+
   it("saves a tick and a note on cr1 for the signed-in user", async () => {
     expect(await toggleDone("cr1", true)).toMatchObject({ ok: true, record: { itemId: "cr1", done: true } });
     expect(await saveNote("cr1", NOTE)).toMatchObject({ ok: true, record: { itemId: "cr1", done: true, note: NOTE } });
     expect((await readProgress("owner", db)).get("cr1")).toMatchObject({ done: true, note: NOTE });
   });
 
-  it("refuses cr30 (there are 29 courses) without writing", async () => {
-    expect(await toggleDone("cr30", true)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
-    expect(await saveNote("cr30", NOTE)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
-    expect(await saveLink("cr30", LINK)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+  it("refuses cr33 (there are 32 courses) without writing", async () => {
+    expect(await toggleDone("cr33", true)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+    expect(await saveNote("cr33", NOTE)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+    expect(await saveLink("cr33", LINK)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
     expect(await db.select().from(progress)).toEqual([]);
   });
 });

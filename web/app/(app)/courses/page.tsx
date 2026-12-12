@@ -1,6 +1,8 @@
 // Courses & badges: vendor courses from OpenAI and Anthropic (web/docs/COURSES.md). Always on,
 // like Roadmap: no Settings switch. Built like Reading: one card per provider, rows with a tick,
-// a note and a link, plus a tag filter for badges, top picks and phases.
+// a note and a link, plus a tag filter for badges, top picks, the Claude FDE path and phases.
+// M14: the Claude FDE path card sits above the toolbar; with the path filter on, the card that
+// holds the path's courses (Anthropic) shows them in path order, and the other cards have no match.
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FilterEmpty } from "@/components/filter/Filtered";
@@ -8,21 +10,47 @@ import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { type Fact, Facts, PageHeader } from "@/components/PageHeader";
+import { PathCard, PathHostCard } from "@/components/courses/PathCard";
 import { ScrollToHash } from "@/components/ScrollToHash";
 import { SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { ExternalLink } from "@/components/ui";
-import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES, COURSE_SOURCES, COURSES_DISCLAIMER } from "@/content/courses";
+import {
+  CLAUDE_FDE_PATH,
+  COURSES,
+  COURSE_GROUPS,
+  COURSE_PHASE_NAMES,
+  COURSE_PHASE_SHORT_NAMES,
+  COURSE_SOURCES,
+  COURSES_DISCLAIMER,
+  COURSES_PATH_DISCLAIMER,
+} from "@/content/courses";
 import { COURSES_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { getProgress } from "@/lib/data";
 import { filterFromRecord } from "@/lib/filter";
 import { isReadOnly } from "@/lib/mode";
-import { type CourseFacts, courseFacts, courseTagOptions, coursesView, filterEntries, knownHours, statedLength } from "@/lib/views";
+import {
+  type CourseFacts,
+  courseFacts,
+  coursePathOrder,
+  courseTagOptions,
+  coursesView,
+  filterEntries,
+  knownHours,
+  pathHostCard,
+  pathNotes,
+  pathProgress,
+  statedLength,
+} from "@/lib/views";
 
 export const metadata: Metadata = { title: "Courses & badges" };
 
+/** The page filter's hidden label: what it narrows by (design spec 4, Toolbar). */
+const COURSE_FILTER_LABEL = "Filter by badge, top pick, path or phase";
 const PHASE_NAMES = { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES };
-const TAG_OPTIONS = courseTagOptions(COURSES, COURSE_PHASE_SHORT_NAMES);
+const TAG_OPTIONS = courseTagOptions(COURSES, COURSE_PHASE_SHORT_NAMES, CLAUDE_FDE_PATH);
+const PATH_NOTES = pathNotes(CLAUDE_FDE_PATH);
+const PATH_ORDER = coursePathOrder(CLAUDE_FDE_PATH);
 const TAGS = TAG_OPTIONS.map((o) => o.value).filter(Boolean);
 const HOURS = knownHours(COURSES);
 
@@ -40,11 +68,12 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
         }
       />
       <PageBanners />
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<ListSkeleton leadCard />}>
         <CoursesContent searchParams={searchParams} />
       </Suspense>
       <div className="type-small grid max-w-[34em] gap-1 text-muted">
         <p>{COURSES_DISCLAIMER}</p>
+        <p>{COURSES_PATH_DISCLAIMER}</p>
         <p>
           Sources:{" "}
           {COURSE_SOURCES.map((s, i) => (
@@ -52,7 +81,8 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
               <ExternalLink href={s.url}>{s.label}</ExternalLink>
               {i < COURSE_SOURCES.length - 1 ? ", " : "."}
             </span>
-          ))}
+          ))}{" "}
+          Claude FDE path: <ExternalLink href={CLAUDE_FDE_PATH.url}>{CLAUDE_FDE_PATH.fullName}</ExternalLink>.
         </p>
       </div>
     </>
@@ -74,14 +104,21 @@ async function CourseFactsLoaded() {
 
 async function CoursesContent({ searchParams }: Pick<PageProps<"/courses">, "searchParams">) {
   const [sp, progress, readOnly] = await Promise.all([searchParams, getProgress(), isReadOnly()]);
-  const cards = coursesView(COURSES, COURSE_GROUPS, PHASE_NAMES, progress);
+  const cards = coursesView(COURSES, COURSE_GROUPS, PHASE_NAMES, progress, CLAUDE_FDE_PATH);
+  const host = pathHostCard(cards, CLAUDE_FDE_PATH);
+  const pathDone = pathProgress(CLAUDE_FDE_PATH, progress);
   return (
     <FilterProvider path="/courses" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
-      <Toolbar placeholder={SEARCH_PLACEHOLDERS.courses} tagFilter={{ label: "Filter by badge, top pick or phase", options: TAG_OPTIONS }} />
+      <PathCard path={CLAUDE_FDE_PATH} progress={pathDone} notes={PATH_NOTES} />
+      <Toolbar placeholder={SEARCH_PLACEHOLDERS.courses} tagFilter={{ label: COURSE_FILTER_LABEL, options: TAG_OPTIONS }} />
       <div className="grid gap-3">
-        {cards.map((card) => (
-          <SectionCard key={card.key} card={card} readOnly={readOnly} />
-        ))}
+        {cards.map((card) =>
+          card === host ? (
+            <PathHostCard key={card.key} card={card} path={CLAUDE_FDE_PATH} parts={PATH_ORDER} pathDone={pathDone.done} readOnly={readOnly} />
+          ) : (
+            <SectionCard key={card.key} card={card} readOnly={readOnly} />
+          ),
+        )}
         <FilterEmpty />
       </div>
       {/* Home's Starred card and Insights' In progress card link to /courses#item-…: scroll there once the cards are in (design spec 12.11). */}

@@ -13,6 +13,7 @@ import { ResourceList } from "./ResourceList";
 import { RowShell } from "./row/RowShell";
 import { RowChips } from "./row/RowChips";
 import { MarkErrors, StarButton, StartedToggle } from "./row/RowMarks";
+import { TagIndex } from "./row/TagIndex";
 import { CoreHint, TickBox, TickError } from "./row/TickBox";
 import { ExternalLink } from "./ui";
 
@@ -42,6 +43,7 @@ export function ItemRow({
       <TickBox title={row.title} />
       <div className="item-text min-w-0 py-2.5">
         {row.index && <span className="type-num mr-1.5 text-muted">{row.index}</span>}
+        {row.tagIndex && <TagIndex tag={row.tagIndex.tag} index={row.tagIndex.index} />}
         {row.url ? (
           <ExternalLink href={row.url} className="item-title type-body-strong">
             {row.title}

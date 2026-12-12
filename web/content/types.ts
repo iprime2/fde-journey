@@ -110,11 +110,27 @@ export interface Course {
   provider: CourseProvider;
   title: string;
   url: string;
-  /** As the provider states it ("2–4 h", "67 lessons · 9 h"). Empty when the provider gives none. */
+  /**
+   * As the provider states it ("2–4 h", "67 lessons · 9 h"). Empty when the provider gives none or
+   * it isn't confirmed; only this field counts towards the page's "Stated length".
+   */
   length: string;
+  /**
+   * Shown as the meta line when `length` is empty because it isn't confirmed (M14): "Length: see
+   * the path page". Never counted as a stated length.
+   */
+  lengthNote?: string;
+  /**
+   * "partner": on Anthropic's Partner Academy, where registration is for Claude Partner Network
+   * members (M14). The row shows a "Partner Academy" tag. Absent for public courses.
+   */
+  access?: "partner";
   /** Only where the provider gives one. */
   level?: CourseLevel;
-  /** The provider awards a badge for completing it. */
+  /**
+   * The provider says it awards a badge for completing it. False also when a badge isn't
+   * confirmed, so the row never claims one; it never shows "no badge" either.
+   */
   badge: boolean;
   /** Roadmap phase where it fits (Phase.n, 1 to 8). */
   phase: number;

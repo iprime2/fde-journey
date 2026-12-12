@@ -278,7 +278,114 @@ export const COURSES: readonly Course[] = [
     badge: false,
     phase: 1,
   },
+  // cr30 (M14, 2026-12-11): Claude FDE path, Build. Length and badge not confirmed.
+  {
+    provider: "Anthropic",
+    title: "Claude Platform and Model Foundations",
+    url: "https://anthropic-partners.skilljar.com/path/claude-fde/claude-platform-model-foundations",
+    length: "",
+    lengthNote: "Length: see the path page",
+    access: "partner",
+    badge: false,
+    phase: 1,
+  },
+  // cr31 (M14): Claude FDE path, Deliver. Its own link isn't confirmed, so the path page. The
+  // 40 minutes come from third-party sources, not Anthropic: a note, never a stated length.
+  {
+    provider: "Anthropic",
+    title: "Delivery Methodology",
+    url: "https://anthropic-partners.skilljar.com/path/claude-fde",
+    length: "",
+    lengthNote: "About 40 min by third-party accounts; see the path page",
+    access: "partner",
+    badge: false,
+    phase: 8,
+  },
+  // cr32 (M14): Claude FDE path, Deliver; linked to its public version. Length and badge not confirmed.
+  {
+    provider: "Anthropic",
+    title: "Driving enterprise adoption of Claude",
+    url: "https://anthropic.skilljar.com/driving-enterprise-adoption-of-claude",
+    length: "",
+    lengthNote: "Length: see the course page",
+    badge: false,
+    phase: 8,
+  },
 ];
+
+/** One course of the Claude FDE path: the app's course, and the path's own name for it. */
+export interface PathStep {
+  /** A course id from COURSES (`cr{n}`). */
+  id: string;
+  /** The title the path gives it; the app's title can differ in case or, for one, in wording. */
+  pathTitle: string;
+  /** The row's why line, when the app's course may not be the path's own. */
+  note?: string;
+  /** The same caveat on the path card, naming both titles. */
+  cardNote?: string;
+}
+
+export interface PathPart {
+  key: "build" | "deliver";
+  title: string;
+  steps: readonly PathStep[];
+}
+
+export interface ClaudePath {
+  /** Short name: the row label, the filter option and the card title. */
+  name: string;
+  fullName: string;
+  url: string;
+  checked: string;
+  tag: string;
+  parts: readonly PathPart[];
+}
+
+/**
+ * Anthropic's "Claude Forward Deployed Engineer path" (M14, PLAN.md; COURSES.md, "Claude FDE path").
+ * Facts from web search on 2026-12-11: the path page itself couldn't be opened, so nothing here
+ * goes beyond what the search results said. Steps in path order: Build (1 to 9), then Deliver.
+ */
+export const CLAUDE_FDE_PATH: ClaudePath = {
+  name: "Claude FDE path",
+  fullName: "Claude Forward Deployed Engineer path",
+  url: "https://anthropic-partners.skilljar.com/path/claude-fde",
+  /** ISO date the facts were gathered. */
+  checked: "2026-12-11",
+  /** The tag filter's value and the rows' tag (lib/views.ts). */
+  tag: "claude-fde",
+  parts: [
+    {
+      key: "build",
+      title: "Build",
+      steps: [
+        { id: "cr15", pathTitle: "AI Capabilities and Limitations" },
+        { id: "cr28", pathTitle: "AI Fluency for Builders" },
+        { id: "cr30", pathTitle: "Claude Platform and Model Foundations" },
+        {
+          id: "cr29",
+          pathTitle: "Choosing the right Claude model",
+          note: "In the path as “Choosing the right Claude model”. This Academy tutorial stands in for it; the path may use a different version.",
+          cardNote:
+            "Step 4, “Choosing the right Claude model”, is tracked by the tutorial “Choosing a Claude model for work”; the path may use a different version.",
+        },
+        { id: "cr13", pathTitle: "Claude Platform 101" },
+        { id: "cr16", pathTitle: "Claude Code 101" },
+        { id: "cr20", pathTitle: "Claude Code in action" },
+        { id: "cr18", pathTitle: "Introduction to Model Context Protocol" },
+        { id: "cr21", pathTitle: "Introduction to agent skills" },
+      ],
+    },
+    {
+      key: "deliver",
+      title: "Deliver",
+      steps: [
+        { id: "cr31", pathTitle: "Delivery Methodology" },
+        { id: "cr32", pathTitle: "Driving enterprise adoption of Claude" },
+      ],
+    },
+  ],
+};
 
 /**
  * Phase names as the plan's table gives them. Some are shorter than the roadmap's titles ("Project
@@ -335,7 +442,7 @@ export const COURSE_GROUPS: readonly CourseGroup[] = [
     provider: "Anthropic",
     key: "anthropic",
     title: "Anthropic Claude Academy",
-    sub: "Each course gives its lessons and length. Most award a completion badge, marked Badge.",
+    sub: "Most courses give their lessons and length, and most award a completion badge, marked Badge. Partner Academy marks a course on Anthropic's partner site, where registration is for Claude Partner Network members.",
   },
 ];
 
@@ -364,3 +471,7 @@ export const COURSES_CHECKED = "2026-11-26";
 /** Small print under the list: recheck before relying on the lengths and badges. */
 export const COURSES_DISCLAIMER =
   "Lengths and badges from the providers' pages, checked 26 Nov 2026. Providers change their catalogues, so check before relying on them.";
+
+/** Small print for the three path courses added in M14 (cr30 to cr32), whose pages couldn't be read. */
+export const COURSES_PATH_DISCLAIMER =
+  "The Claude FDE path and its three newest courses come from search results of 11 Dec 2026, as the path page couldn't be opened. Where a length or badge isn't confirmed, the row doesn't give one.";

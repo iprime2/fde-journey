@@ -36,10 +36,26 @@ function CardSkeleton() {
   );
 }
 
-/** Toolbar block and three cards of four rows. */
-export function ListSkeleton() {
+/**
+ * Toolbar block and three cards of four rows. `leadCard` (Courses & badges, M14) draws the Claude
+ * FDE path card first: its head, two part bars and a button.
+ */
+export function ListSkeleton({ leadCard = false }: { leadCard?: boolean }) {
   return (
     <Wrapper>
+      {leadCard && (
+        <div className="rounded-lg border border-line bg-surface">
+          <HeadBlocks />
+          <div className="grid gap-3 px-4 pb-4">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+              <Block className="h-9 w-full" />
+              <Block className="h-9 w-full" />
+            </div>
+            <Block className="h-3.5 w-4/5" />
+            <Block className="h-11 w-48" />
+          </div>
+        </div>
+      )}
       <Block className="h-11 w-full" />
       <CardSkeleton />
       <CardSkeleton />
