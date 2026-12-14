@@ -2999,6 +2999,15 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Optional, needs a GPU. vLLM is the common production server for open models and also exposes an OpenAI-compatible API; this is what a customer running models in their own cloud is likely to use."
+    },
+    {
+     "title": "Announcing the Colab MCP Server: Connect Any AI Agent to Google Colab",
+     "url": "https://developers.googleblog.com/en/announcing-the-colab-mcp-server-connect-any-ai-agent-to-google-colab/",
+     "by": "Google for Developers Blog",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional, for open-model and fine-tuning experiments without a GPU of your own. Google's open-source MCP server lets an agent such as Claude Code run code on a Colab runtime. The free T4 GPU (16 GB) holds roughly an 8B model in 4-bit; bigger GPUs spend Colab compute units, which some Google AI plans include."
     }
    ]
   }
