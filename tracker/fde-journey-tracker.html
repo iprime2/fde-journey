@@ -167,15 +167,15 @@ const PHASES = [
   ["Prompt engineering and context engineering","Prompts · Context"],
   ["LLM APIs, streaming and structured outputs","API integration"],
   ["Build a multi-provider LLM playground","Hands-on"],
-  ["Count tokens and cost per call; compare model tiers and prompt caching on one task","Cost · Latency"],
-  ["Build a structured-extraction test: 30 examples with expected outputs and an accuracy score","Evaluation"]]},
+  ["Token counting and cost per call","Cost · Latency","Count tokens and cost per call; compare model tiers and prompt caching on one task"],
+  ["Structured-extraction test","Evaluation","Build a structured-extraction test: 30 examples with expected outputs and an accuracy score"]]},
  {n:2,title:"RAG and retrieval",start:"2026-12-02",end:"2026-12-15",tasks:[
   ["Embeddings and vector databases","Embeddings · Qdrant"],
   ["Document extraction, chunking and metadata","Ingestion"],
   ["Semantic, keyword and hybrid search","Retrieval"],
   ["Reranking and RAG evaluation","Evaluation"],
   ["Build the NexusRAG retrieval prototype","Hands-on"],
-  ["Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call","FDE craft"],
+  ["NexusRAG one-page design doc","FDE craft","Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call"],
   ["Build a 50+ question evaluation set on the FAA dataset before tuning retrieval","Evaluation"],
   ["Add Langfuse tracing and a first RAGAS run to the retrieval prototype","Evaluation · Tracing"]]},
  {n:3,title:"Project 1 — NexusRAG",start:"2026-12-16",end:"2026-12-22",tasks:[
@@ -185,8 +185,8 @@ const PHASES = [
   ["LLM generation, citations and streaming","Generation"],
   ["Architecture diagrams, tests and documentation","Portfolio"],
   ["Run the evaluation set automatically on every change (small CI check)","Evaluation"],
-  ["Portfolio v1: public deploy on a free host, README, 2-minute demo and real eval numbers","Portfolio v1"],
-  ["Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG","FDE craft"]]},
+  ["Portfolio v1: public deploy","Portfolio v1","Portfolio v1: public deploy on a free host, README, 2-minute demo and real eval numbers"],
+  ["NexusRAG handover doc and demo script","FDE craft","Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG"]]},
  {n:4,title:"Agents and harnesses",start:"2026-12-23",end:"2027-01-05",tasks:[
   ["Agent loops, planning and tool calling","Agents"],
   ["LangGraph, state and orchestration","LangGraph"],
@@ -194,33 +194,33 @@ const PHASES = [
   ["Memory, context management and compaction","Context engineering"],
   ["Claude Code, Codex, Cursor, skills and hooks","Coding agents"],
   ["Microsoft Foundry and Azure AI labs","Azure"],
-  ["Prompt-injection and permission basics: scope each tool, validate inputs and outputs, test with attack prompts","Security basics"],
+  ["Prompt-injection and permission basics","Security basics","Prompt-injection and permission basics: scope each tool, validate inputs and outputs, test with attack prompts"],
   ["Workflow vs agent: decide for three sample tasks and write down why","Agents · Judgement"],
-  ["Build a small agent test suite: 10 tasks with expected outcomes and a tool-call log","Agents · Evaluation"],
-  ["Claude SDKs: the Python SDK for the Messages API, then the Claude Agent SDK. Build a small agent with tools","SDKs · Claude"],
-  ["OpenAI SDKs: the Agents SDK and the Codex SDK. Rebuild the same agent and compare the two","SDKs · OpenAI"],
-  ["Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model","Open models"]]},
+  ["Agent test suite","Agents · Evaluation","Build a small agent test suite: 10 tasks with expected outcomes and a tool-call log"],
+  ["Claude SDKs: Messages API and Agent SDK","SDKs · Claude","Claude SDKs: the Python SDK for the Messages API, then the Claude Agent SDK. Build a small agent with tools"],
+  ["OpenAI SDKs: Agents SDK and Codex SDK","SDKs · OpenAI","OpenAI SDKs: the Agents SDK and the Codex SDK. Rebuild the same agent and compare the two"],
+  ["Run an open-weight model locally","Open models","Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model"]]},
  {n:5,title:"Project 2 — AI SRE Agent",start:"2027-01-06",end:"2027-01-12",tasks:[
   ["Prometheus and log integrations","Observability"],
   ["Incident investigation and root-cause analysis","Agent workflow"],
   ["Human approval and audit logs","Safety"],
   ["Recovery verification and evaluation","Reliability"],
-  ["Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI SRE agent","FDE craft"],
-  ["Integrate a ticketing or Slack connector: file a ticket or post an incident summary after human approval","Enterprise integration"]]},
+  ["AI SRE agent: design and handover docs","FDE craft","Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI SRE agent"],
+  ["Ticketing or Slack connector","Enterprise integration","Integrate a ticketing or Slack connector: file a ticket or post an incident summary after human approval"]]},
  {n:6,title:"AWS cloud and deployment",start:"2027-01-13",end:"2027-01-26",tasks:[
   ["Amazon Bedrock and foundation models","AWS"],
   ["Knowledge Bases, agents and Guardrails","AWS GenAI"],
   ["IAM, S3, ECR, ECS and Lambda","Cloud infrastructure"],
   ["CloudWatch, security and cost optimization","Operations"],
   ["Deploy NexusRAG or major components to AWS","Deployment"],
-  ["Write the one-page customer security note for the AWS deployment: data flow, IAM scope, logging, PII","Security · FDE craft"]]},
+  ["Customer security note for AWS","Security · FDE craft","Write the one-page customer security note for the AWS deployment: data flow, IAM scope, logging, PII"]]},
  {n:7,title:"Evaluation and Project 3",start:"2027-01-27",end:"2027-02-09",tasks:[
   ["RAG and agent evaluation metrics","Evaluation"],
   ["Prompt injection, tenant isolation and guardrails","Security"],
   ["Load testing, reliability and performance","Production engineering"],
   ["Build AI Research Agent","Portfolio"],
   ["AWS GenAI Professional mock exams and labs","Certification preparation"],
-  ["Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent","FDE craft"]]},
+  ["AI Research Agent: design and handover docs","FDE craft","Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent"]]},
  {n:8,title:"Portfolio and career",start:"2027-02-10",end:"2027-02-15",tasks:[
   ["Polish GitHub repositories and READMEs","GitHub"],
   ["Prepare project demos and architecture diagrams","Portfolio"],
@@ -648,9 +648,9 @@ function itemHTML(id, opts = {}){
   const idx = opts.idx ? `<span class="idx">${esc(opts.idx)}</span>` : "";
   const meta = opts.meta === false ? "" : (opts.meta ?? it.meta);
   const titleHTML = opts.url && /^https:\/\//i.test(opts.url) ? `<a class="rl" href="${esc(opts.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title);
-  const why = opts.why ? `<span class="meta why">${esc(opts.why)}</span>` : "";
+  const why = opts.why ? `<span class="meta why"${opts.whyId?` id="${opts.whyId}"`:""}>${esc(opts.why)}</span>` : "";
   return `<li class="item${p.done?" done":""}" data-id="${id}" data-search="${esc((it.title+" "+meta+" "+(opts.idx||"")+" "+(opts.why||"")+" "+(opts.searchExtra||"")).toLowerCase())}">
-    <input type="checkbox" id="cb-${id}" data-act="toggle" ${p.done?"checked":""} ${dis} aria-label="Mark done: ${esc(it.title)}">
+    <input type="checkbox" id="cb-${id}" data-act="toggle" ${p.done?"checked":""} ${dis} aria-label="Mark done: ${esc(it.title)}"${opts.why&&opts.whyId?` aria-describedby="${opts.whyId}"`:""}>
     <label for="cb-${id}">${idx}<span class="title">${titleHTML}</span>${meta?`<span class="meta">${esc(meta)}</span>`:""}${why}</label>
     <button class="note-btn${hasNote(id)?" has":""}" data-act="note" aria-expanded="${open}" ${!ready?"disabled":""}>${noteBtnLabel(id, opts.noteLabel)}</button>
     <div class="preview" ${open||!hasNote(id)?"hidden":""}>${previewHTML(id)}</div>
@@ -688,7 +688,7 @@ function renderRoadmap(){
     return `<section class="block" data-section>
       <div class="block-head"><div class="grow"><h2>Phase ${p.n} · ${esc(p.title)}</h2><div class="sub mono">${fmtRange(p.start,p.end)}</div></div>
       <span class="chip ${cls}" data-chip="phase-${p.n}">${label}</span><span class="count" data-count="phase-${p.n}"></span></div>
-      <ul class="items">${GROUPS["phase-"+p.n].map(id => itemHTML(id, {tail:resBlock(id), searchExtra:resSearch(id)})).join("")}</ul></section>`;
+      <ul class="items">${GROUPS["phase-"+p.n].map((id,j) => { const desc = p.tasks[j][2]; return itemHTML(id, {tail:resBlock(id), searchExtra:resSearch(id), ...(desc ? {why:desc, whyId:"ds-"+id} : {})}); }).join("")}</ul></section>`;
   }).join("");
 }
 function renderScaler(){

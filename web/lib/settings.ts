@@ -6,6 +6,7 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { cache } from "react";
+import { trackerContent } from "@/content/tracker-data";
 import { type Db, getDb } from "@/db/client";
 import { adminAudit, user } from "@/db/schema";
 import { DEFAULT_SECTIONS, OWNER_SECTIONS, type SectionChoices } from "./access-types";
@@ -13,6 +14,7 @@ import { readPublishedItems } from "./content";
 import { type AddedItemExport, exportedItem } from "./content-items";
 import { isContentItemId } from "./content-types";
 import { dateIn } from "./dates";
+import { phaseTaskDescriptions } from "./ids";
 import type { ClaudeJobExport, JobExport } from "./jobs";
 import { readJobsForExport } from "./jobs-db";
 import type { LearningLogExport } from "./log";
@@ -165,6 +167,23 @@ export interface ProgressItemExport {
   startedAt: string | null;
 }
 
+/**
+ * A progress entry in the Claude export: as in "Download my data", plus a roadmap task's
+ * description (M15) when the task has one, so a session sees what the short title stands for.
+ * Absent on every other item.
+ */
+export interface ClaudeProgressItemExport extends ProgressItemExport {
+  description?: string;
+}
+
+/** Roadmap task descriptions by id (public content, M15). */
+const TASK_DESCRIPTIONS = phaseTaskDescriptions(trackerContent);
+
+const withDescription = (p: ProgressItemExport): ClaudeProgressItemExport => {
+  const description = TASK_DESCRIPTIONS.get(p.itemId);
+  return description ? { ...p, description } : p;
+};
+
 /** Everything a user has saved, as "Download my data" gives it. Only that user's rows. */
 export interface MyData {
   format: "fde-journey-data";
@@ -305,7 +324,8 @@ export interface ClaudeExport {
   weeklyGoal: WeeklyGoal;
   /** The user's time zone (M5c), an IANA name: their days and weeks are counted in it. */
   timeZone: TimeZone;
-  progress: ProgressItemExport[];
+  /** Saved progress by item id; a roadmap task with a description carries it (M15). */
+  progress: ClaudeProgressItemExport[];
   /** Published admin-added items, in publish order. Public content only. */
   addedItems: AddedItemExport[];
   /**
@@ -350,7 +370,7 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
     sections: settings.sections,
     weeklyGoal: settings.weeklyGoal,
     timeZone: settings.timeZone,
-    progress,
+    progress: progress.map(withDescription),
     addedItems: published.filter((i) => i.status === "published").map(exportedItem),
     // Field by field, so nothing added to JobExport later reaches Claude without a decision here.
     jobs: jobs.map((j) => ({

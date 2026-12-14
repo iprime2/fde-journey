@@ -1,7 +1,13 @@
-# FDE Journey web app: design spec (v0.19)
+# FDE Journey web app: design spec (v0.20)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code.
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14).
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan.
+
+**Changes in v0.20** (M15 short roadmap task titles, 2026-12-14; designed from the approved scope and the code, no screens yet; no new tokens, icons or copy)
+- New section 17. A roadmap task may have a **description**; 14 tasks get short titles and keep their old text, word for word, as the description (17.1).
+- **The roadmap task row** shows the description **in full** (no clamp; the longest is 375 characters, about 11 lines at 320 px) as a `small` `muted` paragraph, 4 px below the tag line and above the core hint, capped at 34em (17.2). The same in the tracker artifact, through its existing why-line style (17.4).
+- **Everywhere else, title only:** Home's Up next and Starred, Insights, notifications, the Weekly plan, the Learning log, the admin and suggestion task pickers, the soft-lock Dialog and every control's name (17.3). The Roadmap search (app and tracker) matches description words.
+- **Accessibility:** the tick box keeps "Mark done: {short title}" and is described by the description, then the core hint (17.5). One question for the lead (17.8).
 
 **Changes in v0.19** (M14 Claude FDE path on Courses & badges, 2026-12-11; written from the built code and the lead's final copy, no screens yet; no new tokens or icons)
 - New section 16. A **path card** above the toolbar on `/courses`: `h2` "Claude FDE path", a sub line (what the path is, 11 courses, about 9.5 h, "A learning path, not a certification."), the Count "3/11", **Build 2/9** and **Deliver 1/2**, each with a bar, the Deliver note, the step 4 note, "Open the path page ↗" with where it lives, and a secondary button **"Show the path in order"** ("Show all courses" while the path view is on) (16.2).
@@ -661,6 +667,7 @@ Shared rules:
   - Never asks: when unticking; for a task with no core resources or with all of them ticked; for a learning resource's own tick; on any other page. It never changes saved data, and unticking a core resource of a task that is already done never unticks the task.
   - The server accepts every tick as before; the check lives only in the browser (`lib/core-lock.ts`).
   - The box stays a real `<input type="checkbox">`. The Dialog is rendered outside the box's `<label>`, so a click inside it never reaches the box.
+- v0.20, **task description.** A roadmap task with a description shows it in full after the tag line: `small`, `muted`, `max-w-[34em]`, 4 px above; the tick box is described by it (17.2, 17.5).
 - v0.15, **In progress and star.** Every row's NoteButton wrapper becomes an action cell holding the NoteButton, the In progress toggle (not on done rows) and the star: in column 3 from `md`, on the note line below `md`, wrapping when the line is too narrow. Layout in 12.3; the toggle in 12.4; the star in 12.3; ticking done clears In progress (12.4).
 - States: **default**; **done**: box checked, title `muted` with a line-through (links keep their underline); **focus**: ring around the 20 px box; **read-only** (M1, offline, signed out): box disabled. M1 has no note button (NoteButton arrives in M2); offline and signed out keep the note button enabled so notes can still be read (and, offline, written; see NoteEditor); **saving**: none for ticks (they change at once); **save failed**: the tick goes back to its saved value and a line appears under the title in `small` `danger`: "Couldn't save this tick." with a "Try again" inline text button (44 px rule). Pressing Try again moves focus to the tick box first, because the line disappears once the tick saves. Ticks never retry by themselves; **filtered out**: `hidden`.
 
@@ -5881,6 +5888,107 @@ All four settled before merge: 1 to 3 were built as recommended; 4 is kept as re
 3. **Part headings as list items.** The `h3`s are `<li>`s in the rows' list, so the list reads as 13 items, not 11. Recommended: `role="none"` on those two `<li>`s (their `h3`s stay in the heading list), so the list announces "11 items". Polish.
 4. **"About 9.5 h" in the card's sub line** comes from the same search results as cr31's "about 40 min", which the row credits to third-party accounts. The sub line states it without a source; the small print below the cards says the path's facts come from search results. Recommended: keep it (it's "about", and the small print covers it). Alternative: drop the hours from the sub line until the path page is read.
 
+## 17. Short roadmap task titles (M15, v0.20)
+
+The plan: the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). Written from the code as read on 2026-12-14 (`content/types.ts`, `lib/views.ts` `roadmapView` and `rowSearchText`, `components/ItemRow.tsx`, `components/row/RowShell.tsx` and `TickBox.tsx`, `lib/summary.ts`, `lib/ids.ts`, `lib/content-items.ts`, `lib/content-tasks.ts`, `lib/notifications.ts`, the tracker's `itemHTML` and `renderRoadmap`). No migration, no new tokens, no new icons, no new copy, no new route.
+
+A roadmap task becomes `[title, tag, description?]`. 14 tasks get a short title (listed in the plan); each one's current text moves, word for word, into its description. The other tasks have no description and look exactly as today.
+
+### 17.1 Decisions at a glance
+
+| Topic | Decision |
+|---|---|
+| Where the description shows | Only in the roadmap task row: in the app (`/roadmap`) and in the tracker artifact's Roadmap tab |
+| Full or clamped | **In full**, never clamped, no "Show more" (17.2) |
+| Order in the text column | Title, tag line, **description**, core hint, then the failure lines (17.2) |
+| Everywhere else | **Title only** (17.3). The short title is now also what every control's accessible name and the soft-lock Dialog use |
+| Search | The Roadmap page's search (and the tracker's) matches description words; the match is always visible because the description always shows. The Weekly plan's picker searches titles only (17.3) |
+| Screen readers | The tick box keeps "Mark done: {short title}" as its name and is **described** by the description (17.5) |
+
+### 17.2 The roadmap task row
+
+```
+390 px (text column about 292 px)                 1280 px: the same order; the description
++----------------------------------------------+   stops at 34em (about 442 px, about 70
+| [ ]  NexusRAG one-page design doc            |   characters a line); the action cell sits
+| 44px FDE craft                               |   in column 3
+|      Write the NexusRAG one-page design doc: |   small, muted, 4 px above
+|      start with a use-case qualification     |
+|      check (clear user and pain, data        |
+|      available, cost of a wrong answer, …    |   (all of it, about 8 lines here)
+|      …). Rehearse it as a mock discovery     |
+|      call                                    |
+|      Finish the core resources first (1 of   |   core hint, as today (only while it applies)
+|      3 done)                                 |
+|      [ Add note ] [ In progress ] [ ☆ ]      |   action cell below md, as today
+|      › Learning resources  2/9               |
+|        [====------------]                    |
++----------------------------------------------+
+```
+
+- **Element:** a `<p>` in the text column, after the tag line (`meta`) and before `CoreHint`: `type-small mt-1 max-w-[34em] text-muted`, the classes of the why line plus 4 px above it, so the short tag stays attached to the title and the paragraph reads as its own block. Its `id` comes from `useId` (the `hintId` pattern in `RowShell`), never from the item id, because hidden pages can stay mounted.
+- **Shown in full.** Measured from the content: the longest (l2-6) is 375 characters; the next is 165 (l4-12); the other twelve are 82 to 139. In `small` type (13 px, about 6.2 px a character) that is, for l2-6, about 11 lines (about 207 px) at 320 px, 8 lines at 390 px, 6 lines at 768 px and 1280 px; l4-12 is 5 lines at 320 px and 3 at 1280 px; the rest 2 to 4 lines at 320 px. The l2-6 row at 320 px is about 400 px tall with its resource toggle, under half of an 844 px screen. A clamp would hide the actual instructions behind a "Show more" button, add a tab stop and a state to remember in 14 rows, and make search match text that isn't on screen. Not worth it at these lengths.
+- **Done rows:** the title gets its line-through and `muted` as today; the description stays as it is (`muted`, no line-through, like meta and why lines). Not hidden: the learner may want to check what the task asked for.
+- **Rows without a description** are unchanged: no empty element, no extra space.
+- **Search:** the description joins `rowSearchText` (after the why line). The Toolbar's "{n} items shown" and the EmptyState are unchanged.
+- **The NotePreview and the NoteEditor** stay under the text column as today, so they follow the description.
+- **States:** default as drawn; hover and focus: none of its own (it is plain text; the tick box keeps its ring); disabled (signed out, offline): the description still shows, it is content; loading: `ListSkeleton` unchanged (no description block in the skeleton); error and empty: none of its own; a failed tick's line and Try again follow the description and core hint, as today.
+
+### 17.3 Other places a roadmap task title appears
+
+All show the **short title only**. The short titles were chosen to stand alone, and these places have no room for a paragraph.
+
+| Place | Code | Shows |
+|---|---|---|
+| Home, "Up next this phase" | `lib/summary.ts` (`phase.tasks[j][0]`), `components/home.tsx` | Title only, with " · In progress" as today |
+| Home, "Starred" card; Insights, "In progress" card; notifications ("…for {task}") | `lib/ids.ts` (`t[0]`), `lib/notifications.ts` (`taskTitle`) | Title only |
+| Weekly plan: entries, the This week card, the Plan something picker and its search | `lib/ids.ts`, `lib/plan-view.ts` `matchesPick` | Title only; the picker matches title and place line only (question 1) |
+| Learning log: the linked-item picker (a select) and linked items | `lib/ids.ts`, `lib/log-view.ts` `pickerPlace` | Title only |
+| A learning resource's place line, wherever it shows ("Phase 2 · {task title}" on Home, Insights, the plan, the log picker's "{task title}: {resource title}") | `lib/ids.ts` | The short title (the gain: these lines no longer carry 375 characters) |
+| Admin Content: the task picker ("2.3 · {title}") and its context line; the fixed task label | `lib/content-tasks.ts`, `lib/content-items.ts`, `lib/content-view.ts` | Title only |
+| Suggestions: the task select and "Suggest a resource for this task, {title}" | `lib/content-tasks.ts` `suggestTaskGroups`, `components/ItemRow.tsx` | Title only |
+| Soft-lock Dialog "Mark “{title}” done?"; names of the tick box, note fields, In progress and star | `TickBox.tsx`, `NoteArea`, `RowMarks.tsx` | Title only (the gain: "Mark done: NexusRAG one-page design doc" in place of 375 characters) |
+| Roadmap page search | `lib/views.ts` `rowSearchText` | Matches the description; it is on screen (17.2) |
+| Claude export | back end | Carries the description (plan); no UI |
+
+### 17.4 The tracker artifact (`tracker/fde-journey-tracker.html`)
+
+- `PHASES` tasks gain the optional third element; the 14 short titles as in the app.
+- `renderRoadmap` passes the description to `itemHTML` as the row's `why` option, so it renders as the existing `<span class="meta why">` inside the row's `<label>`, after the tag's `<span class="meta">`: `display:block`, `.78rem`, `var(--muted)`. Same order as the app: title, tag, description. No new CSS.
+- That also puts it in the row's `data-search`, so the tracker's search matches description words.
+- Give the span `id="ds-{itemId}"` and the checkbox `aria-describedby="ds-{itemId}"` when there is a description (the tracker renders each id once, so the item id is safe there).
+- Accepted as today: the text sits inside the `<label>`, so a tap on the description ticks the box, as it already does on a resource's why line.
+- Contrast, computed from the tracker's own colours (`#5a6a64` on `#ffffff`, `#93a39d` on `#151d1a`): 5.71 light, 6.52 dark, the same as the app's `muted` on `surface`.
+- The tracker's "Up next this phase" and every other use of the task's title show the short title only.
+
+### 17.5 Accessibility (the checklist, applied)
+
+- **Name and description.** The tick box keeps `aria-label="Mark done: {short title}"`. `aria-describedby` lists the description's `id` first, then the core hint's `id` when the hint shows (`"{descId} {hintId}"`, the visual order). The description is **not** `aria-hidden` (unlike the hint): it is content, so it is read in reading order too. Accepted: a screen reader reads it after the box's name and state on each visit to a described box (14 boxes), and may read it again when browsing past the text. The user can interrupt it; the name stays short.
+- **Other controls** (Add note, In progress, star, Suggest a resource) are not described; their names carry the short title.
+- **Contrast** (section 2.2; task rows sit on the card `surface`): description `muted` on `surface` **5.71** light, **6.52** dark; title `ink` on `surface` 16.76 and 14.29. No new pair.
+- **Reflow and zoom:** wraps at 320 px and at 200% text with no sideways scrolling (ordinary words, no long unbroken strings).
+- **Keyboard and focus:** nothing new to reach; the description is not focusable. Tab order unchanged.
+- **Not colour alone, targets, reduced motion:** unchanged; nothing moves.
+
+### 17.6 Responsive (320, 390, 768, 1280+; light and dark)
+
+| Width | Text column | l2-6 description | Notes |
+|---|---|---|---|
+| 320 | About 222 px | About 11 lines | Action cell under the text (ItemRow rule) |
+| 390 | About 292 px | About 8 lines | As drawn in 17.2 |
+| 768 | About 400 px (action cell in column 3) | About 6 lines | |
+| 1280 to 1920 | Capped at 34em (about 442 px) | About 6 lines | The title may use the full column, as today |
+
+Light and dark use existing tokens only. Check in the screen review: the l2-6 and l4-12 rows at 320 and 1280, light and dark, done and not done, with the resource list open, and a Roadmap search for a word only in a description (for example "qualification", which appears nowhere else in the content).
+
+### 17.7 Copy
+
+No new UI strings. The 14 short titles are the plan's approved list; the descriptions are the old titles word for word (content, not copy). Rule for future titles, which the plan's test enforces: a title is at most 80 characters and names the task; instructions go in the description.
+
+### 17.8 Questions for the lead
+
+1. **Picker search.** Some distinctive words leave the title (l4-12 loses "Ollama" and "vLLM"; l2-6 loses "FAA"). The Roadmap search still finds them; the Weekly plan's Plan something picker searches title and place line only, so "Ollama" no longer finds l4-12 there. Recommended: keep it so in M15 (a picker result should show why it matched, and the picker has no room for the description); the "Later" list has the alternative. Polish.
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -5982,5 +6090,9 @@ All four settled before merge: 1 to 3 were built as recommended; 4 is kept as re
 - Recheck the path page when it can be opened, then fill in cr30 to cr32's lengths and badges and drop their length notes (a content change, 16.5).
 - The path's progress on Home or Insights (a tile, or a line under "Courses done"), if the owner wants it there too.
 - "Step 4 of the Claude FDE path" in the provider cards, so a row says where it sits in the path without switching views.
+
+**From M15 (v0.20), not in M15:**
+- Let the Weekly plan's Plan something search match description words, with the matching words shown under the result (17.8).
+- A shorter description on done task rows (for example, hidden behind "Show the task's description"), if long done rows get in the way.
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.

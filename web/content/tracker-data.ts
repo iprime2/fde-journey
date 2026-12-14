@@ -31,12 +31,14 @@ export const trackerContent = {
      "Hands-on"
     ],
     [
-     "Count tokens and cost per call; compare model tiers and prompt caching on one task",
-     "Cost · Latency"
+     "Token counting and cost per call",
+     "Cost · Latency",
+     "Count tokens and cost per call; compare model tiers and prompt caching on one task"
     ],
     [
-     "Build a structured-extraction test: 30 examples with expected outputs and an accuracy score",
-     "Evaluation"
+     "Structured-extraction test",
+     "Evaluation",
+     "Build a structured-extraction test: 30 examples with expected outputs and an accuracy score"
     ]
    ]
   },
@@ -67,8 +69,9 @@ export const trackerContent = {
      "Hands-on"
     ],
     [
-     "Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
-     "FDE craft"
+     "NexusRAG one-page design doc",
+     "FDE craft",
+     "Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call"
     ],
     [
      "Build a 50+ question evaluation set on the FAA dataset before tuning retrieval",
@@ -111,12 +114,14 @@ export const trackerContent = {
      "Evaluation"
     ],
     [
-     "Portfolio v1: public deploy on a free host, README, 2-minute demo and real eval numbers",
-     "Portfolio v1"
+     "Portfolio v1: public deploy",
+     "Portfolio v1",
+     "Portfolio v1: public deploy on a free host, README, 2-minute demo and real eval numbers"
     ],
     [
-     "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG",
-     "FDE craft"
+     "NexusRAG handover doc and demo script",
+     "FDE craft",
+     "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG"
     ]
    ]
   },
@@ -151,28 +156,33 @@ export const trackerContent = {
      "Azure"
     ],
     [
-     "Prompt-injection and permission basics: scope each tool, validate inputs and outputs, test with attack prompts",
-     "Security basics"
+     "Prompt-injection and permission basics",
+     "Security basics",
+     "Prompt-injection and permission basics: scope each tool, validate inputs and outputs, test with attack prompts"
     ],
     [
      "Workflow vs agent: decide for three sample tasks and write down why",
      "Agents · Judgement"
     ],
     [
-     "Build a small agent test suite: 10 tasks with expected outcomes and a tool-call log",
-     "Agents · Evaluation"
+     "Agent test suite",
+     "Agents · Evaluation",
+     "Build a small agent test suite: 10 tasks with expected outcomes and a tool-call log"
     ],
     [
-     "Claude SDKs: the Python SDK for the Messages API, then the Claude Agent SDK. Build a small agent with tools",
-     "SDKs · Claude"
+     "Claude SDKs: Messages API and Agent SDK",
+     "SDKs · Claude",
+     "Claude SDKs: the Python SDK for the Messages API, then the Claude Agent SDK. Build a small agent with tools"
     ],
     [
-     "OpenAI SDKs: the Agents SDK and the Codex SDK. Rebuild the same agent and compare the two",
-     "SDKs · OpenAI"
+     "OpenAI SDKs: Agents SDK and Codex SDK",
+     "SDKs · OpenAI",
+     "OpenAI SDKs: the Agents SDK and the Codex SDK. Rebuild the same agent and compare the two"
     ],
     [
-     "Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model",
-     "Open models"
+     "Run an open-weight model locally",
+     "Open models",
+     "Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model"
     ]
    ]
   },
@@ -199,12 +209,14 @@ export const trackerContent = {
      "Reliability"
     ],
     [
-     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI SRE agent",
-     "FDE craft"
+     "AI SRE agent: design and handover docs",
+     "FDE craft",
+     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI SRE agent"
     ],
     [
-     "Integrate a ticketing or Slack connector: file a ticket or post an incident summary after human approval",
-     "Enterprise integration"
+     "Ticketing or Slack connector",
+     "Enterprise integration",
+     "Integrate a ticketing or Slack connector: file a ticket or post an incident summary after human approval"
     ]
    ]
   },
@@ -235,8 +247,9 @@ export const trackerContent = {
      "Deployment"
     ],
     [
-     "Write the one-page customer security note for the AWS deployment: data flow, IAM scope, logging, PII",
-     "Security · FDE craft"
+     "Customer security note for AWS",
+     "Security · FDE craft",
+     "Write the one-page customer security note for the AWS deployment: data flow, IAM scope, logging, PII"
     ]
    ]
   },
@@ -267,8 +280,9 @@ export const trackerContent = {
      "Certification preparation"
     ],
     [
-     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent",
-     "FDE craft"
+     "AI Research Agent: design and handover docs",
+     "FDE craft",
+     "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent"
     ]
    ]
   },
