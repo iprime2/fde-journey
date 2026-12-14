@@ -73,6 +73,13 @@ export function listTrackerItems(c: TrackerContent): ItemRef[] {
   return out;
 }
 
+/** Roadmap task descriptions (M15) by task id: only the tasks that have one. */
+export function phaseTaskDescriptions(c: TrackerContent): Map<string, string> {
+  const out = new Map<string, string>();
+  c.phases.forEach((p) => p.tasks.forEach(([, , description], j) => description && out.set(phaseTaskId(p.n, j), description)));
+  return out;
+}
+
 /** The Courses & badges items (app only). */
 export const listCourseItems = (courses: readonly Course[]): ItemRef[] =>
   courses.map((x, i) => ({ id: courseId(i), title: x.title, group: "course" }));

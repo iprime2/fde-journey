@@ -74,6 +74,20 @@ describe("GET /api/export", () => {
     expect(Object.keys(body.progress[0]).sort()).toEqual(["done", "doneAt", "itemId", "link", "note", "starredAt", "startedAt", "updatedAt"]);
   });
 
+  it("carries a roadmap task's description (M15) on its progress entry, and only where the task has one", async () => {
+    await setDone("a", db, "l2-6", true);
+    await setNote("a", db, "l4-12", "A's made-up note on running a model locally.");
+    const body = (await (await withKey("a")).json()) as { progress: Record<string, unknown>[] };
+    const byId = new Map(body.progress.map((p) => [p.itemId, p]));
+    expect(byId.get("l2-6")).toMatchObject({ itemId: "l2-6", done: true, description: expect.stringMatching(/^Write the NexusRAG one-page design doc: start with a use-case qualification check/) });
+    expect(byId.get("l4-12")?.description).toBe(
+      "Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model",
+    );
+    // Every other field is as before; tasks without a description get no field at all.
+    expect(Object.keys(byId.get("l2-6")!).sort()).toEqual(["description", "done", "doneAt", "itemId", "link", "note", "starredAt", "startedAt", "updatedAt"]);
+    expect("description" in byId.get("l1-1")!).toBe(false);
+  });
+
   it("leaves Scaler items out while Scaler is locked for the key's user; the owner always has them", async () => {
     await setDone("a", db, "s1-1", true);
     await setDone("owner", db, "s1-2", true);

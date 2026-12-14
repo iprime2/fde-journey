@@ -14,7 +14,7 @@ import { RowShell } from "./row/RowShell";
 import { RowChips } from "./row/RowChips";
 import { MarkErrors, StarButton, StartedToggle } from "./row/RowMarks";
 import { TagIndex } from "./row/TagIndex";
-import { CoreHint, TickBox, TickError } from "./row/TickBox";
+import { CoreHint, TaskDescription, TickBox, TickError } from "./row/TickBox";
 import { ExternalLink } from "./ui";
 
 export function ItemRow({
@@ -35,6 +35,7 @@ export function ItemRow({
       inProgress={row.inProgress}
       readOnly={readOnly}
       resources={row.resources && resourceTicks(row.resources)}
+      described={Boolean(row.description)}
       className={cn(
         "item-row grid grid-cols-[44px_minmax(0,1fr)] items-start border-t border-line py-1 pr-4 pl-1 md:grid-cols-[44px_minmax(0,1fr)_auto]",
         inList && "first:border-t-0 pr-3",
@@ -63,6 +64,7 @@ export function ItemRow({
           </span>
         )}
         {((row.chips && row.chips.length > 0) || row.isNew) && <RowChips chips={row.chips} isNew={row.isNew} />}
+        {row.description && <TaskDescription text={row.description} />}
         {row.resources && <CoreHint />}
         <TickError />
         <MarkErrors />

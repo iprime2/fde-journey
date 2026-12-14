@@ -39,6 +39,8 @@ export interface RowModel {
   tagIndex?: { tag: string; index: string };
   meta?: string;
   why?: string;
+  /** A roadmap task's description (M15, design spec 17.2): shown in full under the tag line, and it describes the tick box. */
+  description?: string;
   /** Bold start of the why line, in `ink` ("Top pick for the FDE role:"; design spec 5, /courses). */
   whyLead?: string;
   done: boolean;
@@ -200,7 +202,7 @@ export const CORE_CHIP: ChipState = { label: "Core", variant: "tag" };
  */
 export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED, zone: TimeZone = DEFAULT_TIME_ZONE): CardModel[] {
   return c.phases.map((phase) => {
-    const rows = phase.tasks.map(([title, tag], j) => {
+    const rows = phase.tasks.map(([title, tag, description], j) => {
       const id = phaseTaskId(phase.n, j);
       const group = c.resources[id];
       const extra: readonly AddedResource[] = added.resources[id] ?? [];
@@ -224,6 +226,7 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
       return row(progress, id, {
         title,
         meta: tag,
+        ...(description ? { description } : {}),
         searchExtra: all.length > 0 ? all.map(({ r }) => `${r.title} ${r.by}`).join(" ") : undefined,
         // A task with only admin resources has no "start here" advice: `start` is "".
         resources: all.length > 0 ? { taskId: id, start: group?.start ?? "", rows: resourceRows, done: doneIn(resourceRows) } : undefined,
@@ -608,7 +611,7 @@ export function careerView(c: TrackerContent, progress: ProgressMap): { mileston
 
 /** Lower-case search text for a row: what it shows, plus its note and link. */
 export const rowSearchText = (r: RowModel) =>
-  [r.index, r.title, r.meta, r.whyLead, r.why, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
+  [r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
 
 const entry = (r: RowModel, section: string, group?: string, parent?: string): FilterEntry => ({
   id: r.id,

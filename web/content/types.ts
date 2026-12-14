@@ -1,8 +1,12 @@
 // Shapes of the public roadmap content. Personal progress never lives here; it is stored
 // per item id (see lib/ids.ts) in the database from milestone M2.
 
-/** A roadmap task: [title, tag]. */
-export type PhaseTask = [title: string, tag: string];
+/**
+ * A roadmap task: [title, tag, description?]. The title is short (at most 80 characters, a test
+ * enforces it) and names the task; a longer instruction goes in the optional description, which the
+ * roadmap row shows under the tag line (M15, design spec 17).
+ */
+export type PhaseTask = [title: string, tag: string, description?: string];
 
 export interface Phase {
   n: number;

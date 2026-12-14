@@ -48,6 +48,8 @@ interface RowState {
   hint: string | null;
   /** The hint line's id: the tick box is described by it. */
   hintId: string;
+  /** A roadmap task's description line's id (M15, design spec 17.5), or null when the row has none. */
+  descriptionId: string | null;
   /** Starred, as shown (optimistic). */
   starred: boolean;
   /** In progress, as shown (optimistic); always false while the row shows as done. */
@@ -82,6 +84,7 @@ export function RowShell({
   className,
   domId,
   saveTick,
+  described = false,
   children,
 }: {
   id: string;
@@ -99,6 +102,8 @@ export function RowShell({
   domId?: string;
   /** Saves the tick instead of toggleDone(id) (a plan task, M12). Must never throw: return "failed" instead. */
   saveTick?: (next: boolean) => Promise<TickResult>;
+  /** The row shows a description (a roadmap task, M15): the tick box is described by it. */
+  described?: boolean;
   children: React.ReactNode;
 }) {
   const f = useFilter();
@@ -111,6 +116,8 @@ export function RowShell({
   const rowRef = useRef<HTMLLIElement>(null);
   const failureKey = `tick:${id}`;
   const hintId = useId();
+  // From useId, never the item id: a page kept mounted in the background may hold the same row.
+  const descriptionId = useId();
   // A resource row inside this task's list reports its tick here, inside its own transition, so the
   // counts change at once and go back with its box if the save fails.
   const [shownResources, setShownResources] = useOptimistic(resources ?? NO_RESOURCES, withResourceTick);
@@ -213,6 +220,7 @@ export function RowShell({
     },
     hint: resources ? coreHint(shownDone, core) : null,
     hintId,
+    descriptionId: described ? descriptionId : null,
     resources: progress ? { progress, report: reportResource } : null,
     failedTarget,
     retry: () => {

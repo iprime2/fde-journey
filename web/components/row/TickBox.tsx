@@ -27,8 +27,9 @@ export function TickBox({ title }: { title: string }) {
           disabled={!row.canWrite}
           onChange={(e) => row.request(e.target.checked)}
           aria-label={`Mark done: ${title}`}
-          // The hint line is read here, once: it is hidden from screen readers where it is shown.
-          aria-describedby={row.hint ? row.hintId : undefined}
+          // The description first, then the hint, in the order they show (design spec 17.5). The hint
+          // line is read here, once: it is hidden from screen readers where it is shown.
+          aria-describedby={describedBy(row.descriptionId, row.hint ? row.hintId : null)}
         />
         <CheckIcon size={14} className="pointer-events-none absolute hidden text-accent-ink peer-checked:block" />
       </label>
@@ -50,6 +51,21 @@ export function TickBox({ title }: { title: string }) {
         />
       )}
     </>
+  );
+}
+
+const describedBy = (...ids: (string | null)[]) => ids.filter(Boolean).join(" ") || undefined;
+
+/**
+ * A roadmap task's description (M15, design spec 17.2): in full, under the tag line. Content, so not
+ * hidden from screen readers; it also describes the tick box.
+ */
+export function TaskDescription({ text }: { text: string }) {
+  const row = useRow();
+  return (
+    <p id={row.descriptionId ?? undefined} className="task-description type-small mt-1 max-w-[34em] text-muted">
+      {text}
+    </p>
   );
 }
 

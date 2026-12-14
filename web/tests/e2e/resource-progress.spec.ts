@@ -227,7 +227,7 @@ test.describe("learning resources progress bar, when a save fails", () => {
 
   test("goes back with the box", async ({ page }, testInfo) => {
     // Five resources each; no other test ticks these.
-    const task = forProject<Task>(testInfo, { id: "l1-7", resources: 5, core: [1, 3, 4], title: /^Mark done: Build a structured-extraction test/ }, { id: "l2-8", resources: 5, core: [1, 2], title: /^Mark done: Add Langfuse tracing/ });
+    const task = forProject<Task>(testInfo, { id: "l1-7", resources: 5, core: [1, 3, 4], title: /^Mark done: Structured-extraction test$/ }, { id: "l2-8", resources: 5, core: [1, 2], title: /^Mark done: Add Langfuse tracing/ });
     await gotoReady(page, "/roadmap");
     const row = page.locator(`#item-${task.id}`);
     const taskTick = row.getByRole("checkbox", { name: task.title });
