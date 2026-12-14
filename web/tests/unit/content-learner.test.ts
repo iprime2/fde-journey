@@ -291,6 +291,16 @@ describe("exports", () => {
     expect((await buildClaudeExport(db, "b", false)).progress).toEqual([]);
   });
 
+  it("add a roadmap task's description (M15) to the Claude export only, never to Download my data", async () => {
+    as("a");
+    await toggleDone("l2-6", true);
+    const claudeRow = (await buildClaudeExport(db, "a", false)).progress.find((p) => p.itemId === "l2-6");
+    expect(claudeRow?.description).toMatch(/^Write the NexusRAG one-page design doc/);
+    const mineRow = (await buildMyData(db, "a", false)).progress.find((p) => p.itemId === "l2-6");
+    expect(mineRow).toBeDefined();
+    expect("description" in mineRow!).toBe(false);
+  });
+
   it("list every published item's public fields in the Claude export, never drafts or hidden ones", async () => {
     as("b");
     const { addedItems } = await buildClaudeExport(db, "b", false);
