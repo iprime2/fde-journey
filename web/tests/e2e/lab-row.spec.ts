@@ -2,10 +2,11 @@
 // resources, "Labs a/b" over one row per lab, each with its own tick, note, In progress and star.
 // Ticking a lab never ticks the task. A lab's link shows only where content/labs.ts gives one
 // (l2-5's first lab). Desktop ticks l2-8's labs and phone l5-2's, because both projects share one
-// database and run at the same time; no other test ticks these labs or these tasks.
+// database and run at the same time; the failed-save test uses l3-3 and l4-9 (it saves nothing, but
+// tests in a file run in parallel). No other test ticks these labs or these tasks.
 import type { Page, Response } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { expectNoSidewaysScroll, forProject, gotoReady } from "./helpers";
+import { expectNoSidewaysScroll, failSaves, forProject, gotoReady } from "./helpers";
 
 const L25_TASK = "Build the NexusRAG retrieval prototype";
 const L25_LAB1 = "Lab 01: RAG with Qdrant, answered by Claude or DeepSeek";
@@ -115,6 +116,8 @@ test.describe("Labs group on a Lab task", () => {
     await expect(taskTick(page, t.taskId)).toBeChecked({ checked: taskBefore });
     // No soft-lock question: that is for the task's own tick only.
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    // The resource count and bar don't move, before the reload either.
+    await expect(resources).toHaveText(resourcesBefore);
     expect(await answered).toEqual([true]);
 
     await page.reload();
@@ -153,5 +156,27 @@ test.describe("Labs group on a Lab task", () => {
     // Leave it as found.
     await untickLabs(page, t.labs);
     await expect(labCount(page, t.taskId)).toHaveText("0/2");
+  });
+});
+
+test.describe("Labs group, when a save fails", () => {
+  // The test cuts the save request, so the browser logs the failed request on purpose.
+  test.use({ allowedConsoleErrors: [/Failed to load resource: net::ERR_FAILED/] });
+
+  test("the box and the count go back", async ({ page }, testInfo) => {
+    const t = forProject(
+      testInfo,
+      { taskId: "l3-3", lab: "Documents in PostgreSQL, chunks in Qdrant with a tenant payload" },
+      { taskId: "l4-9", lab: "Write 10 agent tasks with expected outcomes" },
+    );
+    await gotoReady(page, "/roadmap");
+    await expect(labCount(page, t.taskId)).toHaveText("0/2");
+
+    const restore = await failSaves(page, "/roadmap");
+    await labTick(page, t.lab).click();
+    await expect(labRow(page, t.taskId, 1).getByText("Couldn't save this tick.")).toBeVisible();
+    await expect(labTick(page, t.lab)).not.toBeChecked();
+    await expect(labCount(page, t.taskId)).toHaveText("0/2");
+    await restore();
   });
 });

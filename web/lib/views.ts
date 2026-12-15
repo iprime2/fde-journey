@@ -261,15 +261,15 @@ export const ROADMAP_TAG_OPTIONS: readonly TagOption[] = [
  * The roadmap's cards. `added` (M6a: published admin items, lib/content.ts getPublishedContent) puts
  * admin resources under their task after the code resources, numbered on from them; they count in
  * the task's bar and core count like the code ones, so the soft lock includes them. `labs` (the
- * Roadmap passes content/labs.ts LABS, M19) gives each Lab task its Labs group; without it, none.
+ * Roadmap passes content/labs.ts LABS, M19) gives each Lab task its Labs group; `{}` gives none.
  */
 export function roadmapView(
   c: TrackerContent,
   progress: ProgressMap,
   todayIso: string,
+  labs: Labs,
   added: PublishedContent = EMPTY_PUBLISHED,
   zone: TimeZone = DEFAULT_TIME_ZONE,
-  labs: Labs = {},
 ): CardModel[] {
   const labTasks = new Set(c.labTasks);
   return c.phases.map((phase) => {

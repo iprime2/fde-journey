@@ -42,7 +42,7 @@ const TODAY = "2026-11-25";
 
 function allPageEntries(progress: ProgressMap) {
   return [
-    ...filterEntries(roadmapView(c, progress, TODAY, undefined, undefined, LABS)),
+    ...filterEntries(roadmapView(c, progress, TODAY, LABS)),
     ...filterEntries(readingView(c, progress, TODAY)),
     ...filterEntries(scalerView(c, progress)),
     ...filterEntries(certsView(c, progress)),
@@ -63,7 +63,7 @@ describe("pages show every item, under its tracker id", () => {
   it("show each item with the tracker's title", () => {
     const titles = new Map(listItems(c, COURSES, LABS).map((i) => [i.id, i.title]));
     const rows = [
-      ...roadmapView(c, empty, TODAY, undefined, undefined, LABS).flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? []), ...(r.labs ?? [])])),
+      ...roadmapView(c, empty, TODAY, LABS).flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? []), ...(r.labs ?? [])])),
       ...readingView(c, empty, TODAY).flatMap((card) => card.rows),
       ...scalerView(c, empty).flatMap((card) => card.rows),
       ...certsView(c, empty).flatMap((card) => card.rows),
@@ -76,7 +76,7 @@ describe("pages show every item, under its tracker id", () => {
 });
 
 describe("roadmap", () => {
-  const cards = roadmapView(c, empty, TODAY);
+  const cards = roadmapView(c, empty, TODAY, LABS);
 
   it("has one card per phase with the phase dates", () => {
     expect(cards.map((x) => x.key)).toEqual(c.phases.map((p) => `phase-${p.n}`));
@@ -173,19 +173,19 @@ describe("notes and search", () => {
   });
 
   it("give resources their task as parent", () => {
-    const entry = filterEntries(roadmapView(c, empty, TODAY)).find((e) => e.id === "r1-1-1");
+    const entry = filterEntries(roadmapView(c, empty, TODAY, LABS)).find((e) => e.id === "r1-1-1");
     expect(entry?.parent).toBe("l1-1");
     expect(entry?.section).toBe("phase-1");
   });
 
   it("only link https URLs", () => {
-    const rows = roadmapView(c, empty, TODAY).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
+    const rows = roadmapView(c, empty, TODAY, LABS).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
     for (const r of rows) expect(r.url?.startsWith("https://"), r.id).toBe(true);
   });
 });
 
 describe("a task's learning-resource progress (count and bar)", () => {
-  const task = (progress: ProgressMap) => roadmapView(c, progress, TODAY)[0].rows.find((r) => r.id === "l1-2")!;
+  const task = (progress: ProgressMap) => roadmapView(c, progress, TODAY, LABS)[0].rows.find((r) => r.id === "l1-2")!;
   const resources = (progress: ProgressMap) => resourceTicks(task(progress).resources!);
 
   it("starts from the saved progress, in list order, with an empty bar", () => {
@@ -241,7 +241,7 @@ describe("a task's learning-resource progress (count and bar)", () => {
 
 describe("core learning resources", () => {
   const groupOf = (progress: ProgressMap, taskId: string) =>
-    roadmapView(c, progress, TODAY).flatMap((card) => card.rows).find((r) => r.id === taskId)!.resources!;
+    roadmapView(c, progress, TODAY, LABS).flatMap((card) => card.rows).find((r) => r.id === taskId)!.resources!;
   const items = (taskId: string): readonly Resource[] => (c.resources as TrackerContent["resources"])[taskId].items;
   const coreIndexes = (taskId: string) => items(taskId).flatMap((r, k) => (r.core ? [k + 1] : []));
 
@@ -264,7 +264,7 @@ describe("core learning resources", () => {
 
   it("lets search find a core resource by its chip", () => {
     const [k] = coreIndexes("l1-2");
-    const entry = filterEntries(roadmapView(c, empty, TODAY)).find((e) => e.id === `r1-2-${k}`);
+    const entry = filterEntries(roadmapView(c, empty, TODAY, LABS)).find((e) => e.id === `r1-2-${k}`);
     expect(entry?.text).toContain("core");
   });
 

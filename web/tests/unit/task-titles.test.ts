@@ -2,6 +2,7 @@
 // became short ones; their old text moved, word for word, into the description. Ids, order and
 // counts never change, so saved progress stays on the same tasks.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { trackerContent as c } from "@/content/tracker-data";
 import { phaseTaskDescriptions, phaseTaskId } from "@/lib/ids";
 import { roadmapView, rowSearchText } from "@/lib/views";
@@ -77,7 +78,7 @@ describe("roadmap task titles (M15)", () => {
 });
 
 describe("the roadmap view with descriptions", () => {
-  const rows = roadmapView(c, new Map(), "2026-12-14").flatMap((card) => card.rows);
+  const rows = roadmapView(c, new Map(), "2026-12-14", LABS).flatMap((card) => card.rows);
   const row = (id: string) => rows.find((r) => r.id === id)!;
 
   it("shows the short title, the tag and the description", () => {

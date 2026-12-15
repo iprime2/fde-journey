@@ -24,7 +24,7 @@ const PLAN_LABS = [
 const html = readTrackerHtml();
 const TODAY = "2026-11-25";
 const taskIds = listTrackerItems(c).filter((i) => /^l\d+-\d+$/.test(i.id)).map((i) => i.id);
-const cards = roadmapView(c, new Map(), TODAY, undefined, undefined, LABS);
+const cards = roadmapView(c, new Map(), TODAY, LABS);
 const tasks = cards.flatMap((card) => card.rows);
 const task = (id: string) => tasks.find((r) => r.id === id)!;
 /** One of the task's own resources has the whole word "lab" in its title or author. */
@@ -135,7 +135,7 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
         "l2-1": [{ id: "xr2-1-1", taskId: "l2-1", publishedAt: "2026-11-20T03:30:00.000Z", title: "Example Guide", url: "https://example.com/b", by: "Example", type: "article", length: "10 min", level: "beginner", why: "Made up.", core: false }],
       },
     };
-    const rows = roadmapView(c, new Map(), TODAY, added).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
+    const rows = roadmapView(c, new Map(), TODAY, LABS, added).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
     expect(rows.find((r) => r.id === "xr1-5-1")!.tags).toEqual([LAB_TAG]);
     expect(rows.find((r) => r.id === "xr2-1-1")!.tags).toBeUndefined();
   });
@@ -161,7 +161,7 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
     const progress: ProgressMap = new Map([
       ...["l1-5", ...resourcesOf("l1-5").map((r) => r.id), ...labsOf("l1-5"), "l3-1", "l2-1"].map((id) => [id, done] as const),
     ]);
-    const withProgress = filterEntries(roadmapView(c, progress, TODAY, undefined, undefined, LABS));
+    const withProgress = filterEntries(roadmapView(c, progress, TODAY, LABS));
     expect(resourcesOf("l3-1").length).toBeGreaterThan(0);
     // The ticked lab with nothing left drops out; l3-1 stays, through its open resources (with its list
     // open), as under "Not done" without the page filter.

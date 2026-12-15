@@ -20,8 +20,8 @@ const TODAY = "2026-11-25";
 const AT = "2026-11-25T03:30:00.000Z";
 const done = { ...EMPTY_RECORD, done: true, doneAt: AT };
 const empty: ProgressMap = new Map();
-// The app passes content/labs.ts LABS (roadmapView and listMarkableItems default to none).
-const tasks = (progress: ProgressMap) => roadmapView(c, progress, TODAY, undefined, undefined, LABS).flatMap((card) => card.rows);
+// The app passes content/labs.ts LABS (roadmapView and listMarkableItems require it).
+const tasks = (progress: ProgressMap) => roadmapView(c, progress, TODAY, LABS).flatMap((card) => card.rows);
 const task = (id: string, progress: ProgressMap = empty) => tasks(progress).find((r) => r.id === id)!;
 const titleOf = (id: string) => listTrackerItems(c).find((i) => i.id === id)!.title;
 /** Every lab id, tasks in roadmap order, labs in list order. */
@@ -98,9 +98,9 @@ describe("the Roadmap's Labs group", () => {
     for (const r of withLabs) expect(r.labs!.map((l) => [l.id, l.title]), r.id).toEqual(LABS[r.id].map((l, k) => [labId(r.id, k), l.title]));
   });
 
-  it("is left out without the labs argument (every view function defaults to none; the app passes LABS)", () => {
-    expect(roadmapView(c, empty, TODAY).flatMap((card) => card.rows).some((r) => r.labs)).toBe(false);
-    expect(listMarkableItems(c, COURSES, OWNER_SECTIONS).some((i) => i.id.startsWith("lb"))).toBe(false);
+  it("is left out when the labs argument is empty (it is required; the app passes LABS, the plan's soft lock {})", () => {
+    expect(roadmapView(c, empty, TODAY, {}).flatMap((card) => card.rows).some((r) => r.labs)).toBe(false);
+    expect(listMarkableItems(c, COURSES, OWNER_SECTIONS, {}).some((i) => i.id.startsWith("lb"))).toBe(false);
   });
 
   it("gives each row its title, the lab's tag and placeholder, no meta line, and a link only where the content has one", () => {
@@ -120,7 +120,7 @@ describe("the Roadmap's Labs group", () => {
     expect(task("l2-8", lab).labs!.map((l) => l.done)).toEqual([true, false]);
     expect(task("l2-8", lab).done).toBe(false);
     expect(resourceProgress(resourceTicks(task("l2-8", lab).resources!))).toEqual(resourceProgress(resourceTicks(task("l2-8").resources!)));
-    const card = (p: ProgressMap) => roadmapView(c, p, TODAY, undefined, undefined, LABS).find((x) => x.key === "phase-2")!.done;
+    const card = (p: ProgressMap) => roadmapView(c, p, TODAY, LABS).find((x) => x.key === "phase-2")!.done;
     expect(card(lab)).toBe(0);
 
     const taskDone = new Map([["l2-8", done]]);
@@ -134,7 +134,7 @@ describe("the Roadmap's Labs group", () => {
 });
 
 describe("search and filters", () => {
-  const entries = (p: ProgressMap) => filterEntries(roadmapView(c, p, TODAY, undefined, undefined, LABS));
+  const entries = (p: ProgressMap) => filterEntries(roadmapView(c, p, TODAY, LABS));
 
   it("give every lab an inline entry under its task", () => {
     expect(entries(empty).filter((e) => e.inline).map((e) => [e.id, e.parent])).toEqual(
@@ -143,7 +143,7 @@ describe("search and filters", () => {
   });
 
   it("searching a lab's title or id shows it with its task, without opening the list", () => {
-    for (const q of ["lb2-5-2", "on the same eval set"]) {
+    for (const q of ["lb2-5-2", "compared with lab 01"]) {
       const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, q });
       expect([...v.items].filter((id) => id.startsWith("lb")), q).toEqual(["lb2-5-2"]);
       expect(v.items.has("l2-5"), q).toBe(true);
@@ -187,7 +187,7 @@ describe("existing counts are unchanged by ticking every lab", () => {
     expect(navCounts(c, labsDone)).toEqual(navCounts(c, empty));
     // Tiles and the panel; `hasProgress` turns true, as it does after any save (it hides the first-visit banner).
     expect({ ...dashboardModel(c, labsDone, TODAY), hasProgress: false }).toEqual(dashboardModel(c, empty, TODAY));
-    const cards = (p: ProgressMap) => roadmapView(c, p, TODAY, undefined, undefined, LABS).map((card) => [card.key, card.done, card.rows.length]);
+    const cards = (p: ProgressMap) => roadmapView(c, p, TODAY, LABS).map((card) => [card.key, card.done, card.rows.length]);
     expect(cards(labsDone)).toEqual(cards(empty));
   });
 
@@ -208,7 +208,7 @@ describe("existing counts are unchanged by ticking every lab", () => {
 });
 
 describe("Home, Insights, the weekly plan and the pickers (lib/marks.ts)", () => {
-  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, undefined, LABS);
+  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, LABS);
   const ids = items.map((i) => i.id);
 
   it("list each lab once, after its task's resources, in list order, with the Roadmap tasks", () => {

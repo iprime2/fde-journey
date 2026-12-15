@@ -21,7 +21,8 @@ export function planResourceTicks(
   const wanted = new Set(entries.flatMap((e) => (e.itemId && /^l\d+-\d+$/.test(e.itemId) ? [e.itemId] : [])));
   if (wanted.size === 0) return {};
   const out: Record<string, ResourceTick[]> = {};
-  for (const card of roadmapView(content, progress, today, added, zone)) {
+  // No labs: only the tasks' resources matter to the soft lock.
+  for (const card of roadmapView(content, progress, today, {}, added, zone)) {
     for (const row of card.rows) {
       if (wanted.has(row.id) && row.resources) out[row.id] = resourceTicks(row.resources);
     }

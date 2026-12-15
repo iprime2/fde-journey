@@ -38,7 +38,7 @@ const ADDED: PublishedContent = {
   ids: ["xp1", "xb1", "xr1-1-1"],
 };
 
-const roadmap = roadmapView(c, empty, TODAY, ADDED, undefined, LABS);
+const roadmap = roadmapView(c, empty, TODAY, LABS, ADDED);
 const reading = readingView(c, empty, TODAY, ADDED);
 const courses = coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, empty);
 const pages: Record<string, CardModel[]> = {

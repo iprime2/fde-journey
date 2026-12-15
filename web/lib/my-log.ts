@@ -29,7 +29,7 @@ import { getNowMs } from "./today";
  * is set or changed (M10-DESIGN 2), and the picker (design spec 13.9) lists them.
  */
 export async function visibleItems(db: Db, sections: SectionChoices): Promise<MarkableItem[]> {
-  return listMarkableItems(trackerContent, COURSES, sections, groupPublished(await readPublishedItems(db)), LABS);
+  return listMarkableItems(trackerContent, COURSES, sections, LABS, groupPublished(await readPublishedItems(db)));
 }
 
 /** A topic's linked item as its page shows it: title and place while the person can see it, the bare id otherwise. */

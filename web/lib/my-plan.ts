@@ -68,9 +68,9 @@ const itemContextFor = cache(async (db: Db, userId: string, sectionsJson: string
   const sections = JSON.parse(sectionsJson) as SectionChoices;
   const [published, progress] = await Promise.all([readPublishedItems(db), readProgress(userId, db)]);
   const added = groupPublished(published);
-  const visibleList = listMarkableItems(trackerContent, COURSES, sections, added, LABS);
+  const visibleList = listMarkableItems(trackerContent, COURSES, sections, LABS, added);
   const everySection: SectionChoices = { ...sections, reading: true, certs: true, projects: true, career: true, scaler: scalerUnlocked };
-  const existing = listMarkableItems(trackerContent, COURSES, everySection, added, LABS);
+  const existing = listMarkableItems(trackerContent, COURSES, everySection, LABS, added);
   return { visible: new Map(visibleList.map((i) => [i.id, i])), existing: new Map(existing.map((i) => [i.id, i])), progress, visibleList };
 });
 

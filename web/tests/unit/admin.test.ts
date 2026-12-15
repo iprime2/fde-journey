@@ -398,6 +398,13 @@ describe("what admins can read: counts and dates, never notes, links or emails",
     expect((await adminDb.getAdminOverview()).doneThisWeek).toBe(2);
   });
 
+  it("users: a retired two-part lab id (lb2-5, M18) counts in no section", async () => {
+    await setDone("alex", db, "lb2-5", true);
+    as(holder("users.view"));
+    const alex = (await adminDb.listAdminUsers()).rows.find((r) => r.id === "alex");
+    expect(alex?.done).toMatchObject({ roadmap: 1, resources: 0, total: 1 });
+  });
+
   it("nothing an admin reads holds a note, a link or an email address", async () => {
     as("owner");
     await adminDb.suspendUser("alex");

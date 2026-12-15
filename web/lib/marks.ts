@@ -112,14 +112,14 @@ const phaseOfTask = (taskId: string) => {
  * Every item the person can see, in content order (pages in navigation order, each page in its own
  * order; a task's learning resources right after it, code ones then published admin ones, then its
  * labs). A lab (M19, design spec 20) sits with the Roadmap tasks under its own title; `labs` (the app
- * passes content/labs.ts LABS) lists them, and without it there are none.
+ * passes content/labs.ts LABS) lists them; `{}` gives none.
  */
 export function listMarkableItems(
   c: TrackerContent,
   courses: readonly Course[],
   sections: SectionChoices,
+  labs: Labs,
   added: PublishedContent = EMPTY_PUBLISHED,
-  labs: Labs = {},
 ): MarkableItem[] {
   const shows = (page: MarkPage) => {
     const key = SECTION_OF_PAGE[page];
