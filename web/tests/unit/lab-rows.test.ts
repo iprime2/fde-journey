@@ -136,26 +136,43 @@ describe("the Roadmap's Labs group", () => {
 describe("search and filters", () => {
   const entries = (p: ProgressMap) => filterEntries(roadmapView(c, p, TODAY, LABS));
 
-  it("give every lab an inline entry under its task", () => {
-    expect(entries(empty).filter((e) => e.inline).map((e) => [e.id, e.parent])).toEqual(
+  it("give every lab an entry under its task, marked as a lab", () => {
+    expect(entries(empty).filter((e) => e.lab).map((e) => [e.id, e.parent])).toEqual(
       c.labTasks.flatMap((taskId) => LABS[taskId].map((_, k) => [labId(taskId, k), taskId])),
     );
   });
 
-  it("searching a lab's title or id shows it with its task, without opening the list", () => {
+  it("searching a lab's title or id shows it with its task and opens the Labs group, not the resource list (M20)", () => {
     for (const q of ["lb2-5-2", "compared with lab 01"]) {
       const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, q });
       expect([...v.items].filter((id) => id.startsWith("lb")), q).toEqual(["lb2-5-2"]);
       expect(v.items.has("l2-5"), q).toBe(true);
       expect(v.openParents.has("l2-5"), q).toBe(false);
+      expect([...v.openLabParents], q).toEqual(["l2-5"]);
     }
   });
 
-  it("searching the task's title shows all its labs", () => {
+  it("searching the task's title shows all its labs, and opens the group (the labs carry the title)", () => {
     const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, q: titleOf("l2-8") });
     expect(v.items.has("l2-8")).toBe(true);
     expect(v.items.has("lb2-8-1")).toBe(true);
     expect(v.items.has("lb2-8-2")).toBe(true);
+    expect(v.openLabParents.has("l2-8")).toBe(true);
+  });
+
+  it("a match in the resource list opens the list only, never the Labs group", () => {
+    const resource = task("l2-8").resources!.rows[0];
+    const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, q: resource.id });
+    expect(v.openParents.has("l2-8")).toBe(true);
+    expect(v.openLabParents.size).toBe(0);
+  });
+
+  it("opens no Labs group for a search that matches only a task", () => {
+    // (Without any search or filter every row matches, so the set is full, as openParents is; the
+    // group reads it only while a search or filter is active.)
+    const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, q: "l2-5" });
+    expect(v.items.has("l2-5")).toBe(true);
+    expect(v.openLabParents.size).toBe(0);
   });
 
   it("\"Not done\" keeps a done task shown while one of its labs is open; once every lab is done, they drop out", () => {
@@ -167,15 +184,19 @@ describe("search and filters", () => {
     expect(v.items.has("lb2-8-1")).toBe(false);
     expect(v.items.has("lb2-8-2")).toBe(true);
     expect(v.openParents.has("l2-8")).toBe(false);
+    // The open lab matches "Not done", so its group opens with only that lab in it.
+    expect(v.openLabParents.has("l2-8")).toBe(true);
     p.set("lb2-8-2", done);
     v = computeVisibility(entries(p), open);
     expect(v.items.has("l2-8")).toBe(false);
     expect(v.items.has("lb2-8-2")).toBe(false);
+    expect(v.openLabParents.has("l2-8")).toBe(false);
   });
 
-  it("\"Labs only\" shows every lab", () => {
+  it("\"Labs only\" shows every lab, and every lab matches it directly, so each group opens as each list does", () => {
     const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, tag: LAB_TAG });
     for (const id of ALL_LAB_IDS) expect(v.items.has(id), id).toBe(true);
+    expect([...v.openLabParents]).toEqual(c.labTasks);
   });
 });
 

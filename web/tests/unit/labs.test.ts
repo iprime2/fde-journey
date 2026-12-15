@@ -113,9 +113,9 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
     const tagged = entries.filter((e) => e.tags?.includes(LAB_TAG));
     expect(tagged.filter((e) => !e.parent).map((e) => e.id)).toEqual(PLAN_LABS);
     expect(tagged.filter((e) => e.parent).every((e) => PLAN_LABS.includes(e.parent!))).toBe(true);
-    // Their resources, plus each task's labs (M18, M19, shown inline: they never open the list).
-    expect(tagged.filter((e) => e.parent && !e.inline)).toHaveLength(PLAN_LABS.flatMap(resourcesOf).length);
-    expect(tagged.filter((e) => e.inline).map((e) => [e.id, e.parent])).toEqual(PLAN_LABS.flatMap((id) => LABS[id].map((_, k) => [labId(id, k), id])));
+    // Their resources, plus each task's labs (M19, marked as labs: they open the Labs group, never the list).
+    expect(tagged.filter((e) => e.parent && !e.lab)).toHaveLength(PLAN_LABS.flatMap(resourcesOf).length);
+    expect(tagged.filter((e) => e.lab).map((e) => [e.id, e.parent])).toEqual(PLAN_LABS.flatMap((id) => LABS[id].map((_, k) => [labId(id, k), id])));
   });
 
   it("keeps the chips as they were: Lab on the task, only Core on resources", () => {

@@ -695,7 +695,7 @@ export function careerView(c: TrackerContent, progress: ProgressMap): { mileston
 export const rowSearchText = (r: RowModel) =>
   [r.id, r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
 
-const entry = (r: RowModel, section: string, group?: string, parent?: string, inline = false): FilterEntry => ({
+const entry = (r: RowModel, section: string, group?: string, parent?: string, lab = false): FilterEntry => ({
   id: r.id,
   text: rowSearchText(r),
   done: r.done,
@@ -705,7 +705,7 @@ const entry = (r: RowModel, section: string, group?: string, parent?: string, in
   section,
   ...(group ? { group } : {}),
   ...(parent ? { parent } : {}),
-  ...(inline ? { inline: true } : {}),
+  ...(lab ? { lab: true } : {}),
   ...(r.tags ? { tags: r.tags } : {}),
 });
 
@@ -715,8 +715,8 @@ export function filterEntries(cards: ReadonlyArray<CardModel & { kind?: string }
     card.rows.flatMap((r) => [
       entry(r, card.key, card.kind),
       ...(r.resources?.rows.map((child) => entry(child, card.key, card.kind, r.id)) ?? []),
-      // Its labs show in the task's row, not inside its resource list: a match keeps the task shown
-      // but never opens the list (M18, M19).
+      // Its labs sit in the task's Labs group, not inside its resource list: a match keeps the task
+      // shown and opens the Labs group, never the resource list (M19, M20).
       ...(r.labs?.map((child) => entry(child, card.key, card.kind, r.id, true)) ?? []),
     ]),
   );

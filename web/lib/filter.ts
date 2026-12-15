@@ -46,13 +46,13 @@ export interface FilterEntry {
   section: string;
   /** Group of cards, for group labels ("core", "elective"). */
   group?: string;
-  /** For a learning resource or a Lab row: the roadmap task it belongs to. */
+  /** For a learning resource or a lab: the roadmap task it belongs to. */
   parent?: string;
   /**
-   * A child shown in its parent's row rather than inside its resource list (a Lab row, M18): its
-   * match keeps the parent shown, but doesn't open the list.
+   * A lab (M19): it sits in its task's Labs group, not in the resource list. Its match keeps the
+   * task shown and opens the Labs group (M20), never the resource list.
    */
-  inline?: boolean;
+  lab?: boolean;
   /** Weekly notes: shown only under "All items" and "With notes". */
   journal?: boolean;
   /** What the page's tag filter matches ("badge", "phase-4"). */
@@ -127,23 +127,26 @@ export interface Visibility {
   items: ReadonlySet<string>;
   sections: ReadonlySet<string>;
   groups: ReadonlySet<string>;
-  /** Tasks with at least one matching learning resource. */
+  /** Tasks with at least one matching learning resource: their resource list opens. */
   openParents: ReadonlySet<string>;
+  /** Tasks with at least one matching lab: their Labs group opens (M20, design spec 20.4). */
+  openLabParents: ReadonlySet<string>;
 }
 
 /**
  * Which rows, cards and group labels to show. A task stays visible when one of its learning
  * resources matches, so the match can be seen in context (the tracker's rule), and its list opens.
- * A matching Lab row (M18) keeps its task visible too, without opening the list.
+ * A matching lab keeps its task visible too and opens the task's Labs group, never the resource list.
  */
 export function computeVisibility(entries: readonly FilterEntry[], s: FilterState): Visibility {
   const direct = new Set(entries.filter((e) => matchesEntry(e, s)).map((e) => e.id));
   const openParents = new Set<string>();
+  const openLabParents = new Set<string>();
   const keptParents = new Set<string>();
   for (const e of entries) {
     if (!e.parent || !direct.has(e.id)) continue;
     keptParents.add(e.parent);
-    if (!e.inline) openParents.add(e.parent);
+    (e.lab ? openLabParents : openParents).add(e.parent);
   }
   const items = new Set<string>();
   const sections = new Set<string>();
@@ -155,7 +158,7 @@ export function computeVisibility(entries: readonly FilterEntry[], s: FilterStat
     sections.add(e.section);
     if (e.group) groups.add(e.group);
   }
-  return { items, sections, groups, openParents };
+  return { items, sections, groups, openParents, openLabParents };
 }
 
 /** What a page knows about the URL: the filter key it last saw, and its own writes still in flight. */

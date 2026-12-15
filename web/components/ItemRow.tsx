@@ -125,10 +125,10 @@ export function ItemRow({
         </ResourceList>
       )}
       {row.labs && row.labs.length > 0 && (
-        // Always shown (not inside the resource list's disclosure), in the same box style. Outside
-        // the list, so a lab's tick never reaches the resource count or bar, and the task's tick
-        // never reaches a lab.
-        <LabList taskTitle={row.title} labs={row.labs.map((l) => ({ id: l.id, done: l.done }))}>
+        // Its own disclosure (not inside the resource list's), in the same box style. Outside the
+        // list, so a lab's tick never reaches the resource count or bar, and the task's tick never
+        // reaches a lab.
+        <LabList taskId={row.id} taskTitle={row.title} labs={row.labs.map((l) => ({ id: l.id, done: l.done }))}>
           {row.labs.map((l) => (
             <ItemRow key={l.id} row={l} readOnly={readOnly} inList />
           ))}
