@@ -80,7 +80,7 @@ describe("chart kinds (spec 10, Kinds)", () => {
   it("lists every kind for the owner, in stack order, with projects and career as one", () => {
     expect(ALL_KINDS.map((k) => k.key)).toEqual(CHART_KINDS);
     expect(ALL_KINDS.map((k) => k.label)).toEqual([
-      "Roadmap tasks",
+      "Roadmap tasks and labs",
       "Learning resources",
       "Reading",
       "Scaler classes",
@@ -89,7 +89,7 @@ describe("chart kinds (spec 10, Kinds)", () => {
       "Projects and career",
     ]);
     expect(ALL_KINDS.find((k) => k.key === "scaler")?.lower).toBe("Scaler classes");
-    expect(ALL_KINDS[0].lower).toBe("roadmap tasks");
+    expect(ALL_KINDS[0].lower).toBe("roadmap tasks and labs");
   });
 
   it("names the seventh kind after whichever of Projects and Career is shown", () => {
@@ -195,7 +195,7 @@ describe("the weekly bar chart (spec 10.4)", () => {
   it("summarises the chart in one sentence", () => {
     const w = weeks({ 2: { roadmap: 4, resources: 5 }, 6: { roadmap: 9 }, 10: { courses: 7 }, 11: { roadmap: 5 } });
     expect(weeklySummary(w, keyKinds(w, ALL_KINDS), THIS_WEEK)).toBe(
-      "Over the last 12 weeks you marked 30 items done. This week so far: 5; last week: 7. Busiest week: week of Mon 19 Oct, with 9. Most were roadmap tasks (18).",
+      "Over the last 12 weeks you marked 30 items done. This week so far: 5; last week: 7. Busiest week: week of Mon 19 Oct, with 9. Most were roadmap tasks and labs (18).",
     );
   });
 
@@ -211,7 +211,7 @@ describe("the weekly bar chart (spec 10.4)", () => {
   it("gives table rows newest first, with the kinds that week in stack order", () => {
     const rows = weeklyRows(weeks({ 11: { resources: 3, roadmap: 2 }, 10: {} }), ALL_KINDS, THIS_WEEK);
     expect(rows).toHaveLength(12);
-    expect(rows[0]).toEqual({ weekStart: THIS_WEEK, label: "23 Nov", current: true, total: 5, byKind: ["Roadmap tasks 2", "Learning resources 3"], metGoal: null });
+    expect(rows[0]).toEqual({ weekStart: THIS_WEEK, label: "23 Nov", current: true, total: 5, byKind: ["Roadmap tasks and labs 2", "Learning resources 3"], metGoal: null });
     expect(rows[1]).toMatchObject({ label: "16 Nov", current: false, total: 0, byKind: null });
     expect(rows.at(-1)?.weekStart).toBe(MONDAYS[0]);
   });

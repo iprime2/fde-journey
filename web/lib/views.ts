@@ -2,8 +2,7 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
-import { LABS } from "@/content/labs";
-import type { Book, Course, LabOverride, Paper, Resource, TrackerContent } from "@/content/types";
+import type { Book, Course, LabOverrides, Paper, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
 import { isNewOnDay } from "@/lib/content-view";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "@/lib/time-zone";
@@ -61,6 +60,8 @@ export interface RowModel {
   inProgress: boolean;
   /** Text search matches without showing it (a task's resource titles and authors). */
   searchExtra?: string;
+  /** Search skips its meta line: a Lab row's is the same on every lab (LAB_META, M18), so it would match them all. */
+  metaUnsearched?: true;
   /** Hint in the empty note field (the tracker's wording for each kind of item). */
   notePlaceholder: string;
   resources?: ResourceGroupModel;
@@ -246,13 +247,14 @@ export const LAB_TAG = "lab";
 export const LAB_META = "Done when it's built and runs";
 
 /** A Lab-tagged task's lab row (M18, design spec 20). Its tick, note, star and In progress are its own. */
-function labRow(progress: ProgressMap, taskId: string, taskTitle: string, labs: Readonly<Record<string, LabOverride>>): RowModel {
+function labRow(progress: ProgressMap, taskId: string, taskTitle: string, labs: LabOverrides): RowModel {
   const own = labs[taskId];
   return row(progress, labId(taskId), {
     title: labTitle(taskId, labs),
     name: labName(taskId, taskTitle, labs),
     ...(own?.url ? { url: own.url } : {}),
     meta: LAB_META,
+    metaUnsearched: true,
     ...(own?.note ? { why: own.note } : {}),
     notePlaceholder: NOTE_PLACEHOLDERS.lab,
     // Under "Labs only" it shows with its task; searching the task's title finds it too.
@@ -278,7 +280,7 @@ export function roadmapView(
   todayIso: string,
   added: PublishedContent = EMPTY_PUBLISHED,
   zone: TimeZone = DEFAULT_TIME_ZONE,
-  labs: Readonly<Record<string, LabOverride>> = LABS,
+  labs: LabOverrides = {},
 ): CardModel[] {
   const labTasks = new Set(c.labTasks);
   return c.phases.map((phase) => {
@@ -702,7 +704,7 @@ export function careerView(c: TrackerContent, progress: ProgressMap): { mileston
 
 /** Lower-case search text for a row: what it shows (its id first, M17), plus its note and link. */
 export const rowSearchText = (r: RowModel) =>
-  [r.id, r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
+  [r.id, r.index, r.title, r.metaUnsearched ? undefined : r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
 
 const entry = (r: RowModel, section: string, group?: string, parent?: string, inline = false): FilterEntry => ({
   id: r.id,

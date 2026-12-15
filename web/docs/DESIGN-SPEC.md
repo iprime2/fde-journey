@@ -5,7 +5,7 @@ Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan d
 
 **Changes in v0.24** (M18, 2026-12-15; no new tokens, no new icons; `kind-resources` gets a second use)
 - New section 20. Every Lab-tagged task (section 18) gets a **Lab row** under its learning resources: id `lb{phase}-{task}`, its own tick, note, In progress and star, in a `sunk` box that is always shown. Ticking it never ticks the task, and the other way round (20.1 to 20.4).
-- Labs count with the Roadmap in Insights and on the admin Users list; no existing total moves (20.5).
+- Labs count with the Roadmap in Insights and on the admin Users list; no existing total moves (20.5). The Insights chart's kind becomes "Roadmap tasks and labs".
 - The **resource-list bar** shows its state by colour: `muted` in progress, `kind-resources` once every core resource is ticked, `accent` with a check mark when all are; the button is described by the state in words (20.6).
 
 **Changes in v0.20** (M15 short roadmap task titles, 2026-12-14; designed from the approved scope and the code, no screens yet; no new tokens, icons or copy)
@@ -1485,7 +1485,7 @@ Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as 
 
 | # | Kind | Ids | Label (legend, table, summaries) | Shown when |
 |---|---|---|---|---|
-| 1 | Roadmap tasks | `l` | "Roadmap tasks" | Always |
+| 1 | Roadmap tasks | `l`, and `lb` from v0.24 (20.5) | "Roadmap tasks" (v0.24: "Roadmap tasks and labs") | Always |
 | 2 | Learning resources | `r` | "Learning resources" | Always |
 | 3 | Reading | `pp`, `bk` | "Reading" | Reading on |
 | 4 | Scaler classes | `s` | "Scaler classes" | Scaler on (so unlocked) |
@@ -1753,7 +1753,7 @@ Each chart block has this structure:
 | Streak definition (once) | "A streak counts the weeks in a row, Monday to Sunday, in which you marked at least one item done. This week joins your streak as soon as you do." |
 | Hidden sections | "Hidden sections aren't counted here: Scaler course and Projects." Link "Show them in Settings" ("Show it in Settings" for one) |
 | Done per week | `h2` "Done per week"; sub "Last 12 weeks. An item counts in the week you marked it done; if you untick it, it leaves the chart."; empty "Nothing marked done in the last 12 weeks. Tick your first item to start your weekly chart." + "Go to the Roadmap" |
-| Kind labels | "Roadmap tasks", "Learning resources", "Reading", "Scaler classes", "Certification prep", "Courses", "Projects and career" ("Projects" or "Career" alone) |
+| Kind labels | "Roadmap tasks and labs" (v0.24; was "Roadmap tasks"), "Learning resources", "Reading", "Scaler classes", "Certification prep", "Courses", "Projects and career" ("Projects" or "Career" alone) |
 | Active days | `h2` "Active days"; sub "Last 26 weeks. A day is active when you tick or untick an item, or save a note or link."; facts "Last 30 days" "12 active days", "Last 26 weeks" "48 active days"; empty "No activity in the last 26 weeks yet. Each day you tick an item or save a note fills in a square here." |
 | Estimate line | "Days up to 26 Nov 2026 are estimated from when items were marked done, so they may show less than you did." |
 | Heatmap key | "Saves per day": "None", "1–2", "3–5", "6–9", "10 or more", "Today" |
@@ -6081,11 +6081,12 @@ The plan: the lead's M18 brief (owner's request 2026-12-15). A Lab task's resour
 - Roadmap description: "Learning resources and labs are tracked separately from roadmap progress."
 
 ### 20.4 Search and filters
-- Search text: id, title, meta, note, plus the task's title, so searching `lb2-5`, "qdrant" or the task's title finds the Lab row. A match keeps its task shown, but never opens the task's resource list.
+- Search text: id, title, note, plus the task's title, so searching `lb2-5`, "qdrant" or the task's title finds the Lab row. Not the meta line: it is the same on every lab, so "runs" or "built" would list them all. A match keeps its task shown, but never opens the task's resource list.
 - "Labs only" (18.5) shows every Lab row. Status filters apply to it as to any row: under "Not done", a ticked task whose lab is still open stays shown with its Lab row.
 
 ### 20.5 Elsewhere, and how it counts
-- **Counted with the Roadmap** (`itemKind` "roadmap"): Insights' weekly chart ("Roadmap tasks"), This week and the streak; the admin Users list ("Roadmap N") and its total, which now agree with the overview's done-this-week count.
+- **Counted with the Roadmap** (`itemKind` "roadmap"): Insights' weekly chart, This week and the streak; the admin Users list ("Roadmap N") and its total, which now agree with the overview's done-this-week count.
+- The chart's kind is relabelled **"Roadmap tasks and labs"** (key, table, summaries; "Most were roadmap tasks and labs (5)."), so a ticked lab is never counted under a label that leaves it out. The In progress card's "Roadmap tasks" group and the pickers' "Roadmap tasks" section keep their names.
 - **Unchanged:** the Roadmap nav count and "Technical learning" (tasks only), "Learning resources studied", each phase card's "x/y", Home's phase panel and Insights' phase projection (all count `l` or `r` ids by name).
 - Home's Starred card, Insights' In progress card ("Roadmap tasks" group), the weekly plan's picker and the learning log's item picker list it after its task's resources as "Hands-on lab for {task title}", place "Roadmap · Phase 2". Links go to `/roadmap#item-lb2-5`.
 - Download my data: its progress like any item. Claude export: its progress with `labFor` (the task's id).
@@ -6098,7 +6099,7 @@ The ResourceList's ProgressBar (section 4) fills in the colour of its state; the
 | Not started | nothing ticked | none (no width) | | | "0/5" |
 | In progress | some ticked, a core resource still open (or, with no core resources, some left) | `muted` | 4.91 / 5.98 | 5.71 / 6.52 | the counts |
 | Core done | every core resource ticked, others left (tasks with core resources only) | `kind-resources` | 3.56 / 4.41 | 4.14 / 4.81 | "· core 3/3" |
-| Complete | every resource ticked | `accent` | 4.52 / 8.09 | 5.25 / 8.82 | a 14 px check mark (`accent`, `aria-hidden`) after the counts |
+| Complete | every resource ticked | `accent` | 4.52 / 8.09 | 5.25 / 8.82 | a 14 px check mark (`accent`, `aria-hidden`) after the counts, inside the "· core x/y" unit when there is one, so it never wraps alone |
 
 - Every fill reaches 3:1 on its track and the card (WCAG 1.4.11). Admin-added `xr…` resources count, as in the bar today. A task whose resources are all core goes from In progress to Complete.
 - `kind-resources` is Insights' "Learning resources" colour (10.3); this is its only use outside `/insights`, and it means the same thing.

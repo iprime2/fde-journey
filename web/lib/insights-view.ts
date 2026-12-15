@@ -40,14 +40,15 @@ export const CHART_KINDS: readonly ChartKind[] = ["roadmap", "resources", "readi
 
 export interface KindInfo {
   key: ChartKind;
-  /** Key, table and summary label: "Roadmap tasks". */
+  /** Key, table and summary label: "Roadmap tasks and labs". */
   label: string;
   /** The label inside a sentence: "roadmap tasks" (Scaler keeps its capital). */
   lower: string;
 }
 
 const LABELS: Record<Exclude<ChartKind, "projects">, string> = {
-  roadmap: "Roadmap tasks",
+  // Lab rows (lb…, M18) count with the Roadmap, so the label names them (design spec 20.5).
+  roadmap: "Roadmap tasks and labs",
   resources: "Learning resources",
   reading: "Reading",
   scaler: "Scaler classes",
@@ -258,7 +259,7 @@ export interface WeeklyRow {
   label: string;
   current: boolean;
   total: number;
-  /** ["Roadmap tasks 2", "Learning resources 3"] (shown joined by " · "), or null for "Nothing done". */
+  /** ["Roadmap tasks and labs 2", "Learning resources 3"] (shown joined by " · "), or null for "Nothing done". */
   byKind: string[] | null;
   /** The "Goal met" column (M5b): the week reached today's goal; null without a goal. */
   metGoal: boolean | null;

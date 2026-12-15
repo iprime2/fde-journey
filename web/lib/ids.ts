@@ -3,7 +3,7 @@
 // append-only, never reordered. See .claude/skills/journey-app-dev/SKILL.md.
 // No runtime imports here: scripts/import-progress.mjs loads this file with Node's TypeScript
 // support, which can't resolve the "@/" alias. Callers pass the content in.
-import type { Course, LabOverride, TrackerContent } from "@/content/types";
+import type { Course, LabOverrides, TrackerContent } from "@/content/types";
 import type { DoneSection } from "./access-types";
 
 /** Phase number is 1-based (Phase.n); task index is 0-based. */
@@ -93,24 +93,24 @@ export const listCourseItems = (courses: readonly Course[]): ItemRef[] =>
 
 /** A Lab row's title on the Roadmap (M18): the content's own, or "Hands-on lab". */
 export const DEFAULT_LAB_TITLE = "Hands-on lab";
-export const labTitle = (taskId: string, labs: Readonly<Record<string, LabOverride>>) => labs[taskId]?.title ?? DEFAULT_LAB_TITLE;
+export const labTitle = (taskId: string, labs: LabOverrides) => labs[taskId]?.title ?? DEFAULT_LAB_TITLE;
 /**
  * A Lab row's name away from its task (Home, Insights, the weekly plan, pickers) and in its
  * controls' names: the content's own title, or "Hands-on lab for {task title}", so 27 rows never
  * share one name.
  */
-export const labName = (taskId: string, taskTitle: string, labs: Readonly<Record<string, LabOverride>>) =>
+export const labName = (taskId: string, taskTitle: string, labs: LabOverrides) =>
   labs[taskId]?.title ?? `${DEFAULT_LAB_TITLE} for ${taskTitle}`;
 
 /**
  * The Lab rows (app only, M18): one per Lab-tagged task, in roadmap order. `labs` (content/labs.ts)
  * only changes titles; ids never depend on it.
  */
-export const listLabItems = (c: TrackerContent, labs: Readonly<Record<string, LabOverride>> = {}): ItemRef[] =>
+export const listLabItems = (c: TrackerContent, labs: LabOverrides = {}): ItemRef[] =>
   c.labTasks.map((taskId) => ({ id: labId(taskId), title: labTitle(taskId, labs), group: "lab" }));
 
 /** Every trackable item: the tracker's, then the courses, then the Lab rows (both app only). */
-export const listItems = (c: TrackerContent, courses: readonly Course[], labs: Readonly<Record<string, LabOverride>> = {}): ItemRef[] => [
+export const listItems = (c: TrackerContent, courses: readonly Course[], labs: LabOverrides = {}): ItemRef[] => [
   ...listTrackerItems(c),
   ...listCourseItems(courses),
   ...listLabItems(c, labs),

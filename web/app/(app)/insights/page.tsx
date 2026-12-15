@@ -11,6 +11,7 @@ import { InsightsSkeleton } from "@/components/Skeleton";
 import { mySettings } from "@/components/nav/navData";
 import { dateIn, weekStartOf } from "@/lib/dates";
 import { COURSES } from "@/content/courses";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { getPublishedContent } from "@/lib/content";
 import { getInsights, getProgress } from "@/lib/data";
@@ -69,7 +70,7 @@ async function InsightsContent() {
   // The In progress card (M9) uses the same settings, clock reading and time zone, plus the saved
   // progress and published admin items the request already shares (both memoised per request).
   const [data, progress, added] = await Promise.all([getInsights(), getProgress(), getPublishedContent()]);
-  const inProgress = inProgressGroups(listMarkableItems(trackerContent, COURSES, data.settings.sections, added), progress, Date.parse(data.generatedAt), data.timeZone);
+  const inProgress = inProgressGroups(listMarkableItems(trackerContent, COURSES, data.settings.sections, added, LABS), progress, Date.parse(data.generatedAt), data.timeZone);
   return (
     <div className="grid gap-3">
       <AtAGlance thisWeek={data.thisWeek} settings={data.settings} />

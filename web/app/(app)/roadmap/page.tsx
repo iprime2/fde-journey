@@ -9,6 +9,7 @@ import { ScrollToHash } from "@/components/ScrollToHash";
 import { SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { ROADMAP_DESCRIPTION, ROADMAP_FILTER_LABEL, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
 import { getPublishedContent } from "@/lib/content";
@@ -39,7 +40,7 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
   // Published admin items (M6a) follow the code items: one cached query per request.
   // "This phase", "This week" and "New" follow the person's today, in their time zone (M5c).
   const [sp, progress, { today, timeZone }, readOnly, added] = await Promise.all([searchParams, getProgress(), getMyToday(), isReadOnly(), getPublishedContent()]);
-  const cards = roadmapView(trackerContent, progress, today, added, timeZone);
+  const cards = roadmapView(trackerContent, progress, today, added, timeZone, LABS);
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
       <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} />

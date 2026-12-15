@@ -1,13 +1,46 @@
 // Core learning resources (design spec 4, ResourceList and row chips, v0.8.2): a "Core" tag chip on
 // each core resource, and a second count, "· core x/y", on the list's button when the task has any.
 // Tests that save use their own task, different on desktop and phone (helpers.ts).
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Response } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, forProject, gotoReady } from "./helpers";
 
 const toggleIn = (row: Locator) => row.getByRole("button", { name: /^Learning resources/ });
 const resourceRow = (page: Page, taskId: string, n: number) => page.locator(`#item-r${taskId.slice(1)}-${n}`);
 const coreChip = (row: Locator) => row.getByText("Core", { exact: true });
+
+/**
+ * Resolves with each save's `ok` once `count` saves have answered (as in resource-progress.spec.ts).
+ * Next sends queued saves one at a time, so `networkidle` can come between two of them: wait for
+ * the answers themselves before reloading or counting the next saves.
+ */
+function savesAnswered(page: Page, count: number): Promise<boolean[]> {
+  const oks: boolean[] = [];
+  return new Promise((resolve) => {
+    const onResponse = (response: Response) => {
+      const request = response.request();
+      if (request.method() !== "POST" || !request.headers()["next-action"]) return;
+      oks.push(response.ok());
+      if (oks.length < count) return;
+      page.off("response", onResponse);
+      resolve(oks);
+    };
+    page.on("response", onResponse);
+  });
+}
+
+/** Unticks every ticked box among `boxes`, and waits until each untick's save has answered. */
+async function untickAll(page: Page, boxes: readonly Locator[]) {
+  const ticked: Locator[] = [];
+  for (const box of boxes) if (await box.isChecked()) ticked.push(box);
+  if (ticked.length === 0) return;
+  const answered = savesAnswered(page, ticked.length);
+  for (const box of ticked) {
+    await box.click();
+    await expect(box).not.toBeChecked();
+  }
+  expect(await answered).toEqual(Array(ticked.length).fill(true));
+}
 
 async function openList(row: Locator) {
   const toggle = toggleIn(row);
@@ -96,27 +129,18 @@ test.describe("core learning resources", () => {
     const fillColour = () => bar.locator("span").evaluate((el) => getComputedStyle(el).backgroundColor);
     const check = toggle.locator("svg").filter({ has: page.locator("path[d='M20 6 9 17l-5-5']") });
     const tickOf = (n: number) => resourceRow(page, task.id, n).getByRole("checkbox");
+    const allTicks = [1, 2, 3, 4, 5].map(tickOf);
     await openList(row);
-    // Start clean, whatever an earlier (retried) run left.
-    for (let n = 1; n <= 5; n++) {
-      if (await tickOf(n).isChecked()) {
-        await tickOf(n).click();
-        await expect(tickOf(n)).not.toBeChecked();
-      }
-    }
-    await page.waitForLoadState("networkidle");
+    // Start clean, whatever an earlier (retried) run left; every untick has answered after this.
+    await untickAll(page, allTicks);
     const expectState = async (state: string, words: string) => {
       await expect(bar).toHaveAttribute("data-state", state);
       await expect(toggle).toHaveAccessibleDescription(words);
     };
     await expectState("empty", "Not started");
     await expect(check).toHaveCount(0);
-    // Saves answered from here on: Next sends queued saves one at a time, so `networkidle` can come
-    // between two of them, and a reload would drop the rest.
-    let answered = 0;
-    page.on("response", (r) => {
-      if (r.request().method() === "POST" && r.request().headers()["next-action"]) answered += 1;
-    });
+    // The five ticks' saves, counted only now that the clean-up's have all answered.
+    const fiveSaved = savesAnswered(page, 5);
 
     // A resource that isn't core: in progress.
     await tickOf(task.plain[0]).click();
@@ -138,23 +162,19 @@ test.describe("core learning resources", () => {
     await expect(toggle).toHaveAccessibleName(/^Learning resources 5 of 5 done, \d of \d core done$/);
 
     // Kept through a reload once all five saves have answered.
-    await expect.poll(() => answered).toBeGreaterThanOrEqual(5);
+    expect(await fiveSaved).toEqual(Array(5).fill(true));
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expectState("complete", "All resources done");
 
     // Unticking a core resource goes back to in progress; then clean up.
     await openList(row);
+    const oneSaved = savesAnswered(page, 1);
     await tickOf(task.core[0]).click();
     await expectState("in-progress", "In progress");
-    for (let n = 1; n <= 5; n++) {
-      if (await tickOf(n).isChecked()) {
-        await tickOf(n).click();
-        await expect(tickOf(n)).not.toBeChecked();
-      }
-    }
+    expect(await oneSaved).toEqual([true]);
+    await untickAll(page, allTicks);
     await expectState("empty", "Not started");
-    await page.waitForLoadState("networkidle");
     await toggle.click();
   });
 

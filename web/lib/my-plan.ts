@@ -7,6 +7,7 @@
 import "server-only";
 import { cache } from "react";
 import { COURSES } from "@/content/courses";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { type Db, getDb } from "@/db/client";
 import type { SectionChoices } from "./access-types";
@@ -67,9 +68,9 @@ const itemContextFor = cache(async (db: Db, userId: string, sectionsJson: string
   const sections = JSON.parse(sectionsJson) as SectionChoices;
   const [published, progress] = await Promise.all([readPublishedItems(db), readProgress(userId, db)]);
   const added = groupPublished(published);
-  const visibleList = listMarkableItems(trackerContent, COURSES, sections, added);
+  const visibleList = listMarkableItems(trackerContent, COURSES, sections, added, LABS);
   const everySection: SectionChoices = { ...sections, reading: true, certs: true, projects: true, career: true, scaler: scalerUnlocked };
-  const existing = listMarkableItems(trackerContent, COURSES, everySection, added);
+  const existing = listMarkableItems(trackerContent, COURSES, everySection, added, LABS);
   return { visible: new Map(visibleList.map((i) => [i.id, i])), existing: new Map(existing.map((i) => [i.id, i])), progress, visibleList };
 });
 

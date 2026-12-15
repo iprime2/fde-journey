@@ -77,10 +77,12 @@ export function ResourceList({ taskId, children }: { taskId: string; children: R
               <span className="whitespace-nowrap">
                 <span aria-hidden="true">· core </span>
                 <Count done={coreDone} total={coreTotal} word="core done" className="font-medium" />
+                {/* Inside the unit, so the mark never wraps to a line of its own. */}
+                {state === "complete" && <DoneMark />}
               </span>
             </>
           )}
-          {state === "complete" && <CheckIcon size={14} className="ml-1 inline-block align-[-2px] text-accent" />}
+          {state === "complete" && coreTotal === 0 && <DoneMark />}
         </span>
         {/* Under the label, as wide as it, so it stays inside the text column at any width. */}
         <ProgressBar percent={percent} className="col-start-2" fillClassName={BAR_FILL[state]} state={state} />
@@ -94,4 +96,9 @@ export function ResourceList({ taskId, children }: { taskId: string; children: R
       </div>
     </div>
   );
+}
+
+/** The check after a complete task's counts (design spec 20.6); the hidden state words say it. */
+function DoneMark() {
+  return <CheckIcon size={14} className="ml-1 inline-block align-[-2px] text-accent" />;
 }

@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/content/courses";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { courseId, labId, listItems, listTrackerItems, resourceId, certsInDisplayOrder } from "@/lib/ids";
 import { extractContent, extractTrackerItems, readTrackerHtml } from "../../scripts/tracker-source.mjs";
 import baseline from "./baseline-ids.json";
 
 const html = readTrackerHtml();
-/** Every item the app saves progress for: the tracker's, then the courses (app only). */
-const items = listItems(trackerContent, COURSES);
+/** Every item the app saves progress for: the tracker's, then the courses and the Lab rows (app only), titled as the app titles them. */
+const items = listItems(trackerContent, COURSES, LABS);
 /** The tracker's items: the parity check below compares exactly these with the tracker. */
 const trackerItems = listTrackerItems(trackerContent);
 

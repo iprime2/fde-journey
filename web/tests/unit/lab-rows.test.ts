@@ -12,14 +12,15 @@ import { computeInsights } from "@/lib/insights";
 import { inProgressGroups, listMarkableItems } from "@/lib/marks";
 import { EMPTY_RECORD, type ProgressMap } from "@/lib/progress";
 import { dashboardModel, navCounts } from "@/lib/summary";
-import { ITEM_IDS, tickableIdSchema } from "@/lib/validation";
+import { ITEM_IDS, noteIdSchema, tickableIdSchema } from "@/lib/validation";
 import { LAB_META, LAB_TAG, NOTE_PLACEHOLDERS, filterEntries, resourceProgress, resourceTicks, roadmapView } from "@/lib/views";
 
 const TODAY = "2026-11-25";
 const AT = "2026-11-25T03:30:00.000Z";
 const done = { ...EMPTY_RECORD, done: true, doneAt: AT };
 const empty: ProgressMap = new Map();
-const tasks = (progress: ProgressMap) => roadmapView(c, progress, TODAY).flatMap((card) => card.rows);
+// The app passes content/labs.ts LABS (roadmapView and listMarkableItems default to no overrides).
+const tasks = (progress: ProgressMap) => roadmapView(c, progress, TODAY, undefined, undefined, LABS).flatMap((card) => card.rows);
 const task = (id: string, progress: ProgressMap = empty) => tasks(progress).find((r) => r.id === id)!;
 const titleOf = (id: string) => listTrackerItems(c).find((i) => i.id === id)!.title;
 
@@ -49,6 +50,11 @@ describe("lab ids", () => {
     // A task that isn't a lab has no Lab row.
     expect(tickableIdSchema.safeParse("lb2-6").success).toBe(false);
   });
+
+  it("take a note and a link (Add note), only on a Lab task", () => {
+    expect(noteIdSchema.safeParse("lb2-5").success).toBe(true);
+    expect(noteIdSchema.safeParse("lb2-6").success).toBe(false);
+  });
 });
 
 describe("content/labs.ts", () => {
@@ -74,6 +80,15 @@ describe("content/labs.ts", () => {
 });
 
 describe("the Roadmap's Lab row", () => {
+  it("takes its overrides only from the labs argument (every function defaults to none; the app passes LABS)", () => {
+    const plain = roadmapView(c, empty, TODAY).flatMap((card) => card.rows).find((r) => r.id === "l2-5")!.lab!;
+    expect(plain.title).toBe(DEFAULT_LAB_TITLE);
+    expect(plain.url).toBeUndefined();
+    expect(listMarkableItems(c, COURSES, OWNER_SECTIONS).find((i) => i.id === "lb2-5")!.title).toBe(`Hands-on lab for ${titleOf("l2-5")}`);
+    expect(listLabItems(c).find((i) => i.id === "lb2-5")!.title).toBe(DEFAULT_LAB_TITLE);
+    expect(task("l2-5").lab!.title).toBe(LABS["l2-5"].title);
+  });
+
   it("is on exactly the 27 Lab tasks", () => {
     const withLab = tasks(empty).filter((r) => r.lab).map((r) => r.id);
     expect(withLab).toEqual(c.labTasks);
@@ -109,7 +124,7 @@ describe("the Roadmap's Lab row", () => {
 });
 
 describe("search and filters", () => {
-  const entries = (p: ProgressMap) => filterEntries(roadmapView(c, p, TODAY));
+  const entries = (p: ProgressMap) => filterEntries(roadmapView(c, p, TODAY, undefined, undefined, LABS));
 
   it("searching a Lab row's title or id shows it with its task, without opening the list", () => {
     for (const q of ["lb2-5", "qdrant, answered"]) {
@@ -138,6 +153,17 @@ describe("search and filters", () => {
     v = computeVisibility(entries(allDone), open);
     expect(v.items.has("l2-8")).toBe(false);
     expect(v.items.has("lb2-8")).toBe(false);
+  });
+
+  it("searching the meta line's words finds no Lab row (it is the same on every lab)", () => {
+    expect(task("l2-5").lab!.meta).toBe(LAB_META);
+    const labEntries = entries(empty).filter((e) => e.id.startsWith("lb"));
+    expect(labEntries).toHaveLength(27);
+    for (const e of labEntries) expect(e.text, e.id).not.toContain("built and runs");
+    for (const q of ["built and runs", "done when"]) {
+      const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, q });
+      expect([...v.items].filter((id) => id.startsWith("lb")), q).toEqual([]);
+    }
   });
 
   it("\"Labs only\" shows every Lab row", () => {
@@ -172,7 +198,7 @@ describe("existing counts are unchanged by ticking every Lab row", () => {
 });
 
 describe("Home, Insights, the weekly plan and the pickers (lib/marks.ts)", () => {
-  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS);
+  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, undefined, LABS);
   const ids = items.map((i) => i.id);
 
   it("list each Lab row once, after its task's resources, with the Roadmap tasks", () => {

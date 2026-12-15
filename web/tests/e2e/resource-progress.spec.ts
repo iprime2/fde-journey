@@ -35,20 +35,26 @@ const fillOf = (row: Locator) => barIn(row).locator("span").evaluate((el) => par
 const resourceTick = (page: Page, taskId: string, n: number) =>
   page.locator(`#item-r${taskId.slice(1)}-${n}`).getByRole("checkbox");
 
-/** Start with nothing ticked in the task or its list, whatever an earlier (retried) run left. */
+/**
+ * Start with nothing ticked in the task or its list, whatever an earlier (retried) run left. Waits
+ * for every untick's save to answer, not for `networkidle`: Next sends queued saves one at a time,
+ * so `networkidle` can come between two of them, and a later reload (or a later save counter)
+ * would then meet the leftovers.
+ */
 async function clear(page: Page, task: Task, taskTick: Locator) {
+  const boxes: Locator[] = [];
   for (let n = 1; n <= task.resources; n++) {
     const tick = resourceTick(page, task.id, n);
-    if (await tick.isChecked()) {
-      await tick.click();
-      await expect(tick).not.toBeChecked();
-    }
+    if (await tick.isChecked()) boxes.push(tick);
   }
-  if (await taskTick.isChecked()) {
-    await taskTick.click();
-    await expect(taskTick).not.toBeChecked();
+  if (await taskTick.isChecked()) boxes.push(taskTick);
+  if (boxes.length === 0) return;
+  const answered = savesAnswered(page, boxes.length);
+  for (const box of boxes) {
+    await box.click();
+    await expect(box).not.toBeChecked();
   }
-  await page.waitForLoadState("networkidle");
+  expect(await answered).toEqual(Array(boxes.length).fill(true));
 }
 
 const isSave = (request: { method(): string; headers(): Record<string, string> }) =>
