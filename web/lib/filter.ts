@@ -33,7 +33,7 @@ export const EMPTY_FILTER: FilterState = { q: "", status: "all" };
 /** One searchable row on a page. */
 export interface FilterEntry {
   id: string;
-  /** Lower-case text that search matches: title, index, meta, why line, note and link. */
+  /** Lower-case text that search matches: id, title, index, meta, why line, note and link. */
   text: string;
   done: boolean;
   /** Has a note or a link. */

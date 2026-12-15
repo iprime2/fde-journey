@@ -27,10 +27,10 @@ test.describe("roadmap task descriptions", () => {
     expect(describedBy[0]).toBe(descriptionId);
     await expect(box).toHaveAccessibleDescription(new RegExp(`^${L2_6_DESCRIPTION.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( Finish the core resources first \\(\\d+ of \\d+ done\\))?$`));
 
-    // Order in the text column: title, tag, description (17.2).
+    // Order in the text column: title, tag, description (17.2). The tag line starts with the id (M17, 19.2).
     const order = await row.locator(":scope > .item-text").evaluate((el) => {
       const kids = [...el.children].map((c) => c.textContent ?? "");
-      return [kids.findIndex((t) => t === "NexusRAG one-page design doc"), kids.findIndex((t) => t === "FDE craft"), kids.findIndex((t) => t.startsWith("Write the NexusRAG"))];
+      return [kids.findIndex((t) => t === "NexusRAG one-page design doc"), kids.findIndex((t) => t === "l2-6 · FDE craft"), kids.findIndex((t) => t.startsWith("Write the NexusRAG"))];
     });
     expect(order[0]).toBeGreaterThanOrEqual(0);
     expect(order[0]).toBeLessThan(order[1]);

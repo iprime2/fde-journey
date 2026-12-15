@@ -37,12 +37,13 @@ test.describe("lab tag on roadmap tasks", () => {
     }
     for (const id of ["l1-1", "l2-6"]) await expect(text(id).getByText("Lab", { exact: true }), id).toHaveCount(0);
 
-    // Order in the text column: title, tag, chip line, description (18.2), on a described lab.
+    // Order in the text column: title, tag, chip line, description (18.2), on a described lab. The
+    // tag line starts with the id (M17, 19.2).
     const order = await text("l1-7").evaluate((el) => {
       const kids = [...el.children].map((c) => c.textContent ?? "");
       return [
         kids.indexOf("Structured-extraction test"),
-        kids.indexOf("Evaluation"),
+        kids.indexOf("l1-7 · Evaluation"),
         kids.indexOf("Lab"),
         kids.findIndex((t) => t.startsWith("Build a structured-extraction test")),
       ];
