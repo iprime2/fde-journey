@@ -204,7 +204,7 @@ test.describe("a user with history", () => {
   test("a tick on another page changes This week after a reload", async ({ page }) => {
     const E = e2eInsightsExpected(seedClock().shift);
     await gotoReady(page, "/roadmap");
-    // The task's own box: its Lab row (M18, lb1-6) sits inside the same row.
+    // The task's own box: its labs (M19, lb1-6-1 and lb1-6-2) sit inside the same row.
     const tick = page.locator("#item-l1-6 > .tick-cell").getByRole("checkbox", { name: /^Mark done: / });
     await expect(tick).not.toBeChecked();
     await tick.click();

@@ -3,6 +3,7 @@
 // summary sentences, the table rows and every line of copy that depends on a number. Pure and
 // deterministic; the components in components/insights/ only lay these out.
 import { COURSES } from "@/content/courses";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import type { SwitchableSection } from "./access-types";
 import { SWITCHABLE_SECTIONS } from "./access-types";
@@ -615,7 +616,7 @@ export function weekGlance(
 ): Insights["thisWeek"] {
   const rows = [...progress].filter(([, r]) => r.done).map(([itemId, r]) => ({ itemId, done: true, doneAt: r.doneAt }));
   const sections: SectionSettings = { sections: settings.sections, scalerUnlocked: settings.scalerUnlocked };
-  return computeInsights({ nowMs, progress: rows, events: [], settings: sections, content: trackerContent, courses: COURSES, addedItemIds, weeklyGoal: settings.weeklyGoal ?? null, timeZone: settings.timeZone }).thisWeek;
+  return computeInsights({ nowMs, progress: rows, events: [], settings: sections, content: trackerContent, courses: COURSES, labs: LABS, addedItemIds, weeklyGoal: settings.weeklyGoal ?? null, timeZone: settings.timeZone }).thisWeek;
 }
 
 /** "3-week streak", "1-week streak" or "no streak yet". */

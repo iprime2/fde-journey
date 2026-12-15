@@ -3,8 +3,8 @@
 // (M9, design spec 12.3) are small client parts;
 // the title's done style follows the tick box in CSS (.item-row in globals.css), so an optimistic
 // tick restyles the title at once. The meta line starts with the item's id, a copy button (M17,
-// design spec 19). A Lab-tagged task shows its own Lab row under its learning resources (M18,
-// design spec 20): a nested row with its own tick, note, In progress and star.
+// design spec 19). A Lab-tagged task shows its Labs group under its learning resources (M19,
+// design spec 20): one nested row per lab, each with its own tick, note, In progress and star.
 import Link from "next/link";
 import { suggestTaskHref } from "@/lib/suggest-view";
 import { type RowModel, resourceTicks } from "@/lib/views";
@@ -12,6 +12,7 @@ import { cn } from "./cn";
 import { PlusIcon } from "./icons";
 import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
+import { LabList } from "./LabList";
 import { CopyId } from "./row/CopyId";
 import { RowShell } from "./row/RowShell";
 import { RowChips } from "./row/RowChips";
@@ -27,11 +28,9 @@ export function ItemRow({
 }: {
   row: RowModel;
   readOnly: boolean;
-  /** Inside a resource list box: no divider above the first row. */
+  /** Inside a resource list or Labs box: no divider above the first row. */
   inList?: boolean;
 }) {
-  // The controls' names: a Lab row's "Hands-on lab for {task title}", or the title.
-  const name = row.name ?? row.title;
   return (
     <RowShell
       id={row.id}
@@ -46,7 +45,7 @@ export function ItemRow({
         inList && "first:border-t-0 pr-3",
       )}
     >
-      <TickBox title={name} />
+      <TickBox title={row.title} />
       <div className="item-text min-w-0 py-2.5">
         {row.index && <span className="type-num mr-1.5 text-muted">{row.index}</span>}
         {row.tagIndex && <TagIndex tag={row.tagIndex.tag} index={row.tagIndex.index} />}
@@ -88,15 +87,15 @@ export function ItemRow({
       </div>
       <NoteArea
         itemId={row.id}
-        title={name}
+        title={row.title}
         note={row.note}
         link={row.link}
         placeholder={row.notePlaceholder}
         readOnly={readOnly}
         marks={
           <>
-            <StartedToggle title={name} />
-            <StarButton title={name} />
+            <StartedToggle title={row.title} />
+            <StarButton title={row.title} />
           </>
         }
       />
@@ -125,13 +124,15 @@ export function ItemRow({
           </Link>
         </ResourceList>
       )}
-      {row.lab && (
+      {row.labs && row.labs.length > 0 && (
         // Always shown (not inside the resource list's disclosure), in the same box style. Outside
-        // the list, so its tick never reaches the resource count or bar, and the task's tick never
-        // reaches it.
-        <ul aria-label={`Lab for ${row.title}`} className="lab-box col-span-full mb-2 ml-3 rounded-md border border-line bg-sunk md:col-start-2 md:ml-0">
-          <ItemRow row={row.lab} readOnly={readOnly} inList />
-        </ul>
+        // the list, so a lab's tick never reaches the resource count or bar, and the task's tick
+        // never reaches a lab.
+        <LabList taskTitle={row.title} labs={row.labs.map((l) => ({ id: l.id, done: l.done }))}>
+          {row.labs.map((l) => (
+            <ItemRow key={l.id} row={l} readOnly={readOnly} inList />
+          ))}
+        </LabList>
       )}
     </RowShell>
   );

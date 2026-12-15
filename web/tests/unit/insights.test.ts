@@ -1,6 +1,7 @@
 // Insights (M5a): the IST week model and the pure numbers in lib/insights.ts. All content and
 // progress here is made up.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { COURSES } from "@/content/courses";
 import { trackerContent } from "@/content/tracker-data";
 import type { Course, TrackerContent } from "@/content/types";
@@ -99,7 +100,7 @@ function aggregate(raw: readonly RawEvent[], nowMs: number): { events: InsightEv
 
 function run({ raw = [], ...partial }: Partial<InsightsInput> & { raw?: readonly RawEvent[] } = {}) {
   const nowMs = partial.nowMs ?? NOW;
-  return computeInsights({ nowMs, progress: [], ...aggregate(raw, nowMs), settings: ALL, content: CONTENT, courses: COURSE_LIST, ...partial });
+  return computeInsights({ nowMs, progress: [], ...aggregate(raw, nowMs), settings: ALL, content: CONTENT, courses: COURSE_LIST, labs: LABS, ...partial });
 }
 
 describe("the IST week model (lib/dates.ts)", () => {
@@ -139,18 +140,18 @@ describe("classifying ids by kind (lib/ids.ts itemKind)", () => {
     expect(itemKind("r1-1-3")).toBe("resources");
     expect(itemKind("s2-4")).toBe("scaler");
     expect(itemKind("k7")).toBe("career");
-    // M18: Lab rows count with the Roadmap; "lb" is tested before "l".
-    expect(itemKind("lb2-5")).toBe("roadmap");
-    expect(itemKind("lb10-12")).toBe("roadmap");
+    // M18, M19: labs count with the Roadmap; "lb" is tested before "l". The two-part "lb2-5" is retired.
+    expect(itemKind("lb2-5-1")).toBe("roadmap");
+    expect(itemKind("lb10-12-3")).toBe("roadmap");
   });
 
   it("returns null for the journal and anything malformed", () => {
-    for (const id of ["journal", "", "cr", "c1", "cr1-1", "l1", "x1-1", "k0", "pp", "L1-1", " l1-1", "lb", "lb2", "lb0-1", "lb2-5-1", "Lb2-5"]) expect(itemKind(id)).toBeNull();
+    for (const id of ["journal", "", "cr", "c1", "cr1-1", "l1", "x1-1", "k0", "pp", "L1-1", " l1-1", "lb", "lb2", "lb0-1", "lb2-5", "lb2-5-0", "lb2-5-1-1", "Lb2-5-1"]) expect(itemKind(id)).toBeNull();
   });
 
   it("agrees with the content's own grouping for every real id", () => {
     const expected = { roadmap: "roadmap", cert: "certs", project: "projects", career: "career", scaler: "scaler", resource: "resources", paper: "reading", book: "reading", course: "courses", lab: "roadmap" } as const;
-    const items = listItems(trackerContent, COURSES);
+    const items = listItems(trackerContent, COURSES, LABS);
     expect(items.length).toBeGreaterThan(100);
     for (const item of items) expect([item.id, itemKind(item.id)]).toEqual([item.id, expected[item.group]]);
   });
@@ -578,7 +579,7 @@ describe("users with little or old data", () => {
   });
 
   it("works on the real content too", () => {
-    const i = computeInsights({ nowMs: NOW, progress: [done("cr1", ist("2026-12-01")), done("c1-1", ist("2026-12-01"))], events: [], settings: ALL, content: trackerContent, courses: COURSES });
+    const i = computeInsights({ nowMs: NOW, progress: [done("cr1", ist("2026-12-01")), done("c1-1", ist("2026-12-01"))], events: [], settings: ALL, content: trackerContent, courses: COURSES, labs: LABS });
     expect(i.weekly.at(-1)?.byKind).toMatchObject({ courses: 1, certs: 1 });
     expect(i.certs.length).toBe(trackerContent.certs.length);
     expect(i.phase.total).toBeGreaterThan(0);

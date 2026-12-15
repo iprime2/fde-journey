@@ -8,6 +8,7 @@
 // zones, the menu count and Home's card.
 // Made-up people, topics and notes only.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LABS } from "@/content/labs";
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
 const nextHeaders = vi.hoisted(() => () => ({
@@ -813,7 +814,7 @@ describe("Insights", () => {
     await revise("sam", await create("sam"), { result: "good" });
     const days = await readRevisionDays("alex", db, new Date(NOW - 7 * 86_400_000), "Europe/London");
     expect(days.reduce((sum, d) => sum + d.count, 0)).toBe(1);
-    const base = { nowMs: Date.now(), progress: [], events: [], content: trackerContent, courses: COURSES, timeZone: "Europe/London" as const };
+    const base = { nowMs: Date.now(), progress: [], events: [], content: trackerContent, courses: COURSES, labs: LABS, timeZone: "Europe/London" as const };
     const withLog = computeInsights({ ...base, settings: { sections: { ...DEFAULT_SECTIONS, log: true }, scalerUnlocked: false }, revisions: days });
     const without = computeInsights({ ...base, settings: { sections: DEFAULT_SECTIONS, scalerUnlocked: false }, revisions: days });
     expect(withLog.activity.activeDays30).toBe(1);

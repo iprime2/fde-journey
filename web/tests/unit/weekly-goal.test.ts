@@ -2,6 +2,7 @@
 // helpers carry it (lib/insights-view.ts). Pure; the action and the database are tested in
 // settings.test.ts and migration-0006.test.ts. All progress here is made up.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { OWNER_SECTIONS } from "@/lib/access-types";
 import { chartKinds, weekGlance, weeklyRows } from "@/lib/insights-view";
 import { INSIGHT_KINDS, computeInsights } from "@/lib/insights";
@@ -75,20 +76,20 @@ describe("the Insights view helpers carry the goal", () => {
     expect(weekGlance(progress, { ...OWNER, weeklyGoal: null }, NOW)).toMatchObject({ done: 2, goal: null, toGo: null, met: null });
     expect(weekGlance(progress, OWNER, NOW)).toMatchObject({ goal: null, met: null });
     const rows = [...progress].map(([itemId, r]) => ({ itemId, done: r.done, doneAt: r.doneAt }));
-    const page = computeInsights({ nowMs: NOW, progress: rows, events: [], settings: OWNER, content: trackerContent, courses: [], weeklyGoal: 3 });
+    const page = computeInsights({ nowMs: NOW, progress: rows, events: [], settings: OWNER, content: trackerContent, courses: [], labs: LABS, weeklyGoal: 3 });
     expect(weekGlance(progress, { ...OWNER, weeklyGoal: 3 }, NOW)).toEqual(page.thisWeek);
   });
 
   it("the weekly table rows carry each week's 'Goal met'", () => {
     const rows = [...progress].map(([itemId, r]) => ({ itemId, done: r.done, doneAt: r.doneAt }));
-    const i = computeInsights({ nowMs: NOW, progress: rows, events: [], settings: OWNER, content: trackerContent, courses: [], weeklyGoal: 2 });
+    const i = computeInsights({ nowMs: NOW, progress: rows, events: [], settings: OWNER, content: trackerContent, courses: [], labs: LABS, weeklyGoal: 2 });
     const table = weeklyRows(i.weekly, chartKinds(INSIGHT_KINDS), i.thisWeek.weekStart);
     expect(table.slice(0, 3).map((r) => [r.weekStart, r.total, r.metGoal])).toEqual([
       ["2026-11-23", 2, true],
       ["2026-11-16", 1, false],
       ["2026-11-09", 0, false],
     ]);
-    const none = computeInsights({ nowMs: NOW, progress: rows, events: [], settings: OWNER, content: trackerContent, courses: [] });
+    const none = computeInsights({ nowMs: NOW, progress: rows, events: [], settings: OWNER, content: trackerContent, courses: [], labs: LABS });
     expect(weeklyRows(none.weekly, chartKinds(INSIGHT_KINDS), none.thisWeek.weekStart).every((r) => r.metGoal === null)).toBe(true);
   });
 });

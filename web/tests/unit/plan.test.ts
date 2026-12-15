@@ -7,6 +7,7 @@
 // stale-tab guard), removing, ticking, carry-over, time zones and the exports.
 // Made-up people, tasks and notes only.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LABS } from "@/content/labs";
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
 const nextHeaders = vi.hoisted(() => () => ({
@@ -812,7 +813,7 @@ describe("ticking", () => {
     const days = await readPlanTickDays("alex", db, new Date(Date.now() - 7 * 86_400_000), "Europe/London");
     expect(days.reduce((sum, d) => sum + d.count, 0)).toBe(1);
     const nowMs = Date.parse(`${days[0].day}T20:00:00Z`);
-    const base = { nowMs, progress: [], events: [], content: trackerContent, courses: COURSES, timeZone: "Europe/London" as const };
+    const base = { nowMs, progress: [], events: [], content: trackerContent, courses: COURSES, labs: LABS, timeZone: "Europe/London" as const };
     const on = computeInsights({ ...base, settings: { sections: { ...DEFAULT_SECTIONS, plan: true }, scalerUnlocked: false }, planTicks: days });
     const off = computeInsights({ ...base, settings: { sections: DEFAULT_SECTIONS, scalerUnlocked: false }, planTicks: days });
     expect(on.activity.activeDays30).toBe(1);

@@ -49,7 +49,7 @@ web/
 ```
 
 ## Ids and content (do not break saved progress)
-- Item ids are exactly those of the tracker: `l{phase}-{task}`, `c{cert}-{task}`, `p{project}-{task}`, `k{n}`, `s{module}-{class}`, `r{phase}-{task}-{n}`, `pp{n}`, `bk{n}`, `journal`. The app adds `cr{n}` (Courses & badges, `web/content/courses.ts`): app-only, never in the tracker, append-only like the rest. It also adds `lb{phase}-{task}` (M18: the Lab row of each Lab-tagged task, `web/content/labs.ts`), app-only and derived from the task id; an `lb` id must be matched before any `l` rule. `listTrackerItems` gives the tracker's ids; `listItems` adds the courses and the labs.
+- Item ids are exactly those of the tracker: `l{phase}-{task}`, `c{cert}-{task}`, `p{project}-{task}`, `k{n}`, `s{module}-{class}`, `r{phase}-{task}-{n}`, `pp{n}`, `bk{n}`, `journal`. The app adds `cr{n}` (Courses & badges, `web/content/courses.ts`): app-only, never in the tracker, append-only like the rest. It also adds `lb{phase}-{task}-{n}` (M18/M19: the labs of each Lab-tagged task, one per subtopic, listed in `web/content/labs.ts`, append-only per task), app-only; an `lb` id must be matched before any `l` rule, and `listItems` needs the labs passed in. `listTrackerItems` gives the tracker's ids; `listItems` adds the courses and the labs.
 - Ids come from positions in lists. Only append items; never reorder or delete them. To hide an item, add a flag.
 - A test must fail if any id from the tracker is missing, duplicated or renamed.
 - Until cut-over, change roadmap content in the tracker first, then mirror it in `web/content/` in the same pull request.

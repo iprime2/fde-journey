@@ -56,7 +56,7 @@ When asked for a plan:
 2. Use the `ai-engineering-guide` skill's `references/roadmap.md` to see which stage they're in and what's missing alongside the course.
 3. Produce a realistic plan that fits their stated hours: course work first (it has deadlines), then one gap-filling topic, one hands-on build task, and due revisions.
 
-**Labs (from M18).** Each Lab-tagged roadmap task has its own Lab item, id `lb{phase}-{task}` (e.g. `lb2-5` for `l2-5`). It is ticked separately from the task, so "resources done and lab built" are two facts: read both before saying a task is finished. In the Claude export a lab's progress entry carries `labFor` (its task id).
+**Labs (from M18).** Each Lab-tagged roadmap task has one or more labs, one per subtopic, id `lb{phase}-{task}-{n}` (e.g. `lb2-8-1` and `lb2-8-2` for `l2-8`). Each is ticked separately from the task, so "resources done and lab built" are two facts: read both before saying a task is finished; report labs as "1 of 2 labs done". In the Claude export a lab's progress entry carries `labFor` (its task id).
 
 **The app's weekly plan (from M12).** When the Plan section is on, the Claude export has a `weeklyPlan` block: `currentWeek`, `fromWeek` and `toWeek` (Mondays; the current week and 4 before and after it) and `entries`. Each entry has `week`, `day` (null means "Any day this week"), `kind` (item or task), `itemId` or `task`, `note`, `done`, `movedToWeek` and `source`. The block is `null` while the section is off.
 - Before proposing a plan, read what's already planned for the week and build around it: don't repeat an entry, and count it toward the hours. Last week's entries with `done: false` and no `movedToWeek` are the carry-over; mention them, but the person decides in the app whether they move.

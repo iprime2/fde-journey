@@ -40,7 +40,7 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
   // Published admin items (M6a) follow the code items: one cached query per request.
   // "This phase", "This week" and "New" follow the person's today, in their time zone (M5c).
   const [sp, progress, { today, timeZone }, readOnly, added] = await Promise.all([searchParams, getProgress(), getMyToday(), isReadOnly(), getPublishedContent()]);
-  const cards = roadmapView(trackerContent, progress, today, added, timeZone, LABS);
+  const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone);
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
       <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} />

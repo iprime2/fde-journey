@@ -23,7 +23,7 @@
 //   `xb…` as reading. Drafts and hidden items count nowhere, though their saved rows stay.
 // - The weekly goal (M5b) compares with exactly what "This week" counts. There is no goal history:
 //   every week in the series is compared with today's goal. Streaks don't use the goal.
-import type { Course, TrackerContent } from "@/content/types";
+import type { Course, Labs, TrackerContent } from "@/content/types";
 import type { DoneSection, SectionChoices } from "./access-types";
 import { addDays, dateIn, dayStartMsIn, daysBetween, weekStartOf } from "./dates";
 import { JOURNAL_ID, certTaskId, certsInDisplayOrder, itemKind, listItems, phaseTaskId } from "./ids";
@@ -94,6 +94,8 @@ export interface InsightsInput {
   settings: SectionSettings;
   content: TrackerContent;
   courses: readonly Course[];
+  /** Every Lab task's labs (content/labs.ts LABS, M19): their ids count with the Roadmap. */
+  labs: Labs;
   /** Ids of published admin-added items (lib/content.ts). None when left out. */
   addedItemIds?: readonly string[];
   /** The user's weekly goal (M5b), 1 to 50, or null (also when left out) for none. */
@@ -380,6 +382,7 @@ export function computeInsights({
   settings,
   content,
   courses,
+  labs,
   addedItemIds = [],
   weeklyGoal = null,
   timeZone = DEFAULT_TIME_ZONE,
@@ -391,7 +394,7 @@ export function computeInsights({
   const thisWeek = weekStartOf(today);
   const kinds = shownKinds(settings);
   const shown = new Set<InsightKind>(kinds);
-  const known = new Set([...listItems(content, courses).map((i) => i.id), ...addedItemIds]);
+  const known = new Set([...listItems(content, courses, labs).map((i) => i.id), ...addedItemIds]);
   /** The kind of an id the content knows, if this user sees that kind. */
   const shownKind = (itemId: string): InsightKind | null => {
     if (!known.has(itemId)) return null;

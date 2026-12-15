@@ -3,6 +3,7 @@
 // and the in-app notifications, per user. Two made-up users, A and B, never see or change each
 // other's state; every statement on user_notification_state carries a user filter.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LABS } from "@/content/labs";
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
 const nextHeaders = vi.hoisted(() => () => ({
@@ -132,7 +133,7 @@ describe("Roadmap and Reading", () => {
     expect(papers[at + 1].index).not.toBe("Week of 7 Dec");
     expect(books.map((r) => r.id)).toEqual([...trackerContent.books.map((_, i) => `bk${i + 1}`), "xb1"]);
 
-    const roadmap = roadmapView(trackerContent, await getProgress(), today, added);
+    const roadmap = roadmapView(trackerContent, await getProgress(), today, LABS, added);
     const task = roadmap[0].rows.find((r) => r.id === "l1-1")!;
     const codeCount = trackerContent.resources["l1-1"]?.items.length ?? 0;
     expect(task.resources!.rows).toHaveLength(codeCount + 1);
@@ -150,7 +151,7 @@ describe("Roadmap and Reading", () => {
     if (!bare) return; // every task has code resources today; nothing to check
     await publish({ ...RESOURCE, taskId: bare });
     as("a");
-    const row = roadmapView(trackerContent, await getProgress(), today, await getPublishedContent())
+    const row = roadmapView(trackerContent, await getProgress(), today, LABS, await getPublishedContent())
       .flatMap((c) => c.rows)
       .find((r) => r.id === bare)!;
     expect(row.resources).toMatchObject({ taskId: bare, start: "", done: 0, rows: [{ index: "1." }] });
@@ -175,7 +176,7 @@ describe("saving progress on admin items", () => {
     expect(await toggleStarted("xb1", true)).toMatchObject({ ok: true, record: { itemId: "xb1", startedAt: expect.any(String) } });
     expect([...(await getProgress()).keys()].sort()).toEqual(["xb1", "xp1", "xr1-1-1"]);
     // The task's resource bar and core count include it (the soft lock reads these).
-    const task = roadmapView(trackerContent, await getProgress(), today, await getPublishedContent())[0].rows.find((r) => r.id === "l1-1")!;
+    const task = roadmapView(trackerContent, await getProgress(), today, LABS, await getPublishedContent())[0].rows.find((r) => r.id === "l1-1")!;
     expect(task.resources!.done).toBe(1);
   });
 

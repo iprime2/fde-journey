@@ -1,11 +1,12 @@
 // M16 (design spec 18): roadmap tasks whose result runs carry a "Lab" chip, in the app and in the
 // tracker artifact. The list is pinned here so a change to it is a deliberate one.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { trackerContent as c } from "@/content/tracker-data";
 import type { PublishedContent } from "@/lib/content-items";
 import { EMPTY_FILTER, type FilterState, computeVisibility, filterFromRecord, matchesEntry, parseTag } from "@/lib/filter";
 import { EMPTY_RECORD, type ProgressMap } from "@/lib/progress";
-import { listTrackerItems } from "@/lib/ids";
+import { labId, listTrackerItems } from "@/lib/ids";
 import { CORE_CHIP, LAB_CHIP, LAB_TAG, ROADMAP_TAG_OPTIONS, filterEntries, roadmapView, rowSearchText } from "@/lib/views";
 import { extractContent, readTrackerHtml } from "../../scripts/tracker-source.mjs";
 
@@ -23,7 +24,7 @@ const PLAN_LABS = [
 const html = readTrackerHtml();
 const TODAY = "2026-11-25";
 const taskIds = listTrackerItems(c).filter((i) => /^l\d+-\d+$/.test(i.id)).map((i) => i.id);
-const cards = roadmapView(c, new Map(), TODAY);
+const cards = roadmapView(c, new Map(), TODAY, LABS);
 const tasks = cards.flatMap((card) => card.rows);
 const task = (id: string) => tasks.find((r) => r.id === id)!;
 /** One of the task's own resources has the whole word "lab" in its title or author. */
@@ -112,9 +113,9 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
     const tagged = entries.filter((e) => e.tags?.includes(LAB_TAG));
     expect(tagged.filter((e) => !e.parent).map((e) => e.id)).toEqual(PLAN_LABS);
     expect(tagged.filter((e) => e.parent).every((e) => PLAN_LABS.includes(e.parent!))).toBe(true);
-    // Their resources, plus each lab's own Lab row (M18, shown inline: it never opens the list).
+    // Their resources, plus each task's labs (M18, M19, shown inline: they never open the list).
     expect(tagged.filter((e) => e.parent && !e.inline)).toHaveLength(PLAN_LABS.flatMap(resourcesOf).length);
-    expect(tagged.filter((e) => e.inline).map((e) => [e.id, e.parent])).toEqual(PLAN_LABS.map((id) => [`lb${id.slice(1)}`, id]));
+    expect(tagged.filter((e) => e.inline).map((e) => [e.id, e.parent])).toEqual(PLAN_LABS.flatMap((id) => LABS[id].map((_, k) => [labId(id, k), id])));
   });
 
   it("keeps the chips as they were: Lab on the task, only Core on resources", () => {
@@ -134,7 +135,7 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
         "l2-1": [{ id: "xr2-1-1", taskId: "l2-1", publishedAt: "2026-11-20T03:30:00.000Z", title: "Example Guide", url: "https://example.com/b", by: "Example", type: "article", length: "10 min", level: "beginner", why: "Made up.", core: false }],
       },
     };
-    const rows = roadmapView(c, new Map(), TODAY, added).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
+    const rows = roadmapView(c, new Map(), TODAY, LABS, added).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
     expect(rows.find((r) => r.id === "xr1-5-1")!.tags).toEqual([LAB_TAG]);
     expect(rows.find((r) => r.id === "xr2-1-1")!.tags).toBeUndefined();
   });
@@ -155,11 +156,12 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
 
   it("combines with \"Not done\": the labs still to do", () => {
     const done = { ...EMPTY_RECORD, done: true, doneAt: "2026-11-25T03:30:00.000Z" };
-    // l1-5, all its resources and its Lab row done; l3-1 done with its resources still open; l2-1 (not a lab) done.
+    // l1-5, all its resources and all its labs done; l3-1 done with its resources still open; l2-1 (not a lab) done.
+    const labsOf = (id: string) => LABS[id].map((_, k) => labId(id, k));
     const progress: ProgressMap = new Map([
-      ...["l1-5", ...resourcesOf("l1-5").map((r) => r.id), "lb1-5", "l3-1", "l2-1"].map((id) => [id, done] as const),
+      ...["l1-5", ...resourcesOf("l1-5").map((r) => r.id), ...labsOf("l1-5"), "l3-1", "l2-1"].map((id) => [id, done] as const),
     ]);
-    const withProgress = filterEntries(roadmapView(c, progress, TODAY));
+    const withProgress = filterEntries(roadmapView(c, progress, TODAY, LABS));
     expect(resourcesOf("l3-1").length).toBeGreaterThan(0);
     // The ticked lab with nothing left drops out; l3-1 stays, through its open resources (with its list
     // open), as under "Not done" without the page filter.

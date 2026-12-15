@@ -1,6 +1,7 @@
 // The soft lock on roadmap task ticks (design spec 4, ItemRow, v0.8.3): when to ask, the hint line
 // and the dialog's copy.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
 import { trackerContent as c } from "@/content/tracker-data";
 import { askBeforeDone, coreHint, coreLockCopy, coreUnfinished } from "@/lib/core-lock";
@@ -50,7 +51,7 @@ describe("askBeforeDone: whether ticking a task asks first", () => {
   });
 
   it("reads the live count: a core resource ticked a moment ago counts at once", () => {
-    const list = resourceTicks(roadmapView(c, empty, TODAY).flatMap((card) => card.rows).find((r) => r.id === "l3-1")!.resources!);
+    const list = resourceTicks(roadmapView(c, empty, TODAY, LABS).flatMap((card) => card.rows).find((r) => r.id === "l3-1")!.resources!);
     const live = (l: typeof list) => {
       const p = resourceProgress(l);
       return { done: p.coreDone, total: p.coreTotal };
@@ -117,13 +118,13 @@ describe("only roadmap tasks can be locked", () => {
     expect(others.length).toBeGreaterThan(0);
     for (const row of others) expect(row.resources, row.id).toBeUndefined();
     // Resources never have resources of their own.
-    const resources = rowsOf(roadmapView(c, empty, TODAY)).flatMap((r) => r.resources?.rows ?? []);
+    const resources = rowsOf(roadmapView(c, empty, TODAY, LABS)).flatMap((r) => r.resources?.rows ?? []);
     expect(resources.length).toBeGreaterThan(0);
     for (const r of resources) expect(r.resources, r.id).toBeUndefined();
   });
 
   it("a task without core resources (l1-1) never asks", () => {
-    const tasks = rowsOf(roadmapView(c, empty, TODAY));
+    const tasks = rowsOf(roadmapView(c, empty, TODAY, LABS));
     const noCore = tasks.filter((r) => coreTotalOf(r) === 0);
     // Since every phase got core picks, l1-1 (all done, no core picks) is the one roadmap task left
     // without core resources. The rule still holds for any task with none.
@@ -135,12 +136,12 @@ describe("only roadmap tasks can be locked", () => {
   });
 
   it("every roadmap task except l1-1 has core resources", () => {
-    const tasks = rowsOf(roadmapView(c, empty, TODAY));
+    const tasks = rowsOf(roadmapView(c, empty, TODAY, LABS));
     expect(tasks.filter((r) => coreTotalOf(r) === 0).map((r) => r.id)).toEqual(["l1-1"]);
   });
 
   it("a task with core resources asks on a fresh tracker", () => {
-    const l12 = rowsOf(roadmapView(c, empty, TODAY)).find((r) => r.id === "l1-2")!;
+    const l12 = rowsOf(roadmapView(c, empty, TODAY, LABS)).find((r) => r.id === "l1-2")!;
     expect(askBeforeDone(true, false, { done: 0, total: coreTotalOf(l12) })).toBe(true);
   });
 });

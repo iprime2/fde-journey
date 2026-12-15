@@ -1,6 +1,7 @@
 // The resource-list bar's state by colour (M18 addition, design spec 20.6): empty, in progress,
 // core done (only with core resources) and complete. Made-up progress and admin items only.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { trackerContent as c } from "@/content/tracker-data";
 import type { PublishedContent } from "@/lib/content-items";
 import { EMPTY_RECORD, type ProgressMap } from "@/lib/progress";
@@ -81,7 +82,7 @@ describe("on the Roadmap, with real content and admin-added resources", () => {
     },
   };
   const barOf = (progress: ProgressMap, added?: PublishedContent) => {
-    const t = roadmapView(c, progress, TODAY, added).flatMap((card) => card.rows).find((r) => r.id === "l1-2")!;
+    const t = roadmapView(c, progress, TODAY, LABS, added).flatMap((card) => card.rows).find((r) => r.id === "l1-2")!;
     return resourceBarState(resourceProgress(resourceTicks(t.resources!)));
   };
   const codeIds = (c.resources["l1-2"]?.items ?? []).map((_, k) => `r1-2-${k + 1}`);
@@ -106,7 +107,7 @@ describe("on the Roadmap, with real content and admin-added resources", () => {
     const ids = (c.resources["l1-1"]?.items ?? []).map((_, k) => `r1-1-${k + 1}`);
     expect(c.resources["l1-1"]!.items.some((r) => "core" in r && r.core)).toBe(false);
     const bar = (p: ProgressMap) => {
-      const t = roadmapView(c, p, TODAY).flatMap((card) => card.rows).find((r) => r.id === "l1-1")!;
+      const t = roadmapView(c, p, TODAY, LABS).flatMap((card) => card.rows).find((r) => r.id === "l1-1")!;
       return resourceBarState(resourceProgress(resourceTicks(t.resources!)));
     };
     expect(bar(new Map([[ids[0], done]]))).toBe("in-progress");

@@ -2,6 +2,7 @@
 // certification chip, Home's "Up next" flag, the Starred card (12.11) and the Insights In progress
 // card (12.8). Pure functions over the real content and made-up progress.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { COURSES } from "@/content/courses";
 import { trackerContent as c } from "@/content/tracker-data";
 import { OWNER_SECTIONS, type SectionChoices } from "@/lib/access-types";
@@ -55,7 +56,7 @@ describe("rows and filter entries", () => {
       [resourceId("l1-1", 0)]: { startedAt: at("2026-12-01"), starredAt: at("2026-12-02") },
       "l1-2": { done: true, starredAt: at("2026-12-01") },
     });
-    const cards = roadmapView(c, progress, "2026-12-05");
+    const cards = roadmapView(c, progress, "2026-12-05", LABS);
     const rows = cards[0].rows;
     expect(rows[0]).toMatchObject({ id: "l1-1", starred: true, inProgress: false });
     expect(rows[0].resources!.rows[0]).toMatchObject({ starred: true, inProgress: true });
@@ -97,7 +98,7 @@ describe("Home's Up next (12.11)", () => {
 });
 
 describe("listMarkableItems", () => {
-  const all = listMarkableItems(c, COURSES, OWNER_SECTIONS, ADDED);
+  const all = listMarkableItems(c, COURSES, OWNER_SECTIONS, LABS, ADDED);
   const byId = new Map(all.map((i) => [i.id, i]));
 
   it("lists every item once, the weekly notes never", () => {
@@ -135,25 +136,25 @@ describe("listMarkableItems", () => {
   });
 
   it("leaves out hidden sections (Scaler while locked or off) but always keeps Roadmap and Courses & badges", () => {
-    const pages = new Set(listMarkableItems(c, COURSES, NEW_USER, ADDED).map((i) => i.page));
+    const pages = new Set(listMarkableItems(c, COURSES, NEW_USER, LABS, ADDED).map((i) => i.page));
     expect([...pages]).toEqual(["roadmap", "reading", "certs", "courses"]);
-    const minimal = new Set(listMarkableItems(c, COURSES, { ...NEW_USER, reading: false, certs: false }).map((i) => i.page));
+    const minimal = new Set(listMarkableItems(c, COURSES, { ...NEW_USER, reading: false, certs: false }, LABS).map((i) => i.page));
     expect([...minimal]).toEqual(["roadmap", "courses"]);
   });
 
   it("knows only published admin items (those passed in)", () => {
-    expect(listMarkableItems(c, COURSES, OWNER_SECTIONS).some((i) => i.id.startsWith("x"))).toBe(false);
+    expect(listMarkableItems(c, COURSES, OWNER_SECTIONS, LABS).some((i) => i.id.startsWith("x"))).toBe(false);
   });
 });
 
 describe("starredCard (Home, 12.11)", () => {
-  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, ADDED);
+  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, LABS, ADDED);
 
   it("is null when nothing shown is starred", () => {
     expect(starredCard(items, map({}))).toBeNull();
     expect(starredCard(items, map({ "l1-1": { startedAt: at("2026-12-01") } }))).toBeNull();
     // Starred only in a hidden section, or on an id the content doesn't know (a draft admin item).
-    const hiddenScaler = listMarkableItems(c, COURSES, NEW_USER);
+    const hiddenScaler = listMarkableItems(c, COURSES, NEW_USER, LABS);
     expect(starredCard(hiddenScaler, map({ [scalerClassId(1, 0)]: { starredAt: at("2026-12-01") }, xp9: { starredAt: at("2026-12-01") } }))).toBeNull();
   });
 
@@ -201,7 +202,7 @@ describe("starredCard (Home, 12.11)", () => {
 });
 
 describe("inProgressGroups (Insights, 12.8)", () => {
-  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, ADDED);
+  const items = listMarkableItems(c, COURSES, OWNER_SECTIONS, LABS, ADDED);
   // 12:00 on 20 Dec in India (06:30 UTC).
   const NOW = Date.parse("2026-12-20T06:30:00.000Z");
 
@@ -247,7 +248,7 @@ describe("inProgressGroups (Insights, 12.8)", () => {
   });
 
   it("leaves out hidden sections", () => {
-    const shown = listMarkableItems(c, COURSES, NEW_USER);
+    const shown = listMarkableItems(c, COURSES, NEW_USER, LABS);
     const groups = inProgressGroups(shown, map({ [scalerClassId(1, 0)]: { startedAt: at("2026-12-01") }, [projectTaskId(0, 0)]: { startedAt: at("2026-12-01") }, "l1-1": { startedAt: at("2026-12-01") } }), NOW);
     expect(groups.map((g) => g.group)).toEqual(["tasks"]);
   });

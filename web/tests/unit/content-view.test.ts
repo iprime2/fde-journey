@@ -2,6 +2,7 @@
 // chip and the notifications page and badge (lib/content-view.ts), and the "New" flag on learner
 // rows (lib/views.ts). Made-up titles and links only.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { trackerContent as c } from "@/content/tracker-data";
 import { type DuplicateMatch, type PublishedContent, publishProblem } from "@/lib/content-items";
 import {
@@ -83,7 +84,7 @@ describe("the New chip (design spec 11.5)", () => {
     // "by" left empty: the meta starts with Core or Optional, not " · ".
     expect(reading.find((r) => r.id === "xb1")?.meta).toBe("Optional");
 
-    const task = roadmapView(c, empty, "2026-12-06", added).flatMap((card) => card.rows).find((r) => r.id === "l2-1");
+    const task = roadmapView(c, empty, "2026-12-06", LABS, added).flatMap((card) => card.rows).find((r) => r.id === "l2-1");
     const rows = task?.resources?.rows ?? [];
     expect(rows.at(-1)).toMatchObject({ id: "xr2-1-1", isNew: true, index: `${rows.length}.`, core: true });
     expect(rows.slice(0, -1).every((r) => r.isNew === undefined)).toBe(true);

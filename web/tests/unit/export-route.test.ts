@@ -88,14 +88,14 @@ describe("GET /api/export", () => {
     expect("description" in byId.get("l1-1")!).toBe(false);
   });
 
-  it("carries a Lab row's task (M18) on its progress entry, and nothing else changes", async () => {
-    await setDone("a", db, "lb2-5", true);
-    await setNote("a", db, "lb2-8", "A's made-up lab note.");
+  it("carries a lab's task (M18, one entry per lab since M19) on its progress entry, and nothing else changes", async () => {
+    await setDone("a", db, "lb2-5-1", true);
+    await setNote("a", db, "lb2-8-2", "A's made-up lab note.");
     const body = (await (await withKey("a")).json()) as { progress: Record<string, unknown>[] };
     const byId = new Map(body.progress.map((p) => [p.itemId, p]));
-    expect(byId.get("lb2-5")).toMatchObject({ itemId: "lb2-5", done: true, labFor: "l2-5" });
-    expect(byId.get("lb2-8")).toMatchObject({ itemId: "lb2-8", done: false, note: "A's made-up lab note.", labFor: "l2-8" });
-    expect(Object.keys(byId.get("lb2-5")!).sort()).toEqual(["done", "doneAt", "itemId", "labFor", "link", "note", "starredAt", "startedAt", "updatedAt"]);
+    expect(byId.get("lb2-5-1")).toMatchObject({ itemId: "lb2-5-1", done: true, labFor: "l2-5" });
+    expect(byId.get("lb2-8-2")).toMatchObject({ itemId: "lb2-8-2", done: false, note: "A's made-up lab note.", labFor: "l2-8" });
+    expect(Object.keys(byId.get("lb2-5-1")!).sort()).toEqual(["done", "doneAt", "itemId", "labFor", "link", "note", "starredAt", "startedAt", "updatedAt"]);
     expect("labFor" in byId.get("l1-1")!).toBe(false);
   });
 
