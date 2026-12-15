@@ -14,7 +14,7 @@ import { readPublishedItems } from "./content";
 import { type AddedItemExport, exportedItem } from "./content-items";
 import { isContentItemId } from "./content-types";
 import { dateIn } from "./dates";
-import { phaseTaskDescriptions } from "./ids";
+import { labId, phaseTaskDescriptions } from "./ids";
 import type { ClaudeJobExport, JobExport } from "./jobs";
 import { readJobsForExport } from "./jobs-db";
 import type { LearningLogExport } from "./log";
@@ -169,19 +169,26 @@ export interface ProgressItemExport {
 
 /**
  * A progress entry in the Claude export: as in "Download my data", plus a roadmap task's
- * description (M15) when the task has one, so a session sees what the short title stands for.
- * Absent on every other item.
+ * description (M15) when the task has one, so a session sees what the short title stands for, and
+ * a Lab row (`lb…`, M18) the roadmap task it belongs to. Absent on every other item.
  */
 export interface ClaudeProgressItemExport extends ProgressItemExport {
   description?: string;
+  /** A Lab row's task ("l2-5" for "lb2-5"): ticking one never ticks the other. */
+  labFor?: string;
 }
 
 /** Roadmap task descriptions by id (public content, M15). */
 const TASK_DESCRIPTIONS = phaseTaskDescriptions(trackerContent);
 
+/** Lab rows by id, with their task (public content, M18). */
+const LAB_TASK_OF = new Map(trackerContent.labTasks.map((taskId) => [labId(taskId), taskId]));
+
 const withDescription = (p: ProgressItemExport): ClaudeProgressItemExport => {
   const description = TASK_DESCRIPTIONS.get(p.itemId);
-  return description ? { ...p, description } : p;
+  if (description) return { ...p, description };
+  const labFor = LAB_TASK_OF.get(p.itemId);
+  return labFor ? { ...p, labFor } : p;
 };
 
 /** Everything a user has saved, as "Download my data" gives it. Only that user's rows. */

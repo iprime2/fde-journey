@@ -86,6 +86,78 @@ test.describe("core learning resources", () => {
     await toggle.click();
   });
 
+  test("the bar's colour shows its state as resources are ticked, with the state in words and a check mark when all are done", async ({ page }, testInfo) => {
+    // Design spec 20.6. Five resources each, no other test ticks them: l1-6 core 2, 4, 5; l2-6 core 2, 4.
+    const task = forProject(testInfo, { id: "l1-6", core: [2, 4, 5], plain: [1, 3] }, { id: "l2-6", core: [2, 4], plain: [1, 3, 5] });
+    await gotoReady(page, "/roadmap");
+    const row = page.locator(`#item-${task.id}`);
+    const toggle = toggleIn(row);
+    const bar = toggle.locator("[data-state]");
+    const fillColour = () => bar.locator("span").evaluate((el) => getComputedStyle(el).backgroundColor);
+    const check = toggle.locator("svg").filter({ has: page.locator("path[d='M20 6 9 17l-5-5']") });
+    const tickOf = (n: number) => resourceRow(page, task.id, n).getByRole("checkbox");
+    await openList(row);
+    // Start clean, whatever an earlier (retried) run left.
+    for (let n = 1; n <= 5; n++) {
+      if (await tickOf(n).isChecked()) {
+        await tickOf(n).click();
+        await expect(tickOf(n)).not.toBeChecked();
+      }
+    }
+    await page.waitForLoadState("networkidle");
+    const expectState = async (state: string, words: string) => {
+      await expect(bar).toHaveAttribute("data-state", state);
+      await expect(toggle).toHaveAccessibleDescription(words);
+    };
+    await expectState("empty", "Not started");
+    await expect(check).toHaveCount(0);
+    // Saves answered from here on: Next sends queued saves one at a time, so `networkidle` can come
+    // between two of them, and a reload would drop the rest.
+    let answered = 0;
+    page.on("response", (r) => {
+      if (r.request().method() === "POST" && r.request().headers()["next-action"]) answered += 1;
+    });
+
+    // A resource that isn't core: in progress.
+    await tickOf(task.plain[0]).click();
+    await expectState("in-progress", "In progress");
+    const inProgress = await fillColour();
+    // Every core resource: core done, in another colour.
+    for (const n of task.core) await tickOf(n).click();
+    await expectState("core-done", "Core resources done, others left");
+    const coreDone = await fillColour();
+    expect(coreDone).not.toBe(inProgress);
+    await expect(check).toHaveCount(0);
+    // The rest: complete, in a third colour, with the check mark.
+    for (const n of task.plain.slice(1)) await tickOf(n).click();
+    await expectState("complete", "All resources done");
+    const complete = await fillColour();
+    expect(new Set([inProgress, coreDone, complete]).size).toBe(3);
+    await expect(check).toBeVisible();
+    // The name is unchanged: the state is the button's description, not its name.
+    await expect(toggle).toHaveAccessibleName(/^Learning resources 5 of 5 done, \d of \d core done$/);
+
+    // Kept through a reload once all five saves have answered.
+    await expect.poll(() => answered).toBeGreaterThanOrEqual(5);
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expectState("complete", "All resources done");
+
+    // Unticking a core resource goes back to in progress; then clean up.
+    await openList(row);
+    await tickOf(task.core[0]).click();
+    await expectState("in-progress", "In progress");
+    for (let n = 1; n <= 5; n++) {
+      if (await tickOf(n).isChecked()) {
+        await tickOf(n).click();
+        await expect(tickOf(n)).not.toBeChecked();
+      }
+    }
+    await expectState("empty", "Not started");
+    await page.waitForLoadState("networkidle");
+    await toggle.click();
+  });
+
   test("chips and the core count fit at 320 px, with no sideways scroll", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await gotoReady(page, "/roadmap");

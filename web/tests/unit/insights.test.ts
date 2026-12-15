@@ -139,14 +139,17 @@ describe("classifying ids by kind (lib/ids.ts itemKind)", () => {
     expect(itemKind("r1-1-3")).toBe("resources");
     expect(itemKind("s2-4")).toBe("scaler");
     expect(itemKind("k7")).toBe("career");
+    // M18: Lab rows count with the Roadmap; "lb" is tested before "l".
+    expect(itemKind("lb2-5")).toBe("roadmap");
+    expect(itemKind("lb10-12")).toBe("roadmap");
   });
 
   it("returns null for the journal and anything malformed", () => {
-    for (const id of ["journal", "", "cr", "c1", "cr1-1", "l1", "x1-1", "k0", "pp", "L1-1", " l1-1"]) expect(itemKind(id)).toBeNull();
+    for (const id of ["journal", "", "cr", "c1", "cr1-1", "l1", "x1-1", "k0", "pp", "L1-1", " l1-1", "lb", "lb2", "lb0-1", "lb2-5-1", "Lb2-5"]) expect(itemKind(id)).toBeNull();
   });
 
   it("agrees with the content's own grouping for every real id", () => {
-    const expected = { roadmap: "roadmap", cert: "certs", project: "projects", career: "career", scaler: "scaler", resource: "resources", paper: "reading", book: "reading", course: "courses" } as const;
+    const expected = { roadmap: "roadmap", cert: "certs", project: "projects", career: "career", scaler: "scaler", resource: "resources", paper: "reading", book: "reading", course: "courses", lab: "roadmap" } as const;
     const items = listItems(trackerContent, COURSES);
     expect(items.length).toBeGreaterThan(100);
     for (const item of items) expect([item.id, itemKind(item.id)]).toEqual([item.id, expected[item.group]]);

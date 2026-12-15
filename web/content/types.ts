@@ -107,6 +107,17 @@ export interface TrackerContent {
   labTasks: string[];
 }
 
+/**
+ * What a Lab row may say instead of the defaults (M18, design spec 20, content/labs.ts): a title
+ * ("Hands-on lab" when left out), an https link to the lab itself, and a short note shown as the
+ * row's why line. Content only: never the learner's own notes.
+ */
+export interface LabOverride {
+  title?: string;
+  url?: string;
+  note?: string;
+}
+
 /** Who runs a course (web/docs/COURSES.md). */
 export type CourseProvider = "OpenAI" | "OpenAI Academy" | "Anthropic";
 

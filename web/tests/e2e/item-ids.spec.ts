@@ -170,7 +170,8 @@ test.describe("item ids on rows", () => {
     await gotoReady(page, "/roadmap");
     await search(page).fill("l2-6");
     await expect(page).toHaveURL(/\/roadmap\?q=l2-6$/);
-    const shownTasks = page.locator("li[id^='item-l']").filter({ visible: true });
+    // Task rows only: Lab rows' ids start with "item-lb" (M18).
+    const shownTasks = page.locator("li[id^='item-l']:not([id^='item-lb'])").filter({ visible: true });
     await expect(shownTasks).toHaveCount(1);
     await expect(page.locator("#item-l2-6")).toBeVisible();
 

@@ -112,7 +112,9 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
     const tagged = entries.filter((e) => e.tags?.includes(LAB_TAG));
     expect(tagged.filter((e) => !e.parent).map((e) => e.id)).toEqual(PLAN_LABS);
     expect(tagged.filter((e) => e.parent).every((e) => PLAN_LABS.includes(e.parent!))).toBe(true);
-    expect(tagged.filter((e) => e.parent)).toHaveLength(PLAN_LABS.flatMap(resourcesOf).length);
+    // Their resources, plus each lab's own Lab row (M18, shown inline: it never opens the list).
+    expect(tagged.filter((e) => e.parent && !e.inline)).toHaveLength(PLAN_LABS.flatMap(resourcesOf).length);
+    expect(tagged.filter((e) => e.inline).map((e) => [e.id, e.parent])).toEqual(PLAN_LABS.map((id) => [`lb${id.slice(1)}`, id]));
   });
 
   it("keeps the chips as they were: Lab on the task, only Core on resources", () => {
@@ -153,9 +155,9 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
 
   it("combines with \"Not done\": the labs still to do", () => {
     const done = { ...EMPTY_RECORD, done: true, doneAt: "2026-11-25T03:30:00.000Z" };
-    // l1-5 and all its resources done; l3-1 done with its resources still open; l2-1 (not a lab) done.
+    // l1-5, all its resources and its Lab row done; l3-1 done with its resources still open; l2-1 (not a lab) done.
     const progress: ProgressMap = new Map([
-      ...["l1-5", ...resourcesOf("l1-5").map((r) => r.id), "l3-1", "l2-1"].map((id) => [id, done] as const),
+      ...["l1-5", ...resourcesOf("l1-5").map((r) => r.id), "lb1-5", "l3-1", "l2-1"].map((id) => [id, done] as const),
     ]);
     const withProgress = filterEntries(roadmapView(c, progress, TODAY));
     expect(resourcesOf("l3-1").length).toBeGreaterThan(0);
