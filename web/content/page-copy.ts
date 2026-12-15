@@ -27,3 +27,6 @@ export const SEARCH_PLACEHOLDERS = {
   career: "Search milestones…",
   courses: "Search courses…",
 } as const;
+
+/** The Roadmap page filter's hidden label (design spec 18.4); its options are ROADMAP_TAG_OPTIONS in lib/views.ts. */
+export const ROADMAP_FILTER_LABEL = "Filter by task type";

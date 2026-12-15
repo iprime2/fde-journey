@@ -1,8 +1,10 @@
 // M16: a "Lab" chip on roadmap tasks whose result runs (design spec 18). The chip sits on the row's
 // chip line, after the tag and before the description; tasks that aren't labs have no chip line.
-// Searching "lab" lists every lab task. Read-only: nothing here saves.
+// Searching "lab" lists every lab task. M16b (design spec 18.5): the "Labs only" page filter, kept
+// in the URL as ?tag=lab. Read-only: nothing here saves.
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { expectNoSidewaysScroll, gotoReady } from "./helpers";
+import { boxOf, expectNoSidewaysScroll, gotoReady, isPhone } from "./helpers";
 
 const LAB_TITLES = {
   "l1-5": "Build a multi-provider LLM playground",
@@ -11,6 +13,17 @@ const LAB_TITLES = {
   "l8-3": "Publish reproducible benchmark results",
 };
 const LAB_COUNT = 27;
+const TASK_COUNT = 58;
+const FILTER_LABEL = "Filter by task type";
+/** A task that isn't a lab, with no "lab" anywhere in its text. */
+const NOT_A_LAB = "Embeddings and vector databases";
+
+const taskFilter = (page: Page) => page.getByRole("combobox", { name: FILTER_LABEL });
+/** Shown roadmap task rows (resource rows' ids start with "item-r" or "item-xr"). */
+const shownTasks = (page: Page) => page.locator("li[id^='item-l']").filter({ visible: true });
+/** The Lab chip in a row's own text column (a task's resource list sits inside the row too). */
+const labChip = (page: Page) => page.locator(":scope > .item-text").getByText("Lab", { exact: true });
+const tick = (page: Page, title: string) => page.getByRole("checkbox", { name: `Mark done: ${title}`, exact: true });
 
 test.describe("lab tag on roadmap tasks", () => {
   test("a lab task shows the Lab chip after its tag; other tasks have none", async ({ page }) => {
@@ -51,6 +64,86 @@ test.describe("lab tag on roadmap tasks", () => {
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await expectNoSidewaysScroll(page);
+    }
+  });
+});
+
+test.describe("\"Labs only\" filter on the Roadmap", () => {
+  test("shows just the 27 lab tasks, stays in the address through a reload, and combines with the status filter", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    const filter = taskFilter(page);
+    await expect(filter).toHaveValue("");
+    await expect(filter.locator("option")).toHaveText(["All tasks", "Labs only"]);
+    await expect(shownTasks(page)).toHaveCount(TASK_COUNT);
+
+    await filter.selectOption({ label: "Labs only" });
+    await expect(page).toHaveURL("/roadmap?tag=lab");
+    await expect(shownTasks(page)).toHaveCount(LAB_COUNT);
+    await expect(tick(page, NOT_A_LAB)).toBeHidden();
+    for (const title of Object.values(LAB_TITLES)) await expect(tick(page, title)).toBeVisible();
+    // Every shown task carries the Lab chip; the chip itself is unchanged.
+    await expect(shownTasks(page).filter({ has: labChip(page) })).toHaveCount(LAB_COUNT);
+    // Phase cards with no lab hide; Phase 8 shows only l8-3.
+    const phase8 = page.locator("section", { has: page.getByRole("heading", { level: 2, name: /^Phase 8 · / }) });
+    await expect(phase8.locator("li[id^='item-l']").filter({ visible: true })).toHaveCount(1);
+    await expect(phase8.locator("#item-l8-3")).toBeVisible();
+
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(taskFilter(page)).toHaveValue("lab");
+    await expect(shownTasks(page)).toHaveCount(LAB_COUNT);
+    await expect(tick(page, NOT_A_LAB)).toBeHidden();
+
+    // With "Not done": nothing is ticked in this read-only view, so still every lab.
+    await page.getByRole("combobox", { name: "Show" }).selectOption({ label: "Not done" });
+    await expect(page).toHaveURL("/roadmap?tag=lab&status=open");
+    await expect(shownTasks(page)).toHaveCount(LAB_COUNT);
+
+    await taskFilter(page).selectOption({ label: "All tasks" });
+    await expect(page).toHaveURL("/roadmap?status=open");
+    await expect(tick(page, NOT_A_LAB)).toBeVisible();
+  });
+
+  test("combines with search; \"Clear search and filter\" puts it back to All tasks", async ({ page }) => {
+    await gotoReady(page, "/roadmap?tag=lab");
+    const search = page.getByRole("searchbox", { name: "Search this page" });
+    await search.fill("evaluation");
+    await expect(page).toHaveURL("/roadmap?tag=lab&q=evaluation");
+    await expect(tick(page, LAB_TITLES["l1-7"])).toBeVisible();
+    // Only labs: no shown task lacks the chip.
+    await expect(shownTasks(page).filter({ hasNot: labChip(page) })).toHaveCount(0);
+
+    await search.fill("no roadmap task has this");
+    await expect(page.getByText("Nothing matches this search or filter.")).toBeVisible();
+    await expect(shownTasks(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Clear search and filter" }).click();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(taskFilter(page)).toHaveValue("");
+    await expect(page).toHaveURL("/roadmap");
+    await expect(shownTasks(page)).toHaveCount(TASK_COUNT);
+    await expect(tick(page, NOT_A_LAB)).toBeVisible();
+  });
+
+  test("takes its own full-width row below 768 px and sits in the one row from 768 px", async ({ page }) => {
+    test.skip(isPhone(test.info()), "sets its own screen sizes");
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, "/roadmap?tag=lab");
+      await expectNoSidewaysScroll(page);
+      const search = await boxOf(page.getByRole("searchbox", { name: "Search this page" }));
+      const status = await boxOf(page.getByRole("combobox", { name: "Show" }));
+      const filter = await boxOf(taskFilter(page));
+      expect(filter.height, `${width} px`).toBeGreaterThanOrEqual(44);
+      if (width < 768) {
+        expect(filter.y, `${width} px`).toBeGreaterThan(Math.max(search.y, status.y));
+        expect(Math.round(filter.x), `${width} px`).toBe(Math.round(search.x));
+        const rowEnd = Math.max(search.x + search.width, status.x + status.width);
+        expect(Math.round(filter.x + filter.width), `${width} px`).toBe(Math.round(rowEnd));
+      } else {
+        expect(filter.y, `${width} px`).toBe(search.y);
+        expect(filter.y, `${width} px`).toBe(status.y);
+      }
     }
   });
 });

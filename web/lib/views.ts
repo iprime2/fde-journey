@@ -202,6 +202,18 @@ export const CORE_CHIP: ChipState = { label: "Core", variant: "tag" };
 export const LAB_CHIP: ChipState = { label: "Lab", variant: "tag" };
 
 /**
+ * The tag a lab task and its learning resources carry, for the Roadmap's "Labs only" page filter
+ * (`?tag=lab`, M16b, design spec 18.5). Filter-only: nothing renders it.
+ */
+export const LAB_TAG = "lab";
+
+/** The Roadmap's page filter: everything, or the lab tasks only (design spec 18.4). */
+export const ROADMAP_TAG_OPTIONS: readonly TagOption[] = [
+  { value: "", label: "All tasks" },
+  { value: LAB_TAG, label: "Labs only" },
+];
+
+/**
  * The roadmap's cards. `added` (M6a: published admin items, lib/content.ts getPublishedContent) puts
  * admin resources under their task after the code resources, numbered on from them; they count in
  * the task's bar and core count like the code ones, so the soft lock includes them.
@@ -217,6 +229,10 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
         ...(group?.items.map((r, k) => ({ id: resourceId(id, k), r })) ?? []),
         ...extra.map((r) => ({ id: r.id, r, publishedAt: r.publishedAt })),
       ];
+      const lab = labs.has(id);
+      // A lab's resources carry its tag too, so a search under "Labs only" still finds the task
+      // through one of them (computeVisibility shows the parent of a matching resource).
+      const labTags = lab ? { tags: [LAB_TAG] } : {};
       const resourceRows = all.map(({ id: rid, r, publishedAt }, k) =>
         row(progress, rid, {
           title: r.title,
@@ -228,15 +244,16 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
           // The chip is searchable too, as on Courses & badges.
           ...(r.core ? { core: true, chips: [CORE_CHIP], searchExtra: CORE_CHIP.label } : {}),
           ...(publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso, zone) } : {}),
+          ...labTags,
         }),
       );
-      const lab = labs.has(id);
       // The Lab chip is searchable, as Core is on resources: searching "lab" lists every lab.
       const searchExtra = [...all.map(({ r }) => `${r.title} ${r.by}`), ...(lab ? [LAB_CHIP.label] : [])].join(" ");
       return row(progress, id, {
         title,
         meta: tag,
         ...(lab ? { chips: [LAB_CHIP] } : {}),
+        ...labTags,
         ...(description ? { description } : {}),
         searchExtra: searchExtra || undefined,
         // A task with only admin resources has no "start here" advice: `start` is "".

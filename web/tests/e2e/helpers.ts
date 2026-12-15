@@ -84,3 +84,10 @@ export async function expectNoSidewaysScroll(page: Page) {
   const [scrollWidth, innerWidth] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(scrollWidth, "page scrolls sideways").toBeLessThanOrEqual(innerWidth);
 }
+
+/** A visible element's box; fails if it isn't on screen. */
+export async function boxOf(l: Locator) {
+  const box = await l.boundingBox();
+  if (!box) throw new Error("not visible");
+  return box;
+}
