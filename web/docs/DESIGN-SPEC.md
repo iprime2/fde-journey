@@ -6041,7 +6041,7 @@ The plan: the M17 row of `PLAN.md`. Why: the owner refers to items in chat with 
 - Read-only mode (another person's view): the copy button works the same; it changes no data.
 
 ### 19.4 Search
-- Each row's search text includes its id, so typing `l2-6` on a page finds that item. Search is a substring match, so `l4-1` also finds `l4-10` to `l4-12`; that is accepted.
+- Each row's search text includes its id, so typing `l2-6` on a page finds that item. Search is a substring match, so `l4-1` also finds `l4-10` to `l4-12`, and an id can match inside a longer one on the same page (`p1` finds `pp1` and `xp1` on Reading; `r1` finds `cr1` to `cr19` on Courses); that is accepted.
 
 ### 19.5 Copy text
 - "Copy item id {id}" (accessible name), "Copied", "Couldn't copy", "Copied {id}" (announcement).

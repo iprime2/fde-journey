@@ -119,6 +119,22 @@ test.describe("item ids on rows", () => {
     await expect(ownTick(page, id)).not.toBeChecked();
   });
 
+  test("Copied doesn't stick after leaving the page within 2 seconds and coming back", async ({ page, context }, testInfo) => {
+    // Next keeps a page it navigates away from mounted but hidden (React Activity); the reset
+    // timer must start again when the page shows (code review of M17).
+    await allowClipboard(context);
+    const id = forProject(testInfo, "l7-1", "l7-2");
+    await gotoReady(page, "/roadmap");
+    const button = copyButton(page, id);
+    await button.click();
+    await expect(button).toHaveText("Copied");
+    await page.getByRole("link", { name: "Home", exact: true }).first().click();
+    await expect(page).toHaveURL(/\/home$|\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/roadmap/);
+    await expect(copyButton(page, id)).toHaveText(id, { timeout: 4000 });
+  });
+
   test("says Couldn't copy when the clipboard refuses", async ({ page }, testInfo) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", {
