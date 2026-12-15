@@ -1,16 +1,16 @@
 "use client";
 
-// Open state for a remembered disclosure (Scaler modules, resource lists): the stored choice when
+// Open state for a remembered disclosure (Scaler modules, resource lists, Labs groups): the stored choice when
 // no filter is active; forced open while a search or filter matches inside, until the owner
 // closes it again.
 import { useEffect, useEffectEvent, useState } from "react";
-import { OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, isStoredOpen, withMember } from "@/lib/open-state";
+import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, isStoredOpen, withMember } from "@/lib/open-state";
 import { useFilter } from "./filter/FilterProvider";
 import { useStoredList, writeStoredList } from "./useStoredList";
 
 /**
  * The event that asks a remembered disclosure to open (ScrollToHash, for a link to one of its rows):
- * a resource list or, from M9, a Scaler module.
+ * a resource list, a Scaler module (M9) or a Labs group (M20).
  */
 const REVEAL_EVENT = "fde:reveal";
 
@@ -28,6 +28,11 @@ export function revealResources(taskId: string) {
   reveal({ storageKey: OPEN_RESOURCES_KEY, member: taskId });
 }
 
+/** Opens the task's Labs group and stores it as open, as a click would (design spec 20.2). */
+export function revealLabs(taskId: string) {
+  reveal({ storageKey: OPEN_LABS_KEY, member: taskId });
+}
+
 /** Opens a Scaler module's card and stores it as open, as a click would (design spec 12.11). */
 export function revealModule(moduleNumber: number) {
   reveal({ storageKey: OPEN_MODULES_KEY, member: String(moduleNumber) });
@@ -43,13 +48,13 @@ export function useRememberedOpen({
 }: {
   storageKey: string;
   member: string;
-  /** Members open before anything is stored (the current module; no resource lists). */
+  /** Members open before anything is stored (the current module; no resource lists or Labs groups). */
   defaults: readonly string[];
   /** A search or filter is active and something inside matches. */
   matchInside: boolean;
   /** Store members as numbers (module numbers, as the tracker did). */
   asNumbers?: boolean;
-  /** Opens on revealResources(member) or revealModule(member) (resource lists, Scaler modules). */
+  /** Opens on revealResources, revealLabs or revealModule(member) (resource lists, Labs groups, Scaler modules). */
   revealable?: boolean;
 }) {
   const f = useFilter();

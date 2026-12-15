@@ -19,7 +19,7 @@ import {
 import { formatDate } from "@/lib/dates";
 import { LINK_ERROR, NOTE_MAX, NOTE_PREVIEW_LENGTH, NOTE_TOO_LONG, hasNoteOrLink, isHttpsUrl, linkError, notePreview, noteProblem } from "@/lib/notes";
 import { noteSchema } from "@/lib/validation";
-import { isStoredOpen, parseStoredList, withMember } from "@/lib/open-state";
+import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, isStoredOpen, parseStoredList, withMember } from "@/lib/open-state";
 
 describe("banners", () => {
   const error: BannerSpec = { id: "e", tone: "error", text: "A change wasn't saved." };
@@ -96,6 +96,12 @@ describe("remembered open state", () => {
     expect(isStoredOpen(null, "1", true)).toBe(true);
     expect(isStoredOpen([], "1", true)).toBe(false);
     expect(isStoredOpen(["2"], "2", false)).toBe(true);
+  });
+
+  it("keeps the tracker's keys, and the Labs groups under a key of their own (M20)", () => {
+    expect(OPEN_MODULES_KEY).toBe("fde-open-modules");
+    expect(OPEN_RESOURCES_KEY).toBe("fde-open-res");
+    expect(OPEN_LABS_KEY).toBe("fde-open-labs");
   });
 });
 

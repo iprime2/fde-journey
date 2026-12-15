@@ -98,7 +98,10 @@ export function ResourceList({ taskId, children }: { taskId: string; children: R
   );
 }
 
-/** The check after a complete task's counts (design spec 20.6); the hidden state words say it. */
-function DoneMark() {
+/**
+ * The check after a complete task's counts (design spec 20.6); the hidden state words say it. Also
+ * after a Labs group's count once every lab is ticked (LabList, 20.2), where "3 of 3 done" says it.
+ */
+export function DoneMark() {
   return <CheckIcon size={14} className="ml-1 inline-block align-[-2px] text-accent" />;
 }

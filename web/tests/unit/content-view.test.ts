@@ -27,6 +27,7 @@ import {
   problemsLine,
   publishBody,
   removedSentence,
+  labTaskOf,
   resourceTaskOf,
   scalerModuleOf,
   sameValues,
@@ -152,6 +153,15 @@ describe("notifications (design spec 11.6)", () => {
     expect(resourceTaskOf("item-xp3")).toBeNull();
     expect(resourceTaskOf("item-l2-3")).toBeNull();
     expect(resourceTaskOf("item-r0-1-1")).toBeNull();
+  });
+
+  it("links to a lab open its task's Labs group first (M20)", () => {
+    expect(labTaskOf("item-lb2-5-1")).toBe("l2-5");
+    expect(labTaskOf("item-lb10-12-3")).toBe("l10-12");
+    // The retired two-part id, a task, a resource and malformed ids are not labs.
+    for (const id of ["item-lb2-5", "item-l2-5", "item-r2-5-1", "item-lb0-1-1", "item-lb2-5-0", "lb2-5-1"]) expect(labTaskOf(id), id).toBeNull();
+    // A lab is never taken for a resource.
+    expect(resourceTaskOf("item-lb2-5-1")).toBeNull();
   });
 
   it("links to a Scaler class open its module first (M9)", () => {

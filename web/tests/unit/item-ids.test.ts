@@ -115,11 +115,12 @@ describe("searching an id", () => {
     expect([...v.openParents]).toEqual(["l1-1"]);
   });
 
-  it('a lab\'s id ("lb2-5-2") shows it with its task, without opening the task\'s list (M18, M19)', () => {
+  it('a lab\'s id ("lb2-5-2") shows it with its task and opens its Labs group, not the task\'s list (M19, M20)', () => {
     expect(rowSearchText(rowOf("lb2-5-2"))).toContain("lb2-5-2");
     const v = matches(roadmap, "lb2-5-2");
     expect(new Set(v.items)).toEqual(new Set(["l2-5", "lb2-5-2"]));
     expect(v.openParents.size).toBe(0);
+    expect([...v.openLabParents]).toEqual(["l2-5"]);
     // A substring, as any search: "lb2-5" finds all three of the task's labs.
     expect(new Set(matches(roadmap, "lb2-5").items)).toEqual(new Set(["l2-5", "lb2-5-1", "lb2-5-2", "lb2-5-3"]));
   });

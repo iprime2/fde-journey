@@ -29,6 +29,15 @@ export function resourceTaskOf(elementId: string): string | null {
 }
 
 /**
+ * The task whose Labs group holds the row `item-lb2-5-1` ("l2-5"); null for any other element id.
+ * Home's Starred card, Insights' In progress card and the pickers link to lab rows (design spec 20.5).
+ */
+export function labTaskOf(elementId: string): string | null {
+  const m = /^item-lb([1-9][0-9]*)-([1-9][0-9]*)-[1-9][0-9]*$/.exec(elementId);
+  return m ? `l${m[1]}-${m[2]}` : null;
+}
+
+/**
  * The Scaler module whose card holds the class row `item-s3-2` (3); null for any other element id.
  * Home's Starred card and Insights' In progress card link to class rows (M9, design spec 12.11).
  */

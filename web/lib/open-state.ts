@@ -1,10 +1,16 @@
-// Which Scaler modules and resource lists are open, remembered on the device in localStorage
-// under the tracker's keys. Pure helpers; the browser side is components/useStoredList.ts.
+// Which Scaler modules, resource lists and Labs groups are open, remembered on the device in
+// localStorage: modules and resource lists under the tracker's keys, Labs groups (app only) under
+// their own. Pure helpers; the browser side is components/useStoredList.ts.
 
 /** JSON array of module numbers, e.g. [1, 3]. */
 export const OPEN_MODULES_KEY = "fde-open-modules";
 /** JSON array of roadmap task ids whose resource list is open, e.g. ["l1-1"]. */
 export const OPEN_RESOURCES_KEY = "fde-open-res";
+/**
+ * JSON array of roadmap task ids whose Labs group is open, e.g. ["l2-5"] (M20, design spec 20.2).
+ * App only, and kept apart from OPEN_RESOURCES_KEY, which keeps meaning resource lists.
+ */
+export const OPEN_LABS_KEY = "fde-open-labs";
 
 /** The stored list as strings, or null when nothing (or nothing valid) is stored. */
 export function parseStoredList(raw: string | null): string[] | null {
