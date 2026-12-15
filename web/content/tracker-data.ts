@@ -439,7 +439,8 @@ export const trackerContent = {
     "Add tool permissions and human approval",
     "Implement audit logs and recovery verification",
     "Test failure scenarios and document results",
-    "Integrate a ticketing or Slack connector with human approval"
+    "Integrate a ticketing or Slack connector with human approval",
+    "Trace every agent run in Langfuse: tool calls, approvals and cost"
    ]
   },
   {
@@ -451,7 +452,8 @@ export const trackerContent = {
     "Integrate search and source retrieval",
     "Implement context management and memory",
     "Generate structured reports with citations",
-    "Evaluate quality, test and publish demonstration"
+    "Evaluate quality, test and publish demonstration",
+    "Trace research runs in Langfuse and score reports on a small eval set"
    ]
   }
  ],
