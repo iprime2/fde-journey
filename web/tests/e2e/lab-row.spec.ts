@@ -251,6 +251,15 @@ test.describe("Labs group as a disclosure (M20)", () => {
     await expect(labRow(page, "l2-5", 1)).toBeHidden();
   });
 
+  test("\"Not done\" alone leaves the groups closed; a search on top opens a matching one", async ({ page }) => {
+    await gotoReady(page, "/roadmap?status=open");
+    await expect(labsToggle(page, "l2-5")).toHaveAttribute("aria-expanded", "false");
+    await expect(labRow(page, "l2-5", 1)).toBeHidden();
+    await gotoReady(page, "/roadmap?status=open&q=lb2-5-2");
+    await expect(labsToggle(page, "l2-5")).toHaveAttribute("aria-expanded", "true");
+    await expect(labRow(page, "l2-5", 2)).toBeVisible();
+  });
+
   test("a link to a lab's row opens its group, stores it as open and shows the row", async ({ page }) => {
     await gotoReady(page, "/roadmap#item-lb2-5-3");
     await expect(labsToggle(page, "l2-5")).toHaveAttribute("aria-expanded", "true");
