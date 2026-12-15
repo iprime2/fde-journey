@@ -98,6 +98,7 @@ details.res .start{margin:8px 0 4px;font-size:.84rem;color:var(--muted)}
 .res-list .item:first-child{border-top:0}
 .item .rl{color:var(--accent);text-underline-offset:2px}
 .item .why{display:block}
+.item label>.chip{display:inline-block;margin:4px 0 2px}
 details.module>summary{list-style:none;cursor:pointer}
 details.module>summary::-webkit-details-marker{display:none}
 details.module>summary .caret{font-family:var(--mono);color:var(--muted);transition:transform .2s;display:inline-block}
@@ -536,6 +537,10 @@ const RESOURCES = {
 const resMeta = r => [r.by, TYPE_LABEL[r.type] || r.type, r.length, r.level ? r.level[0].toUpperCase()+r.level.slice(1) : ""].filter(Boolean).join(" · ");
 const resId = (taskId, j) => `r${taskId.slice(1)}-${j+1}`;
 
+/* ---------- Labs: roadmap tasks whose result is something that runs (code, an experiment, an eval run, a deployment).
+   They show a "Lab" chip. When adding a roadmap task whose result runs, add its id here. ---------- */
+const LAB_TASKS = ["l1-5","l1-6","l1-7","l2-5","l2-7","l2-8","l3-1","l3-2","l3-3","l3-4","l3-6","l3-7","l4-6","l4-7","l4-9","l4-10","l4-11","l4-12","l5-1","l5-2","l5-3","l5-4","l5-6","l6-5","l7-3","l7-4","l8-3"];
+
 /* ---------- Reading: weekly papers (ids pp{n}) and books (ids bk{n}); append only, never reorder ---------- */
 const PAPERS = [
  {"week":"2026-11-30","core":true,"title":"How to Read a Paper","url":"https://www.cs.princeton.edu/courses/archive/fall10/cos597B/papers/howtoread-keshav.pdf","by":"S. Keshav (2007)","why":"Two pages on the three-pass method: skim, read for the ideas, then read deeply. Use it for every paper below."},
@@ -648,10 +653,11 @@ function itemHTML(id, opts = {}){
   const idx = opts.idx ? `<span class="idx">${esc(opts.idx)}</span>` : "";
   const meta = opts.meta === false ? "" : (opts.meta ?? it.meta);
   const titleHTML = opts.url && /^https:\/\//i.test(opts.url) ? `<a class="rl" href="${esc(opts.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title);
+  const chip = opts.chip ? `<span class="chip">${esc(opts.chip)}</span>` : ""; // after the tag line, e.g. "Lab" (LAB_TASKS)
   const why = opts.why ? `<span class="meta why"${opts.whyId?` id="${opts.whyId}"`:""}>${esc(opts.why)}</span>` : "";
-  return `<li class="item${p.done?" done":""}" data-id="${id}" data-search="${esc((it.title+" "+meta+" "+(opts.idx||"")+" "+(opts.why||"")+" "+(opts.searchExtra||"")).toLowerCase())}">
+  return `<li class="item${p.done?" done":""}" data-id="${id}" data-search="${esc((it.title+" "+meta+" "+(opts.chip||"")+" "+(opts.idx||"")+" "+(opts.why||"")+" "+(opts.searchExtra||"")).toLowerCase())}">
     <input type="checkbox" id="cb-${id}" data-act="toggle" ${p.done?"checked":""} ${dis} aria-label="Mark done: ${esc(it.title)}"${opts.why&&opts.whyId?` aria-describedby="${opts.whyId}"`:""}>
-    <label for="cb-${id}">${idx}<span class="title">${titleHTML}</span>${meta?`<span class="meta">${esc(meta)}</span>`:""}${why}</label>
+    <label for="cb-${id}">${idx}<span class="title">${titleHTML}</span>${meta?`<span class="meta">${esc(meta)}</span>`:""}${chip}${why}</label>
     <button class="note-btn${hasNote(id)?" has":""}" data-act="note" aria-expanded="${open}" ${!ready?"disabled":""}>${noteBtnLabel(id, opts.noteLabel)}</button>
     <div class="preview" ${open||!hasNote(id)?"hidden":""}>${previewHTML(id)}</div>
     <div class="editor" ${open?"":"hidden"}>
@@ -688,7 +694,7 @@ function renderRoadmap(){
     return `<section class="block" data-section>
       <div class="block-head"><div class="grow"><h2>Phase ${p.n} · ${esc(p.title)}</h2><div class="sub mono">${fmtRange(p.start,p.end)}</div></div>
       <span class="chip ${cls}" data-chip="phase-${p.n}">${label}</span><span class="count" data-count="phase-${p.n}"></span></div>
-      <ul class="items">${GROUPS["phase-"+p.n].map((id,j) => { const desc = p.tasks[j][2]; return itemHTML(id, {tail:resBlock(id), searchExtra:resSearch(id), ...(desc ? {why:desc, whyId:"ds-"+id} : {})}); }).join("")}</ul></section>`;
+      <ul class="items">${GROUPS["phase-"+p.n].map((id,j) => { const desc = p.tasks[j][2]; return itemHTML(id, {tail:resBlock(id), searchExtra:resSearch(id), ...(LAB_TASKS.includes(id) ? {chip:"Lab"} : {}), ...(desc ? {why:desc, whyId:"ds-"+id} : {})}); }).join("")}</ul></section>`;
   }).join("");
 }
 function renderScaler(){

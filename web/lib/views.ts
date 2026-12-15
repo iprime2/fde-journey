@@ -196,11 +196,18 @@ export function resourceMeta(r: Resource): string {
 export const CORE_CHIP: ChipState = { label: "Core", variant: "tag" };
 
 /**
+ * A roadmap task whose result runs (code, an experiment, an eval run, a deployment; the tracker's
+ * LAB_TASKS): an attribute of the task, so an outlined tag like Core (M16, design spec 18.2).
+ */
+export const LAB_CHIP: ChipState = { label: "Lab", variant: "tag" };
+
+/**
  * The roadmap's cards. `added` (M6a: published admin items, lib/content.ts getPublishedContent) puts
  * admin resources under their task after the code resources, numbered on from them; they count in
  * the task's bar and core count like the code ones, so the soft lock includes them.
  */
 export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED, zone: TimeZone = DEFAULT_TIME_ZONE): CardModel[] {
+  const labs = new Set(c.labTasks);
   return c.phases.map((phase) => {
     const rows = phase.tasks.map(([title, tag, description], j) => {
       const id = phaseTaskId(phase.n, j);
@@ -223,11 +230,15 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
           ...(publishedAt ? { publishedAt, isNew: isNewOnDay(publishedAt, todayIso, zone) } : {}),
         }),
       );
+      const lab = labs.has(id);
+      // The Lab chip is searchable, as Core is on resources: searching "lab" lists every lab.
+      const searchExtra = [...all.map(({ r }) => `${r.title} ${r.by}`), ...(lab ? [LAB_CHIP.label] : [])].join(" ");
       return row(progress, id, {
         title,
         meta: tag,
+        ...(lab ? { chips: [LAB_CHIP] } : {}),
         ...(description ? { description } : {}),
-        searchExtra: all.length > 0 ? all.map(({ r }) => `${r.title} ${r.by}`).join(" ") : undefined,
+        searchExtra: searchExtra || undefined,
         // A task with only admin resources has no "start here" advice: `start` is "".
         resources: all.length > 0 ? { taskId: id, start: group?.start ?? "", rows: resourceRows, done: doneIn(resourceRows) } : undefined,
       });

@@ -3213,5 +3213,34 @@ export const trackerContent = {
    "url": "https://www.manning.com/books/build-a-large-language-model-from-scratch",
    "why": "Optional deep dive: code a small GPT yourself. Only if you want model internals; your target roles focus on applications."
   }
+ ],
+ "labTasks": [
+  "l1-5",
+  "l1-6",
+  "l1-7",
+  "l2-5",
+  "l2-7",
+  "l2-8",
+  "l3-1",
+  "l3-2",
+  "l3-3",
+  "l3-4",
+  "l3-6",
+  "l3-7",
+  "l4-6",
+  "l4-7",
+  "l4-9",
+  "l4-10",
+  "l4-11",
+  "l4-12",
+  "l5-1",
+  "l5-2",
+  "l5-3",
+  "l5-4",
+  "l5-6",
+  "l6-5",
+  "l7-3",
+  "l7-4",
+  "l8-3"
  ]
 } satisfies TrackerContent;

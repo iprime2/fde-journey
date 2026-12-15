@@ -99,6 +99,12 @@ export interface TrackerContent {
   resources: Record<string, ResourceGroup>;
   papers: Paper[];
   books: Book[];
+  /**
+   * Roadmap task ids ("l1-5") whose result is something that runs (code, an experiment, an eval
+   * run, a deployment): their rows show a "Lab" chip (M16, design spec 18). Ids only; order is
+   * roadmap order, and a task's id never changes.
+   */
+  labTasks: string[];
 }
 
 /** Who runs a course (web/docs/COURSES.md). */
