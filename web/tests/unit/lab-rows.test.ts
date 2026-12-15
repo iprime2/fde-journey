@@ -175,7 +175,7 @@ describe("search and filters", () => {
     expect(v.openLabParents.size).toBe(0);
   });
 
-  it("\"Not done\" keeps a done task shown while one of its labs is open; once every lab is done, they drop out", () => {
+  it("\"Not done\" keeps a done task shown while one of its labs is open, its Labs group closed; once every lab is done, they drop out", () => {
     const resources = task("l2-8").resources!.rows.map((r) => r.id);
     const p = new Map(["l2-8", ...resources, "lb2-8-1"].map((id) => [id, done] as const));
     const open = { ...EMPTY_FILTER, status: "open" as const };
@@ -184,8 +184,12 @@ describe("search and filters", () => {
     expect(v.items.has("lb2-8-1")).toBe(false);
     expect(v.items.has("lb2-8-2")).toBe(true);
     expect(v.openParents.has("l2-8")).toBe(false);
-    // The open lab matches "Not done", so its group opens with only that lab in it.
-    expect(v.openLabParents.has("l2-8")).toBe(true);
+    // The open lab matches "Not done", but "Not done" alone leaves the group closed (owner's choice).
+    expect(v.openLabParents.has("l2-8")).toBe(false);
+    // With a search that matches the lab as well, the group opens.
+    expect(computeVisibility(entries(p), { ...open, q: "lb2-8-2" }).openLabParents.has("l2-8")).toBe(true);
+    // With "Labs only" as well, it opens as it does without "Not done".
+    expect(computeVisibility(entries(p), { ...open, tag: LAB_TAG }).openLabParents.has("l2-8")).toBe(true);
     p.set("lb2-8-2", done);
     v = computeVisibility(entries(p), open);
     expect(v.items.has("l2-8")).toBe(false);

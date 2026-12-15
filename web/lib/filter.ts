@@ -129,7 +129,7 @@ export interface Visibility {
   groups: ReadonlySet<string>;
   /** Tasks with at least one matching learning resource: their resource list opens. */
   openParents: ReadonlySet<string>;
-  /** Tasks with at least one matching lab: their Labs group opens (M20, design spec 20.4). */
+  /** Tasks with at least one matching lab: their Labs group opens (M20, design spec 20.4); none under "Not done" alone. */
   openLabParents: ReadonlySet<string>;
 }
 
@@ -143,10 +143,14 @@ export function computeVisibility(entries: readonly FilterEntry[], s: FilterStat
   const openParents = new Set<string>();
   const openLabParents = new Set<string>();
   const keptParents = new Set<string>();
+  // "Not done" alone leaves the Labs groups closed (owner's choice, M20): it would open nearly all of
+  // them. A search or a tag filter still opens a group whose lab matches, with or without "Not done".
+  const labsOpen = !(s.status === "open" && s.q.trim() === "" && !s.tag);
   for (const e of entries) {
     if (!e.parent || !direct.has(e.id)) continue;
     keptParents.add(e.parent);
-    (e.lab ? openLabParents : openParents).add(e.parent);
+    if (!e.lab) openParents.add(e.parent);
+    else if (labsOpen) openLabParents.add(e.parent);
   }
   const items = new Set<string>();
   const sections = new Set<string>();
