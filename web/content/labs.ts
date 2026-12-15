@@ -1,16 +1,51 @@
-// Lab rows (M18, design spec 20): every roadmap task tagged Lab (`labTasks`, the tracker's
-// LAB_TASKS) gets one extra item, its hands-on lab, so a learner can record that they built it
-// apart from the task's own tick. This content lives only in the app: the tracker artifact never
-// has these rows.
+// Labs (M19, design spec 20): every roadmap task tagged Lab (`labTasks`, the tracker's LAB_TASKS)
+// has one or more hands-on labs, each its own item with its own tick, so a learner records what
+// they built apart from the task's own tick. This content lives only in the app: the tracker
+// artifact never has these rows.
 //
-// Ids are `lb{phase}-{task}` from the task's id (lib/ids.ts, labId: "l2-5" gives "lb2-5"), so they
-// never move. Keys here are task ids and must be in `labTasks` (a unit test checks it). A task with
-// no entry shows the default row: "Hands-on lab", no link, no note.
-import type { LabOverrides } from "./types";
+// Ids are `lb{phase}-{task}-{n}` (lib/ids.ts, labId: the first lab of "l2-5" is "lb2-5-1"), n being
+// the lab's 1-based place in its task's list. Like every list here, these are append-only: add a
+// lab at the end of its task's list, never reorder or delete one, or saved progress moves to
+// another lab. Keys are task ids: every Lab task has at least one lab and every key is a Lab task;
+// titles are non-empty and unique (a unit test checks all of it). Links must be https.
+import type { Labs } from "./types";
 
-export const LABS: LabOverrides = {
-  "l2-5": {
-    title: "Lab 01: RAG with Qdrant, answered by Claude or DeepSeek",
-    url: "https://github.com/iprime2/ai-engineering-labs/tree/main/labs/01-rag-deepseek-qdrant",
-  },
+export const LABS: Labs = {
+  "l1-5": [
+    { title: "Call two providers through LiteLLM with one function" },
+    { title: "Add a third provider (OpenRouter or Gemini) and compare answers on 5 prompts" },
+  ],
+  "l1-6": [{ title: "Count tokens and cost per call for two model tiers" }, { title: "Measure the saving from prompt caching on a repeated long prompt" }],
+  "l1-7": [{ title: "Extract JSON with a schema from 30 examples" }, { title: "Score accuracy against the expected outputs and list the failures" }],
+  "l2-5": [
+    {
+      title: "Lab 01: RAG with Qdrant, answered by Claude or DeepSeek",
+      url: "https://github.com/iprime2/ai-engineering-labs/tree/main/labs/01-rag-deepseek-qdrant",
+    },
+    { title: "Lab 02: Question answering with LangChain and Qdrant, on the same eval set" },
+    { title: "Serve retrieval over the FAA documents through FastAPI" },
+  ],
+  "l2-7": [{ title: "Write 50+ FAA questions with expected answers and source sections" }, { title: "Score retrieval hit rate on the set as the baseline" }],
+  "l2-8": [{ title: "Trace the retrieval prototype in Langfuse" }, { title: "First Ragas run: faithfulness, answer relevancy and context precision" }],
+  "l3-1": [{ title: "Upload endpoint with JWT authentication" }, { title: "Rate-limit the upload and query routes" }],
+  "l3-2": [{ title: "Move ingestion to a Celery worker with Redis" }, { title: "Make a failed task retry and succeed" }],
+  "l3-3": [{ title: "Documents in PostgreSQL, chunks in Qdrant with a tenant payload" }, { title: "Filtered search that never returns another tenant's chunks" }],
+  "l3-4": [{ title: "Cited answers: each claim points to a retrieved chunk" }, { title: "Stream the answer to the client" }],
+  "l3-6": [{ title: "Run the eval set from one command with a pass threshold" }, { title: "Run it in GitHub Actions on every pull request" }],
+  "l3-7": [{ title: "Deploy NexusRAG on a free host over HTTPS" }, { title: "README with a 2-minute demo and real eval numbers" }],
+  "l4-6": [{ title: "Call a model from Python with the Foundry SDK" }, { title: "Build and run an Azure AI agent with one tool" }],
+  "l4-7": [{ title: "Scope each tool's permissions and validate its inputs and outputs" }, { title: "Attack the agent with 10 injection prompts and log what got through" }],
+  "l4-9": [{ title: "Write 10 agent tasks with expected outcomes" }, { title: "Run them and save a tool-call log per task" }],
+  "l4-10": [{ title: "Messages API call with one tool in the Python SDK" }, { title: "Small agent with the Claude Agent SDK" }],
+  "l4-11": [{ title: "Rebuild the agent with the OpenAI Agents SDK" }, { title: "Run the same task with the Codex SDK and compare" }],
+  "l4-12": [{ title: "Run an open-weight model with Ollama or vLLM" }, { title: "Swap it into NexusRAG and compare quality, speed and cost" }],
+  "l5-1": [{ title: "Query Prometheus metrics from the agent (PromQL)" }, { title: "Query logs from the agent (LogQL)" }],
+  "l5-2": [{ title: "Investigate a staged incident and name the root cause" }, { title: "Write a postmortem from the agent's findings" }],
+  "l5-3": [{ title: "Require human approval before any action" }, { title: "Audit log of every tool call and approval" }],
+  "l5-4": [{ title: "Check recovery against an SLO after a fix" }, { title: "Score the agent on 5 staged incidents" }],
+  "l5-6": [{ title: "Post an incident summary to Slack after approval" }, { title: "File a GitHub issue after approval" }],
+  "l6-5": [{ title: "Push the NexusRAG image to Amazon ECR" }, { title: "Run it on Amazon ECS behind HTTPS" }],
+  "l7-3": [{ title: "Load-test the query API with k6 and record p50 and p95" }, { title: "Fail a dependency and check the system degrades gracefully" }],
+  "l7-4": [{ title: "Research agent with search and fetch tools" }, { title: "Multi-agent version, compared with the single agent" }],
+  "l8-3": [{ title: "Benchmark script anyone can rerun with one command" }, { title: "Report results with confidence intervals" }],
 };

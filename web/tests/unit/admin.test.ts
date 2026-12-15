@@ -389,8 +389,8 @@ describe("what admins can read: counts and dates, never notes, links or emails",
     expect((await adminDb.getAdminOverview()).doneThisWeek).toBe(4);
   });
 
-  it("users: a done Lab row (lb…, M18) counts under roadmap and in the total", async () => {
-    await setDone("alex", db, "lb2-5", true);
+  it("users: a done lab (lb…, M18 and M19) counts under roadmap and in the total", async () => {
+    await setDone("alex", db, "lb2-5-1", true);
     as(holder("users.view"));
     const alex = (await adminDb.listAdminUsers()).rows.find((r) => r.id === "alex");
     expect(alex?.done).toMatchObject({ roadmap: 2, resources: 0, total: 2 });

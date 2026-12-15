@@ -2,6 +2,7 @@
 // and publish checks, the duplicate check, the shapes the pages get, the pickers' counts, and the
 // admin wording. Made-up titles and example.com links only.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { COURSES } from "@/content/courses";
 import type { TrackerContent } from "@/content/types";
 import { trackerContent } from "@/content/tracker-data";
@@ -80,7 +81,7 @@ describe("ids", () => {
     for (const id of ["xp0", "xp01", "xr1-2", "xr0-1-1", "xq1", "pp1", "r1-1-1", "x", "xp1 ", "XP1", "xp" + "9".repeat(70)]) expect(isContentItemId(id)).toBe(false);
     expect(isContentItemId(42)).toBe(false);
     // No code id starts with "x".
-    for (const ref of listItems(trackerContent, COURSES)) expect(isContentItemId(ref.id)).toBe(false);
+    for (const ref of listItems(trackerContent, COURSES, LABS)) expect(isContentItemId(ref.id)).toBe(false);
   });
 
   it("number papers and books on their own, and resources per task, starting at 1", () => {

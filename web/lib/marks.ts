@@ -10,11 +10,11 @@
 // - Starred: open items first, then done ones; inside each, the most recently starred first.
 // - In progress: per group, oldest start first, so stale items lead. Done items never count.
 // - Ties keep content order: each page's own order, pages in navigation order.
-import type { Course, LabOverrides, TrackerContent } from "@/content/types";
+import type { Course, Labs, TrackerContent } from "@/content/types";
 import type { SectionChoices } from "./access-types";
 import { EMPTY_PUBLISHED, type PublishedContent } from "./content-items";
 import { dateIn, daysBetween } from "./dates";
-import { bookId, careerId, certTaskId, certsInDisplayOrder, courseId, labId, labName, paperId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "./ids";
+import { bookId, careerId, certTaskId, certsInDisplayOrder, courseId, labId, paperId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "./ids";
 import { type ProgressMap, isInProgress, isStarred } from "./progress";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
 import { mergeByWeek } from "./views";
@@ -111,15 +111,15 @@ const phaseOfTask = (taskId: string) => {
 /**
  * Every item the person can see, in content order (pages in navigation order, each page in its own
  * order; a task's learning resources right after it, code ones then published admin ones, then its
- * Lab row). A Lab row (M18, design spec 20) sits with the Roadmap tasks, named "Hands-on lab for
- * {task title}" unless `labs` (the app passes content/labs.ts LABS) gives it a title.
+ * labs). A lab (M19, design spec 20) sits with the Roadmap tasks under its own title; `labs` (the app
+ * passes content/labs.ts LABS) lists them, and without it there are none.
  */
 export function listMarkableItems(
   c: TrackerContent,
   courses: readonly Course[],
   sections: SectionChoices,
   added: PublishedContent = EMPTY_PUBLISHED,
-  labs: LabOverrides = {},
+  labs: Labs = {},
 ): MarkableItem[] {
   const shows = (page: MarkPage) => {
     const key = SECTION_OF_PAGE[page];
@@ -141,7 +141,9 @@ export function listMarkableItems(
               const n = phaseOfTask(r.taskId);
               if (n !== null) out.push(item(r.id, r.title, "resources", ...resourcePlace(n)));
             }
-            if (labTasks.has(taskId)) out.push(item(labId(taskId), labName(taskId, title, labs), "tasks", `Roadmap · Phase ${phase.n}`, `Phase ${phase.n}`));
+            if (labTasks.has(taskId)) {
+              (labs[taskId] ?? []).forEach((lab, k) => out.push(item(labId(taskId, k), lab.title, "tasks", `Roadmap · Phase ${phase.n}`, `Phase ${phase.n}`)));
+            }
           });
         }
         break;

@@ -11,7 +11,7 @@ import type { SaveError, SaveField } from "./save-result";
 
 export { LINK_MAX, NOTE_MAX };
 
-/** Ids that can be ticked: every item in the content, courses (`cr{n}`) and Lab rows (`lb{n}-{m}`, M18) included. */
+/** Ids that can be ticked: every item in the content, courses (`cr{n}`) and labs (`lb{n}-{m}-{k}`, M19) included. */
 export const ITEM_IDS: ReadonlySet<string> = new Set(listItems(trackerContent, COURSES, LABS).map((i) => i.id));
 /** Ids that can hold a note: every item plus the weekly journal. */
 export const NOTE_IDS: ReadonlySet<string> = new Set([...ITEM_IDS, JOURNAL_ID]);

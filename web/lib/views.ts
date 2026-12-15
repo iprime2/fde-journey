@@ -2,7 +2,7 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
-import type { Book, Course, LabOverrides, Paper, Resource, TrackerContent } from "@/content/types";
+import type { Book, Course, Labs, Paper, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
 import { isNewOnDay } from "@/lib/content-view";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "@/lib/time-zone";
@@ -16,8 +16,6 @@ import {
   certsInDisplayOrder,
   courseId,
   labId,
-  labName,
-  labTitle,
   paperId,
   phaseTaskId,
   projectTaskId,
@@ -31,11 +29,6 @@ import { type ChipState, certChip, moduleChip, phaseChip, pickCurrentModule, pro
 export interface RowModel {
   id: string;
   title: string;
-  /**
-   * The name its controls use ("Mark done: {name}") when the visible title isn't enough on its own:
-   * a Lab row's "Hands-on lab for {task title}" (M18, design spec 20). The title when left out.
-   */
-  name?: string;
   /** Only set for https links. */
   url?: string;
   /** "M1·01", "1.", "Week of 30 Nov". */
@@ -60,13 +53,11 @@ export interface RowModel {
   inProgress: boolean;
   /** Text search matches without showing it (a task's resource titles and authors). */
   searchExtra?: string;
-  /** Search skips its meta line: a Lab row's is the same on every lab (LAB_META, M18), so it would match them all. */
-  metaUnsearched?: true;
   /** Hint in the empty note field (the tracker's wording for each kind of item). */
   notePlaceholder: string;
   resources?: ResourceGroupModel;
-  /** A Lab-tagged task's own lab row (M18, design spec 20), shown under its learning resources. */
-  lab?: RowModel;
+  /** A Lab-tagged task's labs (M19, design spec 20), shown as the Labs group under its learning resources. */
+  labs?: RowModel[];
   /** A learning resource marked core in the content (it shows CORE_CHIP). */
   core?: boolean;
   /** Chips after the meta and why lines (Courses & badges: Badge, then the phase; resources: Core). */
@@ -243,24 +234,21 @@ export const LAB_CHIP: ChipState = { label: "Lab", variant: "tag" };
  */
 export const LAB_TAG = "lab";
 
-/** A Lab row's meta line, after its id (M18, design spec 20.3): when to tick it. */
-export const LAB_META = "Done when it's built and runs";
-
-/** A Lab-tagged task's lab row (M18, design spec 20). Its tick, note, star and In progress are its own. */
-function labRow(progress: ProgressMap, taskId: string, taskTitle: string, labs: LabOverrides): RowModel {
-  const own = labs[taskId];
-  return row(progress, labId(taskId), {
-    title: labTitle(taskId, labs),
-    name: labName(taskId, taskTitle, labs),
-    ...(own?.url ? { url: own.url } : {}),
-    meta: LAB_META,
-    metaUnsearched: true,
-    ...(own?.note ? { why: own.note } : {}),
-    notePlaceholder: NOTE_PLACEHOLDERS.lab,
-    // Under "Labs only" it shows with its task; searching the task's title finds it too.
-    tags: [LAB_TAG],
-    searchExtra: taskTitle,
-  });
+/**
+ * A Lab-tagged task's labs (M19, design spec 20), in content order. Each one's tick, note, star and
+ * In progress are its own; its title is its name everywhere (titles are unique, a unit test checks).
+ */
+function labRows(progress: ProgressMap, taskId: string, taskTitle: string, labs: Labs): RowModel[] {
+  return (labs[taskId] ?? []).map((lab, i) =>
+    row(progress, labId(taskId, i), {
+      title: lab.title,
+      ...(lab.url ? { url: lab.url } : {}),
+      notePlaceholder: NOTE_PLACEHOLDERS.lab,
+      // Under "Labs only" it shows with its task; searching the task's title finds it too.
+      tags: [LAB_TAG],
+      searchExtra: taskTitle,
+    }),
+  );
 }
 
 /** The Roadmap's page filter: everything, or the lab tasks only (design spec 18.4). */
@@ -272,7 +260,8 @@ export const ROADMAP_TAG_OPTIONS: readonly TagOption[] = [
 /**
  * The roadmap's cards. `added` (M6a: published admin items, lib/content.ts getPublishedContent) puts
  * admin resources under their task after the code resources, numbered on from them; they count in
- * the task's bar and core count like the code ones, so the soft lock includes them.
+ * the task's bar and core count like the code ones, so the soft lock includes them. `labs` (the
+ * Roadmap passes content/labs.ts LABS, M19) gives each Lab task its Labs group; without it, none.
  */
 export function roadmapView(
   c: TrackerContent,
@@ -280,7 +269,7 @@ export function roadmapView(
   todayIso: string,
   added: PublishedContent = EMPTY_PUBLISHED,
   zone: TimeZone = DEFAULT_TIME_ZONE,
-  labs: LabOverrides = {},
+  labs: Labs = {},
 ): CardModel[] {
   const labTasks = new Set(c.labTasks);
   return c.phases.map((phase) => {
@@ -322,7 +311,7 @@ export function roadmapView(
         // A task with only admin resources has no "start here" advice: `start` is "".
         resources: all.length > 0 ? { taskId: id, start: group?.start ?? "", rows: resourceRows, done: doneIn(resourceRows) } : undefined,
         // Not counted in the card's done count: only tasks are (M18).
-        ...(lab ? { lab: labRow(progress, id, title, labs) } : {}),
+        ...(lab && labs[id]?.length ? { labs: labRows(progress, id, title, labs) } : {}),
       });
     });
     const done = doneIn(rows);
@@ -704,7 +693,7 @@ export function careerView(c: TrackerContent, progress: ProgressMap): { mileston
 
 /** Lower-case search text for a row: what it shows (its id first, M17), plus its note and link. */
 export const rowSearchText = (r: RowModel) =>
-  [r.id, r.index, r.title, r.metaUnsearched ? undefined : r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
+  [r.id, r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
 
 const entry = (r: RowModel, section: string, group?: string, parent?: string, inline = false): FilterEntry => ({
   id: r.id,
@@ -720,15 +709,15 @@ const entry = (r: RowModel, section: string, group?: string, parent?: string, in
   ...(r.tags ? { tags: r.tags } : {}),
 });
 
-/** Search entries for every row (its learning resources and its Lab row too) on the given cards. */
+/** Search entries for every row (its learning resources and its labs too) on the given cards. */
 export function filterEntries(cards: ReadonlyArray<CardModel & { kind?: string }>): FilterEntry[] {
   return cards.flatMap((card) =>
     card.rows.flatMap((r) => [
       entry(r, card.key, card.kind),
       ...(r.resources?.rows.map((child) => entry(child, card.key, card.kind, r.id)) ?? []),
-      // Shown in the task's row, not inside its resource list: a match keeps the task shown but
-      // never opens the list (M18).
-      ...(r.lab ? [entry(r.lab, card.key, card.kind, r.id, true)] : []),
+      // Its labs show in the task's row, not inside its resource list: a match keeps the task shown
+      // but never opens the list (M18, M19).
+      ...(r.labs?.map((child) => entry(child, card.key, card.kind, r.id, true)) ?? []),
     ]),
   );
 }

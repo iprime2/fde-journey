@@ -1,6 +1,7 @@
 // Insights view logic (design spec 10): kinds and labels, the bar chart's scale and segments, the
 // calendar's steps and labels, summaries, table rows and copy. All progress here is made up.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { DEFAULT_SECTIONS, OWNER_SECTIONS } from "@/lib/access-types";
 import { addDays } from "@/lib/dates";
@@ -400,7 +401,7 @@ describe("Home's line uses the Insights page's numbers", () => {
     const settings: SectionSettings = { sections: DEFAULT_SECTIONS, scalerUnlocked: false };
     const glance = weekGlance(progress, settings, NOW);
     const rows = [...progress].map(([itemId, r]) => ({ itemId, done: r.done, doneAt: r.doneAt }));
-    const page = computeInsights({ nowMs: NOW, progress: rows, events: [], settings, content: trackerContent, courses: [] });
+    const page = computeInsights({ nowMs: NOW, progress: rows, events: [], settings, content: trackerContent, courses: [], labs: LABS });
     expect(glance).toEqual(page.thisWeek);
     expect(glance).toEqual({ weekStart: "2026-11-23", done: 2, lastWeek: 1, currentStreak: 3, longestStreak: 3, ...NO_GOAL });
   });

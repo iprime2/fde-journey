@@ -3,6 +3,7 @@
 import "server-only";
 import { cache } from "react";
 import { COURSES } from "@/content/courses";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { getDb } from "@/db/client";
 import { getPublishedContent } from "./content";
@@ -62,6 +63,7 @@ export const getInsights = cache(async (): Promise<Insights> => {
     settings,
     content: trackerContent,
     courses: COURSES,
+    labs: LABS,
     addedItemIds: added.ids,
     weeklyGoal: settings.weeklyGoal,
     timeZone,

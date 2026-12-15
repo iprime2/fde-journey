@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
 import { trackerContent as c } from "@/content/tracker-data";
 import type { Resource, TrackerContent } from "@/content/types";
@@ -41,7 +42,7 @@ const TODAY = "2026-11-25";
 
 function allPageEntries(progress: ProgressMap) {
   return [
-    ...filterEntries(roadmapView(c, progress, TODAY)),
+    ...filterEntries(roadmapView(c, progress, TODAY, undefined, undefined, LABS)),
     ...filterEntries(readingView(c, progress, TODAY)),
     ...filterEntries(scalerView(c, progress)),
     ...filterEntries(certsView(c, progress)),
@@ -56,13 +57,13 @@ describe("pages show every item, under its tracker id", () => {
   it("cover exactly the tracker's ids and the courses, once each", () => {
     const shown = allPageEntries(empty).map((e) => e.id);
     expect(new Set(shown).size).toBe(shown.length);
-    expect(new Set(shown)).toEqual(new Set([...listItems(c, COURSES).map((i) => i.id), JOURNAL_ID]));
+    expect(new Set(shown)).toEqual(new Set([...listItems(c, COURSES, LABS).map((i) => i.id), JOURNAL_ID]));
   });
 
   it("show each item with the tracker's title", () => {
-    const titles = new Map(listItems(c, COURSES).map((i) => [i.id, i.title]));
+    const titles = new Map(listItems(c, COURSES, LABS).map((i) => [i.id, i.title]));
     const rows = [
-      ...roadmapView(c, empty, TODAY).flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? [])])),
+      ...roadmapView(c, empty, TODAY, undefined, undefined, LABS).flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? []), ...(r.labs ?? [])])),
       ...readingView(c, empty, TODAY).flatMap((card) => card.rows),
       ...scalerView(c, empty).flatMap((card) => card.rows),
       ...certsView(c, empty).flatMap((card) => card.rows),

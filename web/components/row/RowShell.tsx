@@ -110,7 +110,7 @@ export function RowShell({
   const page = useSaveStatus();
   const canWrite = useCanWrite(readOnly);
   const [shownDone, setShownDone] = useOptimistic(done);
-  // Set only for a learning resource: its task's count and bar follow this tick at once.
+  // Set only for a learning resource or a lab (M19): its list's count (and a resource's bar) follows this tick at once.
   const reportResourceTick = use(ResourceTickContext);
   const [failedTarget, setFailedTarget] = useState<boolean | null>(null);
   const rowRef = useRef<HTMLLIElement>(null);

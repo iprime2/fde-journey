@@ -34,7 +34,7 @@ describe("item ids (saved progress depends on them)", () => {
     const courses = items.filter((i) => i.group === "course");
     expect(courses.map((i) => i.id)).toEqual(COURSES.map((_, n) => courseId(n)));
     const labs = items.filter((i) => i.group === "lab");
-    expect(labs.map((i) => i.id)).toEqual(trackerContent.labTasks.map(labId));
+    expect(labs.map((i) => i.id)).toEqual(trackerContent.labTasks.flatMap((taskId) => LABS[taskId].map((_, k) => labId(taskId, k))));
     expect(items.filter((i) => i.group !== "course" && i.group !== "lab")).toEqual(trackerItems);
     expect(trackerItems.some((i) => i.id.startsWith("cr") || i.id.startsWith("lb"))).toBe(false);
     // The tracker's and the courses' ids come first, unchanged; the labs are appended.
@@ -52,11 +52,12 @@ describe("item ids (saved progress depends on them)", () => {
   });
 
   it("use the documented formats", () => {
-    const formats = [/^l\d+-\d+$/, /^c\d+-\d+$/, /^p\d+-\d+$/, /^k\d+$/, /^s\d+-\d+$/, /^r\d+-\d+-\d+$/, /^pp\d+$/, /^bk\d+$/, /^cr\d+$/, /^lb\d+-\d+$/];
+    const formats = [/^l\d+-\d+$/, /^c\d+-\d+$/, /^p\d+-\d+$/, /^k\d+$/, /^s\d+-\d+$/, /^r\d+-\d+-\d+$/, /^pp\d+$/, /^bk\d+$/, /^cr\d+$/, /^lb\d+-\d+-\d+$/];
     for (const item of items) expect(formats.some((f) => f.test(item.id)), item.id).toBe(true);
     expect(resourceId("l2-8", 0)).toBe("r2-8-1");
     expect(courseId(0)).toBe("cr1");
     expect(courseId(26)).toBe("cr27");
+    expect(labId("l2-8", 0)).toBe("lb2-8-1");
   });
 
   it("keep certification ids tied to array position, not display rank", () => {
@@ -74,6 +75,7 @@ describe("content links", () => {
       ...trackerContent.papers.map((p) => p.url),
       ...trackerContent.books.map((b) => b.url),
       ...COURSES.map((x) => x.url),
+      ...Object.values(LABS).flatMap((list) => list.flatMap((l) => (l.url ? [l.url] : []))),
     ];
     for (const u of urls) expect(u.startsWith("https://"), u).toBe(true);
   });

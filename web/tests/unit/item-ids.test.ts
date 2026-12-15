@@ -2,6 +2,7 @@
 // unchanged (ids.test.ts guards them); here: the id is in each row's search text, an id search
 // finds its row, and the copy text matches the spec.
 import { describe, expect, it } from "vitest";
+import { LABS } from "@/content/labs";
 import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
 import { trackerContent as c } from "@/content/tracker-data";
 import { COPY_ID_TEXT, COPY_ID_MS } from "@/components/row/CopyId";
@@ -37,7 +38,7 @@ const ADDED: PublishedContent = {
   ids: ["xp1", "xb1", "xr1-1-1"],
 };
 
-const roadmap = roadmapView(c, empty, TODAY, ADDED);
+const roadmap = roadmapView(c, empty, TODAY, ADDED, undefined, LABS);
 const reading = readingView(c, empty, TODAY, ADDED);
 const courses = coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, empty);
 const pages: Record<string, CardModel[]> = {
@@ -50,9 +51,9 @@ const pages: Record<string, CardModel[]> = {
   courses,
 };
 
-/** Every row on the section pages, learning resources and Lab rows (M18) included. */
+/** Every row on the section pages, learning resources and labs (M18, M19) included. */
 const allRows: RowModel[] = Object.values(pages).flatMap((cards) =>
-  cards.flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? []), ...(r.lab ? [r.lab] : [])])),
+  cards.flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? []), ...(r.labs ?? [])])),
 );
 const rowOf = (id: string) => {
   const r = allRows.find((x) => x.id === id);
@@ -86,7 +87,7 @@ describe("search text holds the row's id", () => {
   it("for every row on every section page, and the rows are exactly the items", () => {
     for (const r of allRows) expect(rowSearchText(r), r.id).toContain(r.id);
     const ids = allRows.map((r) => r.id).filter((id) => !ADDED.ids.includes(id));
-    expect(new Set(ids)).toEqual(new Set(listItems(c, COURSES).map((i) => i.id).filter((id) => id !== JOURNAL_ID)));
+    expect(new Set(ids)).toEqual(new Set(listItems(c, COURSES, LABS).map((i) => i.id).filter((id) => id !== JOURNAL_ID)));
   });
 
   it("is still lower case, with the title after the id", () => {
@@ -114,11 +115,13 @@ describe("searching an id", () => {
     expect([...v.openParents]).toEqual(["l1-1"]);
   });
 
-  it('a Lab row\'s id ("lb2-5") shows it with its task, without opening the task\'s list (M18)', () => {
-    expect(rowSearchText(rowOf("lb2-5"))).toContain("lb2-5");
-    const v = matches(roadmap, "lb2-5");
-    expect(new Set(v.items)).toEqual(new Set(["l2-5", "lb2-5"]));
+  it('a lab\'s id ("lb2-5-2") shows it with its task, without opening the task\'s list (M18, M19)', () => {
+    expect(rowSearchText(rowOf("lb2-5-2"))).toContain("lb2-5-2");
+    const v = matches(roadmap, "lb2-5-2");
+    expect(new Set(v.items)).toEqual(new Set(["l2-5", "lb2-5-2"]));
     expect(v.openParents.size).toBe(0);
+    // A substring, as any search: "lb2-5" finds all three of the task's labs.
+    expect(new Set(matches(roadmap, "lb2-5").items)).toEqual(new Set(["l2-5", "lb2-5-1", "lb2-5-2", "lb2-5-3"]));
   });
 
   it("an admin-added resource's id finds it under its task", () => {
