@@ -55,6 +55,7 @@ const CONTENT: TrackerContent = {
     { week: "2026-12-07", core: true, title: "Paper 2", url: "https://example.com/p", by: "", why: "" },
   ],
   books: [{ core: true, title: "Book 1", by: "", url: "https://example.com/b", why: "" }],
+  labTasks: [],
 };
 const COURSE_LIST: Course[] = [
   { provider: "Anthropic", title: "Course 1", url: "https://example.com/c1", length: "", badge: false, phase: 1 },
