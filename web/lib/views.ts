@@ -637,9 +637,9 @@ export function careerView(c: TrackerContent, progress: ProgressMap): { mileston
   };
 }
 
-/** Lower-case search text for a row: what it shows, plus its note and link. */
+/** Lower-case search text for a row: what it shows (its id first, M17), plus its note and link. */
 export const rowSearchText = (r: RowModel) =>
-  [r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
+  [r.id, r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
 
 const entry = (r: RowModel, section: string, group?: string, parent?: string): FilterEntry => ({
   id: r.id,

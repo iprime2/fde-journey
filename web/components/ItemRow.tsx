@@ -2,7 +2,8 @@
 // Server Component. The row element, the tick box, the note controls, In progress and the star
 // (M9, design spec 12.3) are small client parts;
 // the title's done style follows the tick box in CSS (.item-row in globals.css), so an optimistic
-// tick restyles the title at once.
+// tick restyles the title at once. The meta line starts with the item's id, a copy button (M17,
+// design spec 19).
 import Link from "next/link";
 import { suggestTaskHref } from "@/lib/suggest-view";
 import { type RowModel, resourceTicks } from "@/lib/views";
@@ -10,6 +11,7 @@ import { cn } from "./cn";
 import { PlusIcon } from "./icons";
 import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
+import { CopyId } from "./row/CopyId";
 import { RowShell } from "./row/RowShell";
 import { RowChips } from "./row/RowChips";
 import { MarkErrors, StarButton, StartedToggle } from "./row/RowMarks";
@@ -52,7 +54,19 @@ export function ItemRow({
         ) : (
           <span className="item-title type-body-strong [overflow-wrap:anywhere]">{row.title}</span>
         )}
-        {row.meta && <span className="type-small block max-w-[34em] text-muted">{row.meta}</span>}
+        {/* The meta line starts with the item's id, a copy button (M17, design spec 19.2); a row with no meta gets the id alone. */}
+        <span className="type-small block max-w-[34em] text-muted">
+          <CopyId id={row.id} />
+          {row.meta && (
+            <>
+              {/* 2 px more on the left, so the id's focus ring (2 px out, 2 px wide) never covers the dot. */}
+              <span aria-hidden="true" className="ml-0.5">
+                {" · "}
+              </span>
+              <span>{row.meta}</span>
+            </>
+          )}
+        </span>
         {row.why && (
           <span className="type-small block max-w-[34em] text-muted">
             {row.whyLead && (

@@ -8,6 +8,7 @@ import { getNavData, getUnread, mySettings } from "@/components/nav/navData";
 import { RouteFocus } from "@/components/nav/RouteFocus";
 import { Sidebar } from "@/components/nav/Sidebar";
 import { PageFreshness } from "@/components/PageFreshness";
+import { CopyIdAnnouncer } from "@/components/row/CopyId";
 import { SaveStatusProvider } from "@/components/save/SaveStatusProvider";
 import { SessionKeeper } from "@/components/SessionKeeper";
 import { UserTimeZone } from "@/components/UserTimeZone";
@@ -17,31 +18,34 @@ import { phoneSplit } from "@/lib/nav";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SaveStatusProvider>
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-md border border-line-strong bg-surface type-body-strong text-accent shadow-overlay focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:inline-flex focus:min-h-11 focus:items-center focus:px-4 focus:py-2.5"
-      >
-        Skip to content
-      </a>
-      <Sidebar />
-      <main
-        id="main"
-        className="pt-[max(24px,env(safe-area-inset-top))] pr-[max(16px,env(safe-area-inset-right))] pb-[calc(24px+64px+env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] short:pb-[calc(24px+48px+env(safe-area-inset-bottom))] md:pr-[max(24px,env(safe-area-inset-right))] md:pl-[max(24px,env(safe-area-inset-left))] lg:ml-[248px] lg:px-8 lg:pt-10 lg:pb-16"
-      >
-        <div className="mx-auto grid w-full max-w-[960px] gap-5 lg:gap-6">{children}</div>
-      </main>
-      {/* The user's sections decide the cells, so the bar streams in (design spec 3.5). */}
-      <Suspense fallback={<BottomBar nav={null} account={<SheetAccountSlot />} />}>
-        <UserBottomBar />
-      </Suspense>
-      <RouteFocus />
-      <SessionKeeper />
-      <MidnightRefresh />
-      {/* Reloads the page's data when the person comes back to the tab, and once a minute (M13). */}
-      <PageFreshness />
-      <Suspense fallback={null}>
-        <SavedTimeZone />
-      </Suspense>
+      {/* The one polite live region for copied item ids (M17, design spec 19.3). */}
+      <CopyIdAnnouncer>
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-md border border-line-strong bg-surface type-body-strong text-accent shadow-overlay focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:inline-flex focus:min-h-11 focus:items-center focus:px-4 focus:py-2.5"
+        >
+          Skip to content
+        </a>
+        <Sidebar />
+        <main
+          id="main"
+          className="pt-[max(24px,env(safe-area-inset-top))] pr-[max(16px,env(safe-area-inset-right))] pb-[calc(24px+64px+env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] short:pb-[calc(24px+48px+env(safe-area-inset-bottom))] md:pr-[max(24px,env(safe-area-inset-right))] md:pl-[max(24px,env(safe-area-inset-left))] lg:ml-[248px] lg:px-8 lg:pt-10 lg:pb-16"
+        >
+          <div className="mx-auto grid w-full max-w-[960px] gap-5 lg:gap-6">{children}</div>
+        </main>
+        {/* The user's sections decide the cells, so the bar streams in (design spec 3.5). */}
+        <Suspense fallback={<BottomBar nav={null} account={<SheetAccountSlot />} />}>
+          <UserBottomBar />
+        </Suspense>
+        <RouteFocus />
+        <SessionKeeper />
+        <MidnightRefresh />
+        {/* Reloads the page's data when the person comes back to the tab, and once a minute (M13). */}
+        <PageFreshness />
+        <Suspense fallback={null}>
+          <SavedTimeZone />
+        </Suspense>
+      </CopyIdAnnouncer>
     </SaveStatusProvider>
   );
 }
