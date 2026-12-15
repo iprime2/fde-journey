@@ -1241,9 +1241,9 @@ export const trackerContent = {
      "url": "https://hamel.dev/blog/posts/evals-faq/whats-a-minimum-viable-evaluation-setup.html",
      "by": "Hamel Husain (hamel.dev)",
      "type": "article",
-     "length": "",
+     "length": "~3 min read",
      "level": "beginner",
-     "why": "Why evals start with reading real outputs, not tooling. Includes the habit of reviewing 20 to 50 outputs."
+     "why": "Why evals start with reading real outputs, not tooling. Includes the habit of reviewing 20 to 50 outputs. The page's video (Hamel Husain with Vincent Warmerdam, 1 h 14 min) is mostly a tour of Marimo notebooks: for evals, watch 45:58 to 56:00 (a yes / no / skip annotation widget inside a notebook), and optionally 27:16 to 37:45 (finding examples to review by plotting embeddings)."
     },
     {
      "title": "LLM Evals: Common Mistakes",
