@@ -1587,6 +1587,15 @@ export const trackerContent = {
      "length": "4 lectures",
      "level": "intermediate",
      "why": "University lectures on the agent loop, tool calling, planning and task decomposition, and computer-use agents. Free on CMU's CS Learn channel; the playlist is still growing during the semester."
+    },
+    {
+     "title": "ADK Agentic Pattern with Memory & MCP",
+     "url": "https://codelabs.developers.google.com/adkcourse/instructions",
+     "by": "Google Codelabs (Agent Development Kit)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Google's free hands-on codelab for its Agent Development Kit (ADK): a first agent in ADK Web, then sequential, parallel and loop workflow agents, a custom agent, a routing (orchestrator) agent, an agent used as a tool, long-term memory and MCP. It runs on a free Google AI Studio API key, with no Google Cloud project or billing. A second framework to compare with the loop you wrote by hand above."
     }
    ]
   },
