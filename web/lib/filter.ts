@@ -46,8 +46,13 @@ export interface FilterEntry {
   section: string;
   /** Group of cards, for group labels ("core", "elective"). */
   group?: string;
-  /** For a learning resource: the roadmap task it belongs to. */
+  /** For a learning resource or a Lab row: the roadmap task it belongs to. */
   parent?: string;
+  /**
+   * A child shown in its parent's row rather than inside its resource list (a Lab row, M18): its
+   * match keeps the parent shown, but doesn't open the list.
+   */
+  inline?: boolean;
   /** Weekly notes: shown only under "All items" and "With notes". */
   journal?: boolean;
   /** What the page's tag filter matches ("badge", "phase-4"). */
@@ -128,17 +133,23 @@ export interface Visibility {
 
 /**
  * Which rows, cards and group labels to show. A task stays visible when one of its learning
- * resources matches, so the match can be seen in context (the tracker's rule).
+ * resources matches, so the match can be seen in context (the tracker's rule), and its list opens.
+ * A matching Lab row (M18) keeps its task visible too, without opening the list.
  */
 export function computeVisibility(entries: readonly FilterEntry[], s: FilterState): Visibility {
   const direct = new Set(entries.filter((e) => matchesEntry(e, s)).map((e) => e.id));
   const openParents = new Set<string>();
-  for (const e of entries) if (e.parent && direct.has(e.id)) openParents.add(e.parent);
+  const keptParents = new Set<string>();
+  for (const e of entries) {
+    if (!e.parent || !direct.has(e.id)) continue;
+    keptParents.add(e.parent);
+    if (!e.inline) openParents.add(e.parent);
+  }
   const items = new Set<string>();
   const sections = new Set<string>();
   const groups = new Set<string>();
   for (const e of entries) {
-    const shown = direct.has(e.id) || (!e.parent && openParents.has(e.id));
+    const shown = direct.has(e.id) || (!e.parent && keptParents.has(e.id));
     if (!shown) continue;
     items.add(e.id);
     sections.add(e.section);

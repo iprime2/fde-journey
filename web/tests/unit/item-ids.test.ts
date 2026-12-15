@@ -50,8 +50,10 @@ const pages: Record<string, CardModel[]> = {
   courses,
 };
 
-/** Every row on the section pages, learning resources included. */
-const allRows: RowModel[] = Object.values(pages).flatMap((cards) => cards.flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? [])])));
+/** Every row on the section pages, learning resources and Lab rows (M18) included. */
+const allRows: RowModel[] = Object.values(pages).flatMap((cards) =>
+  cards.flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? []), ...(r.lab ? [r.lab] : [])])),
+);
 const rowOf = (id: string) => {
   const r = allRows.find((x) => x.id === id);
   if (!r) throw new Error(`no row ${id}`);
@@ -110,6 +112,13 @@ describe("searching an id", () => {
     const v = matches(roadmap, "r1-1-3");
     expect(new Set(v.items)).toEqual(new Set(["l1-1", "r1-1-3"]));
     expect([...v.openParents]).toEqual(["l1-1"]);
+  });
+
+  it('a Lab row\'s id ("lb2-5") shows it with its task, without opening the task\'s list (M18)', () => {
+    expect(rowSearchText(rowOf("lb2-5"))).toContain("lb2-5");
+    const v = matches(roadmap, "lb2-5");
+    expect(new Set(v.items)).toEqual(new Set(["l2-5", "lb2-5"]));
+    expect(v.openParents.size).toBe(0);
   });
 
   it("an admin-added resource's id finds it under its task", () => {

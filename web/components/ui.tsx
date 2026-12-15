@@ -61,11 +61,23 @@ export function StatusChip({ chip }: { chip: ChipState }) {
  * Decorative: the number beside it says the same. Block spans, not divs, so it is valid inside a
  * button too (the resource list's disclosure).
  */
-export function ProgressBar({ percent, className }: { percent: number; className?: string }) {
+export function ProgressBar({
+  percent,
+  className,
+  fillClassName = "bg-accent",
+  state,
+}: {
+  percent: number;
+  className?: string;
+  /** The fill's colour (a design-spec token); `accent` everywhere but the resource list's states (20.6). */
+  fillClassName?: string;
+  /** Set as `data-state`, for the resource list's states (20.6). */
+  state?: string;
+}) {
   return (
-    <span aria-hidden="true" className={cn("block h-1.5 overflow-hidden rounded-full bg-sunk", className)}>
+    <span aria-hidden="true" data-state={state} className={cn("block h-1.5 overflow-hidden rounded-full bg-sunk", className)}>
       <span
-        className="block h-full rounded-full bg-accent motion-safe:transition-[width] motion-safe:duration-300"
+        className={cn("block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300", fillClassName)}
         style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}
       />
     </span>

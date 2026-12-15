@@ -3,7 +3,7 @@
 // append-only, never reordered. See .claude/skills/journey-app-dev/SKILL.md.
 // No runtime imports here: scripts/import-progress.mjs loads this file with Node's TypeScript
 // support, which can't resolve the "@/" alias. Callers pass the content in.
-import type { Course, TrackerContent } from "@/content/types";
+import type { Course, LabOverrides, TrackerContent } from "@/content/types";
 import type { DoneSection } from "./access-types";
 
 /** Phase number is 1-based (Phase.n); task index is 0-based. */
@@ -18,6 +18,11 @@ export const scalerClassId = (moduleNumber: number, classIndex: number) => `s${m
 export const resourceId = (taskId: string, index: number) => `r${taskId.slice(1)}-${index + 1}`;
 export const paperId = (index: number) => `pp${index + 1}`;
 export const bookId = (index: number) => `bk${index + 1}`;
+/**
+ * A Lab-tagged roadmap task's own lab row (M18, content/labs.ts): "l2-8" -> "lb2-8". From the task's
+ * id, so it never moves. Not in the tracker: these ids exist only in the app.
+ */
+export const labId = (taskId: string) => `lb${taskId.slice(1)}`;
 /** Courses & badges (content/courses.ts). Not in the tracker: these ids exist only in the app. */
 export const courseId = (index: number) => `cr${index + 1}`;
 /** Free-text weekly notes. */
@@ -26,7 +31,8 @@ export const JOURNAL_ID = "journal";
 /**
  * Which kind of item an id is, from its prefix and shape, or null for anything else (the journal,
  * a malformed id). Courses (`cr1`) are tested first, before any rule on a single letter, so they
- * can never be taken for certification steps (`c1-1`); likewise `pp` before `p`. Admin-added items
+ * can never be taken for certification steps (`c1-1`); likewise `pp` before `p`, and labs (`lb2-5`,
+ * M18) before roadmap tasks (`l…`). A lab counts with the Roadmap, as a task does (design spec 20). Admin-added items
  * (M6a, lib/content-items.ts) count like their code twins: `xr…` resources, `xp…` and `xb…` reading.
  * Whether such an item is published is for the caller to check (only published ones count).
  */
@@ -36,6 +42,7 @@ const KIND_PATTERNS: readonly (readonly [RegExp, DoneSection])[] = [
   [/^cr[1-9][0-9]*$/, "courses"],
   [/^pp[1-9][0-9]*$/, "reading"],
   [/^bk[1-9][0-9]*$/, "reading"],
+  [/^lb[1-9][0-9]*-[1-9][0-9]*$/, "roadmap"],
   [/^l[1-9][0-9]*-[1-9][0-9]*$/, "roadmap"],
   [/^r[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*$/, "resources"],
   [/^s[1-9][0-9]*-[1-9][0-9]*$/, "scaler"],
@@ -49,7 +56,7 @@ export function itemKind(itemId: string): DoneSection | null {
   return null;
 }
 
-export type ItemGroup ="roadmap" | "cert" | "project" | "career" | "scaler" | "resource" | "paper" | "book" | "course";
+export type ItemGroup = "roadmap" | "cert" | "project" | "career" | "scaler" | "resource" | "paper" | "book" | "course" | "lab";
 
 export interface ItemRef {
   id: string;
@@ -84,10 +91,29 @@ export function phaseTaskDescriptions(c: TrackerContent): Map<string, string> {
 export const listCourseItems = (courses: readonly Course[]): ItemRef[] =>
   courses.map((x, i) => ({ id: courseId(i), title: x.title, group: "course" }));
 
-/** Every trackable item: the tracker's, then the courses. */
-export const listItems = (c: TrackerContent, courses: readonly Course[]): ItemRef[] => [
+/** A Lab row's title on the Roadmap (M18): the content's own, or "Hands-on lab". */
+export const DEFAULT_LAB_TITLE = "Hands-on lab";
+export const labTitle = (taskId: string, labs: LabOverrides) => labs[taskId]?.title ?? DEFAULT_LAB_TITLE;
+/**
+ * A Lab row's name away from its task (Home, Insights, the weekly plan, pickers) and in its
+ * controls' names: the content's own title, or "Hands-on lab for {task title}", so 27 rows never
+ * share one name.
+ */
+export const labName = (taskId: string, taskTitle: string, labs: LabOverrides) =>
+  labs[taskId]?.title ?? `${DEFAULT_LAB_TITLE} for ${taskTitle}`;
+
+/**
+ * The Lab rows (app only, M18): one per Lab-tagged task, in roadmap order. `labs` (content/labs.ts)
+ * only changes titles; ids never depend on it.
+ */
+export const listLabItems = (c: TrackerContent, labs: LabOverrides = {}): ItemRef[] =>
+  c.labTasks.map((taskId) => ({ id: labId(taskId), title: labTitle(taskId, labs), group: "lab" }));
+
+/** Every trackable item: the tracker's, then the courses, then the Lab rows (both app only). */
+export const listItems = (c: TrackerContent, courses: readonly Course[], labs: LabOverrides = {}): ItemRef[] => [
   ...listTrackerItems(c),
   ...listCourseItems(courses),
+  ...listLabItems(c, labs),
 ];
 
 /** Certifications in display order, keeping each one's array index for its ids. */

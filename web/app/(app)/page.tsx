@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { HomeSkeleton } from "@/components/Skeleton";
 import { COURSES } from "@/content/courses";
 import { CLASS_SCHEDULE_LABEL, READINESS_REVIEW } from "@/content/schedule";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { pageBanners } from "@/lib/banners";
 import { dateIn, formatDate } from "@/lib/dates";
@@ -99,7 +100,7 @@ async function HomeContent() {
   const week = weekGlance(progress, settings, nowMs, added.ids);
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);
   // Stars in shown sections and published admin items only (design spec 12.11); null hides the card.
-  const starred = starredCard(listMarkableItems(trackerContent, COURSES, sections, added), progress);
+  const starred = starredCard(listMarkableItems(trackerContent, COURSES, sections, added, LABS), progress);
   // The first-visit banner shows (lib/banners.ts pageBanners): the plan's one-line "Plan your week"
   // waits until it has gone (design spec 15.10, question 10).
   const firstVisit = !readOnly && !model.hasProgress;

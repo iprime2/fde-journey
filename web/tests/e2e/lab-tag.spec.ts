@@ -19,8 +19,10 @@ const FILTER_LABEL = "Filter by task type";
 const NOT_A_LAB = "Embeddings and vector databases";
 
 const taskFilter = (page: Page) => page.getByRole("combobox", { name: FILTER_LABEL });
-/** Shown roadmap task rows (resource rows' ids start with "item-r" or "item-xr"). */
-const shownTasks = (page: Page) => page.locator("li[id^='item-l']").filter({ visible: true });
+/** Roadmap task rows: resource rows' ids start with "item-r" or "item-xr", Lab rows' with "item-lb" (M18). */
+const TASK_ROWS = "li[id^='item-l']:not([id^='item-lb'])";
+/** Shown roadmap task rows. */
+const shownTasks = (page: Page) => page.locator(TASK_ROWS).filter({ visible: true });
 /** The Lab chip in a row's own text column (a task's resource list sits inside the row too). */
 const labChip = (page: Page) => page.locator(":scope > .item-text").getByText("Lab", { exact: true });
 const tick = (page: Page, title: string) => page.getByRole("checkbox", { name: `Mark done: ${title}`, exact: true });
@@ -56,7 +58,7 @@ test.describe("lab tag on roadmap tasks", () => {
     await gotoReady(page, "/roadmap");
     await page.getByRole("searchbox", { name: "Search this page" }).fill("lab");
     await expect(page).toHaveURL(/\/roadmap\?q=lab$/);
-    const labRows = page.locator("li[id^='item-l']").filter({ has: page.locator(":scope > .item-text").getByText("Lab", { exact: true }) });
+    const labRows = page.locator(TASK_ROWS).filter({ has: page.locator(":scope > .item-text").getByText("Lab", { exact: true }) });
     await expect(labRows).toHaveCount(LAB_COUNT);
     for (const row of await labRows.all()) await expect(row).toBeVisible();
     // Search matches inside words too ("available", "labs"), so a few other tasks show; this one has no "lab" anywhere.
@@ -86,7 +88,7 @@ test.describe("\"Labs only\" filter on the Roadmap", () => {
     await expect(shownTasks(page).filter({ has: labChip(page) })).toHaveCount(LAB_COUNT);
     // Phase cards with no lab hide; Phase 8 shows only l8-3.
     const phase8 = page.locator("section", { has: page.getByRole("heading", { level: 2, name: /^Phase 8 · / }) });
-    await expect(phase8.locator("li[id^='item-l']").filter({ visible: true })).toHaveCount(1);
+    await expect(phase8.locator(TASK_ROWS).filter({ visible: true })).toHaveCount(1);
     await expect(phase8.locator("#item-l8-3")).toBeVisible();
 
     await page.reload();

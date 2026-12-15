@@ -88,6 +88,17 @@ describe("GET /api/export", () => {
     expect("description" in byId.get("l1-1")!).toBe(false);
   });
 
+  it("carries a Lab row's task (M18) on its progress entry, and nothing else changes", async () => {
+    await setDone("a", db, "lb2-5", true);
+    await setNote("a", db, "lb2-8", "A's made-up lab note.");
+    const body = (await (await withKey("a")).json()) as { progress: Record<string, unknown>[] };
+    const byId = new Map(body.progress.map((p) => [p.itemId, p]));
+    expect(byId.get("lb2-5")).toMatchObject({ itemId: "lb2-5", done: true, labFor: "l2-5" });
+    expect(byId.get("lb2-8")).toMatchObject({ itemId: "lb2-8", done: false, note: "A's made-up lab note.", labFor: "l2-8" });
+    expect(Object.keys(byId.get("lb2-5")!).sort()).toEqual(["done", "doneAt", "itemId", "labFor", "link", "note", "starredAt", "startedAt", "updatedAt"]);
+    expect("labFor" in byId.get("l1-1")!).toBe(false);
+  });
+
   it("leaves Scaler items out while Scaler is locked for the key's user; the owner always has them", async () => {
     await setDone("a", db, "s1-1", true);
     await setDone("owner", db, "s1-2", true);

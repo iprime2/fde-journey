@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/content/courses";
+import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
-import { courseId, listItems, listTrackerItems, resourceId, certsInDisplayOrder } from "@/lib/ids";
+import { courseId, labId, listItems, listTrackerItems, resourceId, certsInDisplayOrder } from "@/lib/ids";
 import { extractContent, extractTrackerItems, readTrackerHtml } from "../../scripts/tracker-source.mjs";
 import baseline from "./baseline-ids.json";
 
 const html = readTrackerHtml();
-/** Every item the app saves progress for: the tracker's, then the courses (app only). */
-const items = listItems(trackerContent, COURSES);
+/** Every item the app saves progress for: the tracker's, then the courses and the Lab rows (app only), titled as the app titles them. */
+const items = listItems(trackerContent, COURSES, LABS);
 /** The tracker's items: the parity check below compares exactly these with the tracker. */
 const trackerItems = listTrackerItems(trackerContent);
 
@@ -29,11 +30,15 @@ describe("item ids (saved progress depends on them)", () => {
     for (const item of trackerItems) expect(item.title, item.id).toBe(tracker.get(item.id));
   });
 
-  it("are the tracker's items plus the courses, and nothing else (the tracker never had courses)", () => {
+  it("are the tracker's items plus the courses and the Lab rows, and nothing else (the tracker has neither)", () => {
     const courses = items.filter((i) => i.group === "course");
     expect(courses.map((i) => i.id)).toEqual(COURSES.map((_, n) => courseId(n)));
-    expect(items.filter((i) => i.group !== "course")).toEqual(trackerItems);
-    expect(trackerItems.some((i) => i.id.startsWith("cr"))).toBe(false);
+    const labs = items.filter((i) => i.group === "lab");
+    expect(labs.map((i) => i.id)).toEqual(trackerContent.labTasks.map(labId));
+    expect(items.filter((i) => i.group !== "course" && i.group !== "lab")).toEqual(trackerItems);
+    expect(trackerItems.some((i) => i.id.startsWith("cr") || i.id.startsWith("lb"))).toBe(false);
+    // The tracker's and the courses' ids come first, unchanged; the labs are appended.
+    expect(items.slice(0, trackerItems.length)).toEqual(trackerItems);
   });
 
   it("keep every baseline id with its baseline title (catches deletes, reorders and mid-list inserts)", () => {
@@ -47,7 +52,7 @@ describe("item ids (saved progress depends on them)", () => {
   });
 
   it("use the documented formats", () => {
-    const formats = [/^l\d+-\d+$/, /^c\d+-\d+$/, /^p\d+-\d+$/, /^k\d+$/, /^s\d+-\d+$/, /^r\d+-\d+-\d+$/, /^pp\d+$/, /^bk\d+$/, /^cr\d+$/];
+    const formats = [/^l\d+-\d+$/, /^c\d+-\d+$/, /^p\d+-\d+$/, /^k\d+$/, /^s\d+-\d+$/, /^r\d+-\d+-\d+$/, /^pp\d+$/, /^bk\d+$/, /^cr\d+$/, /^lb\d+-\d+$/];
     for (const item of items) expect(formats.some((f) => f.test(item.id)), item.id).toBe(true);
     expect(resourceId("l2-8", 0)).toBe("r2-8-1");
     expect(courseId(0)).toBe("cr1");

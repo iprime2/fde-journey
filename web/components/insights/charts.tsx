@@ -299,7 +299,7 @@ function WeekOf({ label, current }: { label: string; current: boolean }) {
 }
 
 /**
- * "Roadmap tasks 2 · Learning resources 3": each entry an inline span carrying its own trailing
+ * "Roadmap tasks and labs 2 · Learning resources 3": each entry an inline span carrying its own trailing
  * " ·" (joined by a no-break space), so a wrapped line never starts with the separator (spec 10.5).
  */
 function Entries({ items }: { items: readonly string[] }) {

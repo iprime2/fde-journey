@@ -2,7 +2,7 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
-import type { Book, Course, Paper, Resource, TrackerContent } from "@/content/types";
+import type { Book, Course, LabOverrides, Paper, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
 import { isNewOnDay } from "@/lib/content-view";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "@/lib/time-zone";
@@ -15,6 +15,9 @@ import {
   certTaskId,
   certsInDisplayOrder,
   courseId,
+  labId,
+  labName,
+  labTitle,
   paperId,
   phaseTaskId,
   projectTaskId,
@@ -28,6 +31,11 @@ import { type ChipState, certChip, moduleChip, phaseChip, pickCurrentModule, pro
 export interface RowModel {
   id: string;
   title: string;
+  /**
+   * The name its controls use ("Mark done: {name}") when the visible title isn't enough on its own:
+   * a Lab row's "Hands-on lab for {task title}" (M18, design spec 20). The title when left out.
+   */
+  name?: string;
   /** Only set for https links. */
   url?: string;
   /** "M1·01", "1.", "Week of 30 Nov". */
@@ -52,9 +60,13 @@ export interface RowModel {
   inProgress: boolean;
   /** Text search matches without showing it (a task's resource titles and authors). */
   searchExtra?: string;
+  /** Search skips its meta line: a Lab row's is the same on every lab (LAB_META, M18), so it would match them all. */
+  metaUnsearched?: true;
   /** Hint in the empty note field (the tracker's wording for each kind of item). */
   notePlaceholder: string;
   resources?: ResourceGroupModel;
+  /** A Lab-tagged task's own lab row (M18, design spec 20), shown under its learning resources. */
+  lab?: RowModel;
   /** A learning resource marked core in the content (it shows CORE_CHIP). */
   core?: boolean;
   /** Chips after the meta and why lines (Courses & badges: Badge, then the phase; resources: Core). */
@@ -107,6 +119,7 @@ export const NOTE_PLACEHOLDERS = {
   paper: "Your takeaway in one or two lines, and one question it raised…",
   book: "Chapters read, key ideas, what you will use…",
   course: "What did you learn? Key points, questions… Put your badge link in the link field.",
+  lab: "What did you build? What worked, what broke… Put your repo link in the link field.",
 } as const;
 
 function row(
@@ -178,6 +191,29 @@ export function resourceProgress(list: readonly ResourceTick[]): ResourceProgres
   };
 }
 
+/**
+ * The resource-list bar's state, shown by its colour (design spec 20.6): nothing ticked; some ticked
+ * with core resources still open; every core resource ticked with others left ("core-done", only
+ * for a task with core resources); every resource ticked. Admin-added resources count as they do in
+ * the bar. The count text and the button's description say the same, so colour is never alone.
+ */
+export type ResourceBarState = "empty" | "in-progress" | "core-done" | "complete";
+
+export function resourceBarState(p: Pick<ResourceProgress, "done" | "total" | "coreDone" | "coreTotal">): ResourceBarState {
+  if (p.total <= 0 || p.done <= 0) return "empty";
+  if (p.done >= p.total) return "complete";
+  if (p.coreTotal > 0 && p.coreDone >= p.coreTotal) return "core-done";
+  return "in-progress";
+}
+
+/** The button's description for each state (design spec 20.6): what the colour means, in words. */
+export const RESOURCE_BAR_TEXT: Record<ResourceBarState, string> = {
+  empty: "Not started",
+  "in-progress": "In progress",
+  "core-done": "Core resources done, others left",
+  complete: "All resources done",
+};
+
 export const TYPE_LABEL: Record<Resource["type"], string> = {
   video: "Video",
   article: "Article",
@@ -207,6 +243,26 @@ export const LAB_CHIP: ChipState = { label: "Lab", variant: "tag" };
  */
 export const LAB_TAG = "lab";
 
+/** A Lab row's meta line, after its id (M18, design spec 20.3): when to tick it. */
+export const LAB_META = "Done when it's built and runs";
+
+/** A Lab-tagged task's lab row (M18, design spec 20). Its tick, note, star and In progress are its own. */
+function labRow(progress: ProgressMap, taskId: string, taskTitle: string, labs: LabOverrides): RowModel {
+  const own = labs[taskId];
+  return row(progress, labId(taskId), {
+    title: labTitle(taskId, labs),
+    name: labName(taskId, taskTitle, labs),
+    ...(own?.url ? { url: own.url } : {}),
+    meta: LAB_META,
+    metaUnsearched: true,
+    ...(own?.note ? { why: own.note } : {}),
+    notePlaceholder: NOTE_PLACEHOLDERS.lab,
+    // Under "Labs only" it shows with its task; searching the task's title finds it too.
+    tags: [LAB_TAG],
+    searchExtra: taskTitle,
+  });
+}
+
 /** The Roadmap's page filter: everything, or the lab tasks only (design spec 18.4). */
 export const ROADMAP_TAG_OPTIONS: readonly TagOption[] = [
   { value: "", label: "All tasks" },
@@ -218,8 +274,15 @@ export const ROADMAP_TAG_OPTIONS: readonly TagOption[] = [
  * admin resources under their task after the code resources, numbered on from them; they count in
  * the task's bar and core count like the code ones, so the soft lock includes them.
  */
-export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED, zone: TimeZone = DEFAULT_TIME_ZONE): CardModel[] {
-  const labs = new Set(c.labTasks);
+export function roadmapView(
+  c: TrackerContent,
+  progress: ProgressMap,
+  todayIso: string,
+  added: PublishedContent = EMPTY_PUBLISHED,
+  zone: TimeZone = DEFAULT_TIME_ZONE,
+  labs: LabOverrides = {},
+): CardModel[] {
+  const labTasks = new Set(c.labTasks);
   return c.phases.map((phase) => {
     const rows = phase.tasks.map(([title, tag, description], j) => {
       const id = phaseTaskId(phase.n, j);
@@ -229,7 +292,7 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
         ...(group?.items.map((r, k) => ({ id: resourceId(id, k), r })) ?? []),
         ...extra.map((r) => ({ id: r.id, r, publishedAt: r.publishedAt })),
       ];
-      const lab = labs.has(id);
+      const lab = labTasks.has(id);
       // A lab's resources carry its tag too, so a search under "Labs only" still finds the task
       // through one of them (computeVisibility shows the parent of a matching resource).
       const labTags = lab ? { tags: [LAB_TAG] } : {};
@@ -258,6 +321,8 @@ export function roadmapView(c: TrackerContent, progress: ProgressMap, todayIso: 
         searchExtra: searchExtra || undefined,
         // A task with only admin resources has no "start here" advice: `start` is "".
         resources: all.length > 0 ? { taskId: id, start: group?.start ?? "", rows: resourceRows, done: doneIn(resourceRows) } : undefined,
+        // Not counted in the card's done count: only tasks are (M18).
+        ...(lab ? { lab: labRow(progress, id, title, labs) } : {}),
       });
     });
     const done = doneIn(rows);
@@ -639,9 +704,9 @@ export function careerView(c: TrackerContent, progress: ProgressMap): { mileston
 
 /** Lower-case search text for a row: what it shows (its id first, M17), plus its note and link. */
 export const rowSearchText = (r: RowModel) =>
-  [r.id, r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
+  [r.id, r.index, r.title, r.metaUnsearched ? undefined : r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
 
-const entry = (r: RowModel, section: string, group?: string, parent?: string): FilterEntry => ({
+const entry = (r: RowModel, section: string, group?: string, parent?: string, inline = false): FilterEntry => ({
   id: r.id,
   text: rowSearchText(r),
   done: r.done,
@@ -651,15 +716,19 @@ const entry = (r: RowModel, section: string, group?: string, parent?: string): F
   section,
   ...(group ? { group } : {}),
   ...(parent ? { parent } : {}),
+  ...(inline ? { inline: true } : {}),
   ...(r.tags ? { tags: r.tags } : {}),
 });
 
-/** Search entries for every row (and learning resource) on the given cards. */
+/** Search entries for every row (its learning resources and its Lab row too) on the given cards. */
 export function filterEntries(cards: ReadonlyArray<CardModel & { kind?: string }>): FilterEntry[] {
   return cards.flatMap((card) =>
     card.rows.flatMap((r) => [
       entry(r, card.key, card.kind),
       ...(r.resources?.rows.map((child) => entry(child, card.key, card.kind, r.id)) ?? []),
+      // Shown in the task's row, not inside its resource list: a match keeps the task shown but
+      // never opens the list (M18).
+      ...(r.lab ? [entry(r.lab, card.key, card.kind, r.id, true)] : []),
     ]),
   );
 }

@@ -57,10 +57,12 @@ const WEEK_START_IST = sql.raw(`(date_trunc('week', now() at time zone 'Asia/Kol
 /** Which section an item id belongs to (lib/ids.ts), for done counts. */
 // Courses ("cr1") come first, before any rule on a single letter, so no other rule can take them.
 // Admin-added items (M6a) count like their code twins: "xr…" resources, "xp…" and "xb…" reading.
+// Lab rows ("lb2-5", M18) count with the Roadmap, as lib/ids.ts itemKind says.
 const SECTION_OF_ITEM = sql.raw(`case
   when item_id ~ '^xr[0-9]' then 'resources'
   when item_id ~ '^x[pb][0-9]' then 'reading'
   when item_id ~ '^cr[0-9]' then 'courses'
+  when item_id ~ '^lb[0-9]' then 'roadmap'
   when item_id ~ '^l[0-9]' then 'roadmap'
   when item_id ~ '^r[0-9]' then 'resources'
   when item_id ~ '^(pp|bk)[0-9]' then 'reading'

@@ -153,7 +153,7 @@ test.describe("a user with history", () => {
     expect(totals.reduce((a, b) => a + b, 0)).toBe(E.total);
     expect(totals.at(-1)).toBe(E.thisWeek);
     await expect(weekly.getByRole("list", { name: "Colour key" }).getByRole("listitem")).toHaveText([
-      "Roadmap tasks",
+      "Roadmap tasks and labs",
       "Learning resources",
       "Reading",
       "Certification prep",
@@ -165,7 +165,7 @@ test.describe("a user with history", () => {
     expect(weekRows[0][0]).toMatch(/^\d{1,2} \w{3}\s+this week$/);
     // The seed's week, wherever it now sits: its three shown items, in stack order. Entries wrap
     // whole, so no line of the cell starts with the separator.
-    expect(weekRows[seed.shift][2].replace(/\s+/g, " ")).toBe("Roadmap tasks 1 · Learning resources 1 · Courses 1");
+    expect(weekRows[seed.shift][2].replace(/\s+/g, " ")).toBe("Roadmap tasks and labs 1 · Learning resources 1 · Courses 1");
     // Every separator is tied to the entry before it by a no-break space, so it can't start a line.
     const cells = await weekly.getByRole("table").locator("td").evaluateAll((tds) => tds.map((td) => td.textContent ?? ""));
     expect(cells.some((t) => t.includes("·"))).toBe(true);
@@ -204,7 +204,8 @@ test.describe("a user with history", () => {
   test("a tick on another page changes This week after a reload", async ({ page }) => {
     const E = e2eInsightsExpected(seedClock().shift);
     await gotoReady(page, "/roadmap");
-    const tick = page.locator("#item-l1-6").getByRole("checkbox", { name: /^Mark done: / });
+    // The task's own box: its Lab row (M18, lb1-6) sits inside the same row.
+    const tick = page.locator("#item-l1-6 > .tick-cell").getByRole("checkbox", { name: /^Mark done: / });
     await expect(tick).not.toBeChecked();
     await tick.click();
     // l1-6 has core resources this user hasn't ticked, so the soft lock asks first (v0.8.3).
@@ -233,7 +234,7 @@ test.describe("a user with history", () => {
     // The paper and the book no longer count (this week also has the previous test's tick).
     await expect(glance(page).getByText(`${items(noReading.thisWeek + 1)} done this week, ${noReading.lastWeek} last week`)).toBeAttached();
     const weekly = card(page, "Done per week");
-    await expect(weekly.getByRole("list", { name: "Colour key" }).getByRole("listitem")).toHaveText(["Roadmap tasks", "Learning resources", "Certification prep", "Courses"]);
+    await expect(weekly.getByRole("list", { name: "Colour key" }).getByRole("listitem")).toHaveText(["Roadmap tasks and labs", "Learning resources", "Certification prep", "Courses"]);
     const rows = await tableRows(await openTable(weekly));
     expect(rows.map((r) => r[2]).join(" ")).not.toContain("Reading");
   });
