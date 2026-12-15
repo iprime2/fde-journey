@@ -2,9 +2,11 @@
 // tracker artifact. The list is pinned here so a change to it is a deliberate one.
 import { describe, expect, it } from "vitest";
 import { trackerContent as c } from "@/content/tracker-data";
-import { EMPTY_FILTER, computeVisibility } from "@/lib/filter";
+import type { PublishedContent } from "@/lib/content-items";
+import { EMPTY_FILTER, type FilterState, computeVisibility, filterFromRecord, matchesEntry, parseTag } from "@/lib/filter";
+import { EMPTY_RECORD, type ProgressMap } from "@/lib/progress";
 import { listTrackerItems } from "@/lib/ids";
-import { CORE_CHIP, LAB_CHIP, filterEntries, roadmapView, rowSearchText } from "@/lib/views";
+import { CORE_CHIP, LAB_CHIP, LAB_TAG, ROADMAP_TAG_OPTIONS, filterEntries, roadmapView, rowSearchText } from "@/lib/views";
 import { extractContent, readTrackerHtml } from "../../scripts/tracker-source.mjs";
 
 const PLAN_LABS = [
@@ -76,6 +78,128 @@ describe("roadmap rows", () => {
     // A task that isn't a lab has the word only through a resource title ("Hands-on lab: …"), never a chip.
     const whole = filterEntries(cards).filter((e) => /^l\d+-\d+$/.test(e.id) && /\blab\b/.test(e.text));
     for (const e of whole.filter((x) => !PLAN_LABS.includes(x.id))) expect(resourcesSayLab(e.id), e.id).toBe(true);
+  });
+});
+
+describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
+  const entries = filterEntries(cards);
+  const TAGS = ROADMAP_TAG_OPTIONS.map((o) => o.value).filter(Boolean);
+  const labsOnly: FilterState = { ...EMPTY_FILTER, tag: LAB_TAG };
+  /** Shown task ids, in page order. */
+  const shownTasks = (s: FilterState, from = entries) => {
+    const v = computeVisibility(from, s);
+    return taskIds.filter((id) => v.items.has(id));
+  };
+  const resourcesOf = (id: string) => task(id).resources?.rows ?? [];
+
+  it("offers \"All tasks\" (the default) and \"Labs only\"", () => {
+    expect(LAB_TAG).toBe("lab");
+    expect(ROADMAP_TAG_OPTIONS).toEqual([
+      { value: "", label: "All tasks" },
+      { value: "lab", label: "Labs only" },
+    ]);
+    expect(TAGS).toEqual(["lab"]);
+  });
+
+  it("tags exactly the 27 lab tasks and their learning resources, and nothing else", () => {
+    for (const r of tasks) {
+      const lab = PLAN_LABS.includes(r.id);
+      expect(r.tags, r.id).toEqual(lab ? [LAB_TAG] : undefined);
+      for (const child of resourcesOf(r.id)) expect(child.tags, child.id).toEqual(lab ? [LAB_TAG] : undefined);
+    }
+    // Every lab has resources here, so the resource rule is really exercised.
+    expect(PLAN_LABS.filter((id) => resourcesOf(id).length > 0).length).toBeGreaterThan(0);
+    const tagged = entries.filter((e) => e.tags?.includes(LAB_TAG));
+    expect(tagged.filter((e) => !e.parent).map((e) => e.id)).toEqual(PLAN_LABS);
+    expect(tagged.filter((e) => e.parent).every((e) => PLAN_LABS.includes(e.parent!))).toBe(true);
+    expect(tagged.filter((e) => e.parent)).toHaveLength(PLAN_LABS.flatMap(resourcesOf).length);
+  });
+
+  it("keeps the chips as they were: Lab on the task, only Core on resources", () => {
+    for (const id of PLAN_LABS) {
+      expect(task(id).chips, id).toEqual([LAB_CHIP]);
+      for (const child of resourcesOf(id)) expect(child.chips ?? [CORE_CHIP], child.id).toEqual([CORE_CHIP]);
+    }
+  });
+
+  it("tags an admin-added resource under a lab task, not one under another task", () => {
+    const added: PublishedContent = {
+      papers: [],
+      books: [],
+      ids: ["xr1-5-1", "xr2-1-1"],
+      resources: {
+        "l1-5": [{ id: "xr1-5-1", taskId: "l1-5", publishedAt: "2026-11-20T03:30:00.000Z", title: "Example Lab Guide", url: "https://example.com/a", by: "Example", type: "article", length: "10 min", level: "beginner", why: "Made up.", core: false }],
+        "l2-1": [{ id: "xr2-1-1", taskId: "l2-1", publishedAt: "2026-11-20T03:30:00.000Z", title: "Example Guide", url: "https://example.com/b", by: "Example", type: "article", length: "10 min", level: "beginner", why: "Made up.", core: false }],
+      },
+    };
+    const rows = roadmapView(c, new Map(), TODAY, added).flatMap((card) => card.rows.flatMap((r) => r.resources?.rows ?? []));
+    expect(rows.find((r) => r.id === "xr1-5-1")!.tags).toEqual([LAB_TAG]);
+    expect(rows.find((r) => r.id === "xr2-1-1")!.tags).toBeUndefined();
+  });
+
+  it("shows exactly the 27 lab tasks, and only the phase cards that hold one", () => {
+    expect(shownTasks(labsOnly)).toEqual(PLAN_LABS);
+    const v = computeVisibility(entries, labsOnly);
+    const phasesWithLabs = [...new Set(PLAN_LABS.map((id) => `phase-${id.slice(1).split("-")[0]}`))];
+    expect([...v.sections].sort()).toEqual(phasesWithLabs.sort());
+    // Phase 8 shows only l8-3 (18.5).
+    expect(shownTasks(labsOnly).filter((id) => id.startsWith("l8-"))).toEqual(["l8-3"]);
+    // A resource shows only under a shown lab task, and no non-lab row ever shows.
+    for (const id of v.items) {
+      const e = entries.find((x) => x.id === id)!;
+      expect(PLAN_LABS.includes(e.parent ?? e.id), id).toBe(true);
+    }
+  });
+
+  it("combines with \"Not done\": the labs still to do", () => {
+    const done = { ...EMPTY_RECORD, done: true, doneAt: "2026-11-25T03:30:00.000Z" };
+    // l1-5 and all its resources done; l3-1 done with its resources still open; l2-1 (not a lab) done.
+    const progress: ProgressMap = new Map([
+      ...["l1-5", ...resourcesOf("l1-5").map((r) => r.id), "l3-1", "l2-1"].map((id) => [id, done] as const),
+    ]);
+    const withProgress = filterEntries(roadmapView(c, progress, TODAY));
+    expect(resourcesOf("l3-1").length).toBeGreaterThan(0);
+    // The ticked lab with nothing left drops out; l3-1 stays, through its open resources (with its list
+    // open), as under "Not done" without the page filter.
+    const v = computeVisibility(withProgress, { ...labsOnly, status: "open" });
+    expect(shownTasks({ ...labsOnly, status: "open" }, withProgress)).toEqual(PLAN_LABS.filter((id) => id !== "l1-5"));
+    expect(v.openParents.has("l3-1")).toBe(true);
+    expect(v.openParents.has("l2-5")).toBe(true);
+    expect(shownTasks({ ...EMPTY_FILTER, status: "open" }, withProgress)).toContain("l3-1");
+    // Direct matches: the lab task rows themselves that aren't ticked.
+    const direct = withProgress.filter((e) => !e.parent && matchesEntry(e, { ...labsOnly, status: "open" })).map((e) => e.id);
+    expect(direct).toEqual(PLAN_LABS.filter((id) => id !== "l1-5" && id !== "l3-1"));
+    expect(shownTasks({ ...labsOnly, status: "done" }, withProgress)).toEqual(["l1-5", "l3-1"]);
+  });
+
+  it("combines with search: a lab task is found through one of its resources, with its list open", () => {
+    const entryText = (id: string) => entries.find((e) => e.id === id)!.text;
+    // A resource's why line: in the resource's search text, not in its task's (which has titles and authors only).
+    const pick = (ids: readonly string[]) =>
+      ids
+        .flatMap((id) => resourcesOf(id).map((r) => ({ task: id, resource: r.id, q: (r.why ?? "").toLowerCase() })))
+        .find(({ task: t, resource, q }) => q.length > 20 && !entryText(t).includes(q) && entries.filter((e) => e.text.includes(q)).map((e) => e.id).join() === resource);
+    const lab = pick(PLAN_LABS);
+    expect(lab, "a lab resource with a why line only it has").toBeDefined();
+    const v = computeVisibility(entries, { ...labsOnly, q: lab!.q });
+    expect(shownTasks({ ...labsOnly, q: lab!.q })).toEqual([lab!.task]);
+    expect(v.items.has(lab!.resource)).toBe(true);
+    expect(v.openParents.has(lab!.task)).toBe(true);
+
+    // The same kind of search for a task that isn't a lab: shown under "All tasks", nothing under "Labs only".
+    const other = pick(taskIds.filter((id) => !PLAN_LABS.includes(id)));
+    expect(other, "a non-lab resource with a why line only it has").toBeDefined();
+    expect(shownTasks({ ...EMPTY_FILTER, q: other!.q })).toEqual([other!.task]);
+    expect(computeVisibility(entries, { ...labsOnly, q: other!.q }).items.size).toBe(0);
+  });
+
+  it("reads ?tag=lab from the URL and drops any tag the Roadmap doesn't offer", () => {
+    expect(parseTag("lab", TAGS)).toBe("lab");
+    for (const raw of ["badge", "phase-1", "claude-fde", "Lab", "LAB", " lab", "", null, undefined]) expect(parseTag(raw, TAGS), String(raw)).toBe("");
+    expect(filterFromRecord({ tag: "lab" }, TAGS)).toEqual({ q: "", status: "all", tag: "lab" });
+    expect(filterFromRecord({ tag: "badge", status: "open" }, TAGS)).toEqual({ q: "", status: "open" });
+    // Without the page's tags (as before M16b) the tag is ignored.
+    expect(filterFromRecord({ tag: "lab" })).toEqual({ q: "", status: "all" });
   });
 });
 

@@ -6,7 +6,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import type { Request } from "@playwright/test";
 import { msUntilNextIstMidnight } from "../../lib/dates";
-import { EXAMPLE_NOTE, SAVE_FAILED_TEXT, WAITING_TEXT, announced, expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone, pageHeading, shownLine } from "./helpers";
+import { EXAMPLE_NOTE, SAVE_FAILED_TEXT, WAITING_TEXT, announced, boxOf, expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone, pageHeading, shownLine } from "./helpers";
 
 const PROVIDER_CARDS = ["OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy"];
 const PATH_CARD = "Claude FDE path";
@@ -557,12 +557,6 @@ test.describe("Claude FDE path (M14)", () => {
     }
   });
 });
-
-async function boxOf(l: Locator) {
-  const box = await l.boundingBox();
-  if (!box) throw new Error("not visible");
-  return box;
-}
 
 test.describe("navigation to Courses", () => {
   test("is always in the menu and marks the page as current", async ({ page }, testInfo) => {

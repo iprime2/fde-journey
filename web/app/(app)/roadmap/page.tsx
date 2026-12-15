@@ -8,16 +8,20 @@ import { PageHeader } from "@/components/PageHeader";
 import { ScrollToHash } from "@/components/ScrollToHash";
 import { SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
-import { ROADMAP_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
+import { ROADMAP_DESCRIPTION, ROADMAP_FILTER_LABEL, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
 import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyToday } from "@/lib/today";
-import { filterEntries, roadmapView } from "@/lib/views";
+import { ROADMAP_TAG_OPTIONS, filterEntries, roadmapView } from "@/lib/views";
 
 export const metadata: Metadata = { title: "Roadmap" };
+
+/** The page filter's tags: "Labs only" (M16b, design spec 18.5), kept in the URL as ?tag=lab. */
+const TAGS = ROADMAP_TAG_OPTIONS.map((o) => o.value).filter(Boolean);
+const TAG_FILTER = { label: ROADMAP_FILTER_LABEL, options: ROADMAP_TAG_OPTIONS };
 
 export default function RoadmapPage({ searchParams }: PageProps<"/roadmap">) {
   return (
@@ -37,8 +41,8 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
   const [sp, progress, { today, timeZone }, readOnly, added] = await Promise.all([searchParams, getProgress(), getMyToday(), isReadOnly(), getPublishedContent()]);
   const cards = roadmapView(trackerContent, progress, today, added, timeZone);
   return (
-    <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
-      <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} />
+    <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
+      <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} />
       <div className="grid gap-3">
         {cards.map((card) => (
           <SectionCard key={card.key} card={card} readOnly={readOnly} />

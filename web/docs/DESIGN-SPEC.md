@@ -6016,7 +6016,7 @@ A roadmap task whose result is something that runs (code, an experiment, an eval
 ### 18.5 "Labs only" filter on the Roadmap (M16b, v0.22)
 - The Roadmap's Toolbar gets the page filter: the same optional third select as Courses (section 4, Toolbar; built as `tagFilter`). Options: **"All tasks"** (value "", the default) and **"Labs only"** (value `lab`). Hidden label: **"Filter by task type"**. It is kept in the URL as `?tag=lab`, as on Courses, so reload and Back keep it.
 - Matching: a lab task's row carries the tag `lab` (`row.tags`), and so do its learning resources, so a search under "Labs only" still finds a lab task through one of its resources (the task shows with its list open, as without the filter). No other task or resource carries it. The chip itself is unchanged.
-- It combines with search and the status filter: "Labs only" with "Not done" lists the labs still to do.
+- It combines with search and the status filter: "Labs only" with "Not done" lists the labs still to do. As on every page, a ticked lab whose learning resources are not all done still shows, with its list open, because those resources match "Not done".
 - Empty: the existing "no match" empty state; "Clear search and filter" also resets this filter to "All tasks".
 - Layout: as on Courses. Below `md` the select takes a full row under the search and status; from `md` it sits in the one row at its natural width.
 - Phase cards with no lab task hide, as with any filter. Phase 8's card shows only l8-3.
