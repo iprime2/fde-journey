@@ -552,7 +552,7 @@
   "lb3-4-2": "Stream NexusRAG's cited answer to the client",
   "lb3-6-1": "Run the eval set from one command with a pass threshold",
   "lb3-6-2": "Run the NexusRAG eval set in GitHub Actions on every pull request",
-  "lb3-7-1": "Deploy NexusRAG on a free host over HTTPS",
+  "lb3-7-1": "Public HTTPS URL for NexusRAG (the AWS deploy of l6-5)",
   "lb3-7-2": "README with a 2-minute demo and real eval numbers",
   "lb4-6-1": "Call a model from Python with the Foundry SDK",
   "lb4-6-2": "Build and run an Azure AI agent with one tool",

@@ -32,7 +32,7 @@ export const LABS: Labs = {
   "l3-3": [{ title: "Documents in PostgreSQL, chunks in Qdrant with a tenant payload" }, { title: "Filtered search that never returns another tenant's chunks" }],
   "l3-4": [{ title: "Cited answers: each claim points to a retrieved chunk" }, { title: "Stream NexusRAG's cited answer to the client" }],
   "l3-6": [{ title: "Run the eval set from one command with a pass threshold" }, { title: "Run the NexusRAG eval set in GitHub Actions on every pull request" }],
-  "l3-7": [{ title: "Deploy NexusRAG on a free host over HTTPS" }, { title: "README with a 2-minute demo and real eval numbers" }],
+  "l3-7": [{ title: "Public HTTPS URL for NexusRAG (the AWS deploy of l6-5)" }, { title: "README with a 2-minute demo and real eval numbers" }],
   "l4-6": [{ title: "Call a model from Python with the Foundry SDK" }, { title: "Build and run an Azure AI agent with one tool" }],
   "l4-7": [{ title: "Scope each tool's permissions and validate its inputs and outputs" }, { title: "Attack the agent with 10 injection prompts and log what got through" }],
   "l4-9": [{ title: "Write 10 agent tasks with expected outcomes" }, { title: "Run the 10 agent tasks and save a tool-call log per task" }],
