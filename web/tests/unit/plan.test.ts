@@ -810,7 +810,7 @@ describe("ticking", () => {
     const sams = await plan("sam", task("Sam's task"));
     await actions.togglePlanTask(sams.id, true);
     vi.useRealTimers();
-    const days = await readPlanTickDays("alex", db, new Date(Date.now() - 7 * 86_400_000), "Europe/London");
+    const days = await readPlanTickDays("alex", db, new Date(NOW - 7 * 86_400_000), "Europe/London");
     expect(days.reduce((sum, d) => sum + d.count, 0)).toBe(1);
     const nowMs = Date.parse(`${days[0].day}T20:00:00Z`);
     const base = { nowMs, progress: [], events: [], content: trackerContent, courses: COURSES, labs: LABS, timeZone: "Europe/London" as const };
