@@ -53,6 +53,11 @@ export interface FilterEntry {
    * task shown and opens the Labs group (M20), never the resource list.
    */
   lab?: boolean;
+  /**
+   * A row in a phase's "Certifications & badges" group (M21, design spec 21.4): the group's member
+   * ("phase-4"). Its match keeps the card shown and opens that group; it never has a `parent`.
+   */
+  extraFor?: string;
   /** Weekly notes: shown only under "All items" and "With notes". */
   journal?: boolean;
   /** What the page's tag filter matches ("badge", "phase-4"). */
@@ -131,6 +136,8 @@ export interface Visibility {
   openParents: ReadonlySet<string>;
   /** Tasks with at least one matching lab: their Labs group opens (M20, design spec 20.4); none under "Not done" alone. */
   openLabParents: ReadonlySet<string>;
+  /** Phase groups ("phase-4") with at least one matching row: they open (M21); none under "Not done" alone. */
+  openExtras: ReadonlySet<string>;
 }
 
 /**
@@ -142,11 +149,14 @@ export function computeVisibility(entries: readonly FilterEntry[], s: FilterStat
   const direct = new Set(entries.filter((e) => matchesEntry(e, s)).map((e) => e.id));
   const openParents = new Set<string>();
   const openLabParents = new Set<string>();
+  const openExtras = new Set<string>();
   const keptParents = new Set<string>();
   // "Not done" alone leaves the Labs groups closed (owner's choice, M20): it would open nearly all of
   // them. A search or a tag filter still opens a group whose lab matches, with or without "Not done".
+  // A phase's "Certifications & badges" group follows the same rule (M21).
   const labsOpen = !(s.status === "open" && s.q.trim() === "" && !s.tag);
   for (const e of entries) {
+    if (e.extraFor && labsOpen && direct.has(e.id)) openExtras.add(e.extraFor);
     if (!e.parent || !direct.has(e.id)) continue;
     keptParents.add(e.parent);
     if (!e.lab) openParents.add(e.parent);
@@ -162,7 +172,7 @@ export function computeVisibility(entries: readonly FilterEntry[], s: FilterStat
     sections.add(e.section);
     if (e.group) groups.add(e.group);
   }
-  return { items, sections, groups, openParents, openLabParents };
+  return { items, sections, groups, openParents, openLabParents, openExtras };
 }
 
 /** What a page knows about the URL: the filter key it last saw, and its own writes still in flight. */

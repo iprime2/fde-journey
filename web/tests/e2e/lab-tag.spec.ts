@@ -13,7 +13,7 @@ const LAB_TITLES = {
   "l8-3": "Publish reproducible benchmark results",
 };
 const LAB_COUNT = 27;
-const TASK_COUNT = 58;
+const TASK_COUNT = 64; // 58 until Phase 9 (M21)
 const FILTER_LABEL = "Filter by task type";
 /** A task that isn't a lab, with no "lab" anywhere in its text. */
 const NOT_A_LAB = "Embeddings and vector databases";

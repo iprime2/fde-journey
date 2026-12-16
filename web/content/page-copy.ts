@@ -2,7 +2,7 @@
 // counts they mention still match the content.
 
 export const ROADMAP_DESCRIPTION =
-  "Eight phases from 24 Nov 2026 to 15 Feb 2027. Learning resources and labs are tracked separately from roadmap progress.";
+  "Nine phases from 24 Nov 2026 to 30 Apr 2027. A phase's count covers its tasks only: learning resources, labs, certifications and badges are counted on their own.";
 
 export const READING_DESCRIPTION = "One core paper a week, plus books. Tracked separately from roadmap progress.";
 

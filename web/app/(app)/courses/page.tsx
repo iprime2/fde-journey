@@ -89,11 +89,15 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
   );
 }
 
-/** Done, badges earned and the hours the providers state (design spec 8, v0.7). `null` while loading. */
+/**
+ * Done, badges earned, the badges to earn before applying (M21, design spec 21.5) and the hours the
+ * providers state (design spec 8, v0.7). `null` while loading.
+ */
 function courseFactList(f: CourseFacts | null): Fact[] {
   return [
     { label: "Done", value: f ? `${f.done} of ${f.total}` : "–" },
     { label: "Badges earned", value: f ? `${f.badgesEarned} of ${f.badges}` : "–" },
+    { label: "Before applying", value: f ? `${f.beforeApplyingDone} of ${f.beforeApplying}` : "–" },
     { label: "Stated length", value: statedLength(HOURS, COURSES.length) },
   ];
 }

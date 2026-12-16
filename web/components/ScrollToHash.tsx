@@ -12,21 +12,47 @@
 // open, as a click would, then scrolls once the row is shown. A Scaler class (`item-s…`, linked from
 // Home's Starred card and Insights' In progress card, design spec 12.11) opens its module the same
 // way, and a lab (`item-lb…`, linked from the same cards and the pickers, design spec 20.5) its
-// task's Labs group (M20). Focus doesn't move.
+// task's Labs group (M20). A certification step or a badge in a phase's "Certifications & badges"
+// group (`item-c…`, `item-cr…`, M21) opens that group, when the page passes `extras` (the Roadmap).
+// Focus doesn't move.
+//
+// With Cache Components a hidden page can stay mounted, so the same `item-…` id can be in the
+// document twice (a certification step on /certs and in a Roadmap group, M21). The target is the
+// first element with the id that is rendered (`getClientRects()`), never the first match: a hidden
+// page's rows have no boxes.
 //
 // It acts once per address: when Cache Components shows a kept page again, its effects run again,
 // and the person must not be pulled back to the target they already left. (Back and Forward to a
 // #target address are the browser's own: it scrolls to the target itself, with or without this.
 // Focus goes to the page's h1 there: RouteFocus.)
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { labTaskOf, resourceTaskOf, scalerModuleOf } from "@/lib/content-view";
-import { revealLabs, revealModule, revealResources } from "./useRememberedOpen";
+import { revealLabs, revealModule, revealPhaseExtras, revealResources } from "./useRememberedOpen";
 
 /** Frames to wait for an opened list to show its row (about a second). */
 const MAX_FRAMES = 60;
 
-export function ScrollToHash({ path }: { path: string }) {
+/** The first element with this id that is rendered on screen (not in a hidden page or a closed list), or null. */
+function renderedById(id: string): HTMLElement | null {
+  for (const el of document.querySelectorAll<HTMLElement>(`#${CSS.escape(id)}`)) {
+    if (el.getClientRects().length > 0) return el;
+  }
+  return null;
+}
+
+export function ScrollToHash({
+  path,
+  extras,
+}: {
+  path: string;
+  /** Item id → the phase group that holds its row ("c1-2" → "phase-6"); the Roadmap's (M21). */
+  extras?: Readonly<Record<string, string>>;
+}) {
   const handled = useRef<string | null>(null);
+  // Read through an effect event, never as a dependency: the Roadmap builds `extras` on the server,
+  // so every payload (each tick revalidates the layout) brings a new object. As a dependency it
+  // re-ran the effect after each tick and scrolled back to the address's #target (M21 review).
+  const groupOf = useEffectEvent((itemId: string): string | null => extras?.[itemId] ?? null);
   useEffect(() => {
     const href = window.location.href;
     // Hidden pages kept by Cache Components can run this too: act only on this page's own address.
@@ -40,29 +66,35 @@ export function ScrollToHash({ path }: { path: string }) {
       return;
     }
     // Same behaviour as following an in-page link: no smooth scrolling, `scroll-padding` respected.
-    const scroll = () => document.getElementById(id)?.scrollIntoView({ block: "start" });
+    const scroll = (el: HTMLElement) => el.scrollIntoView({ block: "start" });
     const task = resourceTaskOf(id);
     const labTask = labTaskOf(id);
     const scalerModule = scalerModuleOf(id);
+    const group = id.startsWith("item-") ? groupOf(id.slice("item-".length)) : null;
     if (task) revealResources(task);
     else if (labTask) revealLabs(labTask);
     else if (scalerModule !== null) revealModule(scalerModule);
+    else if (group) revealPhaseExtras(group);
     else {
-      scroll();
-      return;
+      const el = renderedById(id);
+      if (el) {
+        scroll(el);
+        return;
+      }
     }
     let frame = 0;
     let handle = 0;
     const waitForRow = () => {
-      const el = document.getElementById(id);
-      if (el && el.getClientRects().length > 0) {
-        scroll();
+      const el = renderedById(id);
+      if (el) {
+        scroll(el);
         return;
       }
       if (++frame < MAX_FRAMES) handle = requestAnimationFrame(waitForRow);
     };
     handle = requestAnimationFrame(waitForRow);
     return () => cancelAnimationFrame(handle);
+    // Only `path`: the effect acts once per address and page (see above), never per payload.
   }, [path]);
   return null;
 }

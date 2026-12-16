@@ -876,7 +876,7 @@ Shared rules:
 Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home). Order is the same at 390 px and 1280 px unless stated; at 390 px everything is one column.
 
 **`/` Home**
-1. PageHeader: eyebrow "AI Engineering & FDE · 24 Nov 2026 – 15 Feb 2027"; `h1` "FDE Journey"; facts "Scaler classes: Mon · Wed · Fri, 09:00–11:30 IST", "Next class: {value}", "Readiness review: 15 Feb 2027 · N days left". At 1280 px the facts sit on one line.
+1. PageHeader: eyebrow "AI Engineering & FDE · 24 Nov 2026 – 30 Apr 2027"; `h1` "FDE Journey"; facts "Scaler classes: Mon · Wed · Fri, 09:00–11:30 IST", "Next class: {value}", "Readiness review: 15 Feb 2027 · N days left". At 1280 px the facts sit on one line.
 2. Banners. v0.17: the first-visit banner ends with "Not sure where to start? Take the tour." (14.5); existing users see the one-time "New: a short tour of the app." banner (14.6). On a person's first visit to Home the welcome tour opens over the page once (section 14).
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/32" from v0.19, label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
@@ -888,7 +888,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IST)", "Today, 09:00 IST", or "Mon 30 Nov, 09:00 IST". Countdown: "15 Feb 2027 · N days left", "Today", or "15 Feb 2027 (passed)". Work out "today" and both values in Asia/Kolkata time (the server runs in UTC), and refresh them every minute on the client.
 
 **`/roadmap`**
-1. PageHeader: `h1` "Roadmap"; description "Eight phases from 24 Nov 2026 to 15 Feb 2027. Learning resources are tracked separately from roadmap progress." (v0.28: "Nine phases from 24 Nov 2026 to 30 Apr 2027. …", 21.6.)
+1. PageHeader: `h1` "Roadmap"; description "Nine phases from 24 Nov 2026 to 30 Apr 2027. A phase's count covers its tasks only: learning resources, labs, certifications and badges are counted on their own." (v0.28, 21.6.)
 2. Banners. 3. Toolbar.
 4. Nine phase Cards in order (v0.28, 21.2): `h2` "Phase {n} · {title}", sub line date range (`num`), StatusChip, Count. Rows: tasks with their tag as meta; a ResourceList under each task that has resources.
    - v0.8.2: arriving with `#item-{id}` (Home's "Up next" links) scrolls to that row once the cards are in, after a client navigation too (a small client part after the cards, `ScrollToHash`; it only acts on `/roadmap`'s own address, as hidden pages stay mounted).
@@ -1598,7 +1598,7 @@ Cards use Card and CardHead (section 4): `h2` in `title`, sub line `small` `mute
   - Under the facts (`small`, `muted`): "At your pace over the last 4 weeks: 6 roadmap tasks done." or, without a projection, "Mark at least 2 roadmap tasks done within 4 weeks to see a projected finish."
   - All tasks done: no "Projected finish" and no pace line; instead "All tasks in this phase are done." (Home's existing words).
 - Projection (for the back end; pure function in `lib/insights.ts`): `pace` = roadmap tasks (`l`) done now whose `done_at` falls in the last 28 days including today (IST). Shown only when `pace >= 2`. Days needed = `ceil(remaining × 28 / pace)`; projected date = today + days needed. See 10.9 for the "roadmap tasks only" choice.
-- No phase includes today: before the first phase, "The roadmap starts on 24 Nov 2026."; after the last, "The roadmap's last phase ended on 15 Feb 2027." (`small`, `muted`), each followed by the link "Go to the Roadmap". No chip, count or bar.
+- No phase includes today: before the first phase, "The roadmap starts on 24 Nov 2026."; after the last, "The roadmap's last phase ended on 30 Apr 2027." (`small`, `muted`), each followed by the link "Go to the Roadmap". No chip, count or bar.
 - Skeleton: head blocks plus a 6 px bar and two 14 px lines.
 
 **E. This month** (card).
@@ -1776,7 +1776,7 @@ Each chart block has this structure:
 | Summaries (hidden) | See 10.5 |
 | Disclosure | "Show as table" / "Hide table" |
 | Table captions and columns | "Items done per week, last 12 weeks, newest first": "Week of", "Done", "By kind" ("Nothing done"; current week "this week"). "Active days per week, last 26 weeks, newest first": "Week of", "Active days", "Saves by day" ("No activity") |
-| Current phase | `h2` "Current phase"; sub "Phase 2 · RAG and retrieval"; facts "Ends" "Tue 15 Dec · 6 days left" / "· last day"; "Projected finish" "Sat 12 Dec · 3 days before it ends" / "· on its last day" / "Fri 18 Dec · 3 days after it ends" / "Not enough recent activity"; lines "At your pace over the last 4 weeks: 6 roadmap tasks done." / "Mark at least 2 roadmap tasks done within 4 weeks to see a projected finish." / "All tasks in this phase are done."; outside the roadmap "The roadmap starts on 24 Nov 2026." / "The roadmap's last phase ended on 15 Feb 2027." + "Go to the Roadmap" |
+| Current phase | `h2` "Current phase"; sub "Phase 2 · RAG and retrieval"; facts "Ends" "Tue 15 Dec · 6 days left" / "· last day"; "Projected finish" "Sat 12 Dec · 3 days before it ends" / "· on its last day" / "Fri 18 Dec · 3 days after it ends" / "Not enough recent activity"; lines "At your pace over the last 4 weeks: 6 roadmap tasks done." / "Mark at least 2 roadmap tasks done within 4 weeks to see a projected finish." / "All tasks in this phase are done."; outside the roadmap "The roadmap starts on 24 Nov 2026." / "The roadmap's last phase ended on 30 Apr 2027." + "Go to the Roadmap" |
 | This month | `h2` "This month"; sub "Since 1 Nov"; "items with a note saved" ("item with a note saved"; never "or link": links aren't counted), "learning resources finished" ("learning resource finished"); November 2026 only "Notes are counted from 26 Nov 2026, when the app started recording them."; both zero "Notes you save and learning resources you finish this month will show here." |
 | Certifications | `h2` "Certifications"; sub "Prep steps done, in the order to take them."; head count hidden text "1 of 7 passed"; row line: the `/certs` date text; with a target date later: " · 35 days left" / " · today" / " · date passed"; passed: the "Passed" chip and the date text alone (no "Passed on {date}") |
 | Home link | "This week: 5 done · 3-week streak" / "1-week streak" / "This week: 0 done · no streak yet"; then "Insights →" |
@@ -2419,7 +2419,7 @@ Order:
   - "Book": "Shown on Reading, after the other books."
   - "Learning resource": "Shown under a roadmap task, after its other resources."
 - **Where**, which appears once a kind is chosen (before that: "Choose a kind first." in `small` `muted`):
-  - **Paper: "Week".** Hint "The Monday its reading week starts. Papers show in week order." A native select, not a date field: a date picker lets you pick a Tuesday, and Safari on iPhone ignores `step="7"`. Options: "Choose a week" (empty value), then every Monday from **Mon 23 Nov 2026** (the roadmap's first week) to 26 weeks after the later of this week and the roadmap's last week (Mon 15 Feb 2027), oldest first. Labels: "Mon 7 Dec 2026 · 2 papers", "Mon 28 Dec 2026 · 1 paper", "Mon 15 Feb 2027" (no papers yet), with " · this week" on the current IST week. The count is code papers plus published admin papers, not counting this one, so a second paper in a week is a choice, not an accident. An item saved with a week outside the range keeps that week as an extra option.
+  - **Paper: "Week".** Hint "The Monday its reading week starts. Papers show in week order." A native select, not a date field: a date picker lets you pick a Tuesday, and Safari on iPhone ignores `step="7"`. Options: "Choose a week" (empty value), then every Monday from **Mon 23 Nov 2026** (the roadmap's first week) to 26 weeks after the later of this week and the roadmap's last week (Mon 26 Apr 2027), oldest first. Labels: "Mon 7 Dec 2026 · 2 papers", "Mon 28 Dec 2026 · 1 paper", "Mon 15 Feb 2027" (no papers yet), with " · this week" on the current IST week. The count is code papers plus published admin papers, not counting this one, so a second paper in a week is a choice, not an accident. An item saved with a week outside the range keeps that week as an extra option.
   - **Book:** no field. One `small` `muted` line: "Books show on Reading, after the existing books."
   - **Learning resource: "Roadmap task".** A native select with an empty first option, "Choose a task", then one `<optgroup label="Phase 2 · RAG and retrieval">` per phase in roadmap order, each with options "2.3 · {task title}" (phase.task, then the title). Under it, once a task is chosen, a context line (`small`, `muted`, in the select's `aria-describedby`): "This task has 11 learning resources, 4 of them core. This one becomes number 12." or "This task has no learning resources yet. This one starts its list." Counts are code plus published admin resources.
     - v0.9.1, as built and agreed: with no core resources the clause goes ("This task has 5 learning resources. This one becomes number 6."). With one resource: "This task has 1 learning resource, and it's core." or "This task has 1 learning resource.", then "This one becomes number 2."
@@ -3953,7 +3953,7 @@ Every `ItemRow` (`components/ItemRow.tsx`) gets both, so every row with a tick b
 
 | Page | Rows | Ids |
 |---|---|---|
-| `/roadmap` | Roadmap tasks, in the eight phase cards | `l{phase}-{task}` |
+| `/roadmap` | Roadmap tasks, in the nine phase cards | `l{phase}-{task}` |
 | `/roadmap` | Learning resources, inside each task's ResourceList box (`components/ResourceList.tsx`), admin-added ones included | `r{phase}-{task}-{n}`, `xr…` |
 | `/reading` | Research papers and books, admin-added ones included | `pp{n}`, `xp…`, `bk{n}`, `xb…` |
 | `/scaler` | Classes, inside each module card | `s{module}-{class}` |

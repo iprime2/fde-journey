@@ -6,6 +6,7 @@ import { CollapsibleCard } from "./CollapsibleCard";
 import { FilterSection } from "./filter/Filtered";
 import { ItemList } from "./ItemRow";
 import { JournalEditor } from "./JournalEditor";
+import { PhaseExtras } from "./PhaseExtras";
 import { NameWithCode } from "./ui";
 
 export function SectionCard({ card, readOnly }: { card: CardModel; readOnly: boolean }) {
@@ -22,6 +23,8 @@ export function SectionCard({ card, readOnly }: { card: CardModel; readOnly: boo
         />
         {card.desc && <CardDescription>{card.desc}</CardDescription>}
         <ItemList rows={card.rows} readOnly={readOnly} />
+        {/* A roadmap phase's "Certifications & badges" group, last in the card (M21, design spec 21.3). */}
+        {card.extras && <PhaseExtras extras={card.extras} readOnly={readOnly} />}
       </section>
     </FilterSection>
   );

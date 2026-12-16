@@ -135,9 +135,12 @@ describe("only roadmap tasks can be locked", () => {
     }
   });
 
-  it("every roadmap task except l1-1 has core resources", () => {
+  it("every roadmap task except l1-1 has core resources, but Phase 9's, which have no learning resources yet (M21)", () => {
     const tasks = rowsOf(roadmapView(c, empty, TODAY, LABS));
-    expect(tasks.filter((r) => coreTotalOf(r) === 0).map((r) => r.id)).toEqual(["l1-1"]);
+    const phase9 = ["l9-1", "l9-2", "l9-3", "l9-4", "l9-5", "l9-6"];
+    expect(tasks.filter((r) => coreTotalOf(r) === 0 && !phase9.includes(r.id)).map((r) => r.id)).toEqual(["l1-1"]);
+    // Phase 9 (design spec 21.2) came without learning resources: its tasks never ask (no soft lock).
+    expect(tasks.filter((r) => phase9.includes(r.id)).map((r) => [r.id, r.resources])).toEqual(phase9.map((id) => [id, undefined]));
   });
 
   it("a task with core resources asks on a fresh tracker", () => {

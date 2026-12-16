@@ -473,6 +473,29 @@ describe("certifications", () => {
     expect(targetDateOf("Some time in December 2026")).toBeNull();
   });
 
+  it("reads \"By {day} {Month} {year}\" as that exact day (M21, design spec 21.6)", () => {
+    expect(targetDateOf("By 26 January 2027 (end of the AWS phase)")).toBe("2027-01-26");
+    expect(targetDateOf("By 31 January 2027 (end of the AWS phase)")).toBe("2027-01-31");
+    expect(targetDateOf("By 15 March 2027 (Phase 9), then wave 1 of applications")).toBe("2027-03-15");
+    expect(targetDateOf("By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2")).toBe("2027-04-30");
+    expect(targetDateOf("by 1 february 2028")).toBe("2028-02-01");
+    expect(targetDateOf("By 31 February 2027")).toBeNull(); // no such day
+    expect(targetDateOf("By 0 March 2027")).toBeNull();
+    expect(targetDateOf("By 15 March 2027 – April 2027")).toBeNull(); // what follows mustn't extend it
+    expect(targetDateOf("By 15 March 2027 or 30 April 2027")).toBeNull();
+    expect(targetDateOf("After AIP-C01, only if time allows")).toBeNull();
+  });
+
+  it("counts down to 26 Jan, 15 Mar and 30 Apr 2027, and not for NCA-GENL (M21)", () => {
+    const byName = new Map(trackerContent.certs.map((cert) => [/\(([A-Z0-9-]+)\)$/.exec(cert.name)?.[1] ?? cert.name, targetDateOf(cert.date)]));
+    // Phase 6, the AWS phase, ends on 26 Jan 2027 (owner's choice, 2026-12-16).
+    expect(byName.get("AIF-C01")).toBe("2027-01-26");
+    expect(byName.get("SAA-C03")).toBe("2027-03-15");
+    expect(byName.get("AIP-C01")).toBe("2027-04-30");
+    expect(byName.get("NCA-GENL")).toBeNull();
+    expect([...byName.values()].filter(Boolean)).toHaveLength(3);
+  });
+
   it("gives no target for a date that isn't a deadline (\"or later\")", () => {
     expect(targetDateOf("April 2027 or later, when practice exams say ready")).toBeNull();
     expect(targetDateOf("April 2027 Or Later")).toBeNull();
