@@ -1,7 +1,9 @@
-# FDE Journey web app: design spec (v0.27)
+# FDE Journey web app: design spec (v0.28)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request.
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts).
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan.
+
+**Changes in v0.28** (M21, 2026-12-16; no new tokens, icons, routes or migration): new section 21. Each roadmap phase card ends with a **"Certifications & badges" group**, a disclosure closed by default and remembered per phase under `fde-open-phase-extras`: the certifications whose exam is in that phase (their steps as rows, same `c{n}-{t}` ids, one tick everywhere), a "Prepare here for …" line per certification prepared in that phase, and the phase's badge courses (same `cr{n}` ids) marked "Before applying" or "Optional"; Phase 8 adds "Badges to earn before applying: x of 9". None of it counts toward phase counts. New content fields `Cert.phase`, `Cert.prep`, `Course.beforeApplying`; Courses & badges gets the "Before applying" chip, fact and filter option; `targetDateOf` learns "By 26 January 2027"; `ScrollToHash` must find its target in its own page. Owner's decisions the same day: **Phase 9 "Certifications, system design and applications"** (16 Feb to 30 Apr 2027, tasks `l9-1` to `l9-6`), applications in **two waves** (wave 1 about mid-March after AIF-C01 and SAA-C03, wave 2 about May after AIP-C01), `l8-5` retitled to the application kit, AIF-C01 in the AWS phase (6), the roadmap now runs 24 Nov 2026 to 30 Apr 2027 (21.2, 21.6, 21.13).
 
 **Changes in v0.27** (2026-12-15): "Not done" on its own no longer opens the Labs groups; a search or "Labs only" still does (20.4). At the owner's request.
 
@@ -886,11 +888,12 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IST)", "Today, 09:00 IST", or "Mon 30 Nov, 09:00 IST". Countdown: "15 Feb 2027 · N days left", "Today", or "15 Feb 2027 (passed)". Work out "today" and both values in Asia/Kolkata time (the server runs in UTC), and refresh them every minute on the client.
 
 **`/roadmap`**
-1. PageHeader: `h1` "Roadmap"; description "Eight phases from 24 Nov 2026 to 15 Feb 2027. Learning resources are tracked separately from roadmap progress."
+1. PageHeader: `h1` "Roadmap"; description "Eight phases from 24 Nov 2026 to 15 Feb 2027. Learning resources are tracked separately from roadmap progress." (v0.28: "Nine phases from 24 Nov 2026 to 30 Apr 2027. …", 21.6.)
 2. Banners. 3. Toolbar.
-4. Eight phase Cards in order: `h2` "Phase {n} · {title}", sub line date range (`num`), StatusChip, Count. Rows: tasks with their tag as meta; a ResourceList under each task that has resources.
+4. Nine phase Cards in order (v0.28, 21.2): `h2` "Phase {n} · {title}", sub line date range (`num`), StatusChip, Count. Rows: tasks with their tag as meta; a ResourceList under each task that has resources.
    - v0.8.2: arriving with `#item-{id}` (Home's "Up next" links) scrolls to that row once the cards are in, after a client navigation too (a small client part after the cards, `ScrollToHash`; it only acts on `/roadmap`'s own address, as hidden pages stay mounted).
    - v0.13: each open resource list ends with the link "Suggest a resource for this task" to `/suggest?task={id}` (11.14.3).
+   - v0.28: each card ends with its "Certifications & badges" group when the phase has any (21.3).
 5. EmptyState when the filter hides everything.
 
 **`/reading`**
@@ -935,7 +938,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 **`/career`**
 1. PageHeader: `h1` "Career".
 2. Banners. 3. Toolbar.
-4. Card "Career milestones" (sub "Apply while learning; don't wait for every certification.", Count): rows with meta "{date} · {description}".
+4. Card "Career milestones" (sub "Apply while learning; don't wait for every certification." until v0.28, then "Apply in two waves: a short list after AIF-C01 and SAA-C03, the full push after AIP-C01." (21.2), Count): rows with meta "{date} · {description}".
 5. JournalEditor card "Weekly notes" (sub "Blockers, next actions, exam dates, weekly reflections."). It shows under the filters "All items" and "With notes" only, as today.
 
 **`/login`** (no sidebar, bottom bar or skip link; `<title>` "Sign in · FDE Journey"). Redesigned in v0.4. A static mockup with screenshots exists for the owner's review (the lead has the paths); build only after approval.
@@ -6130,6 +6133,199 @@ The ResourceList's ProgressBar (section 4) fills in the colour of its state; the
 - **Not colour alone (WCAG 1.4.1):** the counts stay as they are, the check mark marks Complete, and the button is **described** (`aria-describedby`, not its name) by the state in words: "Not started", "In progress", "Core resources done, others left", "All resources done". Its name is unchanged ("Learning resources 4 of 5 done, 3 of 3 core done").
 - The colour follows a tick at once (optimistic, with the bar) and goes back with the box if the save fails. Colour changes are instant; only the width animates, `motion-safe`.
 
+## 21. Certifications and badges in the roadmap phases (M21, v0.28)
+
+The plan: the M21 row of `PLAN.md` (owner's request 2026-12-16: "Phases plus Phase 9"). Written from the code as read on 2026-12-16 (`lib/views.ts` `roadmapView`, `certsView`, `courseRow`, `filterEntries`; `lib/filter.ts` `computeVisibility`; `components/LabList.tsx`, `SectionCards.tsx`, `ScrollToHash.tsx`, `useRememberedOpen.ts`; `lib/open-state.ts`; `lib/insights.ts` `targetDateOf`; `lib/marks.ts`; the tracker's `PHASES`, `CERTS`, `renderRoadmap`, `updateSummary`). No migration (ids unchanged; progress is keyed by id), no new token, no new icon, no new route.
+
+**Owner's decisions (2026-12-16).** Job applications come in **two waves**: wave 1, a short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March 2027); wave 2, the full push once AIP-C01 is passed (about May 2027). This replaces the earlier principle "applications never wait for certifications". AIF-C01 is taken by the end of January 2027, in the AWS phase. System design practice goes only in the final block, Phase 9 (not a weekly thread). About 20 to 30 hours a week in total. The 15 Feb readiness review stays as a checkpoint. The group, the flag, the Courses page changes, filters, deep links, accessibility and tests read whatever the data says, so later changes to these values need no design change.
+
+### 21.1 Decisions at a glance
+- Each roadmap phase card gets a **"Certifications & badges" group** (app only, like the Labs group): a disclosure, closed by default, remembered per phase on the device. It holds the certifications whose **exam** is in this phase (their steps as rows, same ids `c{n}-{t}`), a **"Prepare here for …"** line for each certification whose **prep** includes this phase (no rows), and the **badge courses** placed in this phase (rows, same ids `cr{n}`), each marked **"Before applying"** or **"Optional"** (21.3).
+- **One tick everywhere.** A row in the group is the same item as on Certifications or Courses & badges: ticking it in either place shows on both. Nothing is listed twice on one page: a certification's steps appear only in its exam phase; prep phases get a line, not rows.
+- **Counts.** The group's rows never count toward the phase card's "x/y", its chip, Home's phase panel, "Up next", Insights' phase projection, the Roadmap nav count or "Technical learning" (all count `l` ids only, as for labs, 20.5). A tick still counts in its own kind (Certifications, Courses) everywhere it counted before.
+- **Data.** `Cert` gets optional `phase` (exam phase, a `Phase.n`) and `prep` (`Phase.n[]`); `Course` gets optional `beforeApplying: true`. Both are set in content only, no id changes. A certification with no `phase` (CCAR-F, AI-103, Google GenAI Leader and, by the owner's choice, NCA-GENL) stays on the Certifications page only.
+- **Phase 9 "Certifications, system design and applications"**, 2027-02-16 to 2027-04-30, appended to `PHASES` after Phase 8 in number and dates (ids `l9-1` to `l9-6`). Its own tasks are only things no certification step list already has. The design treats Phase 9 like any other phase; nothing in it is special-cased.
+
+### 21.2 Data (tracker first, then `npm run content:sync`)
+- **Phase 9**, appended to `PHASES`: `{n:9, title:"Certifications, system design and applications", start:"2027-02-16", end:"2027-04-30"}`, tasks in this order (`[title, tag, description?]`; every title is at most 80 characters, the longest is l9-2 at 78):
+
+| Id | Title | Tag | Description |
+|---|---|---|---|
+| l9-1 | Classic system design: scaling, caching, queues, databases and consistency | System design | – |
+| l9-2 | AI system design: RAG and agents at scale, evals, monitoring, cost and latency | System design | Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets |
+| l9-3 | Timed system design mock interviews with written feedback | System design · Interviews | – |
+| l9-4 | Wave 1 applications: a short targeted list | Job search | A short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March) |
+| l9-5 | Add each new certification and badge to your CV, LinkedIn and portfolio | Career | – |
+| l9-6 | Wave 2: the full application push | Job search | The full push once AIP-C01 is passed (about May) |
+
+  None of them is a Lab task (nothing in them runs), so `LAB_TASKS` and `content/labs.ts` don't change and "Labs only" hides Phase 9.
+- **Existing items, text only (ids unchanged):**
+  - `l8-5` becomes `["Prepare the application kit: target list, CV, LinkedIn and cover note", "Job search"]` (69 characters). The applying itself moves to l9-4 and l9-6. This is a deliberate retitle of the same item: update its title in `tests/unit/baseline-ids.json` in the same pull request, or the baseline test fails ("an id now points at a different title"). Saved progress on `l8-5`, if any, stays with it.
+  - Career `k1` "Start job applications" keeps its title; `date` becomes "Wave 1 mid-March 2027; wave 2 May 2027" and `desc` "Wave 1: a short targeted list once AIF-C01 and SAA-C03 are passed and Portfolio v1 is live. Wave 2: the full push once AIP-C01 is passed. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles." The other career items are unchanged.
+  - The Career card's sub line, "Apply while learning; don't wait for every certification." (`lib/views.ts:683` `CAREER_SUB`, the tracker's `renderCareer` at line 740, design spec section 5), now contradicts the two waves. Copy rule (section 8): change it in both to **"Apply in two waves: a short list after AIF-C01 and SAA-C03, the full push after AIP-C01."** (confirmed by the owner 2026-12-16).
+- `CERTS` entries gain `phase` and `prep` (optional), and a reworded `date`:
+
+| Cert (index, ids) | `phase` (exam) | `prep` | `date` | Countdown (21.6) |
+|---|---|---|---|---|
+| AIF-C01 (0, `c1-…`) | 6 | – | "By 26 January 2027 (end of the AWS phase)" | 2027-01-26 |
+| SAA-C03 (6, `c7-…`) | 9 | [6] | "By 15 March 2027 (Phase 9), then wave 1 of applications" | 2027-03-15 |
+| AIP-C01 (2, `c3-…`) | 9 | [6, 7] | "By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2" | 2027-04-30 (new) |
+| NCA-GENL (4, `c5-…`) | – | – | "After AIP-C01, only if time allows" | none (was 2027-03-31) |
+| CCAR-F, AI-103, Google GenAI Leader | – | – | unchanged | unchanged (none) |
+
+  Settled 2026-12-16: Phase 6 "AWS cloud and deployment" runs 13 to 26 Jan 2027, so the owner moved AIF-C01 to 26 Jan to match "end of the AWS phase".
+
+- `content/types.ts` `Cert`: `phase?: number; prep?: number[]`, each documented as "a `Phase.n`; the group in 21.3 reads it". `Course`: `beforeApplying?: true`, documented as "one of the badges to earn before applying for jobs (M21); only on `badge: true` courses". The `phase` doc comment loses "1 to 8" (it is any `Phase.n`).
+- `content/courses.ts`: `beforeApplying: true` on exactly **cr4, cr5, cr17, cr18, cr20, cr25, cr26, cr27, cr28** (9; all have `badge: true`). `COURSES.md` gets the same list under a "Before applying" heading so the content plan and the code agree (a unit test checks, 21.11).
+- `l7-5` "AWS GenAI Professional mock exams and labs" stays a roadmap task as it is (it is a task, not a certification step; ticking it never ticks `c3-3`).
+- Any later roadmap task is **appended** to its phase's list (next id), never inserted.
+- **Phase order.** Phases render in array order, and "the phase you're in now" picks by date. A unit test checks that phase `n` starts after phase `n − 1` ends, so numbers and dates never disagree (21.11). With Phase 9 after Phase 8 in both, it passes.
+
+### 21.3 The group in a phase card
+```
+390 px (card 358 wide)                          1280 px (card in the 880 px column)
++------------------------------------------+    +---------------------------------------------------------------+
+| Phase 6 · AWS cloud and deployment   [UPCOMING] 0/6                                                          |
+| 13 Jan – 26 Jan 2027                                                                                         |
+|------------------------------------------|    | ...task rows, their resources and labs, as today...           |
+| ...task rows...                          |    |---------------------------------------------------------------|
+|------------------------------------------|    | › Certifications & badges 2/4                                 |  closed
+| › Certifications & badges 2/4            |    +---------------------------------------------------------------+
++------------------------------------------+
+```
+```
+open
+| ⌄ Certifications & badges 2/4                                                    |
+| +------------------------------------------------------------------------------+ |
+| | AWS Certified AI Practitioner (AIF-C01)                   [IN PROGRESS] 1/3   | |  h3, chip, Count
+| | By 26 January 2027 (end of the AWS phase) · Target exam                      | |  small muted
+| | [x] Review official exam guide and domains        [Add note][☆]              | |
+| |     c1-1                                                                     | |
+| | [ ] Complete practice questions and review weak areas [Add note][In pr…][☆]  | |
+| |     c1-2                                                                     | |
+| | [ ] Pass exam and confirm 50% benefit is available   ...                     | |
+| |------------------------------------------------------------------------------| |
+| | Prepare here for AWS Solutions Architect – Associate (SAA-C03)               | |  prep line, a link
+| |   By 15 March 2027 (Phase 9), then wave 1 of applications                    | |
+| | Prepare here for AWS Certified Generative AI Developer – Professional        | |
+| |   (AIP-C01)                                                                  | |
+| |   By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2        | |
+| |------------------------------------------------------------------------------| |
+| | Badges                                                              1/1       | |  h3, Count
+| | Before applying: earn these before you apply for jobs. The rest are optional.| |  small muted
+| | [x] Claude with Amazon Bedrock ↗                  [Add note][☆]              | |
+| |     cr25 · Anthropic · {length}                                              | |
+| |     [BEFORE APPLYING]                                                        | |
+(a phase with an Optional badge, e.g. Phase 4, lists it after the Before applying ones:)
+| | [ ] Design and Build Agentic Systems ↗            ...                        | |
+| |     cr6 · OpenAI Academy                                                     | |
+| |     [OPTIONAL]                                                               | |
+| +------------------------------------------------------------------------------+ |
+```
+- **Place.** The last thing in the phase card, after the task list, separated from it by the row divider (1 px `line`). It belongs to the phase, not to a task, so it never sits inside a task row.
+- **The button.** Built like the Labs button (20.2): `<button type="button" aria-expanded aria-controls>` with the caret (`aria-hidden`, turns 90° when open, `motion-safe`) and **"Certifications & badges"**, then the Count "a/b" (b = the rows in the group: certification steps plus badges). `small` 600 `accent`, count in the number face (`muted`, 500), at least 44 px tall, `w-fit`, focus ring with `sm` radius, left padding 16 px like the card's rows. Once every row is ticked the 14 px check mark (`accent`, `aria-hidden`) follows the count in one `whitespace-nowrap` unit. When the group has lines but no rows (b = 0, for example a person with Certifications switched off and a phase with only prep lines), the button shows no count.
+- **The body** (`hidden` while closed): one box with the resource list's look (`sunk`, 1 px `line`, `md` radius), 16 px side margins and 12 px under it inside the card, at every width. Inside, **blocks in this order**, divided by 1 px `line`:
+  1. **Each certification whose exam is in this phase**, in rank order (`certsInDisplayOrder`). Head: `h3` the full name (`body-strong`; the trailing "(CODE)" in a `whitespace-nowrap` span, as in Insights, 10.2 F), and on the right the same StatusChip as its Certifications card (`certChip`: priority, "In progress", "Passed") and Count "x/y" of its steps. Under it a `small` `muted` line "{date} · {status}", the Certifications card's sub line word for word. Then a `<ul aria-labelledby={h3 id}>` of its steps as ItemRows: tick box, title, meta line holding just the id (section 19), action cell (Add note, In progress, star). Note placeholder: the task one (as on Certifications).
+  2. **Prep lines**, one `<p>` per certification whose `prep` includes this phase, rank order: "Prepare here for " then the certification's full name as a link to `/certs#item-c{n}-1` (its first step on the Certifications page; same tab, no "↗"; ScrollToHash on `/certs` already handles it), then on its own line, `small` `muted`, its `date` text (which names the exam phase). No tick, no count: the steps are ticked in the exam phase or on Certifications. 12 px 16 px padding, link at least 24 px tall (WCAG 2.5.8).
+  3. **Badges**, when the phase has any `badge: true` course: `h3` "Badges" (`body-strong`) with Count "x/y" on the right; the line "Before applying: earn these before you apply for jobs. The rest are optional." (`small` `muted`, only when at least one badge here is Before applying; otherwise no line). Then a `<ul aria-labelledby>` of ItemRows, **Before applying first, then Optional, each in list (id) order**: linked title (new tab, "↗"), meta "{id} · {provider} · {length or length note} · {level}" (parts that exist), then one chip: **"Before applying"** or **"Optional"**, both the outlined `tag` variant (an attribute, like Core and Lab). No Badge chip (every row here is a badge), no phase chip (the card says the phase), no top-pick why line (kept on Courses). Note placeholder: the course one.
+  4. **Phase 8 only: the before-applying summary**, last, `small`: "Badges to earn before applying: " + the number face "3 of 9" + " · " + the link "See them on Courses & badges" to `/courses?tag=before-applying` (21.5). In Phase 8 because it holds the apply step (`l8-5`) whatever Phase 9 becomes. Counts all 9 wherever they sit; it is not a row and has no tick.
+- **No group** in a phase with none of the above (Phase 3). Never an empty disclosure.
+- **What each phase holds** (from the data above; for the tests): Phase 1: 6 badges (cr28 Before applying; cr12, cr13, cr14, cr15, cr16 Optional). Phase 2: cr7 (Optional). Phase 3: no group. Phase 4: cr17, cr18, cr20 (Before applying); cr6, cr9, cr19 (Optional). Phase 5: cr10, cr11, cr23 (Optional). Phase 6: AIF-C01 (`c1-1` to `c1-3`); prep lines SAA-C03 then AIP-C01; cr25 (Before applying). Phase 7: prep line AIP-C01; cr5, cr26 (Before applying); cr8 (Optional). Phase 8: cr4, cr27 (Before applying); the before-applying summary. Phase 9: SAA-C03 (`c7-1` to `c7-4`) then AIP-C01 (`c3-1` to `c3-5`), rank order; no badges.
+- **Ticks.** Each row's tick is its own; the group's Count and a block's Count follow a tick at once (optimistic, through `ResourceTickContext`, as LabList does) and go back with the box if the save fails. The certification head's chip and the Phase 8 summary follow when the save completes (`revalidatePath("/", "layout")` already refreshes every page). Rows never ask the soft-lock question (they have no learning resources).
+- **Section switches.** Certification blocks and prep lines show only while the person's Certifications section is on; Courses & badges has no switch, so badges always show. A group left with nothing hides.
+- **Read-only mode** (another person's view): as every row (disabled ticks; the id still copies).
+- Done style, failure line and "Saving…" state: as any ItemRow.
+
+### 21.4 Open state, filters and deep links
+- **Open state.** Closed by default. Opening or closing is remembered per phase on the device, in `localStorage` under its own key **`fde-open-phase-extras`** (a JSON array of card keys, `["phase-4"]`; app only, never in the tracker). Built with `useRememberedOpen` (`defaults: []`, `revealable: true`).
+- **Search.** Each row's search text: its id, title, meta, chip label and note and link, plus, for a certification step, the certification's name and date text (so "AIF-C01" or "Pass exam SAA" finds the step), and for a badge, "Badge" and its provider. A match keeps the phase card shown (the entry's section is the card's key), shows only the matching rows and the blocks that hold them, and **opens the group** while the search is active, as a lab match opens its Labs group (20.4). It never opens a task's resource list or Labs group, and a task's match never opens this group. Clearing the search closes it again unless the person opened it.
+- **Status filter.** Rows filter like any row. "Not done" on its own leaves the groups closed (the v0.27 rule for labs: it would open every group); with a search, or any other status (Done, In progress, Starred, With notes), a group with a matching row opens. When the filter leaves none of a group's rows, the whole group hides (button and box). Prep lines and the Phase 8 summary are not rows: they show while their group shows and never make it show.
+- **"Labs only"** (`?tag=lab`): group rows don't carry the `lab` tag, so every group hides, and a phase with no lab task hides as today (18.5).
+- **Filter model.** Group rows go into `filterEntries` with the card's section and a flag naming the group (for example `extraFor: "phase-4"`, alongside `lab`); `computeVisibility` returns the set of groups to open (for example `openExtras`) with the same "Not done alone" rule as `openLabParents`. No entry has a `parent`, so no task is kept shown by a group match.
+- **Deep links.** `/roadmap#item-c1-2` and `/roadmap#item-cr25` open the group that holds the row, store it as open, and scroll to the row; focus doesn't move (as for labs, 20.2). A helper (for example `phaseExtrasOf(id)` next to `labTaskOf` in `lib/content-view.ts`) maps a `c` id to its certification's exam phase and a `cr` id to its course's phase when the course has a badge; anything else, or a certification with no exam phase, returns null and the link only scrolls (to nothing, if the row isn't on the Roadmap).
+- **Same id on two pages.** With Cache Components, a hidden `/certs` or `/courses` can stay mounted while `/roadmap` shows, so `item-c1-2` can exist twice in the document. `ScrollToHash` must look for its target **inside its own page** (or take the first match that is rendered, `getClientRects().length > 0`), never the first `getElementById` match. Links elsewhere are unchanged: Home's Starred card, Insights' In progress card, the weekly plan and the learning log keep sending certification steps to `/certs#item-…` and courses to `/courses#item-…`.
+
+### 21.5 Courses & badges page
+- **Chip.** A course with `beforeApplying` shows **"Before applying"** (`tag`) right after "Badge" in its chip line: Badge, Before applying, Partner Academy, Claude FDE path, phase. Searchable. No "Optional" chip on this page (it would mark 13 rows with a word that adds nothing here).
+- **Fact.** The facts row gains **"Before applying" "3 of 9"** after "Badges earned" ("–" until progress loads, as the others). Facts wrap at 390 px (`flex-wrap`); the order of reading is Done, Badges earned, Before applying, Stated length.
+- **Filter option.** The page filter gains **"Before applying"** (`?tag=before-applying`) after "Top picks", so the Phase 8 summary's link and the count have a list to land on. The filter's hidden label becomes "Filter by badge, top pick, path or phase" (unchanged: "badge" covers it). The lead may drop this option; then the summary links to `/courses` and the chip and search do the job.
+- `COURSES_DESCRIPTION` is unchanged.
+
+### 21.6 Roadmap page, Home, Insights, weekly plan, exports
+- **Roadmap description** (`ROADMAP_DESCRIPTION`, hand-written, a unit test checks it): **"Nine phases from 24 Nov 2026 to 30 Apr 2027. A phase's count covers its tasks only: learning resources, labs, certifications and badges are counted on their own."**
+- **Home.** The eyebrow already reads the first and last phase dates (`JOURNEY`), so it becomes "24 Nov 2026 – 30 Apr 2027" by itself. The phase panel, "Up next" and the tiles: tasks only, unchanged; from 16 Feb 2027 the panel shows Phase 9 like any phase. "Technical learning" counts Phase 9's tasks too (owner's choice). "Readiness review" stays 15 Feb 2027 and reads "(passed)" after it (owner's choice: it is a checkpoint). The footer sentence stays.
+- **Insights.** Charts count group ticks in their own kind (Certifications, Courses), as today. The current-phase card shows Phase 9 in its dates, and "The roadmap's last phase ended on …" moves to its end date. **Certification countdowns** read the date text (`targetDateOf`), so the new texts change them:
+  - Today's parser returns **null** for all three "By {day} {Month} {year}" texts, so the countdowns would vanish. Extend `targetDateOf` to accept a leading "By" and a day-first date as that exact day: "By 26 January 2027 (end of the AWS phase)" → 2027-01-26, "By 15 March 2027 (Phase 9), …" → 2027-03-15, "By 30 April 2027 (Phase 9), …; then wave 2" → 2027-04-30. A day that doesn't exist ("By 31 February 2027") gives null; what follows the date must not extend it (the existing "– February", "or …" rule).
+  - AIP-C01 gains a countdown and NCA-GENL ("After AIP-C01, only if time allows") loses its 2027-03-31 one: the owner accepted both.
+- **Weekly plan, learning log, pickers.** Unchanged: certification steps stay under "Certifications", courses under "Courses & badges". Phase 9's tasks (l9-1 to l9-6) appear under "Roadmap · Phase 9" by themselves. The admin and suggestion task pickers gain a Phase 9 group by themselves; the admin paper-week picker runs to the new last phase week (it reads `roadmapSpan`).
+- **Download my data and the Claude export:** unchanged (no new fields; a step or course ticked on the Roadmap is the same record).
+
+### 21.7 The tracker artifact
+Data only; its UI is not redesigned.
+- `PHASES` gets Phase 9 and `l8-5`'s new title; `CAREER` gets `k1`'s new date and description; `CERTS` gets `phase`, `prep` and the new `date` texts (its UI ignores the two fields; the Certifications tab shows the new date text in each card's sub line).
+- Checked with nine phases: the Roadmap tab renders each phase in a loop; `currentPhase()` and `phaseState()` pick by date, so from Phase 9's start the "now" panel shows it; the summary tiles and tab counts read `LEARNING_IDS`, so "Technical learning" and "Roadmap" grow by Phase 9's tasks (as Phase 8's career tasks already count there). The "Readiness review" countdown and the footer stay on 15 Feb.
+- **Two text fixes:** the header eyebrow is hard-coded "AI Engineering &amp; FDE · 24 Nov 2026 → 15 Feb 2027" (`tracker/fde-journey-tracker.html:116`): change it to **"24 Nov 2026 → 30 Apr 2027"**, as the app's Home eyebrow. The Career sub line (line 740) gets the two-wave sentence (21.2).
+
+### 21.8 Responsive (320, 390, 768, 1280+; light and dark)
+- 320 and 390: the box spans the card with 16 px margins; certification names wrap between words, the "(CODE)" never breaks; chip and Count stay on the head's first line, the name wraps under them as on Card heads. A row's action cell sits under its text (ItemRow rule). No sideways scroll.
+- 768 and up: the same single column (no two-column layout: reading order stays the DOM order, and Phase 9's three certifications stay easy to scan top to bottom). Rows' action cells move to the right as everywhere.
+- Dark: `sunk` box, `line` dividers and the `tag` chips as in 2.1; no new pairs.
+
+### 21.9 Contrast (pairs from section 2.2; no new tokens)
+`accent` button text on `surface`; `muted` count and lines on `sunk` and `surface`; `ink` titles and the h3s on `sunk`; outlined `tag` chips on `sunk`; `accent` links on `sunk`. All are existing pairs at 4.5:1 or more in both schemes (2.2, 20.6).
+
+### 21.10 Accessibility (the checklist, applied)
+- The disclosure is a real `<button>` with `aria-expanded` and `aria-controls`; Enter and Space toggle it; it is not a heading. Its name carries the phase for screen readers only: "Certifications & badges for Phase 6, 2 of 4 done" (visible text starts the name, WCAG 2.5.3; `&` stays in the visible text).
+- Each block has a real `h3` (the certification's name, "Badges") under the card's `h2`, and its list is labelled by it, so the many "Mark done: Pass exam" controls (one per certification, as on Certifications today) are told apart by their list's name.
+- Chips are visible text read in order; colour is never the only signal (Count words, check mark, chips' words).
+- Links: the prep line's link names the certification; "See them on Courses & badges" says where it goes. External course links keep "↗" and "(opens in a new tab)" as on Courses.
+- Targets: button 44 px tall; links at least 24 px; ItemRow controls as built. Focus is never moved by a filter, a deep link or a tick. Reduced motion: the caret doesn't animate.
+
+### 21.11 Tests the front-end engineer must satisfy
+Unit (Vitest):
+1. Content: every `Cert.phase` and every `prep` value names an existing phase; a certification's `prep` never includes its own exam phase and every prep phase comes before the exam phase; the values are exactly those in 21.2 (AIF-C01 6; SAA-C03 9 with [6]; AIP-C01 9 with [6, 7]); certifications without `phase` are exactly CCAR-F, AI-103, NCA-GENL and Google GenAI Leader.
+2. Content: phases are in date order (phase n starts after phase n − 1 ends, no overlap); `task-titles.test.ts` counts become `[7, 8, 8, 12, 6, 6, 6, 5, 6]` and 64 tasks, and Phase 9's titles, tags and descriptions match 21.2 word for word; no title over 80 characters (as today).
+3. Courses: `beforeApplying` is set on exactly the 9 ids above, only on `badge: true` courses, and `COURSES.md` lists the same 9.
+4. `roadmapView`: each card's `done` and `rows.length` are unchanged by the group (tasks only); every phase holds exactly what 21.3 "What each phase holds" lists, in that order (for example Phase 4: cr17, cr18, cr20, cr6, cr9, cr19 and no certification; Phase 6: `c1-1` to `c1-3`, prep lines SAA-C03 then AIP-C01, cr25; Phase 9: `c7-…` then `c3-…`, no badges); Phase 3 has no group; Phase 8 has the summary "x of 9"; with Certifications off, no certification block or prep line anywhere.
+5. No id appears twice on the Roadmap (tasks, resources, labs, group rows).
+6. `filterEntries` / `computeVisibility`: a group-row match opens only its group and keeps its card; "Not done" alone opens none; "Done" alone opens a group with a done row; "Labs only" leaves no group row; no group entry keeps a task shown.
+7. `targetDateOf`: "By 26 January 2027 (end of the AWS phase)" → "2027-01-26"; "By 15 March 2027 (Phase 9), then wave 1 of applications" → "2027-03-15"; "By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2" → "2027-04-30"; "By 31 February 2027" → null; "After AIP-C01, only if time allows" → null; existing cases unchanged. Insights' certification card shows the three countdowns and none for NCA-GENL.
+8. The deep-link helper: `c1-2` → "phase-6"; `c7-1` → "phase-9"; `cr25` → "phase-6"; `cr17` → "phase-4"; `cr1` (no badge) → null; `c5-1` (NCA-GENL, no exam phase) → null.
+9. Ids: the baseline test passes with exactly one deliberate change, `l8-5`'s title in `baseline-ids.json`; nothing removed or moved; `l9-1` to `l9-6` are appended; the tracker parity test passes after `content:sync` (it passes `phase` and `prep` through).
+10. Page copy: `ROADMAP_DESCRIPTION` is the 21.6 sentence and matches the phase count and dates (replace the `toHaveLength(8)` / `phases[7]` checks in `small-helpers.test.ts:109-113` with nine phases and the last phase's end); `READINESS_REVIEW` equals Phase 8's end, not the last phase's; `CAREER_SUB` is the two-wave sentence.
+
+End to end (Playwright, 390 and 1280, made-up data):
+1. Phase 6's group is closed on first visit; opening it with the keyboard shows the AIF-C01 block, the two prep lines and cr25; it stays open after a reload; closing it stays closed.
+2. Ticking `c1-1` in the group ticks it on `/certs`, and unticking it there unticks it on the Roadmap; same for `cr25` with `/courses`. The phase card's count doesn't move; the group's Count does at once.
+3. A failed save puts the box back, reverts the group's Count and shows the row's failure line.
+4. Search "AIF-C01" opens only Phase 6's group and shows only its certification block; clearing the search closes it. "Not done" alone leaves groups closed. "Labs only" hides every group.
+5. `/roadmap#item-c1-2` and `/roadmap#item-cr25` open their group and scroll the row into view, also after first visiting `/certs` and `/courses` in the same tab (the hidden-page duplicate id).
+6. Phase 6's prep line goes to `/certs` and scrolls to SAA-C03's first step.
+7. Courses: cr25 shows "Before applying"; the fact reads "0 of 9" for a new user; `?tag=before-applying` lists exactly the 9 and survives a reload.
+8. Phase 9 shows its six tasks and its group (SAA-C03, then AIP-C01); "Labs only" hides Phase 9.
+9. Screens at 320, 390 and 1280, light and dark, with no sideways scroll; existing filter and lab tests still pass (update any search whose term now also matches a group row).
+
+### 21.12 Settled questions, and one note
+Settled by the owner on 2026-12-16: Phase 9's title, dates and tasks; two waves of applications; the exam and prep phases and the date texts (21.2); AIP-C01 gaining a countdown and NCA-GENL losing one; Home's "Readiness review" stays 15 Feb 2027 and reads "(passed)" after it; "Technical learning" counts Phase 9's tasks. The lead accepted the before-applying summary in Phase 8, the Courses option `?tag=before-applying`, and `ScrollToHash` looking only inside its own page.
+
+Settled (owner, 2026-12-16): AIF-C01's text is "By 26 January 2027 (end of the AWS phase)", the last day of Phase 6, and the Career sub line is the proposed two-waves sentence.
+
+### 21.13 Places that assume eight phases (fix list for the engineer)
+Change:
+- `web/content/page-copy.ts:5`: `ROADMAP_DESCRIPTION` "Eight phases from 24 Nov 2026 to 15 Feb 2027 …" → the 21.6 sentence.
+- `web/content/types.ts:162`: the `Course.phase` comment "Phase.n, 1 to 8" → any `Phase.n`.
+- `web/tests/unit/small-helpers.test.ts:109-113`: `toHaveLength(8)`, `phases[7]`, and "the last phase ends on `READINESS_REVIEW`" → nine phases, the last phase's end, and Phase 8's end equals `READINESS_REVIEW`.
+- `web/tests/unit/task-titles.test.ts:59-61`: counts `[7, 8, 8, 12, 6, 6, 6, 5]` and 58 → `[7, 8, 8, 12, 6, 6, 6, 5, 6]` and 64.
+- `web/tests/unit/baseline-ids.json:60`: `l8-5`'s title (deliberate retitle, 21.2).
+- `web/lib/insights.ts:330`: `targetDateOf` doesn't read "By {day} {Month} {year}" (21.6).
+- `web/lib/views.ts:683`: `CAREER_SUB` (21.2).
+- `tracker/fde-journey-tracker.html:116` (eyebrow) and `:740` (Career sub line) (21.7).
+- This spec, section 5: Home's eyebrow example "24 Nov 2026 – 15 Feb 2027", the Roadmap description and "Eight phase Cards", and the Career sub line; section 10.2's example "The roadmap's last phase ended on 15 Feb 2027." and 11.4's "roadmap's last week (Mon 15 Feb 2027)" now read 30 Apr 2027 and Mon 26 Apr 2027.
+
+Adapt by themselves (check, no code change): `web/app/(app)/page.tsx:31` (`JOURNEY`), `web/lib/content-tasks.ts:43` (`roadmapSpan`: the admin paper-week picker runs to Mon 26 Apr 2027), `web/lib/insights-view.ts:540` (`outsideRoadmap`), `web/lib/status.ts:57` (`pickCurrentPhase`, needs phases in date order: test 2), `web/lib/content-tasks.ts` and `lib/content-items.ts:250` (admin and suggestion task pickers gain a Phase 9 group), `web/lib/marks.ts` (pickers and cards gain "Roadmap · Phase 9"), the tracker's `currentPhase()`, `phaseState()` and summary tiles.
+
+Still pass, worth a look: `web/tests/e2e/filter.spec.ts:38`, `web/tests/e2e/lab-tag.spec.ts:89-90`, `web/tests/unit/labs.test.ts:148` (Phase 8 under "Labs only"; Phase 9 hides), `web/tests/unit/courses.test.ts:340` (no course is in Phase 9, so no new filter option or short name), `web/tests/e2e/saving.spec.ts:36` and `stars.spec.ts:47` (use the unchanged title "Start job applications").
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -6235,5 +6431,12 @@ The ResourceList's ProgressBar (section 4) fills in the colour of its state; the
 **From M15 (v0.20), not in M15:**
 - Let the Weekly plan's Plan something search match description words, with the matching words shown under the result (17.8).
 - A shorter description on done task rows (for example, hidden behind "Show the task's description"), if long done rows get in the way.
+
+**From M21 (v0.28), not in M21:**
+- A line in Home's phase panel naming what the current phase holds besides tasks ("Also this phase: AIF-C01 exam · 6 badges"), linking to the open group.
+- "Before applying x/9" on Insights or as a Home tile, if the Courses fact and the Phase 8 line aren't enough.
+- A "Certifications & badges" option in the Roadmap's page filter, to list only the groups' rows.
+- Make the step names on Certifications unique for screen readers ("Mark done: Pass exam, SAA-C03"), here and in the groups.
+- Show the certifications' exam phases and the badges in the tracker artifact's own Roadmap tab, if the artifact is ever redesigned.
 
 **Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.

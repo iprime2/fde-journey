@@ -18,7 +18,7 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
     description:
       "Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
   },
-  "l3-7": { title: "Portfolio v1: public deploy", description: "Portfolio v1: public deploy on a free host, README, 2-minute demo and real eval numbers" },
+  "l3-7": { title: "Portfolio v1: public deploy", description: "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers" },
   "l3-8": {
     title: "NexusRAG handover doc and demo script",
     description: "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG",

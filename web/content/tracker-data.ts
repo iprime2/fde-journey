@@ -116,7 +116,7 @@ export const trackerContent = {
     [
      "Portfolio v1: public deploy",
      "Portfolio v1",
-     "Portfolio v1: public deploy on a free host, README, 2-minute demo and real eval numbers"
+     "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers"
     ],
     [
      "NexusRAG handover doc and demo script",
