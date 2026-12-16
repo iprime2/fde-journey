@@ -48,8 +48,8 @@ test.describe("courses and badges", () => {
     await expect(ticks(card(page, "OpenAI Academy"))).toHaveCount(8);
     await expect(ticks(card(page, "Anthropic Claude Academy"))).toHaveCount(21);
 
-    // Three header facts; the stated length says how many of the 32 courses give one.
-    await expect(page.locator("header dl dt")).toHaveText(["Done", "Badges earned", "Stated length"]);
+    // Four header facts (Before applying from M21); the stated length says how many of the 32 courses give one.
+    await expect(page.locator("header dl dt")).toHaveText(["Done", "Badges earned", "Before applying", "Stated length"]);
     await expect(fact(page, "Stated length")).toHaveText("47–52 h (21 of 32 courses)");
 
     // A course with a badge: the Badge tag (outlined, not a filled status chip), its phase with the

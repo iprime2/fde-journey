@@ -309,8 +309,43 @@ export const trackerContent = {
      "Interviews"
     ],
     [
-     "Apply to AI Engineer, GenAI and FDE positions",
+     "Prepare the application kit: target list, CV, LinkedIn and cover note",
      "Job search"
+    ]
+   ]
+  },
+  {
+   "n": 9,
+   "title": "Certifications, system design and applications",
+   "start": "2027-02-16",
+   "end": "2027-04-30",
+   "tasks": [
+    [
+     "Classic system design: scaling, caching, queues, databases and consistency",
+     "System design"
+    ],
+    [
+     "AI system design: RAG and agents at scale, evals, monitoring, cost and latency",
+     "System design",
+     "Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets"
+    ],
+    [
+     "Timed system design mock interviews with written feedback",
+     "System design · Interviews"
+    ],
+    [
+     "Wave 1 applications: a short targeted list",
+     "Job search",
+     "A short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March)"
+    ],
+    [
+     "Add each new certification and badge to your CV, LinkedIn and portfolio",
+     "Career"
+    ],
+    [
+     "Wave 2: the full application push",
+     "Job search",
+     "The full push once AIP-C01 is passed (about May)"
     ]
    ]
   }
@@ -320,7 +355,8 @@ export const trackerContent = {
    "name": "AWS Certified AI Practitioner (AIF-C01)",
    "rank": 1,
    "priority": "First",
-   "date": "December 2026",
+   "date": "By 26 January 2027 (end of the AWS phase)",
+   "phase": 6,
    "desc": "AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",
    "status": "Target exam",
    "tasks": [
@@ -347,7 +383,12 @@ export const trackerContent = {
    "name": "AWS Certified Generative AI Developer – Professional (AIP-C01)",
    "rank": 3,
    "priority": "Third",
-   "date": "April 2027 or later, when practice exams say ready",
+   "date": "By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2",
+   "phase": 9,
+   "prep": [
+    6,
+    7
+   ],
    "desc": "Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",
    "status": "Advanced target",
    "tasks": [
@@ -376,7 +417,7 @@ export const trackerContent = {
    "name": "NVIDIA Certified Associate – Generative AI LLMs (NCA-GENL)",
    "rank": 4,
    "priority": "Optional",
-   "date": "February–March 2027, after Phase 7, if time allows",
+   "date": "After AIP-C01, only if time allows",
    "desc": "LLM concepts and generative AI application development in the NVIDIA ecosystem.",
    "status": "Optional",
    "tasks": [
@@ -404,7 +445,11 @@ export const trackerContent = {
    "name": "AWS Solutions Architect – Associate (SAA-C03)",
    "rank": 2,
    "priority": "Second",
-   "date": "February–March 2027, after Phase 6",
+   "date": "By 15 March 2027 (Phase 9), then wave 1 of applications",
+   "phase": 9,
+   "prep": [
+    6
+   ],
    "desc": "Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",
    "status": "Target",
    "tasks": [
@@ -460,8 +505,8 @@ export const trackerContent = {
  "career": [
   {
    "title": "Start job applications",
-   "date": "December 2026",
-   "desc": "Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles. Apply once Portfolio v1 (public demo, README, eval numbers) is ready."
+   "date": "Wave 1 mid-March 2027; wave 2 May 2027",
+   "desc": "Wave 1: a short targeted list once AIF-C01 and SAA-C03 are passed and Portfolio v1 is live. Wave 2: the full push once AIP-C01 is passed. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
   },
   {
    "title": "Publish portfolio progress",

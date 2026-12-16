@@ -9,6 +9,7 @@ import { ScrollToHash } from "@/components/ScrollToHash";
 import { SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { ROADMAP_DESCRIPTION, ROADMAP_FILTER_LABEL, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
+import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
@@ -16,7 +17,8 @@ import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyToday } from "@/lib/today";
-import { ROADMAP_TAG_OPTIONS, filterEntries, roadmapView } from "@/lib/views";
+import { mySections } from "@/components/nav/navData";
+import { ROADMAP_TAG_OPTIONS, filterEntries, phaseExtrasIndex, roadmapView } from "@/lib/views";
 
 export const metadata: Metadata = { title: "Roadmap" };
 
@@ -39,8 +41,17 @@ export default function RoadmapPage({ searchParams }: PageProps<"/roadmap">) {
 async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "searchParams">) {
   // Published admin items (M6a) follow the code items: one cached query per request.
   // "This phase", "This week" and "New" follow the person's today, in their time zone (M5c).
-  const [sp, progress, { today, timeZone }, readOnly, added] = await Promise.all([searchParams, getProgress(), getMyToday(), isReadOnly(), getPublishedContent()]);
-  const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone);
+  // Each phase's "Certifications & badges" group (M21): certifications only while the person's
+  // Certifications section is on; badges always (Courses & badges has no switch).
+  const [sp, progress, { today, timeZone }, readOnly, added, sections] = await Promise.all([
+    searchParams,
+    getProgress(),
+    getMyToday(),
+    isReadOnly(),
+    getPublishedContent(),
+    mySections(),
+  ]);
+  const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone, { courses: COURSES, certs: sections.certs });
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
       <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} />
@@ -51,7 +62,8 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
         <FilterEmpty />
       </div>
       {/* "Up next" on Home links to /roadmap#item-…: scroll there once the cards are in. */}
-      <ScrollToHash path="/roadmap" />
+      {/* A row in a phase's group (/roadmap#item-c1-2, #item-cr25) opens its group first (M21). */}
+      <ScrollToHash path="/roadmap" extras={phaseExtrasIndex(cards)} />
     </FilterProvider>
   );
 }

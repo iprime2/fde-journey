@@ -113,7 +113,7 @@ footer{color:var(--muted);font-size:.8rem}
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 15 Feb 2027</div>
+    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 30 Apr 2027</div>
     <h1>FDE Journey Tracker</h1>
     <dl class="facts">
       <div><dt>Scaler classes</dt><dd>Mon · Wed · Fri, 09:00–11:30 IST</dd></div>
@@ -227,17 +227,24 @@ const PHASES = [
   ["Prepare project demos and architecture diagrams","Portfolio"],
   ["Publish reproducible benchmark results","Evidence"],
   ["AI system design and interview preparation","Interviews"],
-  ["Apply to AI Engineer, GenAI and FDE positions","Job search"]]}
+  ["Prepare the application kit: target list, CV, LinkedIn and cover note","Job search"]]},
+ {n:9,title:"Certifications, system design and applications",start:"2027-02-16",end:"2027-04-30",tasks:[
+  ["Classic system design: scaling, caching, queues, databases and consistency","System design"],
+  ["AI system design: RAG and agents at scale, evals, monitoring, cost and latency","System design","Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets"],
+  ["Timed system design mock interviews with written feedback","System design · Interviews"],
+  ["Wave 1 applications: a short targeted list","Job search","A short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March)"],
+  ["Add each new certification and badge to your CV, LinkedIn and portfolio","Career"],
+  ["Wave 2: the full application push","Job search","The full push once AIP-C01 is passed (about May)"]]}
 ];
 
 const CERTS = [
- {name:"AWS Certified AI Practitioner (AIF-C01)",rank:1,priority:"First",date:"December 2026",desc:"AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",status:"Target exam",tasks:["Review official exam guide and domains","Complete practice questions and review weak areas","Pass exam and confirm 50% benefit is available"]},
+ {name:"AWS Certified AI Practitioner (AIF-C01)",rank:1,priority:"First",date:"By 26 January 2027 (end of the AWS phase)",phase:6,desc:"AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",status:"Target exam",tasks:["Review official exam guide and domains","Complete practice questions and review weak areas","Pass exam and confirm 50% benefit is available"]},
  {name:"Claude Certified Architect – Foundations (CCAR-F)",rank:5,priority:"When eligible",date:"After joining a Claude partner company",desc:"Claude application and agent architecture, tools, MCP, context and reliability. Exams are open only to members of the Claude Partner Network, which organisations join, so plan it once an employer makes you eligible.",status:"Eligibility-dependent",tasks:["Verify organization and exam eligibility","Study official preparation materials","Practice architecture and agent scenarios","Pass exam if eligible"]},
- {name:"AWS Certified Generative AI Developer – Professional (AIP-C01)",rank:3,priority:"Third",date:"April 2027 or later, when practice exams say ready",desc:"Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",status:"Advanced target",tasks:["Study Bedrock, RAG and agent domains","Complete hands-on AWS implementation","Take timed mock exams","Book only when ready; apply 50% benefit if valid","Pass exam"]},
+ {name:"AWS Certified Generative AI Developer – Professional (AIP-C01)",rank:3,priority:"Third",date:"By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2",phase:9,prep:[6,7],desc:"Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",status:"Advanced target",tasks:["Study Bedrock, RAG and agent domains","Complete hands-on AWS implementation","Take timed mock exams","Book only when ready; apply 50% benefit if valid","Pass exam"]},
  {name:"Microsoft Azure AI Apps and Agents Developer Associate (AI-103)",rank:6,priority:"Parked",date:"After job applications are going",desc:"Microsoft Foundry, AI applications, agents and Azure AI services.",status:"Parked",tasks:["Study official skills outline","Complete Microsoft Learn modules and labs","Build an Azure AI application","Pass exam"]},
- {name:"NVIDIA Certified Associate – Generative AI LLMs (NCA-GENL)",rank:4,priority:"Optional",date:"February–March 2027, after Phase 7, if time allows",desc:"LLM concepts and generative AI application development in the NVIDIA ecosystem.",status:"Optional",tasks:["Review official exam objectives","Study LLM and GenAI application concepts","Complete practice assessment","Pass exam"]},
+ {name:"NVIDIA Certified Associate – Generative AI LLMs (NCA-GENL)",rank:4,priority:"Optional",date:"After AIP-C01, only if time allows",desc:"LLM concepts and generative AI application development in the NVIDIA ecosystem.",status:"Optional",tasks:["Review official exam objectives","Study LLM and GenAI application concepts","Complete practice assessment","Pass exam"]},
  {name:"Google Cloud Generative AI Leader",rank:7,priority:"Parked",date:"After job applications are going",desc:"GenAI fundamentals, Google Cloud AI offerings, Gemini and business adoption.",status:"Parked",tasks:["Study official exam guide","Review Gemini and Google Cloud AI offerings","Complete practice questions","Pass exam"]},
- {name:"AWS Solutions Architect – Associate (SAA-C03)",rank:2,priority:"Second",date:"February–March 2027, after Phase 6",desc:"Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",status:"Target",tasks:["Study official exam domains","Complete architecture labs","Take timed mock exams","Pass exam"]}
+ {name:"AWS Solutions Architect – Associate (SAA-C03)",rank:2,priority:"Second",date:"By 15 March 2027 (Phase 9), then wave 1 of applications",phase:9,prep:[6],desc:"Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",status:"Target",tasks:["Study official exam domains","Complete architecture labs","Take timed mock exams","Pass exam"]}
 ];
 
 const PROJECTS = [
@@ -247,7 +254,7 @@ const PROJECTS = [
 ];
 
 const CAREER = [
- {title:"Start job applications",date:"December 2026",desc:"Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles. Apply once Portfolio v1 (public demo, README, eval numbers) is ready."},
+ {title:"Start job applications",date:"Wave 1 mid-March 2027; wave 2 May 2027",desc:"Wave 1: a short targeted list once AIF-C01 and SAA-C03 are passed and Portfolio v1 is live. Wave 2: the full push once AIP-C01 is passed. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."},
  {title:"Publish portfolio progress",date:"January 2027",desc:"Share project architecture, demos, tests, decisions and measured results."},
  {title:"Prepare for technical interviews",date:"December 2026 – February 2027",desc:"Start light in December: one timed Python problem and one AI system-design walkthrough a week. Full practice in January–February: Python, backend engineering, AI system design, RAG, agents, cloud and debugging."},
  {title:"February readiness review",date:"February 10–15, 2027",desc:"Review portfolio quality, interview readiness, applications and remaining certification gaps."},
@@ -737,7 +744,7 @@ function renderProjects(){
 }
 function renderCareer(){
   return `<section class="block" data-section>
-    <div class="block-head"><div class="grow"><h2>Career milestones</h2><div class="sub">Apply while learning; don't wait for every certification.</div></div><span class="count" data-count="career"></span></div>
+    <div class="block-head"><div class="grow"><h2>Career milestones</h2><div class="sub">Apply in two waves: a short list after AIF-C01 and SAA-C03, the full push after AIP-C01.</div></div><span class="count" data-count="career"></span></div>
     <ul class="items">${CAREER_IDS.map(id => itemHTML(id)).join("")}</ul></section>
     <section class="block" data-section data-journal>
       <div class="block-head"><div class="grow"><h2>Weekly notes</h2><div class="sub">Blockers, next actions, exam dates, weekly reflections.</div></div></div>

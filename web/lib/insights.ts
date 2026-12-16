@@ -321,17 +321,31 @@ const DASH = "\\s*[–—-]\\s*";
  * isn't a deadline, or can't be read one way only, gives null (no countdown):
  * - "December 2026" → 2026-12-31; "February–March 2027, after Phase 6" → 2027-03-31;
  * - "December 2026 – February 2027" → 2027-02-28; "February 10–15, 2027" → 2027-02-15;
+ * - a leading "By" and a day-first date name that exact day (M21, design spec 21.6):
+ *   "By 26 January 2027 (end of the AWS phase)" → 2027-01-26; "By 15 March 2027 (Phase 9), …" → 2027-03-15;
  * - "April 2027 or later" → null: "or later" isn't a deadline;
  * - "After job applications are going" → null: no month and year;
  * - ambiguous → null: a range that runs backwards, a range whose end has no year
  *   ("December 2026 – February"), a choice ("December 2026 or January 2027"), a day that doesn't exist.
  */
 export function targetDateOf(text: string): string | null {
-  const t = text.trim().toLowerCase();
+  // "By 26 January 2027 …": the deadline is the date itself.
+  const t = text
+    .trim()
+    .toLowerCase()
+    .replace(/^by\s+/, "");
   if (/\bor later\b/.test(t)) return null;
   const parse = (): { iso: string; rest: string } | null => {
+    // "26 January 2027": day first, one exact day.
+    let m = new RegExp(`^(\\d{1,2})\\s+${MONTH}\\s+(\\d{4})\\b`).exec(t);
+    if (m) {
+      const [whole, dayText, month, year] = m;
+      const day = Number(dayText);
+      const iso = `${year}-${String(monthIndex(month) + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      return day >= 1 && iso <= lastDayOfMonth(Number(year), monthIndex(month)) ? { iso, rest: t.slice(whole.length) } : null;
+    }
     // "December 2026 – February 2027"
-    let m = new RegExp(`^${MONTH}\\s+(\\d{4})${DASH}${MONTH}\\s+(\\d{4})\\b`).exec(t);
+    m = new RegExp(`^${MONTH}\\s+(\\d{4})${DASH}${MONTH}\\s+(\\d{4})\\b`).exec(t);
     if (m) {
       const [whole, m1, y1, m2, y2] = m;
       const [from, to] = [Number(y1) * 12 + monthIndex(m1), Number(y2) * 12 + monthIndex(m2)];

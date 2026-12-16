@@ -56,14 +56,15 @@ describe("roadmap task titles (M15)", () => {
     expect(long).toEqual([]);
   });
 
-  it("keep every task id and the count per phase (58 tasks)", () => {
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 8, 12, 6, 6, 6, 5]);
-    expect(tasks).toHaveLength(58);
+  it("keep every task id and the count per phase (64 tasks, Phase 9 appended in M21)", () => {
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 8, 12, 6, 6, 6, 5, 6]);
+    expect(tasks).toHaveLength(64);
     expect(tasks.map((t) => t.id)).toEqual(c.phases.flatMap((p) => p.tasks.map((_, j) => `l${p.n}-${j + 1}`)));
   });
 
   it("give exactly the 14 tasks their approved short title and their old text, word for word, as the description", () => {
-    const described = tasks.filter((t) => t.description !== undefined);
+    // Phase 9's three described tasks (M21) are pinned with the rest of Phase 9 below.
+    const described = tasks.filter((t) => t.description !== undefined && !t.id.startsWith("l9-"));
     expect(described.map((t) => t.id)).toEqual(Object.keys(DESCRIBED));
     for (const t of described) expect({ title: t.title, description: t.description }, t.id).toEqual(DESCRIBED[t.id]);
   });
@@ -73,7 +74,53 @@ describe("roadmap task titles (M15)", () => {
   });
 
   it("list the descriptions by task id (the Claude export reads this)", () => {
-    expect(Object.fromEntries(phaseTaskDescriptions(c))).toEqual(Object.fromEntries(Object.entries(DESCRIBED).map(([id, d]) => [id, d.description])));
+    const phase9 = PHASE_9.flatMap(([id, , , description]) => (description ? [[id, description]] : []));
+    expect(Object.fromEntries(phaseTaskDescriptions(c))).toEqual({
+      ...Object.fromEntries(Object.entries(DESCRIBED).map(([id, d]) => [id, d.description])),
+      ...Object.fromEntries(phase9),
+    });
+  });
+});
+
+/** Phase 9 (M21, design spec 21.2), word for word: [id, title, tag, description?]. */
+const PHASE_9: [string, string, string, string?][] = [
+  ["l9-1", "Classic system design: scaling, caching, queues, databases and consistency", "System design"],
+  [
+    "l9-2",
+    "AI system design: RAG and agents at scale, evals, monitoring, cost and latency",
+    "System design",
+    "Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets",
+  ],
+  ["l9-3", "Timed system design mock interviews with written feedback", "System design · Interviews"],
+  ["l9-4", "Wave 1 applications: a short targeted list", "Job search", "A short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March)"],
+  ["l9-5", "Add each new certification and badge to your CV, LinkedIn and portfolio", "Career"],
+  ["l9-6", "Wave 2: the full application push", "Job search", "The full push once AIP-C01 is passed (about May)"],
+];
+
+describe("Phase 9 and the l8-5 retitle (M21)", () => {
+  it("appends Phase 9 after Phase 8 with its title, dates and six tasks, word for word", () => {
+    const p9 = c.phases[8];
+    expect({ n: p9.n, title: p9.title, start: p9.start, end: p9.end }).toEqual({
+      n: 9,
+      title: "Certifications, system design and applications",
+      start: "2027-02-16",
+      end: "2027-04-30",
+    });
+    expect(tasks.filter((t) => t.id.startsWith("l9-")).map((t) => [t.id, t.title, t.tag, ...(t.description ? [t.description] : [])])).toEqual(PHASE_9);
+    // The longest title is l9-2, at 78 characters.
+    expect(Math.max(...PHASE_9.map(([, title]) => title.length))).toBe(78);
+  });
+
+  it("retitles l8-5 to the application kit, keeping its id and tag", () => {
+    expect(c.phases[7].tasks[4]).toEqual(["Prepare the application kit: target list, CV, LinkedIn and cover note", "Job search"]);
+  });
+
+  it("puts the phases in date order: each starts the day after the one before ends, no overlap", () => {
+    c.phases.forEach((p, i) => {
+      expect(p.n, p.title).toBe(i + 1);
+      expect(p.start <= p.end, p.title).toBe(true);
+      if (i > 0) expect(p.start > c.phases[i - 1].end, p.title).toBe(true);
+    });
   });
 });
 

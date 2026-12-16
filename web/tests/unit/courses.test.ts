@@ -32,6 +32,7 @@ import type { ProgressMap, ProgressRecord } from "@/lib/progress";
 import { ITEM_IDS, NOTE_IDS, noteIdSchema, parseField, tickableIdSchema } from "@/lib/validation";
 import {
   BADGE_CHIP,
+  BEFORE_APPLYING_CHIP,
   PARTNER_CHIP,
   TOP_PICK_LEAD,
   courseFacts,
@@ -113,6 +114,17 @@ describe("course content", () => {
   it("marks the mentor's six top picks, and only those", () => {
     const picks = COURSES.flatMap((course, i) => (course.topPick ? [courseId(i)] : []));
     expect(new Set(picks)).toEqual(new Set(["cr4", "cr27", "cr5", "cr26", "cr25", "cr28"]));
+  });
+
+  it("marks exactly the nine badges to earn before applying, only badge courses, as COURSES.md lists them (M21)", () => {
+    const flagged = COURSES.flatMap((course, i) => (course.beforeApplying ? [courseId(i)] : []));
+    expect(flagged).toEqual(["cr4", "cr5", "cr17", "cr18", "cr20", "cr25", "cr26", "cr27", "cr28"]);
+    for (const course of COURSES) if (course.beforeApplying) expect(course.badge, course.title).toBe(true);
+    // "Before applying: cr4, cr5, …." under the plan's "Before applying" heading.
+    const md = readFileSync(path.join(process.cwd(), "docs", "COURSES.md"), "utf8");
+    expect(md).toMatch(/^## Before applying\b/m);
+    const listed = /^Before applying: (cr\d+(?:, cr\d+)*)\.$/m.exec(md)?.[1].split(", ");
+    expect(listed).toEqual(flagged);
   });
 
   it("gives each top pick the reason in the plan's list, word for word", () => {
@@ -260,10 +272,13 @@ describe("Courses page model", () => {
     expect(courseMeta({ ...COURSES[0], length: "", level: undefined })).toBe("");
   });
 
-  it("adds the chips: Badge as an outlined tag, then the phase with its short name", () => {
+  it("adds the chips: Badge as an outlined tag, Before applying (M21), then the phase with its short name", () => {
     expect(BADGE_CHIP).toEqual({ label: "Badge", variant: "tag" });
-    expect(rowOf("cr4").chips).toEqual([BADGE_CHIP, { label: "Phase 8 · Portfolio", variant: "neutral" }]);
-    expect(rowOf("cr25").chips?.map((x) => x.label)).toEqual(["Badge", "Phase 6 · AWS"]);
+    expect(BEFORE_APPLYING_CHIP).toEqual({ label: "Before applying", variant: "tag" });
+    expect(rowOf("cr4").chips).toEqual([BADGE_CHIP, BEFORE_APPLYING_CHIP, { label: "Phase 8 · Portfolio", variant: "neutral" }]);
+    expect(rowOf("cr25").chips?.map((x) => x.label)).toEqual(["Badge", "Before applying", "Phase 6 · AWS"]);
+    // An optional badge has no "Optional" chip on this page (design spec 21.5).
+    expect(rowOf("cr12").chips?.map((x) => x.label)).toEqual(["Badge", "Phase 1 · Foundations"]);
     expect(rowOf("cr5").chips?.at(-1)?.label).toBe("Phase 7 · Evaluation");
     expect(rowOf("cr1").chips).toEqual([{ label: "Phase 1 · Foundations", variant: "neutral" }]);
     expect(rowOf("cr21").chips?.map((x) => x.label)).toEqual(["Phase 4 · Agents"]);
@@ -301,7 +316,7 @@ describe("Courses page model", () => {
 
 describe("course facts", () => {
   it("counts done courses and badges earned (done and awarding a badge)", () => {
-    expect(courseFacts(COURSES, empty)).toEqual({ total: 32, done: 0, badges: 22, badgesEarned: 0 });
+    expect(courseFacts(COURSES, empty)).toEqual({ total: 32, done: 0, badges: 22, badgesEarned: 0, beforeApplying: 9, beforeApplyingDone: 0 });
     // cr1 gives no badge; cr4 and cr12 do. A note alone is not done.
     const progress: ProgressMap = new Map([
       ["cr1", rec({ done: true })],
@@ -309,7 +324,8 @@ describe("course facts", () => {
       ["cr12", rec({ done: true })],
       ["cr13", rec({ note: "Halfway through." })],
     ]);
-    expect(courseFacts(COURSES, progress)).toEqual({ total: 32, done: 3, badges: 22, badgesEarned: 2 });
+    // cr4 is one of the nine to earn before applying (M21).
+    expect(courseFacts(COURSES, progress)).toEqual({ total: 32, done: 3, badges: 22, badgesEarned: 2, beforeApplying: 9, beforeApplyingDone: 1 });
   });
 
   it("adds up the stated hours, ranges and minutes included", () => {
@@ -331,15 +347,16 @@ describe("tag filter (badges, top picks, phases)", () => {
   const options = courseTagOptions(COURSES, COURSE_PHASE_SHORT_NAMES);
   const tags = options.map((o) => o.value).filter(Boolean);
 
-  it("offers everything, badges, top picks, then the phases that have courses", () => {
-    expect(options.slice(0, 3)).toEqual([
+  it("offers everything, badges, top picks, before applying (M21), then the phases that have courses", () => {
+    expect(options.slice(0, 4)).toEqual([
       { value: "", label: "All courses" },
       { value: "badge", label: "With a badge" },
       { value: "top-pick", label: "Top picks" },
+      { value: "before-applying", label: "Before applying" },
     ]);
-    expect(options.slice(3).map((o) => o.value)).toEqual(["phase-1", "phase-2", "phase-4", "phase-5", "phase-6", "phase-7", "phase-8"]);
+    expect(options.slice(4).map((o) => o.value)).toEqual(["phase-1", "phase-2", "phase-4", "phase-5", "phase-6", "phase-7", "phase-8"]);
     // The same short phase names as the chips.
-    expect(options.slice(3).map((o) => o.label)).toEqual([
+    expect(options.slice(4).map((o) => o.label)).toEqual([
       "Phase 1 · Foundations",
       "Phase 2 · RAG",
       "Phase 4 · Agents",
@@ -571,10 +588,10 @@ describe("Claude FDE path (M14)", () => {
     expect(pathProgress(CLAUDE_FDE_PATH, progress)).toMatchObject({ done: 3, total: 11, parts: [{ done: 2, total: 9 }, { done: 1, total: 2 }] });
   });
 
-  it("offers the path in the page filter, after top picks, and filters to exactly its 11", () => {
+  it("offers the path in the page filter, after top picks and before applying, and filters to exactly its 11", () => {
     const options = courseTagOptions(COURSES, COURSE_PHASE_SHORT_NAMES, CLAUDE_FDE_PATH);
-    expect(options[3]).toEqual({ value: "claude-fde", label: "Claude FDE path, in order" });
-    expect(options.slice(4).map((o) => o.value)).toEqual(["phase-1", "phase-2", "phase-4", "phase-5", "phase-6", "phase-7", "phase-8"]);
+    expect(options[4]).toEqual({ value: "claude-fde", label: "Claude FDE path, in order" });
+    expect(options.slice(5).map((o) => o.value)).toEqual(["phase-1", "phase-2", "phase-4", "phase-5", "phase-6", "phase-7", "phase-8"]);
     const tags = options.map((o) => o.value).filter(Boolean);
     expect(filterFromRecord({ tag: "claude-fde" }, tags)).toEqual({ q: "", status: "all", tag: "claude-fde" });
     const entries = filterEntries(coursesView(COURSES, COURSE_GROUPS, PHASES, done("cr20"), CLAUDE_FDE_PATH));

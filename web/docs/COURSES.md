@@ -56,6 +56,12 @@ Recheck badges and lengths before relying on them; providers change their catalo
 
 **Added later:** cr29 on 2026-12-09 at the owner's request: the model-choice tutorial in Anthropic's FDE learning path. It is written for Claude app users; for choosing a model in the API, see the Claude docs page "Choosing the right model".
 
+## Before applying (added 2026-12-16, M21)
+
+The badges to earn before applying for jobs (owner's decision 2026-12-16; design spec 21.2). The app marks them "Before applying" on Courses & badges and in each phase's "Certifications & badges" group on the Roadmap (flag `beforeApplying` in `web/content/courses.ts`; a unit test checks it against this list). Every other badge is optional.
+
+Before applying: cr4, cr5, cr17, cr18, cr20, cr25, cr26, cr27, cr28.
+
 ## Claude FDE path (added 2026-12-11, M14)
 
 Anthropic's **"Claude Forward Deployed Engineer path"** on its **Partner Academy**: https://anthropic-partners.skilljar.com/path/claude-fde (owner's request 2026-12-11, plan approved the same day).

@@ -180,7 +180,7 @@ const NO_FILTER: FilterContextValue = {
   key: filterKey(EMPTY_FILTER),
   appliedTag: "",
   active: false,
-  visibility: { items: new Set(), sections: new Set(), groups: new Set(), openParents: new Set(), openLabParents: new Set() },
+  visibility: { items: new Set(), sections: new Set(), groups: new Set(), openParents: new Set(), openLabParents: new Set(), openExtras: new Set() },
   anyNotes: false,
   anyDone: false,
   anyInProgress: false,

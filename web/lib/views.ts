@@ -2,7 +2,7 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
-import type { Book, Course, Labs, Paper, Resource, TrackerContent } from "@/content/types";
+import type { Book, Cert, Course, Labs, Paper, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
 import { isNewOnDay } from "@/lib/content-view";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "@/lib/time-zone";
@@ -86,6 +86,11 @@ export interface ResourceGroupModel {
 export interface CardModel {
   /** Section key for filtering, e.g. "phase-1", "mod-3", "cert-6". */
   key: string;
+  /**
+   * A roadmap phase's "Certifications & badges" group (M21, design spec 21.3): never counted in
+   * `done` or `rows`. Absent when the phase has nothing to put in it.
+   */
+  extras?: PhaseExtrasModel;
   title: string;
   sub?: string;
   /** The sub line is a date range: set in the number face. */
@@ -257,11 +262,138 @@ export const ROADMAP_TAG_OPTIONS: readonly TagOption[] = [
   { value: LAB_TAG, label: "Labs only" },
 ];
 
+// ---- Certifications: shared by their page (certsView) and a phase's group (M21)
+
+/**
+ * A certification's chip from its step rows: its priority, "In progress" once any step is ticked or
+ * In progress, "Passed" once the last step is ticked (lib/status.ts certChip).
+ */
+export const certChipOf = (cert: Pick<Cert, "priority">, rows: readonly RowModel[]): ChipState =>
+  certChip(cert.priority, rows[rows.length - 1]?.done === true, rows.some((r) => r.done || r.inProgress));
+
+/** A certification's sub line, "{date} · {status}", the same on its card and in a phase's group. */
+export const certSub = (cert: Pick<Cert, "date" | "status">) => `${cert.date} · ${cert.status}`;
+
+// ---- A phase's "Certifications & badges" group (M21, design spec 21.3)
+
+/** A badge to earn before applying for jobs (`Course.beforeApplying`): an attribute, so an outlined tag. */
+export const BEFORE_APPLYING_CHIP: ChipState = { label: "Before applying", variant: "tag" };
+/** Every other badge in a phase's group. Only in the group: on Courses & badges it would add nothing. */
+export const OPTIONAL_CHIP: ChipState = { label: "Optional", variant: "tag" };
+/** The badges block's line, shown when at least one badge in it is Before applying. */
+export const BADGES_LINE = "Before applying: earn these before you apply for jobs. The rest are optional.";
+/** The phase whose group ends with "Badges to earn before applying: x of 9": it holds the apply step (l8-5). */
+export const BEFORE_APPLYING_SUMMARY_PHASE = 8;
+
+/** A certification whose exam is in the phase: its steps as rows, with the Certifications card's head. */
+export interface ExtrasCertBlock {
+  /** The certification's section key on /certs ("cert-0"). */
+  key: string;
+  name: string;
+  /** "{date} · {status}", the Certifications card's sub line word for word. */
+  sub: string;
+  chip: ChipState;
+  rows: RowModel[];
+}
+
+/** "Prepare here for {name}": a link to the certification's first step on /certs, and its date text. */
+export interface ExtrasPrepLine {
+  key: string;
+  name: string;
+  href: string;
+  date: string;
+}
+
+export interface PhaseExtrasModel {
+  /** The phase card's key ("phase-6"): the group's remembered-open member and filter flag. */
+  member: string;
+  /** "Phase 6", for the button's accessible name. */
+  phaseName: string;
+  certs: ExtrasCertBlock[];
+  prep: ExtrasPrepLine[];
+  /** Before applying first, then Optional, each in list (id) order. */
+  badges: RowModel[];
+  /** At least one badge here is Before applying: the badges block shows BADGES_LINE. */
+  anyBeforeApplying: boolean;
+  /** Phase 8 only: the Before applying badges done, wherever they sit, out of all of them. */
+  summary?: { done: number; total: number };
+}
+
+/** What the group needs besides the roadmap content: the courses, and whether Certifications is on. */
+export interface PhaseExtrasInput {
+  courses: readonly Course[];
+  /** The person's Certifications section is on: certification blocks and prep lines show. */
+  certs: boolean;
+}
+
+/** Every row in the group, certification steps first, then badges. */
+export const extrasRows = (x: PhaseExtrasModel): RowModel[] => [...x.certs.flatMap((b) => b.rows), ...x.badges];
+
+/** A badge's meta in the group: "{provider} · {length or length note} · {level}" (the id comes first on the row). */
+const badgeMeta = (course: Course) => [course.provider, course.length || course.lengthNote, course.level].filter(Boolean).join(" · ");
+
+/** The group for phase `n`, or undefined when it would be empty (design spec 21.3: never an empty disclosure). */
+function phaseExtras(c: TrackerContent, n: number, progress: ProgressMap, input: PhaseExtrasInput): PhaseExtrasModel | undefined {
+  const ranked = input.certs ? certsInDisplayOrder(c) : [];
+  const certs = ranked
+    .filter(({ cert }) => cert.phase === n)
+    .map(({ cert, index }): ExtrasCertBlock => {
+      const rows = cert.tasks.map((title, j) =>
+        // Searching the certification's name or date text ("AIF-C01", "Pass exam SAA") finds its steps.
+        row(progress, certTaskId(index, j), { title, searchExtra: `${cert.name} ${cert.date}` }),
+      );
+      return {
+        key: `cert-${index}`,
+        name: cert.name,
+        sub: certSub(cert),
+        chip: certChipOf(cert, rows),
+        rows,
+      };
+    });
+  const prep = ranked
+    .filter(({ cert }) => cert.prep?.includes(n))
+    .map(({ cert, index }) => ({ key: `cert-${index}`, name: cert.name, href: `/certs#item-${certTaskId(index, 0)}`, date: cert.date }));
+  const placed = input.courses.flatMap((course, i) => (course.badge && course.phase === n ? [{ course, i }] : []));
+  const badges = [...placed.filter((b) => b.course.beforeApplying), ...placed.filter((b) => !b.course.beforeApplying)].map(({ course, i }) => {
+    const chip = course.beforeApplying ? BEFORE_APPLYING_CHIP : OPTIONAL_CHIP;
+    return row(progress, courseId(i), {
+      title: course.title,
+      url: course.url,
+      meta: badgeMeta(course) || undefined,
+      chips: [chip],
+      searchExtra: [BADGE_CHIP.label, chip.label].join(" "),
+      notePlaceholder: NOTE_PLACEHOLDERS.course,
+    });
+  });
+  if (certs.length === 0 && prep.length === 0 && badges.length === 0) return undefined;
+  const beforeApplying = input.courses.flatMap((course, i) => (course.beforeApplying ? [courseId(i)] : []));
+  return {
+    member: `phase-${n}`,
+    phaseName: `Phase ${n}`,
+    certs,
+    prep,
+    badges,
+    anyBeforeApplying: placed.some((b) => b.course.beforeApplying),
+    ...(n === BEFORE_APPLYING_SUMMARY_PHASE
+      ? { summary: { done: beforeApplying.filter((id) => progress.get(id)?.done === true).length, total: beforeApplying.length } }
+      : {}),
+  };
+}
+
+/**
+ * Where a link to a row in a group must open it: item id → the group's member ("c1-2" → "phase-6"),
+ * for every row the Roadmap shows in a group (ScrollToHash).
+ */
+export function phaseExtrasIndex(cards: readonly CardModel[]): Record<string, string> {
+  return Object.fromEntries(cards.flatMap((card) => (card.extras ? extrasRows(card.extras).map((r) => [r.id, card.extras!.member]) : [])));
+}
+
 /**
  * The roadmap's cards. `added` (M6a: published admin items, lib/content.ts getPublishedContent) puts
  * admin resources under their task after the code resources, numbered on from them; they count in
  * the task's bar and core count like the code ones, so the soft lock includes them. `labs` (the
  * Roadmap passes content/labs.ts LABS, M19) gives each Lab task its Labs group; `{}` gives none.
+ * `extras` (M21) gives each phase its "Certifications & badges" group; null gives none.
  */
 export function roadmapView(
   c: TrackerContent,
@@ -270,6 +402,7 @@ export function roadmapView(
   labs: Labs,
   added: PublishedContent = EMPTY_PUBLISHED,
   zone: TimeZone = DEFAULT_TIME_ZONE,
+  extras: PhaseExtrasInput | null = null,
 ): CardModel[] {
   const labTasks = new Set(c.labTasks);
   return c.phases.map((phase) => {
@@ -315,6 +448,8 @@ export function roadmapView(
       });
     });
     const done = doneIn(rows);
+    // Not counted in the card's done count or its chip: only tasks are (M21, as for labs).
+    const group = extras ? phaseExtras(c, phase.n, progress, extras) : undefined;
     return {
       key: `phase-${phase.n}`,
       title: `Phase ${phase.n} · ${phase.title}`,
@@ -323,6 +458,7 @@ export function roadmapView(
       chip: phaseChip(phase, todayIso, done, rows.length),
       done,
       rows,
+      ...(group ? { extras: group } : {}),
     };
   });
 }
@@ -427,9 +563,9 @@ export function certsView(c: TrackerContent, progress: ProgressMap): CardModel[]
     return {
       key: `cert-${index}`,
       title: cert.name,
-      sub: `${cert.date} · ${cert.status}`,
+      sub: certSub(cert),
       desc: cert.desc,
-      chip: certChip(cert.priority, rows[rows.length - 1]?.done === true, rows.some((r) => r.done || r.inProgress)),
+      chip: certChipOf(cert, rows),
       done: doneIn(rows),
       rows,
     };
@@ -468,6 +604,8 @@ export const courseMeta = (course: Course) => [course.length || course.lengthNot
 /** Tag filter values on Courses & badges. */
 export const BADGE_TAG = "badge";
 export const TOP_PICK_TAG = "top-pick";
+/** The badges to earn before applying (M21, design spec 21.5): `?tag=before-applying`. */
+export const BEFORE_APPLYING_TAG = "before-applying";
 export const phaseTag = (n: number) => `phase-${n}`;
 
 /** A course on Anthropic's Partner Academy (M14): an attribute, so an outlined tag. */
@@ -491,7 +629,7 @@ export function pathSteps(path: ClaudePath): Map<string, { step: PathStep; n: nu
 }
 
 /**
- * One course's row: chips Badge, Partner Academy, the path label, then the phase; all of them
+ * One course's row: chips Badge, Before applying (M21), Partner Academy, the path label, then the phase; all of them
  * searchable, with the provider and the full phase name. A path course whose step has a note (cr29)
  * shows it as the why line, and carries its step number, shown only while the path filter is on.
  */
@@ -507,6 +645,7 @@ function courseRow(
   const inPath = path ? steps.get(id) : undefined;
   const chips: ChipState[] = [
     ...(course.badge ? [BADGE_CHIP] : []),
+    ...(course.beforeApplying ? [BEFORE_APPLYING_CHIP] : []),
     ...(course.access === "partner" ? [PARTNER_CHIP] : []),
     ...(path && inPath ? [pathChip(path)] : []),
     { label: phaseLabel(phaseNames.short, course.phase), variant: "neutral" },
@@ -528,6 +667,7 @@ function courseRow(
     tags: [
       ...(course.badge ? [BADGE_TAG] : []),
       ...(course.topPick ? [TOP_PICK_TAG] : []),
+      ...(course.beforeApplying ? [BEFORE_APPLYING_TAG] : []),
       ...(path && inPath ? [path.tag] : []),
       phaseTag(course.phase),
     ],
@@ -612,8 +752,8 @@ export function pathProgress(path: ClaudePath, progress: ProgressMap): PathProgr
 }
 
 /**
- * The tag filter's choices: everything, badges, top picks, the path (when given), then each phase
- * that has a course.
+ * The tag filter's choices: everything, badges, top picks, the badges to earn before applying (M21),
+ * the path (when given), then each phase that has a course.
  */
 export function courseTagOptions(courses: readonly Course[], shortPhaseNames: PhaseNames, path: Pick<ClaudePath, "name" | "tag"> | null = null): TagOption[] {
   const used = [...new Set(courses.map((c) => c.phase))].sort((a, b) => a - b);
@@ -621,6 +761,7 @@ export function courseTagOptions(courses: readonly Course[], shortPhaseNames: Ph
     { value: "", label: "All courses" },
     { value: BADGE_TAG, label: "With a badge" },
     { value: TOP_PICK_TAG, label: "Top picks" },
+    { value: BEFORE_APPLYING_TAG, label: "Before applying" },
     ...(path ? [{ value: path.tag, label: `${path.name}, in order` }] : []),
     ...used.map((n) => ({ value: phaseTag(n), label: phaseLabel(shortPhaseNames, n) })),
   ];
@@ -633,6 +774,9 @@ export interface CourseFacts {
   badges: number;
   /** Done courses that award a badge. */
   badgesEarned: number;
+  /** Courses marked Before applying (M21), and how many of them are done. */
+  beforeApplying: number;
+  beforeApplyingDone: number;
 }
 
 export function courseFacts(courses: readonly Course[], progress: ProgressMap): CourseFacts {
@@ -642,6 +786,8 @@ export function courseFacts(courses: readonly Course[], progress: ProgressMap): 
     done: courses.filter((_, i) => isDoneAt(i)).length,
     badges: courses.filter((c) => c.badge).length,
     badgesEarned: courses.filter((c, i) => c.badge && isDoneAt(i)).length,
+    beforeApplying: courses.filter((c) => c.beforeApplying).length,
+    beforeApplyingDone: courses.filter((c, i) => c.beforeApplying && isDoneAt(i)).length,
   };
 }
 
@@ -680,7 +826,8 @@ export function statedLength(hours: { low: number; high: number; courses: number
   return `${formatHours(hours)} (${hours.courses} of ${total} courses)`;
 }
 
-export const CAREER_SUB = "Apply while learning; don't wait for every certification.";
+/** The Career card's sub line; the tracker's renderCareer says the same (design spec 21.2). */
+export const CAREER_SUB = "Apply in two waves: a short list after AIF-C01 and SAA-C03, the full push after AIP-C01.";
 export const JOURNAL_SUB = "Blockers, next actions, exam dates, weekly reflections.";
 
 export function careerView(c: TrackerContent, progress: ProgressMap): { milestones: CardModel; journalNote: string } {
@@ -695,7 +842,7 @@ export function careerView(c: TrackerContent, progress: ProgressMap): { mileston
 export const rowSearchText = (r: RowModel) =>
   [r.id, r.index, r.title, r.meta, r.whyLead, r.why, r.description, r.searchExtra, r.note, r.link].filter(Boolean).join(" ").toLowerCase();
 
-const entry = (r: RowModel, section: string, group?: string, parent?: string, lab = false): FilterEntry => ({
+const entry = (r: RowModel, section: string, group?: string, parent?: string, lab = false, extraFor?: string): FilterEntry => ({
   id: r.id,
   text: rowSearchText(r),
   done: r.done,
@@ -706,20 +853,26 @@ const entry = (r: RowModel, section: string, group?: string, parent?: string, la
   ...(group ? { group } : {}),
   ...(parent ? { parent } : {}),
   ...(lab ? { lab: true } : {}),
+  ...(extraFor ? { extraFor } : {}),
   ...(r.tags ? { tags: r.tags } : {}),
 });
 
-/** Search entries for every row (its learning resources and its labs too) on the given cards. */
+/**
+ * Search entries for every row (its learning resources and its labs too) on the given cards, and
+ * the rows of a phase's "Certifications & badges" group (M21): those keep the card shown and open
+ * the group, never a task (no `parent`).
+ */
 export function filterEntries(cards: ReadonlyArray<CardModel & { kind?: string }>): FilterEntry[] {
-  return cards.flatMap((card) =>
-    card.rows.flatMap((r) => [
+  return cards.flatMap((card) => [
+    ...card.rows.flatMap((r) => [
       entry(r, card.key, card.kind),
       ...(r.resources?.rows.map((child) => entry(child, card.key, card.kind, r.id)) ?? []),
       // Its labs sit in the task's Labs group, not inside its resource list: a match keeps the task
       // shown and opens the Labs group, never the resource list (M19, M20).
       ...(r.labs?.map((child) => entry(child, card.key, card.kind, r.id, true)) ?? []),
     ]),
-  );
+    ...(card.extras ? extrasRows(card.extras).map((r) => entry(r, card.key, card.kind, undefined, false, card.extras!.member)) : []),
+  ]);
 }
 
 /** The weekly-notes entry: matches "weekly notes" and its own text. */

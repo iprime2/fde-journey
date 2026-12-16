@@ -27,6 +27,16 @@ export interface Cert {
   desc: string;
   status: string;
   tasks: string[];
+  /**
+   * The exam phase: a `Phase.n`; the group in design spec 21.3 reads it (M21). The certification's
+   * steps show as rows in that phase's "Certifications & badges" group. Absent: Certifications page only.
+   */
+  phase?: number;
+  /**
+   * The phases that prepare for the exam: each a `Phase.n`; the group in design spec 21.3 reads it
+   * (M21). Each shows a "Prepare here for …" line, never rows. Every one comes before `phase`.
+   */
+  prep?: number[];
 }
 
 export interface Project {
@@ -159,11 +169,16 @@ export interface Course {
    * confirmed, so the row never claims one; it never shows "no badge" either.
    */
   badge: boolean;
-  /** Roadmap phase where it fits (Phase.n, 1 to 8). */
+  /** Roadmap phase where it fits (any Phase.n). */
   phase: number;
   /**
    * One of the mentor's top picks for the FDE role: why, as one lower-case clause without the
    * full stop ("it pairs with the AWS certifications"). The plan's list (COURSES.md) uses the same words.
    */
   topPick?: string;
+  /**
+   * One of the badges to earn before applying for jobs (M21, design spec 21.2); only on `badge: true`
+   * courses. Shows "Before applying" on Courses & badges and in the phase's group on the Roadmap.
+   */
+  beforeApplying?: true;
 }

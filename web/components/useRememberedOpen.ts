@@ -4,7 +4,7 @@
 // no filter is active; forced open while a search or filter matches inside, until the owner
 // closes it again.
 import { useEffect, useEffectEvent, useState } from "react";
-import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, isStoredOpen, withMember } from "@/lib/open-state";
+import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_PHASE_EXTRAS_KEY, OPEN_RESOURCES_KEY, isStoredOpen, withMember } from "@/lib/open-state";
 import { useFilter } from "./filter/FilterProvider";
 import { useStoredList, writeStoredList } from "./useStoredList";
 
@@ -31,6 +31,11 @@ export function revealResources(taskId: string) {
 /** Opens the task's Labs group and stores it as open, as a click would (design spec 20.2). */
 export function revealLabs(taskId: string) {
   reveal({ storageKey: OPEN_LABS_KEY, member: taskId });
+}
+
+/** Opens a phase's "Certifications & badges" group ("phase-6") and stores it as open, as a click would (M21, design spec 21.4). */
+export function revealPhaseExtras(member: string) {
+  reveal({ storageKey: OPEN_PHASE_EXTRAS_KEY, member });
 }
 
 /** Opens a Scaler module's card and stores it as open, as a click would (design spec 12.11). */
