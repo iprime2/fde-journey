@@ -1,7 +1,9 @@
-# FDE Journey web app: design spec (v0.28)
+# FDE Journey web app: design spec (v0.29)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts).
-Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17).
+Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan. For M22, the M22 row of `PLAN.md` is the plan.
+
+**Changes in v0.29** (M22, 2026-12-17; no new tokens, icons, routes, ids or migration): new section 22, at the owner's request ("make each phase collapsible … a master button … fix the search field and filter section"). Each **roadmap phase card becomes a disclosure** built like the Scaler module card: the head (caret, title, dates, chip, Count and a new 64 px progress bar) always shows. Open state is remembered per phase on the device under `fde-open-phases`; on first visit **only the current phase is open** (owner's decision, 2026-12-17). A search or filter opens the phases with matches without storing anything; "Not done" alone opens none (22.3). A **"Collapse all" / "Expand all"** button joins the toolbar; it changes the phases only and is stored (22.5). On the Roadmap **the toolbar is sticky** (CSS only, `page` background, 1 px `line` border; 113 px on phones, 61 to 69 px from 768 px; not sticky below 360 px or on short screens), with `scroll-padding-top` so nothing hides under it (22.4). Deep links open the phase, then any inner group, then scroll (22.6). Section 4 (CollapsibleCard, Toolbar), section 5 (`/roadmap`) and Later are updated to point here; "a sticky toolbar on long pages" is now planned for `/roadmap`.
 
 **Changes in v0.28** (M21, 2026-12-16; no new tokens, icons, routes or migration): new section 21. Each roadmap phase card ends with a **"Certifications & badges" group**, a disclosure closed by default and remembered per phase under `fde-open-phase-extras`: the certifications whose exam is in that phase (their steps as rows, same `c{n}-{t}` ids, one tick everywhere), a "Prepare here for …" line per certification prepared in that phase, and the phase's badge courses (same `cr{n}` ids) marked "Before applying" or "Optional"; Phase 8 adds "Badges to earn before applying: x of 9". None of it counts toward phase counts. New content fields `Cert.phase`, `Cert.prep`, `Course.beforeApplying`; Courses & badges gets the "Before applying" chip, fact and filter option; `targetDateOf` learns "By 26 January 2027"; `ScrollToHash` must find its target in its own page. Owner's decisions the same day: **Phase 9 "Certifications, system design and applications"** (16 Feb to 30 Apr 2027, tasks `l9-1` to `l9-6`), applications in **two waves** (wave 1 about mid-March after AIF-C01 and SAA-C03, wave 2 about May after AIP-C01), `l8-5` retitled to the application kit, AIF-C01 in the AWS phase (6), the roadmap now runs 24 Nov 2026 to 30 Apr 2027 (21.2, 21.6, 21.13).
 
@@ -662,6 +664,7 @@ Shared rules:
 - Focus: the head draws the ring (`.card-head:has(button:focus-visible)`: 2 px `accent`, 2 px offset, `lg` radius); the button draws none of its own.
 - Open state: with nothing stored, the current module is open and the rest are closed. Once anything is stored (`localStorage`, key `fde-open-modules`, an array of module numbers, same as today), the stored list wins, including an empty list (all closed). The tracker reopened the current module when the list was empty; the app keeps the owner's choice. A search or filter match inside forces it open while the search or filter is active.
 - Optional: `hidden="until-found"` on the body, so the browser's find-in-page can open a closed module (on `beforematch`, open it and store the choice).
+- v0.29: roadmap phase cards use this pattern too, with their own open-state inputs, a progress bar in the chip group and an `aria-describedby` (22.2).
 
 **ItemRow** (every task, class, resource, paper, book and milestone). Rows are separated by a 1 px `line` top border. Anchor `id="item-{itemId}"` so "Up next" can link to it.
 
@@ -751,6 +754,7 @@ Shared rules:
   - v0.19: one option may also change how the page is laid out: on Courses & badges, "Claude FDE path, in order" (`?tag=claude-fde`) shows the path view instead of the provider cards (16.3). Its label is the longest option (25 characters), so the select is about 240 px wide from `md`; the 1024 px row still leaves the search more than its 180 px minimum.
 - Both stored in the URL (`?q=` and `?status=`, replace, don't push) so reload and Back keep them. A visually hidden live region says "{n} items shown" 400 ms after the last change.
 - "Clear search and filter" (in EmptyState) empties both, then moves focus to the search field: the button disappears with the empty state, and focus must not fall back to the page body.
+- v0.29, **Roadmap only:** the Toolbar is sticky (CSS only) and ends with a "Collapse all" / "Expand all" button; below `md` the page filter shares a row with that button instead of taking a full row (22.4, 22.5).
 
 **EmptyState.** Centred `small` `muted` text on `surface` with a 1 px dashed `line` border, `lg` radius, padding 28 px, plus an optional secondary button. Which message shows (section 8): "With notes" and no notes → the no-notes message; "Done", search empty and nothing on the page done → "Nothing marked done yet." (no button); anything else → "Nothing matches this search or filter." with "Clear search and filter". v0.15: "In progress" and nothing on the page in progress → "Nothing in progress on this page. Use In progress on an item you've started."; "Starred" and nothing starred → "Nothing starred yet. Use the star on any item." (no button; 12.7).
 
@@ -894,6 +898,7 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
    - v0.8.2: arriving with `#item-{id}` (Home's "Up next" links) scrolls to that row once the cards are in, after a client navigation too (a small client part after the cards, `ScrollToHash`; it only acts on `/roadmap`'s own address, as hidden pages stay mounted).
    - v0.13: each open resource list ends with the link "Suggest a resource for this task" to `/suggest?task={id}` (11.14.3).
    - v0.28: each card ends with its "Certifications & badges" group when the phase has any (21.3).
+   - v0.29: the Toolbar is sticky and holds "Collapse all" / "Expand all"; each phase card is a disclosure (CollapsibleCard), only the current phase open on first visit, remembered under `fde-open-phases` (section 22).
 5. EmptyState when the filter hides everything.
 
 **`/reading`**
@@ -6326,6 +6331,213 @@ Adapt by themselves (check, no code change): `web/app/(app)/page.tsx:31` (`JOURN
 
 Still pass, worth a look: `web/tests/e2e/filter.spec.ts:38`, `web/tests/e2e/lab-tag.spec.ts:89-90`, `web/tests/unit/labs.test.ts:148` (Phase 8 under "Labs only"; Phase 9 hides), `web/tests/unit/courses.test.ts:340` (no course is in Phase 9, so no new filter option or short name), `web/tests/e2e/saving.spec.ts:36` and `stars.spec.ts:47` (use the unchanged title "Start job applications").
 
+## 22. Collapsible phases and a sticky toolbar on the Roadmap (M22, v0.29)
+
+The plan: the M22 row of `PLAN.md`. The owner asked on 2026-12-17 (with a desktop screenshot of `/roadmap` in dark mode): "Could you make each phase collapsible so it's become easier to go from one phase to another, and a master button up from where we can collapse all the section. And I think it will be better if we fix the search field and filter section, so it get fixed, and you can scroll through the phases section." Written from the code as read on 2026-12-17: `app/(app)/roadmap/page.tsx`, `app/(app)/layout.tsx`, `components/SectionCards.tsx`, `CollapsibleCard.tsx`, `Card.tsx`, `PhaseExtrasDisclosure.tsx`, `ScrollToHash.tsx`, `useRememberedOpen.ts`, `useStoredList.ts`, `components/filter/Toolbar.tsx` and `Filtered.tsx`, `lib/open-state.ts`, `lib/filter.ts` (`computeVisibility`), `lib/status.ts` (`pickCurrentPhase`, `phaseChip`), `lib/content-view.ts` (`resourceTaskOf`, `labTaskOf`), `app/globals.css`.
+
+No migration, no new ids, no new route, no new token, no new icon. Counts, chips, the readiness review, Home, Insights, the exports and the tracker artifact are unchanged.
+
+### 22.1 Decisions at a glance
+- **Each phase card is a disclosure** built like the Scaler module card (section 4, CollapsibleCard): the head (caret, "Phase {n} · {title}", dates, StatusChip, Count, and a small progress bar, 22.2) always shows; the body (task rows, their resource lists and Labs groups, the "Certifications & badges" group) shows only when open.
+- **Remembered per phase on the device**, in `localStorage` under its own key **`fde-open-phases`** (22.3). App only; never in the tracker.
+- **First visit** (nothing stored): **only the current phase is open**, the rest closed. Owner's decision, 2026-12-17.
+- **A master button, "Collapse all" / "Expand all"**, in the toolbar. It changes the phase cards only, never the inner groups, and is written to storage (22.5).
+- **The toolbar is sticky**: search, "Show" (All items…), "Filter by task type" (All tasks / Labs only) and the master button stay at the top of the screen while the phases scroll, at phone and desktop widths (22.4). Not sticky below 360 px wide or on short screens (phone landscape), where it would cover too much of the list.
+- **Search and filters** open the phases that hold a match without storing anything; "Not done" on its own opens none (22.3, the v0.27 rule for labs and 21.4 for the phase groups).
+- **Deep links** open the phase first, then any inner group, then scroll, landing under the sticky bar (22.6).
+
+Lead's defaults, which the owner can change (22.14): remembered per device; the filter rules; Collapse all writes to storage and leaves inner groups alone; not sticky below 360 px or on short screens; the progress bar in the head.
+
+### 22.2 The phase card as a disclosure
+```
+390 px, scrolled, the bar stuck at the top (113 px)       1280 px, scrolled (bar 69 px)
++--------------------------------------------+            +-----------+---------------------------------------------------------------------+
+| [ Search tasks…            ] [All items  v]|  row 1     | sidebar   | [ Search tasks…                      ] [All items v] [All tasks v] [Collapse all] |
+| [All tasks                v] [Collapse all]|  row 2     | (fixed)   |---------------------------------------------------------------------|  1 px line
+|--------------------------------------------|  1 px line |           | +-----------------------------------------------------------------+ |
+| +----------------------------------------+ |            |           | | › Phase 1 · Foundations                 [COMPLETE] 7/7 [======] | |  closed
+| | › Phase 1 · Foundations                | |  closed    |           | |   {start} – {end}                                               | |
+| |   {start} – {end}                      | |            |           | +-----------------------------------------------------------------+ |
+| |   [COMPLETE] 7/7 [======]              | |            |           | +-----------------------------------------------------------------+ |
+| +----------------------------------------+ |            |           | | ⌄ Phase 3 · {title}                    [THIS PHASE] 1/4 [=     ] | |  open
+| +----------------------------------------+ |            |           | |   {start} – {end}                                               | |
+| | ⌄ Phase 3 · {title}                    | |  open      |           | |-----------------------------------------------------------------| |
+| |   {start} – {end}                      | |            |           | | [ ] {task title}                          [Add note][In pr…][☆] | |
+| |   [THIS PHASE] 1/4 [=     ]            | |            |           | |     l3-1 · {tag}                                                | |
+| |----------------------------------------| |            |           | |     › Learning resources 4/4 ✓                                  | |
+| | [ ] {task title}                       | |            |           | |     ...                                                         | |
+| |     l3-1 · {tag}                       | |            |           | +-----------------------------------------------------------------+ |
++--------------------------------------------+            +-----------+---------------------------------------------------------------------+
+  bottom bar (fixed, unchanged)
+```
+- **Markup.** The CollapsibleCard pattern exactly (section 4): `<section aria-labelledby={titleId}>` holding the `.card-head` (`relative`, at least 56 px tall), whose `h2` holds `<button type="button" aria-expanded aria-controls={bodyId}>` with the Caret (`aria-hidden`, `muted`, turns 90° when open, `motion-safe`) and the title in `<span id={titleId}>`. The button's `::after` stretches over the whole head, so the whole head is the target (chip, count and bar included; none of them is interactive). Never `<details>`/`<summary>` (it flattens the heading for some screen readers). The body is `<div id={bodyId} hidden={!open}>`: the ItemList and, when the phase has one, the "Certifications & badges" group, in today's order. The `FilterSection` wrapper stays, so a card with no match still hides whole.
+- **Suggested build:** generalise `CollapsibleCard` to take the open-state inputs (`storageKey`, `member`, `defaults`, `matchInside`, `asNumbers`) instead of `moduleNumber` / `currentModule`; `ModuleCard` passes the Scaler values, so Scaler doesn't change.
+- **Head content**, left to right: title block (caret and title, then the date sub line in `type-num` `muted`, as today), then the chip-and-count group (`whitespace-nowrap`, never splits; wraps under the title block when there's no room, as on every Card head).
+- **Progress cue:** a ProgressBar (section 4, `aria-hidden`, 6 px, `accent` fill on the `sunk` track, width `motion-safe` only) **64 px wide, after the Count, inside the same nowrap group**, vertically centred. Fill = tasks done / tasks (the card's own Count, `l` ids only), not rounded. It shows open and closed, so the head never changes height on toggle. Because it lives in the chip group, the bars line up: at the right edge on desktop, at the left under the title on phones. It adds no height (the group already takes its own line below about 560 px of card width). Fill colour is always `accent`; the chip already says Complete, This phase, Behind or Upcoming.
+- **Focus:** the head draws the ring (`.card-head:has(button:focus-visible)`: 2 px `accent`, 2 px offset, `lg` radius); the button draws none (already in `globals.css`).
+- **Name and description.** Name: the title only, "Phase 3 · {title}" (state from `aria-expanded`), as for modules. New for phases: `aria-describedby` on the button pointing at the date line and the chip-and-count group, so tabbing through closed phases tells their progress: "Phase 1 · Foundations, button, collapsed, {dates}, Complete, 7 of 7 done". The Count's visible "7/7" stays `aria-hidden` and its hidden words are read, as today.
+- **Done style, read-only mode, failure lines:** unchanged inside the body. A closed phase's head works in read-only mode (opening is local, not a save).
+- **Find in page.** The browser's find (Ctrl+F) won't find text in a closed phase: `hidden="until-found"` would allow it, but React 19.3 in this repo doesn't render that value (checked: no support in `react-dom`), so it isn't specified. The page's own search opens matching phases (22.3). Under Later.
+
+### 22.3 Open state
+- **Key** `fde-open-phases` (`OPEN_PHASES_KEY` in `lib/open-state.ts`, documented like its neighbours): a JSON array of card keys, `["phase-3", "phase-6"]`, strings (not numbers), parsed with `parseStoredList`. Values that aren't a phase are ignored. Separate from `fde-open-phase-extras` (the groups inside phases), `fde-open-res` and `fde-open-labs`, which keep their meanings.
+- **Default with nothing stored** (owner's decision 2026-12-17: current phase only): the phase from `pickCurrentPhase` (`lib/status.ts`, the same one Home's phase panel shows), and no other.
+  - During the roadmap: the phase whose dates contain today (the person's today in their time zone, as the "This phase" chip).
+  - Before it starts (before 24 Nov 2026): Phase 1.
+  - After it ends (after 30 Apr 2027): the first phase not complete, else Phase 9.
+  - Computed **on the server** with the person's today and passed in as `defaults` (`["phase-3"]`), so the server and the first browser render agree.
+  - **Fixed for the page view.** The default is taken when the page mounts and not recomputed after a tick. After 30 Apr 2027 the default depends on completion, so a tick that completes the open phase would otherwise close it under the person's thumb.
+- **Once anything is stored, the stored list wins**, including `[]` (all closed). Any click on a head, a reveal (22.6) and the master button (22.5) write it. Built with `withMember(stored ?? defaults, member, open)`, so the first click keeps the default phase's state. When a new phase starts and something is stored, the new current phase is opened once, the first time each device sees it as current: it is added to the stored list, and the phase already auto-opened is remembered under a second key (`fde-open-phases-auto`), so closing it again sticks and the owner's other choices are left alone (lead's choice, 22.14 question 2).
+- **Search and filters** (follows 20.4 and 21.4). While a search or filter is active, a phase holding a shown row (a task, or a task kept shown by its resource or lab, or a row of its "Certifications & badges" group) **shows open without writing storage**. Clearing the search or filter returns every phase to its stored (or default) state.
+
+| Active filter | Phases with a match open? |
+|---|---|
+| A search (any text), with or without a status or tag | Yes |
+| "Labs only" (`?tag=lab`), with or without a status | Yes (every phase with a Lab task; others hide as today) |
+| Done, In progress, Starred or With notes, alone | Yes |
+| **"Not done" alone** | **No**: phases keep their stored state. It would open nearly every phase (the v0.27 rule). Cards with no match still hide. |
+| None | No: stored state |
+
+  - Model: `computeVisibility` gains `openSections` (the cards to show open: `sections` under the rule above, else empty), using the same "Not done alone" test (`labsOpen`) as `openLabParents` and `openExtras`. The phase's `matchInside` is `visibility.openSections.has(card.key)`. Scaler keeps `sections.has` (modules open under "Not done" as today).
+  - A click on a head under a filter is the person's choice until the filter changes and is stored (the existing `choice` keyed by the filter key, as every remembered disclosure).
+  - Inner groups follow their own rules, unchanged: a resource list opens for a matching resource (also under "Not done"), a Labs group and a phase group for a matching row (not under "Not done" alone).
+
+### 22.4 The sticky toolbar
+**Where it sits.** Phones have no top bar (section 3.1), so the toolbar sticks to the top edge of the screen and the list scrolls between it and the fixed bottom bar. On desktop it sticks to the top of the window inside the 960 px content column, right of the fixed sidebar. It never overlaps the sidebar or the bottom bar.
+
+**Build.** CSS only, no script: the Toolbar's root (on the Roadmap; for example a `sticky` prop) gets `position: sticky; top: 0; z-index: 10`. In the DOM it is a direct child of the page column (Suspense and FilterProvider add no element), so it stays stuck for the whole list. No ancestor may get `overflow: hidden | auto | scroll` (it would break sticky); `overflow-x: clip` would be fine.
+- **Background and border:** `page` background, solid (cards must not show through), and a 1 px `line` bottom border, always on, so at rest it reads as the toolbar's divider. Same column width as the cards, no bleed. No shadow and no "stuck" style change (that would need script and motion).
+- **Padding:** 8 px top and bottom below `lg`, 12 px from `lg`, with an equal negative top margin (`-mt-2`, `lg:-mt-3`) so at rest the controls sit exactly where they do today.
+- **Z-order:** 10, above row parts that set their own (the Switch input sets 1), below the sidebar (20), the More sheet's scrim (30), the sheet and bottom bar (40) and the skip link (50). Dialogs use the top layer.
+- **Safe area:** the app doesn't draw under the status bar today (no translucent status-bar style), so `env(safe-area-inset-top)` is 0 in Safari and in the Home Screen app, and `top: 0` is right. If that ever changes, use `top: env(safe-area-inset-top)` with a `page`-coloured band above.
+- **What stays in the flow:** the page header, the description and the banners (offline, save failed, read-only) scroll away above it as today. A failed tick still shows its row's failure line. A sticky banner is under Later.
+
+**Layout and height by width** (controls are 44 px; gap 8 px):
+
+| Width | Rows | Sticky | Height (padding + rows + border) |
+|---|---|---|---|
+| 320 | Search (full row) / Show + Filter by task type / master button (natural width, left) | **No** (three rows, about 165 px, would be 30 to 35% of the list area) | – |
+| 360 to 767 (390 phones) | Search + Show / Filter by task type (grows) + master button | Yes | 8 + 44 + 8 + 44 + 8 + 1 = **113 px** |
+| 768 to 1023 | One row: search (grows), Show, Filter by task type, master button | Yes | 8 + 44 + 8 + 1 = **61 px** |
+| 1024 and up (1280) | One row, as above | Yes | 12 + 44 + 12 + 1 = **69 px** |
+| Short screens (`short` variant: below 1024 px and at most 500 px tall, e.g. 844×390) | One row | **No** (61 of about 340 px) | – |
+
+- Flex rules (one `flex-wrap` container, DOM order = visual order = focus order: search, Show, Filter by task type, master button): search `flex: 1 1 180px`; Show `flex: none` (natural width, about 136 px); Filter by task type **`flex: 1 1 120px` below `md`** (today it is `basis-full`), `md:flex-none md:basis-auto`; master button `flex: none`. Check at 390: row 1 is 180 + 8 + 136 = 324 of 358 px, and the filter's 120 px basis no longer fits, so it wraps; row 2 is 120 + 8 + about 125 = 253, so filter and button share it and the filter grows. At 360: 324 of 328 px, the same two rows. At 320: three rows as in the table. From 768: about 180 + 136 + 115 + 125 + 24 = 580 of 720 px, one row.
+- **On a phone, nothing collapses or hides while scrolling.** A hide-on-scroll bar would move under the thumb, need script and motion, and the owner asked for it to stay fixed. At 390 the bar is the same two rows the toolbar already has today, now with the button in the second row: no taller than now. On a 390×844 phone in Safari, about 560 to 650 px sit between the bar and the bottom bar, depending on Safari's own bars. The sticky bar keeps 113 px of that; about 450 to 540 px stay for the list (four or five closed phase heads, or about five task rows).
+- **Nothing hides under it** (WCAG 2.4.11): while it is sticky, `html` gets `scroll-padding-top` = bar height + 8 px: **121 px** below `md`, **69 px** from `md`, **77 px** from `lg`. Use the same media conditions as sticky (none below 360 px or on short screens). Scope it with `html:has([data-sticky-toolbar])`. A Roadmap kept hidden by Cache Components still matches, which only adds harmless top room when tabbing on another page. `scroll-padding` covers Tab, `#item-…` on a full load and `scrollIntoView` (ScrollToHash already uses `block: "start"`). The existing `scroll-padding-bottom` for the bottom bar stays.
+- **Loading:** `ListSkeleton`'s toolbar block should match the new height: two 44 px rows with an 8 px gap below `md`, one row from `md`. Otherwise the first phase head jumps 52 px when the content streams in. The skeleton isn't sticky.
+- Other pages' toolbars are unchanged (sticky elsewhere is under Later).
+
+### 22.5 Collapse all / Expand all
+- **Look:** secondary Button (section 4: 44 px, `surface`, 1 px `line-strong` border, `ink`, `body-strong`, padding 0 16 px, `md` radius, hover `hover`), no icon, last in the toolbar.
+- **Label:** **"Collapse all"** when at least one phase shown on the page is open (after the filter and the stored, default or forced state), else **"Expand all"**. Both labels are rendered in one grid cell, with the inactive one `invisible` and `aria-hidden`, so the button is always as wide as "Collapse all". The search field never changes width when the label flips, which can happen right after hydration (22.7).
+- **Accessible name:** the visible label plus a visually hidden " phases": **"Collapse all phases"** / **"Expand all phases"** (visible text starts the name, WCAG 2.5.3). Not a toggle: no `aria-pressed` (the label names the action). No `aria-controls` (nine regions; the status line below says what happened).
+- **Action:**
+  - Collapse all: every phase card closes, including ones open because of a search or filter. Stored list becomes `[]`.
+  - Expand all: every phase opens. Stored list becomes all nine keys in phase order.
+  - Under a search or filter, the action holds until the filter changes (the same per-filter-key choice as a head click), then 22.3 applies again over the new stored list.
+  - **Inner groups are untouched**: `fde-open-res`, `fde-open-labs` and `fde-open-phase-extras` don't change, so a reopened phase shows its resource lists and groups as they were.
+- **Disabled** (native `disabled`, shared look) when the filter shows no phase (the EmptyState is showing). Label "Expand all".
+- **Focus** stays on the button. A polite, visually hidden status line in the toolbar (next to the "{n} items shown" region) says **"All phases collapsed."** or **"All phases expanded."** once per click (the button's own text change is often not read).
+- **Scroll anchor.** Collapsing or expanding nine cards can move the page by thousands of pixels; browser scroll anchoring isn't reliable here (Safari). Before the change, note the **anchor phase**: the first shown card whose bottom edge is below the sticky bar's bottom edge. After the change renders (next frame), if the list's top was already above the bar's bottom (the person had scrolled into the list), `scrollIntoView({ block: "start" })` the anchor's head, instant, so it sits 8 px under the bar. If the page was at the top, nothing scrolls. A single head click needs no adjustment: nothing above the head changes.
+- Suggested build: a small client provider around the toolbar and the cards (for example `PhaseOpenProvider`) owns the stored list (`useStoredList`), the per-filter-key choices, the defaults and the forced set. Cards read `open` and `toggle(member)` from it; the master button reads "any shown open" and calls `setAll(open)`. It also listens for `revealPhase(member)` (22.6). This replaces per-card events for the master button.
+
+### 22.6 Deep links
+- Every row on the Roadmap lives in a phase, so every `/roadmap#item-…` link opens its phase first. A helper next to `labTaskOf` (for example `roadmapPhaseOf(elementId, extras)`):
+  - `item-l{p}-{t}`, `item-r{p}-{t}-{n}`, `item-xr{p}-{t}-{n}`, `item-lb{p}-{t}-{n}` → `phase-{p}`
+  - `item-c…`, `item-cr…` → the `extras` index value ("c1-2" → "phase-6", "cr25" → "phase-6"), which is the phase's key
+  - anything else → null (only scrolls, as today)
+- **Order in `ScrollToHash`** (Roadmap only, for example a `phases` prop): `revealPhase(phase)` (opens and stores, as a click), then the inner reveal it already does (`revealResources`, `revealLabs`, `revealPhaseExtras`), then the frame loop that waits for the row to be rendered and scrolls it with `block: "start"`. Inner groups' stored states change only as today. **On the Roadmap the first scroll attempt is always in the next frame, never synchronously in the effect**: on a full load the stored open state applies in a re-render right after hydration, after `ScrollToHash`'s effect has run, and phases above the target opening or closing then would move the row after it was scrolled to.
+- The row lands 8 px under the sticky bar (`scroll-padding-top`, 22.4); focus doesn't move (as today).
+- **Once per address, never after a tick** (the M21 review bug): keep `handled` per href and `[path]` as the only dependency. The phase is worked out from the id itself or through the existing `useEffectEvent`, never from a server-built object in the dependency list.
+- Unchanged: links from Home's "Up next" and Starred card, Insights' In progress card, the weekly plan, the learning log and notifications; the `getClientRects()` check for duplicate ids on hidden pages; Back and Forward to a `#target` address (the browser's own; the phase is still open because it was stored).
+
+### 22.7 Hydration and layout shift
+- The server and the first browser render use the defaults (`defaults` from the server) and the URL's filter (forced opens included), so they match. `useStoredList` already returns null for the server snapshot. No hydration warning.
+- After a **client navigation** (tapping Roadmap in the nav, an "Up next" link), the stored list applies on the first render: no flip.
+- On a **full load** the stored list applies right after hydration, as for Scaler modules, resource lists and Labs groups today. If it differs from the default, phases open or close once at that moment. Accepted, as for the existing disclosures. Kept calm by:
+  - the default being the current phase only (on most days the stored list and the default agree on what's visible at the top);
+  - the master button's fixed width (22.5);
+  - `ScrollToHash` scrolling only after that re-render (22.6);
+  - the sticky bar being CSS only.
+- The default must never use the browser's clock or storage on the first render.
+
+### 22.8 Responsive and dark (320, 390, 1280; light and dark)
+- **320:** toolbar in three rows, not sticky. Phase heads: title wraps between words; the chip, Count and bar group sits under the title block on its own line (about 190 px of a 256 px head). No sideways scroll.
+- **390:** two-row sticky bar (113 px). Heads as at 320, with the group under the title. Closed heads are about 100 to 130 px tall (one or two title lines); nine closed cards take about 1,000 to 1,200 px, between one and two screens.
+- **1280:** one-row sticky bar (69 px) in the 960 px column. Heads keep the group on the right of the title, bars aligned at the right edge. Nine closed cards (about 75 px each with 12 px gaps) fit in about 790 px: nearly one window at 1280×900.
+- **Dark:** the bar's `page` background is `#0e1412` under `surface` cards (`#151d1a`); the 1 px `line` (`#27332f`) separates them. No new pairs. Light and dark are both checked for cards not showing through the bar while scrolling.
+
+### 22.9 Contrast (existing pairs; computed 2026-12-17)
+| Pair | Light | Dark | Need |
+|---|---|---|---|
+| `ink` on `surface` (inputs, button text, titles) | 16.76 | 14.29 | 4.5 |
+| `muted` on `surface` (dates, Count, caret) | 5.71 | 6.52 | 4.5 |
+| `line-strong` on `page` (input and button borders in the bar) | 3.61 | 3.99 | 3 (WCAG 1.4.11) |
+| `accent` fill on `sunk` track (head bar) | 4.52 | 8.09 | 3 |
+| `accent` fill on `surface` (head bar against the card) | 5.25 | 8.82 | 3 |
+| `line` on `page` (bar's bottom border) | 1.22 | 1.42 | decorative, none |
+| Focus ring `accent` on `page` (bar controls) | 4.83 | 9.57 | 3 |
+
+Chips use the StatusChip pairs in 2.2, unchanged.
+
+### 22.10 Accessibility (the checklist, applied)
+- **Keyboard and focus order:** skip link, sidebar (desktop), banners, then search, Show, Filter by task type, master button, then Phase 1's head button, Phase 1's rows if open, Phase 2's head, and so on. Closed bodies are `hidden`, so Tab skips them. Enter and Space on a head toggle it (native button). Focus never moves on a toggle, a master click, a filter or a deep link.
+- **Visible focus:** the shared ring on the bar's controls; the head ring on phase heads. Nothing focused is hidden under the sticky bar, including with Shift+Tab going up (`scroll-padding-top`, 22.4).
+- **Names:** phase button "Phase {n} · {title}" with `aria-expanded`, `aria-controls` and the description in 22.2; master "Collapse all phases" / "Expand all phases"; the selects keep their hidden labels ("Show", "Filter by task type"); the search keeps "Search this page".
+- **Status messages:** "All phases collapsed." / "All phases expanded." (polite); "{n} items shown" unchanged.
+- **Headings:** each phase stays an `h2` (heading navigation lists all nine, open or closed).
+- **Targets:** heads at least 56 px tall across the full card width; bar controls 44 px.
+- **Reduced motion:** the caret's turn is `motion-safe` only; opening and closing are instant (no height animation); programmatic scrolls are instant (no smooth scrolling); the head bar's width transition is `motion-safe`; the sticky bar has no animation.
+- **Colour:** the bar repeats the Count, and the chip has words; nothing relies on colour alone.
+- **Zoom:** at 200% on a 1280 px laptop the layout is the 640 px one: two-row sticky bar.
+
+### 22.11 Copy
+- Master button: "Collapse all" / "Expand all"; names "Collapse all phases" / "Expand all phases"; status "All phases collapsed." / "All phases expanded."
+- No other new text. The Roadmap description, placeholders, select labels and options are unchanged.
+
+### 22.12 Tests the front-end engineer must satisfy
+Unit (Vitest):
+1. `open-state`: `OPEN_PHASES_KEY === "fde-open-phases"`, different from the other four keys; `parseStoredList` and `withMember` work on phase keys (strings).
+2. Default: on 2026-12-17 the default is `["phase-3"]`; before 2026-11-24, `["phase-1"]`; after 2027-04-30, the first phase not complete, or `["phase-9"]` when all are complete. The value equals Home's current phase for the same day (same `pickCurrentPhase`).
+3. `computeVisibility().openSections`: a search opens only the phases with a match (including through a resource, a lab or a group row); "Not done" alone gives none; "Not done" plus a search gives the matching ones; "Labs only" gives exactly the phases with Lab tasks; Done, In progress, Starred and With notes alone give the phases with such rows; no filter gives none. `sections`, `openParents`, `openLabParents` and `openExtras` are unchanged for the existing cases.
+4. `roadmapPhaseOf`: `item-l6-1` → "phase-6"; `item-r1-1-3` → "phase-1"; `item-xr2-3-1` → "phase-2"; `item-lb2-8-1` → "phase-2"; `item-c1-2` → "phase-6"; `item-cr25` → "phase-6"; `item-cr1` → null; `item-s3-2`, `item-k1`, `item-pp1` → null.
+5. The open-state function (pure, for example `phaseOpen({ stored, defaults, forced, choice })`) and the master label: any shown phase open → "Collapse all"; none → "Expand all"; none shown → disabled. Collapse all gives `[]`; Expand all gives the nine keys in order.
+6. Counts unchanged: each card's `done` and `rows.length` are as before (the existing `roadmapView` tests keep passing).
+
+End to end (Playwright, 390 and 1280, made-up data; the M22 specs start with `fde-open-phases` cleared):
+1. **First visit:** only the current phase is open (find it by its "This phase" chip, or by `pickCurrentPhase` for today; don't hard-code Phase 3). Every other head shows its title, dates, chip and Count; their bodies are hidden.
+2. **Keyboard:** Tab to a closed head, Enter opens it (`aria-expanded="true"`, rows visible), Space closes it; the head shows the focus ring; the state survives a reload; storage holds the phase key.
+3. **Master button:** "Collapse all phases" closes every phase, the label becomes "Expand all", the status line says "All phases collapsed.", storage is `[]`, and it survives a reload. "Expand all phases" opens all nine and storage holds nine keys. `fde-open-res`, `fde-open-labs` and `fde-open-phase-extras` are byte-for-byte unchanged by both. Scrolled into Phase 5, Collapse all leaves Phase 5's head just under the bar.
+4. **Filters:** a search for a word in a closed phase's task opens that phase only, and storage is unchanged; clearing the search closes it again. "Not done" alone opens none. "Labs only" opens the phases with Lab tasks. Collapse all under a search closes the forced-open phases until the search changes.
+5. **Deep links:** `/roadmap#item-l6-1` with Phase 6 closed opens Phase 6, stores it, and the row is in view with its top at or below the sticky bar's bottom edge. The same for `#item-r1-1-1` (phase and resource list open), `#item-lb2-8-1` (phase and Labs group), `#item-c1-2` and `#item-cr25` (phase and group), on a full load and after a client navigation from Home's "Up next", also with `/certs` and `/courses` kept in the background.
+6. **A tick doesn't close or scroll:** open a non-current phase, scroll to a row in the middle of it, tick it. After the save completes the phase is still open and `scrollY` is unchanged (±2 px). Repeat on an address with a `#target` (the M21 rule): the page doesn't jump back to the target.
+7. **Sticky bar:** at 390×844 and 1280×900, scroll to Phase 9. The search field, both selects and the master button are in the viewport with the bar's top at 0. Its computed background colour is `page` (opaque) in light and dark. Shift+Tab up through rows: the focused element's top is never above the bar's bottom edge. At 320×568 and 844×390 the bar is not sticky (scrolled out of view).
+8. **Hydration:** a full load with storage `["phase-1","phase-9"]` logs no hydration error or warning, ends with exactly those two open, and the master button's width is the same before and after hydration.
+9. **Screens** at 320, 390 and 1280, light and dark, no sideways scroll.
+
+Existing specs: about 28 e2e files visit `/roadmap` and tick rows in phases that will now start closed. Seed `fde-open-phases` with all nine keys in the shared fixture (`tests/e2e/fixtures.ts`, an init script) so they keep testing what they test, and let the M22 specs opt out. Check `disclosure.spec.ts`, `filter.spec.ts`, `phase-extras.spec.ts`, `lab-row.spec.ts`, `back-to-hash.spec.ts` and `responsive.spec.ts` by hand.
+
+### 22.13 Proposal, not in scope: "Jump to phase"
+A compact native select "Jump to phase" ("Phase 1 · Foundations" … "Phase 9 · …", short labels as in 5) in the sticky bar. Choosing a phase would open it (stored) and scroll its head under the bar, without moving focus (WCAG 3.2.2).
+- For: one step from anywhere on a long open list to any phase.
+- Against: on phones it needs a third row in the sticky bar (+52 px, 165 px in all) or must replace something. With Collapse all, the nine closed heads already act as the index: about one window on desktop and one or two phone screens.
+- Recommendation: use M22 for a week first. If scrolling between open phases still feels slow, add it on desktop only (it fits the one row) or swap it for the master button on phones.
+- Related Later items: "A sticky phase index beside `/roadmap` on wide screens" (D1) and "a 'Jump to current phase' link".
+
+### 22.14 Decided, and open questions for the owner
+Decided by the owner, 2026-12-17: on first visit only the current phase is open, the rest closed (before the roadmap starts, Phase 1; after it ends, the first phase not complete, else Phase 9).
+
+Lead's defaults, for the owner to keep or change:
+1. **Remembered per device** (`fde-open-phases`): phone and laptop keep their own open phases. The alternative is to forget them and show the default on every visit.
+2. **When a new phase starts** after you've opened or closed anything, the new current phase opens once, the first time each device sees it (remembered under `fde-open-phases-auto`), leaving your other choices alone; close it and it stays closed (lead's choice, 2026-12-17, because the owner wants the current phase open). The alternative is to leave it closed until opened, as Scaler modules do.
+3. **Filters:** a search, "Labs only", Done, In progress, Starred or With notes opens the phases with matches; "Not done" on its own doesn't (it would open nearly all of them). Nothing is stored; clearing returns to your layout.
+4. **Collapse all / Expand all** changes the phases only (not Learning resources, Labs or Certifications & badges inside them) and is remembered like a click.
+5. **Sticky bar off below 360 px wide and in phone landscape**, where it would cover a third of the list. Elsewhere on phones it is 113 px (the toolbar's two rows, as today).
+6. **The small progress bar** after each phase's count: keep it, or drop it and keep only "x/y".
+7. **Find in page** (Ctrl+F) won't find words inside a closed phase; the page's search box does, and opens the phase. OK?
+8. **"Jump to phase"** (22.13): not in M22; decide after a week of use.
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -6343,7 +6555,7 @@ Still pass, worth a look: `web/tests/e2e/filter.spec.ts:38`, `web/tests/e2e/lab-
 - `/login` offline: a warning banner "You're offline. Signing in needs a connection." and the button disabled.
 - More items in the account panel when they exist. (v0.5: Settings and Admin went to the sidebar and the More sheet instead, section 3.5; data export and the privacy page are reached from Settings.)
 - A right-hand column on Home from 1440 px, once M5 gives it something to show (weekly insights); until then Home stays one 960 px column. v0.8: still Later. M5a gives Home one link line (section 10.7), not a block worth a column, and Insights itself stays one 960 px column (section 10.1).
-- A sticky phase index beside `/roadmap` on wide screens.
+- A sticky phase index beside `/roadmap` on wide screens. (v0.29: see the "Jump to phase" proposal, 22.13.)
 - A favicon that switches colour with the browser theme.
 
 **From M4b (v0.5), not in M4:**
@@ -6439,4 +6651,11 @@ Still pass, worth a look: `web/tests/e2e/filter.spec.ts:38`, `web/tests/e2e/lab-
 - Make the step names on Certifications unique for screen readers ("Mark done: Pass exam, SAA-C03"), here and in the groups.
 - Show the certifications' exam phases and the badges in the tracker artifact's own Roadmap tab, if the artifact is ever redesigned.
 
-**Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap`; a sticky toolbar on long pages; search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.
+**From M22 (v0.29), not in M22:**
+- "Jump to phase" in the Roadmap's sticky bar (proposed in 22.13; the owner decides after a week of use).
+- Browser find-in-page reaching closed phases and modules (`hidden="until-found"`), once React renders that value.
+- The sticky toolbar on other long pages (Reading, Scaler, Courses & badges), and a "Collapse all" on Scaler.
+- Keeping the save-failed and offline banners in view (in or under the sticky bar) while scrolling a long list.
+- Sticky phase heads under the bar, so a long open phase can be closed without scrolling back up.
+
+**Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap` (v0.29: see 22.13); a sticky toolbar on other long pages (v0.29: planned for `/roadmap`, section 22); search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.
