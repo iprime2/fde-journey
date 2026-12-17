@@ -128,8 +128,10 @@ test.describe("Certifications & badges in a phase card", () => {
   test("Phase 9 shows its six tasks and its group (SAA-C03, then AIP-C01); Phase 8 sums up the nine badges", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const p9 = phaseCard(page, 9);
-    await expect(p9.getByRole("heading", { level: 2 })).toHaveText("Phase 9 · Certifications, system design and applications");
-    await expect(p9.locator(":scope > ul > li")).toHaveCount(6);
+    // The name, not the text: from M22 the heading also holds the disclosure's caret (aria-hidden).
+    await expect(p9.getByRole("heading", { level: 2 })).toHaveAccessibleName("Phase 9 · Certifications, system design and applications");
+    // The task list sits in the phase disclosure's body (M22).
+    await expect(p9.locator(":scope > div > ul > li")).toHaveCount(6);
     await expect(p9.locator("#item-l9-4")).toContainText("Wave 1 applications: a short targeted list");
     await openGroup(page, 9);
     await expect(p9.getByRole("heading", { level: 3 })).toHaveText([SAA, AIP]);

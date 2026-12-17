@@ -34,6 +34,15 @@ export function useStoredList(key: string): string[] | null {
   return useMemo(() => parseStoredList(raw), [raw]);
 }
 
+/**
+ * The list as stored right now, read at the moment of a write (a click, a reveal). The rendered
+ * value can still be the server snapshot (null) in the effects that run on hydration, when a deep
+ * link opens a disclosure; building the new list from it would drop what was stored.
+ */
+export function readStoredList(key: string): string[] | null {
+  return parseStoredList(read(key));
+}
+
 export function writeStoredList(key: string, values: ReadonlyArray<string | number>) {
   try {
     window.localStorage.setItem(key, JSON.stringify(values));

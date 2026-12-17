@@ -24,7 +24,7 @@ import {
 } from "@/lib/ids";
 import { isHttpsUrl } from "@/lib/notes";
 import { type ProgressMap, isInProgress, isStarred } from "@/lib/progress";
-import { type ChipState, certChip, moduleChip, phaseChip, pickCurrentModule, projectChip } from "@/lib/status";
+import { type ChipState, certChip, moduleChip, phaseChip, pickCurrentModule, pickCurrentPhase, projectChip } from "@/lib/status";
 
 export interface RowModel {
   id: string;
@@ -461,6 +461,16 @@ export function roadmapView(
       ...(group ? { extras: group } : {}),
     };
   });
+}
+
+/**
+ * The phase cards open on a first visit to the Roadmap (M22, design spec 22.3; owner's decision
+ * 2026-12-17): the current phase only, picked as Home's phase panel picks it (lib/summary.ts), from
+ * the person's today. Computed on the server, so the server and the first browser render agree.
+ */
+export function defaultOpenPhases(c: TrackerContent, progress: ProgressMap, todayIso: string): string[] {
+  const isComplete = (p: TrackerContent["phases"][number]) => p.tasks.every((_, j) => progress.get(phaseTaskId(p.n, j))?.done === true);
+  return [`phase-${pickCurrentPhase(c.phases, todayIso, isComplete).n}`];
 }
 
 export const PAPERS_SUB =

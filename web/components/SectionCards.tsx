@@ -2,7 +2,7 @@
 import { useId } from "react";
 import type { CardModel, ModuleCardModel } from "@/lib/views";
 import { CARD_STYLES, CardDescription, CardHead } from "./Card";
-import { CollapsibleCard } from "./CollapsibleCard";
+import { CollapsibleCard, PhaseCard } from "./CollapsibleCard";
 import { FilterSection } from "./filter/Filtered";
 import { ItemList } from "./ItemRow";
 import { JournalEditor } from "./JournalEditor";
@@ -26,6 +26,23 @@ export function SectionCard({ card, readOnly }: { card: CardModel; readOnly: boo
         {/* A roadmap phase's "Certifications & badges" group, last in the card (M21, design spec 21.3). */}
         {card.extras && <PhaseExtras extras={card.extras} readOnly={readOnly} />}
       </section>
+    </FilterSection>
+  );
+}
+
+/**
+ * A Roadmap phase (M22, design spec 22.2): a disclosure whose head (title, dates, chip, count and a
+ * small progress bar) always shows; its tasks and its "Certifications & badges" group show while
+ * open. The FilterSection wrapper stays, so a phase with no match still hides whole.
+ */
+export function PhaseSectionCard({ card, readOnly }: { card: CardModel; readOnly: boolean }) {
+  return (
+    <FilterSection section={card.key} className="grid">
+      <PhaseCard member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} chip={card.chip} done={card.done} total={card.rows.length}>
+        {card.desc && <CardDescription>{card.desc}</CardDescription>}
+        <ItemList rows={card.rows} readOnly={readOnly} />
+        {card.extras && <PhaseExtras extras={card.extras} readOnly={readOnly} />}
+      </PhaseCard>
     </FilterSection>
   );
 }

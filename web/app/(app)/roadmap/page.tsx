@@ -5,20 +5,23 @@ import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { PageHeader } from "@/components/PageHeader";
+import { PhaseOpenProvider } from "@/components/PhaseOpenProvider";
+import { PhaseMasterButton } from "@/components/PhaseMasterButton";
 import { ScrollToHash } from "@/components/ScrollToHash";
-import { SectionCard } from "@/components/SectionCards";
+import { PhaseSectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { ROADMAP_DESCRIPTION, ROADMAP_FILTER_LABEL, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
+import { PHASE_LIST_ATTR } from "@/lib/open-state";
 import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyToday } from "@/lib/today";
 import { mySections } from "@/components/nav/navData";
-import { ROADMAP_TAG_OPTIONS, filterEntries, phaseExtrasIndex, roadmapView } from "@/lib/views";
+import { ROADMAP_TAG_OPTIONS, defaultOpenPhases, filterEntries, phaseExtrasIndex, roadmapView } from "@/lib/views";
 
 export const metadata: Metadata = { title: "Roadmap" };
 
@@ -31,7 +34,7 @@ export default function RoadmapPage({ searchParams }: PageProps<"/roadmap">) {
     <>
       <PageHeader title="Roadmap" description={ROADMAP_DESCRIPTION} />
       <PageBanners />
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<ListSkeleton toolbar="two-rows" />}>
         <RoadmapContent searchParams={searchParams} />
       </Suspense>
     </>
@@ -52,18 +55,23 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
     mySections(),
   ]);
   const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone, { courses: COURSES, certs: sections.certs });
+  // Each phase opens and closes (M22, design spec 22.2); on a first visit only the current phase is
+  // open, worked out here from the person's today so the server and the first browser render agree.
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
-      <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} />
-      <div className="grid gap-3">
-        {cards.map((card) => (
-          <SectionCard key={card.key} card={card} readOnly={readOnly} />
-        ))}
-        <FilterEmpty />
-      </div>
-      {/* "Up next" on Home links to /roadmap#item-…: scroll there once the cards are in. */}
-      {/* A row in a phase's group (/roadmap#item-c1-2, #item-cr25) opens its group first (M21). */}
-      <ScrollToHash path="/roadmap" extras={phaseExtrasIndex(cards)} />
+      <PhaseOpenProvider members={cards.map((card) => card.key)} defaults={defaultOpenPhases(trackerContent, progress, today)}>
+        <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} sticky action={<PhaseMasterButton />} />
+        <div className="grid gap-3" {...{ [PHASE_LIST_ATTR]: "" }}>
+          {cards.map((card) => (
+            <PhaseSectionCard key={card.key} card={card} readOnly={readOnly} />
+          ))}
+          <FilterEmpty />
+        </div>
+        {/* "Up next" on Home links to /roadmap#item-…: scroll there once the cards are in. Every row */}
+        {/* is in a phase, which opens first (M22); a row in a phase's group (#item-c1-2, #item-cr25) */}
+        {/* then opens its group (M21). */}
+        <ScrollToHash path="/roadmap" extras={phaseExtrasIndex(cards)} phases />
+      </PhaseOpenProvider>
     </FilterProvider>
   );
 }

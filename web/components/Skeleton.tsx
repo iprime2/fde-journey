@@ -38,9 +38,12 @@ function CardSkeleton() {
 
 /**
  * Toolbar block and three cards of four rows. `leadCard` (Courses & badges, M14) draws the Claude
- * FDE path card first: its head, two part bars and a button.
+ * FDE path card first: its head, two part bars and a button. `toolbar="two-rows"` (the Roadmap, M22,
+ * design spec 22.4) draws its toolbar as it renders: two 44 px rows below 768 px, one from 768 px,
+ * in the same padded band with its divider, so the first phase head doesn't jump when the content
+ * streams in. The skeleton isn't sticky.
  */
-export function ListSkeleton({ leadCard = false }: { leadCard?: boolean }) {
+export function ListSkeleton({ leadCard = false, toolbar = "one-row" }: { leadCard?: boolean; toolbar?: "one-row" | "two-rows" }) {
   return (
     <Wrapper>
       {leadCard && (
@@ -56,7 +59,16 @@ export function ListSkeleton({ leadCard = false }: { leadCard?: boolean }) {
           </div>
         </div>
       )}
-      <Block className="h-11 w-full" />
+      {toolbar === "two-rows" ? (
+        // The band's padding, pulled-up margin and divider, plus room below: the real toolbar is 20 px
+        // (24 px from lg) above the cards, the page column's gap; this grid's gap is 12 px.
+        <div className="-mt-2 mb-2 grid gap-2 border-b border-line py-2 lg:-mt-3 lg:mb-3 lg:py-3">
+          <Block className="h-11 w-full" />
+          <Block className="h-11 w-full md:hidden" />
+        </div>
+      ) : (
+        <Block className="h-11 w-full" />
+      )}
       <CardSkeleton />
       <CardSkeleton />
       <CardSkeleton />
