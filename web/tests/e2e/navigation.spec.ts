@@ -67,7 +67,7 @@ test.describe("phone bottom bar", () => {
   test("reaches Certifications, Courses, Projects, Career and Jobs through More", async ({ page }) => {
     await gotoReady(page, "/");
     const bar = page.getByRole("navigation", { name: "Sections" });
-    const more = bar.getByRole("button", { name: "More", exact: true });
+    const more = bar.getByRole("button", { name: /^More(, |$)/ });
     for (const [name, path, h1] of [
       ["Certifications", "/certs", "Certifications"],
       ["Courses", "/courses", "Courses & badges"],
@@ -112,7 +112,7 @@ test.describe("phone bottom bar", () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await gotoReady(page, "/");
     const bar = page.getByRole("navigation", { name: "Sections" });
-    const more = bar.getByRole("button", { name: "More", exact: true });
+    const more = bar.getByRole("button", { name: /^More(, |$)/ });
     await more.click();
     const sheet = page.locator(`[id="${await more.getAttribute("aria-controls")}"]`);
     // Plan is the first row (design spec 15.2), then Insights (10.7) and the sections not in the bar.
@@ -149,7 +149,7 @@ test.describe("phone bottom bar", () => {
   test("the More sheet focuses its first row and closes with Escape or the scrim", async ({ page }) => {
     await gotoReady(page, "/reading");
     const bar = page.getByRole("navigation", { name: "Sections" });
-    const more = bar.getByRole("button", { name: "More", exact: true });
+    const more = bar.getByRole("button", { name: /^More(, |$)/ });
     await more.click();
     // The owner's first row is Plan (design spec 15.2).
     await expect(bar.getByRole("link", { name: "Plan", exact: true })).toBeFocused();

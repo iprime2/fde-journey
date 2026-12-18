@@ -93,7 +93,7 @@ test.describe("navigation", () => {
     const nav = page.getByRole("navigation", { name: "Sections" });
     const bar = nav.locator(":scope > ul").last();
     await expect(bar.getByRole("link")).toHaveText(["Home", "Roadmap", "Reading", "Scaler"]);
-    const more = nav.getByRole("button", { name: "More", exact: true });
+    const more = nav.getByRole("button", { name: /^More(, |$)/ });
     await more.click();
     await expect(nav.getByRole("link", { name: "Plan", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");

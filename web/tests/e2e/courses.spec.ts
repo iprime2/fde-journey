@@ -572,7 +572,7 @@ test.describe("navigation to Courses", () => {
     const nav = page.getByRole("navigation", { name: "Sections" });
     if (isPhone(testInfo)) {
       // Owner: Home, Roadmap, Reading and Scaler in the bar; Courses in the More sheet.
-      const more = nav.getByRole("button", { name: "More", exact: true });
+      const more = nav.getByRole("button", { name: /^More(, |$)/ });
       await more.click();
       await nav.getByRole("link", { name: "Courses", exact: true }).click();
       await expect(page).toHaveURL("/courses");

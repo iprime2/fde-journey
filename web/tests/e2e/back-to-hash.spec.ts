@@ -10,7 +10,7 @@ import { gotoReady, isPhone, pageHeading } from "./helpers";
 /** Follow a navigation link (on phones, Insights is in the More sheet): a client navigation. */
 async function navigateToInsights(page: Page) {
   const nav = page.getByRole("navigation", { name: "Sections" });
-  if (isPhone(test.info())) await nav.getByRole("button", { name: "More", exact: true }).click();
+  if (isPhone(test.info())) await nav.getByRole("button", { name: /^More(, |$)/ }).click();
   await nav.getByRole("link", { name: "Insights", exact: true }).filter({ visible: true }).click();
   await expect(page).toHaveURL("/insights");
   await expect(pageHeading(page)).toHaveText("Insights");

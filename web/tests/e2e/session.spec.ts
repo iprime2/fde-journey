@@ -16,7 +16,7 @@ import {
 /** Sign out from the More sheet's account row (phone) or the sidebar's account menu (desktop). */
 async function clickSignOut(page: Page, testInfo: TestInfo) {
   if (isPhone(testInfo)) {
-    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("button", { name: /^More(, |$)/ }).click();
     await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Sign out" }).click();
   } else {
     await page.getByRole("button", { name: `Account: ${E2E_OWNER_NAME}` }).click();
