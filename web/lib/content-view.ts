@@ -37,6 +37,24 @@ export function labTaskOf(elementId: string): string | null {
   return m ? `l${m[1]}-${m[2]}` : null;
 }
 
+/** A task (`l6-1`), a learning resource (`r1-1-3`, `xr2-3-1`) or a lab (`lb2-8-1`); the group is the phase. */
+const ROADMAP_ROW = /^item-(?:l([1-9][0-9]*)-[1-9][0-9]*|x?r([1-9][0-9]*)-[1-9][0-9]*-[1-9][0-9]*|lb([1-9][0-9]*)-[1-9][0-9]*-[1-9][0-9]*)$/;
+/** A certification step (`c1-2`) or a course (`cr25`). */
+const GROUP_ROW = /^item-(?:c[1-9][0-9]*-[1-9][0-9]*|cr[1-9][0-9]*)$/;
+
+/**
+ * The Roadmap phase card that holds the row with this element id ("phase-6"), for a deep link
+ * (M22, design spec 22.6): `item-l6-1`, `item-r1-1-3`, `item-xr2-3-1` and `item-lb2-8-1` by their
+ * own phase number; a certification step or badge in a phase's "Certifications & badges" group
+ * (`item-c1-2`, `item-cr25`) through `extras` (item id → phase key, lib/views.ts phaseExtrasIndex).
+ * Null for anything else: the link only scrolls.
+ */
+export function roadmapPhaseOf(elementId: string, extras: Readonly<Record<string, string>>): string | null {
+  const own = ROADMAP_ROW.exec(elementId);
+  if (own) return `phase-${own[1] ?? own[2] ?? own[3]}`;
+  return GROUP_ROW.test(elementId) ? (extras[elementId.slice("item-".length)] ?? null) : null;
+}
+
 /**
  * The Scaler module whose card holds the class row `item-s3-2` (3); null for any other element id.
  * Home's Starred card and Insights' In progress card link to class rows (M9, design spec 12.11).

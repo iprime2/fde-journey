@@ -1,0 +1,530 @@
+// M22 (design spec 22): each Roadmap phase card opens and closes, remembered on the device under
+// "fde-open-phases"; on a first visit only the current phase is open. "Collapse all" / "Expand all"
+// changes the phases only, the search and filter toolbar is sticky, a search opens the phases with
+// a match without storing anything, and deep links open their phase first, landing under the bar.
+//
+// These tests start with nothing stored (the shared fixture seeds all nine phases open for every
+// other spec). Only the tick test saves: desktop l9-2, phone l9-5, which no other test ticks.
+import type { Locator, Page, TestInfo } from "@playwright/test";
+import { trackerContent } from "../../content/tracker-data";
+import { ALL_PHASES, expect, test } from "./fixtures";
+import { expectNoSidewaysScroll, forProject, gotoReady, isPhone } from "./helpers";
+
+test.use({ seedOpenPhases: false });
+
+const KEY = "fde-open-phases";
+const AUTO_KEY = "fde-open-phases-auto";
+const INNER_KEYS = ["fde-open-res", "fde-open-labs", "fde-open-phase-extras"] as const;
+
+const card = (page: Page, n: number) => page.locator(`section[data-phase="phase-${n}"]`);
+const head = (page: Page, n: number) => page.getByRole("button", { name: new RegExp(`^Phase ${n} · `) });
+const master = (page: Page) => page.getByRole("button", { name: /^(Collapse|Expand) all phases$/ });
+const bar = (page: Page) => page.locator("[data-sticky-toolbar]");
+const search = (page: Page) => page.getByRole("searchbox", { name: "Search this page" });
+const stored = (page: Page, key = KEY) => page.evaluate((k) => localStorage.getItem(k), key);
+const phaseNumbers = trackerContent.phases.map((p) => p.n);
+
+/** The phase with the "This phase" chip: the one open on a first visit. */
+async function currentPhase(page: Page): Promise<number> {
+  const current = page.locator("section[data-phase]").filter({ has: page.getByText("This phase", { exact: true }) });
+  await expect(current).toHaveCount(1);
+  return Number((await current.getAttribute("data-phase"))!.replace("phase-", ""));
+}
+
+async function expectOpen(page: Page, open: readonly number[]) {
+  for (const n of phaseNumbers) await expect(head(page, n), `Phase ${n}`).toHaveAttribute("aria-expanded", String(open.includes(n)));
+}
+
+const top = (l: Locator) => l.evaluate((el) => el.getBoundingClientRect().top);
+const barBottom = (page: Page) => bar(page).evaluate((el) => el.getBoundingClientRect().bottom);
+const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
+
+/**
+ * The row is on screen 8 px under the sticky bar's bottom edge (its scroll-margin-top, design spec
+ * 22.4), or, when the page is too short to scroll that far, lower down with the page at its end.
+ */
+async function expectLandedUnderBar(page: Page, id: string) {
+  const row = page.locator(`#${id}`).filter({ visible: true });
+  await expect(row).toBeInViewport();
+  await expect
+    .poll(async () => {
+      const gap = Math.round((await top(row)) - (await barBottom(page)));
+      const atEnd = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight);
+      return gap === 8 || (atEnd && gap > 8) ? "under the bar" : `gap ${gap}`;
+    })
+    .toBe("under the bar");
+}
+
+test.describe("collapsible phases", () => {
+  test("first visit: only the current phase is open; every head shows its title, dates, chip and count", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    const current = await currentPhase(page);
+    await expectOpen(page, [current]);
+    for (const p of trackerContent.phases) {
+      const c = card(page, p.n);
+      await expect(head(page, p.n)).toHaveText(new RegExp(`Phase ${p.n} · ${p.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+      await expect(c.locator(".type-num").first()).toBeVisible();
+      await expect(c.getByText(/^(Complete|This phase|Behind|Upcoming)$/).first()).toBeVisible();
+      await expect(c.locator(".sr-only", { hasText: new RegExp(`^\\d+ of ${p.tasks.length} done$`) }).first()).toBeAttached();
+      await expect(page.locator(`#item-l${p.n}-1`)).toBeVisible({ visible: p.n === current });
+    }
+    // Described by its dates and progress, so tabbing through closed heads tells them.
+    await expect(head(page, 1)).toHaveAccessibleDescription(/^\d+ \w+ – \d+ \w+ \d{4} (Complete|This phase|Behind|Upcoming) \d+ of 7 done$/);
+    // Nothing stored until the person acts; the current phase is remembered as already opened.
+    expect(await stored(page)).toBeNull();
+    await expect.poll(() => stored(page, AUTO_KEY)).toBe(JSON.stringify([`phase-${current}`]));
+  });
+
+  test("a head opens with Enter and closes with Space, shows the focus ring and survives a reload", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    const current = await currentPhase(page);
+    // Tab from the master button reaches Phase 1's head next (closed unless it is the current phase).
+    await master(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(head(page, 1)).toBeFocused();
+    const n = current === 1 ? 2 : 1;
+    if (n === 2) await head(page, 2).focus();
+    await expect(head(page, n)).toHaveAttribute("aria-expanded", "false");
+    await expect(card(page, n).locator(".card-head")).toHaveCSS("outline-style", "solid");
+
+    await page.keyboard.press("Enter");
+    await expect(head(page, n)).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(`#item-l${n}-1`)).toBeVisible();
+    await expect.poll(() => stored(page)).toBe(JSON.stringify([`phase-${current}`, `phase-${n}`]));
+    await page.keyboard.press("Space");
+    await expect(head(page, n)).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(`#item-l${n}-1`)).toBeHidden();
+    await page.keyboard.press("Enter");
+    await expect(head(page, n)).toBeFocused();
+
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expectOpen(page, [current, n]);
+  });
+
+  test("Collapse all and Expand all change every phase, are remembered and leave the inner groups alone", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    const inner = { "fde-open-res": '["l1-1"]', "fde-open-labs": '["l2-8"]', "fde-open-phase-extras": '["phase-6"]' };
+    await page.evaluate((values) => {
+      for (const [k, v] of Object.entries(values)) localStorage.setItem(k, v);
+    }, inner);
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+
+    await expect(master(page)).toHaveAccessibleName("Collapse all phases");
+    await master(page).click();
+    await expectOpen(page, []);
+    await expect(master(page)).toHaveAccessibleName("Expand all phases");
+    await expect(master(page)).toBeFocused();
+    await expect(page.getByRole("status").filter({ hasText: "All phases collapsed." })).toHaveText("All phases collapsed.");
+    expect(await stored(page)).toBe("[]");
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expectOpen(page, []);
+
+    await master(page).click();
+    await expectOpen(page, phaseNumbers);
+    await expect(master(page)).toHaveAccessibleName("Collapse all phases");
+    await expect(page.getByRole("status").filter({ hasText: "All phases expanded." })).toHaveText("All phases expanded.");
+    expect(await stored(page)).toBe(JSON.stringify(ALL_PHASES));
+    for (const k of INNER_KEYS) expect(await stored(page, k), k).toBe(inner[k]);
+    // The groups inside come back as they were.
+    await expect(card(page, 6).getByRole("button", { name: /^Certifications & badges for Phase 6/ })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("Collapse all and Expand all keep the card being read just under the bar", async ({ page }) => {
+    // Desktop at 1280×600, so nine closed cards still scroll (from 1024 px wide it is never "short").
+    if (!isPhone(test.info())) await page.setViewportSize({ width: 1280, height: 600 });
+    await gotoReady(page, "/roadmap");
+    await master(page).click(); // collapse
+    await master(page).click(); // expand
+    await expectOpen(page, phaseNumbers);
+
+    // Scrolled into Phase 5: its head is partly under the bar, so it is the card being read.
+    const phase5 = card(page, 5);
+    await phase5.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await page.evaluate(() => window.scrollBy(0, 48));
+    await master(page).click();
+    await expectOpen(page, []);
+    await expect(master(page)).toBeInViewport();
+    // Just under the bar, or as near as the now shorter page allows (scrolled to its end).
+    await expect
+      .poll(async () => {
+        const gap = Math.round((await top(phase5)) - (await barBottom(page)));
+        const atEnd = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight);
+        return gap === 8 || (atEnd && gap >= 0);
+      })
+      .toBe(true);
+
+    // Expand all from the end of the list: the first card whose bottom is below the bar stays put,
+    // 8 px under it, while every card above it opens.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const anchor = await page.evaluate(() => {
+      const barEl = document.querySelector("[data-sticky-toolbar]")!;
+      const b = barEl.getBoundingClientRect().bottom;
+      const list = barEl.parentElement!.querySelector("[data-phase-list]")!;
+      if (list.getBoundingClientRect().top >= b) return null;
+      return [...list.querySelectorAll<HTMLElement>("[data-phase]")].find((el) => el.getBoundingClientRect().bottom > b)?.dataset.phase ?? null;
+    });
+    expect(anchor).not.toBeNull();
+    const anchorCard = page.locator(`section[data-phase="${anchor}"]`);
+    await master(page).click();
+    await expectOpen(page, phaseNumbers);
+    await expect.poll(async () => Math.round((await top(anchorCard)) - (await barBottom(page)))).toBe(8);
+  });
+
+  test("a search opens only the phases with a match, without storing; clearing closes them again", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    const current = await currentPhase(page);
+    const other = current === 6 ? 5 : 6;
+    await search(page).fill(`l${other}-1`);
+    await expect(head(page, other)).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(`#item-l${other}-1`)).toBeVisible();
+    expect(await stored(page)).toBeNull();
+    await search(page).fill("");
+    await expect(head(page, other)).toHaveAttribute("aria-expanded", "false");
+    await expectOpen(page, [current]);
+
+    // "Not done" alone opens none.
+    const show = page.getByRole("combobox", { name: "Show" });
+    await show.selectOption("open");
+    await expect(page).toHaveURL(/status=open/);
+    await expectOpen(page, [current]);
+    await show.selectOption("all");
+
+    // "Labs only" opens every phase with a Lab task (the others hide).
+    const labPhases = [...new Set(trackerContent.labTasks.map((id) => Number(/^l(\d+)-/.exec(id)![1])))];
+    await page.getByRole("combobox", { name: "Filter by task type" }).selectOption("lab");
+    for (const n of labPhases) await expect(head(page, n)).toHaveAttribute("aria-expanded", "true");
+    expect(await stored(page)).toBeNull();
+    await page.getByRole("combobox", { name: "Filter by task type" }).selectOption("");
+
+    // Collapse all under a search closes the phases it opened until the search changes.
+    await search(page).fill(`l${other}-1`);
+    await expect(head(page, other)).toHaveAttribute("aria-expanded", "true");
+    await master(page).click();
+    await expect(head(page, other)).toHaveAttribute("aria-expanded", "false");
+    expect(await stored(page)).toBe("[]");
+    await search(page).fill(`l${other}-2`);
+    await expect(head(page, other)).toHaveAttribute("aria-expanded", "true");
+    await search(page).fill("");
+    await expectOpen(page, []);
+  });
+
+  test("with no phase shown the master button is disabled and reads Expand all", async ({ page }) => {
+    await gotoReady(page, "/roadmap?q=nothing-matches-this");
+    await expect(page.getByText("Nothing matches this search or filter.")).toBeVisible();
+    await expect(master(page)).toBeDisabled();
+    await expect(master(page)).toHaveAccessibleName("Expand all phases");
+  });
+});
+
+test.describe("deep links open the phase first", () => {
+  const cases: { id: string; phase: number; inner?: { key: string; value: string } }[] = [
+    { id: "item-l6-1", phase: 6 },
+    { id: "item-r1-1-1", phase: 1, inner: { key: "fde-open-res", value: "l1-1" } },
+    { id: "item-lb2-8-1", phase: 2, inner: { key: "fde-open-labs", value: "l2-8" } },
+    { id: "item-c1-2", phase: 6, inner: { key: "fde-open-phase-extras", value: "phase-6" } },
+    { id: "item-cr25", phase: 6, inner: { key: "fde-open-phase-extras", value: "phase-6" } },
+  ];
+
+  for (const c of cases) {
+    test(`#${c.id} on a full load opens Phase ${c.phase}, stores it, and lands under the bar`, async ({ page }) => {
+      // Phase stored closed, with another phase open that must stay so.
+      // The current phase was already opened by itself on this device, so only the link opens a phase.
+      await page.addInitScript(
+        ({ key, autoKey, all }) => {
+          if (localStorage.getItem(key) === null) localStorage.setItem(key, '["phase-9"]');
+          localStorage.setItem(autoKey, JSON.stringify(all));
+        },
+        { key: KEY, autoKey: AUTO_KEY, all: ALL_PHASES },
+      );
+      await gotoReady(page, `/roadmap#${c.id}`);
+      await expect(head(page, c.phase)).toHaveAttribute("aria-expanded", "true");
+      await expect.poll(async () => JSON.parse((await stored(page)) ?? "[]")).toEqual(["phase-9", `phase-${c.phase}`]);
+      if (c.inner) await expect.poll(async () => JSON.parse((await stored(page, c.inner!.key)) ?? "[]")).toContain(c.inner.value);
+      await expectLandedUnderBar(page, c.id);
+    });
+  }
+
+  test("after a client navigation from Home's Up next, with /certs and /courses kept in the background", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    await master(page).click(); // everything closed and stored
+    await expectOpen(page, []);
+
+    await gotoReady(page, "/");
+    const next = page.getByRole("region", { name: /^Phase / }).getByRole("link").first();
+    const href = (await next.getAttribute("href"))!;
+    const phase = Number(/#item-l(\d+)-/.exec(href)![1]);
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`/roadmap#item-l${phase}-\\d+$`));
+    await expect(head(page, phase)).toHaveAttribute("aria-expanded", "true");
+    await expectLandedUnderBar(page, href.split("#")[1]);
+
+    // Both pages hold their own #item-c1-2 and #item-cr25 while hidden.
+    await page.evaluate((key) => localStorage.setItem(key, "[]"), KEY);
+    await gotoReady(page, "/certs");
+    const push = (h: string) => page.evaluate((x) => (window as unknown as { next: { router: { push(h: string): void } } }).next.router.push(x), h);
+    await push("/courses");
+    await expect(page.getByRole("heading", { level: 1, name: "Courses & badges" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await push("/roadmap#item-cr25");
+    await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
+    await expect(head(page, 6)).toHaveAttribute("aria-expanded", "true");
+    await expectLandedUnderBar(page, "item-cr25");
+  });
+
+  test("with the Roadmap kept hidden in the background, Home's Up next still opens the phase and stores it", async ({ page }) => {
+    // A full load of the Roadmap, then client navigations only: Cache Components keeps the Roadmap
+    // mounted but hidden while Home shows, and shows the same instance again for the link.
+    await gotoReady(page, "/roadmap");
+    await master(page).click();
+    await expectOpen(page, []);
+    expect(await stored(page)).toBe("[]");
+    await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Home", exact: true }).filter({ visible: true }).click();
+    await expect(page).toHaveURL("/");
+    const next = page.getByRole("region", { name: /^Phase / }).getByRole("link").first();
+    const href = (await next.getAttribute("href"))!;
+    const phase = Number(/#item-l(\d+)-/.exec(href)![1]);
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`/roadmap#item-l${phase}-\\d+$`));
+    await expect(head(page, phase)).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(() => stored(page)).toBe(JSON.stringify([`phase-${phase}`]));
+    await expectLandedUnderBar(page, href.split("#")[1]);
+  });
+
+  for (const c of [
+    { id: "item-r1-1-1", res: ["l3-2", "l1-1"], labs: ["l2-5"] },
+    { id: "item-lb2-8-1", res: ["l3-2"], labs: ["l2-5", "l2-8"] },
+  ]) {
+    test(`#${c.id} on a full load keeps the resource lists and Labs groups already stored`, async ({ page }) => {
+      // On a full load the reveal runs while the stored lists haven't rendered yet: the new list is
+      // built from storage itself, so nothing already stored is dropped.
+      await page.addInitScript(() => {
+        if (localStorage.getItem("fde-open-res") === null) localStorage.setItem("fde-open-res", '["l3-2"]');
+        if (localStorage.getItem("fde-open-labs") === null) localStorage.setItem("fde-open-labs", '["l2-5"]');
+      });
+      await gotoReady(page, `/roadmap#${c.id}`);
+      await expectLandedUnderBar(page, c.id);
+      await expect.poll(async () => JSON.parse((await stored(page, "fde-open-res"))!)).toEqual(c.res);
+      await expect.poll(async () => JSON.parse((await stored(page, "fde-open-labs"))!)).toEqual(c.labs);
+    });
+  }
+});
+
+test.describe("ticks", () => {
+  // Phase 9's tasks without learning resources (no soft-lock question): l9-2 on desktop, l9-5 on phone.
+  const PHASE9 = trackerContent.phases.find((p) => p.n === 9)!;
+  const taskOf = (testInfo: TestInfo) => {
+    const j = forProject(testInfo, 1, 4);
+    return { id: `l9-${j + 1}`, title: PHASE9.tasks[j][0] };
+  };
+
+  async function tickWithoutMoving(page: Page, title: string) {
+    const box = page.getByRole("checkbox", { name: `Mark done: ${title}`, exact: true });
+    await box.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const before = await page.evaluate(() => window.scrollY);
+    for (const checked of [true, false]) {
+      const saved = page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
+      await box.click();
+      await expect(box).toBeChecked({ checked });
+      expect((await saved).ok()).toBe(true);
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(400);
+      await expect(head(page, 9)).toHaveAttribute("aria-expanded", "true");
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(2);
+    }
+  }
+
+  test("a tick inside an open phase neither closes it nor scrolls, also on an address with a #target", async ({ page }, testInfo) => {
+    const t = taskOf(testInfo);
+    await gotoReady(page, "/roadmap");
+    await head(page, 9).click();
+    await expect(head(page, 9)).toHaveAttribute("aria-expanded", "true");
+    await tickWithoutMoving(page, t.title);
+
+    // The M21 rule: after arriving at #item-l9-3, a tick never pulls the page back to it.
+    await gotoReady(page, "/roadmap#item-l9-3");
+    await expect(page.locator("#item-l9-3")).toBeInViewport();
+    await tickWithoutMoving(page, t.title);
+  });
+});
+
+test.describe("the sticky toolbar", () => {
+  test("stays at the top over the cards while scrolling, opaque, and focus never hides under it", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    await master(page).click();
+    await master(page).click();
+    await expectOpen(page, phaseNumbers);
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await card(page, 9).evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await expect.poll(() => bar(page).evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+      for (const control of [search(page), page.getByRole("combobox", { name: "Show" }), page.getByRole("combobox", { name: "Filter by task type" }), master(page)]) {
+        await expect(control).toBeInViewport();
+      }
+      const [barColour, pageColour] = await page.evaluate(() => [
+        getComputedStyle(document.querySelector("[data-sticky-toolbar]")!).backgroundColor,
+        getComputedStyle(document.body).backgroundColor,
+      ]);
+      expect(barColour).toBe(pageColour);
+      expect(barColour).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    }
+    // Height as designed: two rows on phones (113 px), one row on desktop (69 px).
+    expect(Math.round((await bar(page).boundingBox())!.height)).toBe(isPhone(test.info()) ? 113 : 69);
+
+    // Shift+Tab up through Phase 9's rows: whatever has focus is never under the bar, and when the
+    // page has to scroll for it, it lands at least 8 px under the bar (exactly 8 for a control that
+    // was partly hidden; Chrome centres one that was wholly out of view).
+    await page.getByRole("checkbox", { name: /^Mark done: / }).filter({ visible: true }).last().focus();
+    let scrolled = 0;
+    for (let i = 0; i < 40; i++) {
+      const before = await scrollY(page);
+      await page.keyboard.press("Shift+Tab");
+      const inBar = await page.evaluate(() => !!document.activeElement?.closest("[data-sticky-toolbar]"));
+      if (inBar) break;
+      const gap = Math.round((await page.evaluate(() => document.activeElement!.getBoundingClientRect().top)) - (await barBottom(page)));
+      expect(gap).toBeGreaterThanOrEqual(0);
+      if ((await scrollY(page)) !== before) {
+        scrolled++;
+        const what = await page.evaluate(() => `${document.activeElement!.tagName} ${document.activeElement!.getAttribute("type") ?? ""} ${document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent?.slice(0, 40)}`);
+        expect(gap, what).toBeGreaterThanOrEqual(8);
+      }
+    }
+    expect(scrolled).toBeGreaterThan(0);
+  });
+
+  test("focusing the bar's controls while scrolled deep doesn't move the page", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    await card(page, 9).evaluate((el) => el.scrollIntoView({ block: "start" }));
+    const y = await scrollY(page);
+    expect(y).toBeGreaterThan(1000);
+    // A click into the search field, and Playwright's click (which scrolls its target "into view"
+    // first) on Show: the bar's controls are never counted as hidden under html's scroll-padding-top.
+    const searchBox = (await search(page).boundingBox())!;
+    await page.mouse.click(searchBox.x + 40, searchBox.y + searchBox.height / 2);
+    await expect(search(page)).toBeFocused();
+    expect(await scrollY(page)).toBe(y);
+    await page.getByRole("combobox", { name: "Show" }).click();
+    await page.keyboard.press("Escape");
+    expect(await scrollY(page)).toBe(y);
+    // Keyboard: Tab on from Show through the tag filter to the master button, and Shift+Tab back.
+    await expect(page.getByRole("combobox", { name: "Show" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("combobox", { name: "Filter by task type" })).toBeFocused();
+    expect(await scrollY(page)).toBe(y);
+    await page.keyboard.press("Tab");
+    await expect(master(page)).toBeFocused();
+    expect(await scrollY(page)).toBe(y);
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("combobox", { name: "Show" })).toBeFocused();
+    expect(await scrollY(page)).toBe(y);
+    await master(page).focus();
+    await expect(master(page)).toBeFocused();
+    expect(await scrollY(page)).toBe(y);
+    // Not checked: Shift+Tab or focus() into the search field. Chrome reveals a text field's caret
+    // ignoring scroll-margin, so with the padding it scrolls the page up (a known limitation; the
+    // padding is kept because it is what keeps the rows' own text fields clear of the bar, below).
+  });
+
+  test("Shift+Tab into a row's note field leaves it in full view under the bar", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    await head(page, 9).click();
+    const row = page.locator("#item-l9-2");
+    await row.getByRole("button", { name: /^Add note/ }).click();
+    const note = row.locator("textarea");
+    await expect(note).toBeVisible();
+    // The note field 30 px from the top of the window, under the bar; focus the control after it.
+    await note.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 30));
+    await page.evaluate(() => {
+      const focusable = [...document.querySelectorAll<HTMLElement>("a, button, input, select, textarea")].filter((e) => e.getClientRects().length > 0 && !e.hasAttribute("disabled"));
+      const field = document.querySelector<HTMLElement>("#item-l9-2 textarea")!;
+      focusable[focusable.indexOf(field) + 1].focus({ preventScroll: true });
+    });
+    await page.keyboard.press("Shift+Tab");
+    await expect(note).toBeFocused();
+    expect(Math.round((await top(note)) - (await barBottom(page)))).toBeGreaterThanOrEqual(8);
+  });
+
+  test("is two rows at 700 px too, and a deep link lands 8 px under it", async ({ page }) => {
+    // Between about 617 and 767 px all four controls would fit one row; search and Show fill the
+    // first row there, so the bar is as tall as its skeleton and its scroll room assume.
+    await page.setViewportSize({ width: 700, height: 900 });
+    await gotoReady(page, "/roadmap#item-l6-1");
+    await expect(head(page, 6)).toHaveAttribute("aria-expanded", "true");
+    expect(Math.round((await bar(page).boundingBox())!.height)).toBe(113);
+    const searchBox = (await search(page).boundingBox())!;
+    const filterBox = (await page.getByRole("combobox", { name: "Filter by task type" }).boundingBox())!;
+    expect(filterBox.y).toBeGreaterThan(searchBox.y);
+    await expectLandedUnderBar(page, "item-l6-1");
+    await expect.poll(async () => Math.round((await top(page.locator("#item-l6-1"))) - (await barBottom(page)))).toBe(8);
+  });
+
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 844, height: 390 },
+  ]) {
+    test(`isn't sticky at ${viewport.width}×${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await gotoReady(page, "/roadmap");
+      await master(page).click();
+      await master(page).click();
+      await card(page, 9).evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await expect(bar(page)).not.toBeInViewport();
+      await expectNoSidewaysScroll(page);
+    });
+  }
+});
+
+test.describe("hydration", () => {
+  // A hydration mismatch fails every test without any check here: the shared fixture fails a test on
+  // any console.error or page error, which is how production React reports one (minified error #418).
+  // This also catches a development-style warning, and checks what the person sees.
+  for (const value of ['["phase-1","phase-9"]', "[]"]) {
+    test(`a full load with ${value} stored logs no hydration warning, opens exactly those, and keeps the button's width`, async ({ page }) => {
+      const warnings: string[] = [];
+      page.on("console", (m) => {
+        if (/hydrat|#418/i.test(m.text())) warnings.push(m.text());
+      });
+      await page.addInitScript(
+        ({ key, v, autoKey, all }) => {
+          localStorage.setItem(key, v);
+          // The current phase was already opened by itself on this device (22.3), so it isn't added.
+          localStorage.setItem(autoKey, JSON.stringify(all));
+          // The button's width the first time it is in the document (before React hydrates it).
+          const w = window as unknown as { m22Width?: number };
+          new MutationObserver((_, observer) => {
+            const b = [...document.querySelectorAll("[data-sticky-toolbar] button")].pop();
+            if (b && b.getBoundingClientRect().width > 0) {
+              w.m22Width = b.getBoundingClientRect().width;
+              observer.disconnect();
+            }
+          }).observe(document, { childList: true, subtree: true });
+        },
+        { key: KEY, v: value, autoKey: AUTO_KEY, all: ALL_PHASES },
+      );
+      await gotoReady(page, "/roadmap");
+      await expectOpen(page, value === "[]" ? [] : [1, 9]);
+      await expect(master(page)).toHaveAccessibleName(value === "[]" ? "Expand all phases" : "Collapse all phases");
+      const first = await page.evaluate(() => (window as unknown as { m22Width?: number }).m22Width);
+      expect(first).toBeGreaterThan(0);
+      expect(Math.abs((await master(page).evaluate((b) => b.getBoundingClientRect().width)) - first!)).toBeLessThan(0.5);
+      expect(warnings).toEqual([]);
+    });
+  }
+});
+
+test("screens: no sideways scroll at 320, 390 and 1280, light and dark", async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await gotoReady(page, "/roadmap");
+      await expectNoSidewaysScroll(page);
+      await master(page).click();
+      await expectNoSidewaysScroll(page);
+      await master(page).click();
+    }
+  }
+});

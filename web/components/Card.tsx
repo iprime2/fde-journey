@@ -21,6 +21,9 @@ export function CardHead({
   countWord,
   className,
   titleRef,
+  subId,
+  metaId,
+  trailing,
 }: {
   /** The heading's content: text, or a disclosure button for a collapsible card. */
   title: React.ReactNode;
@@ -38,6 +41,11 @@ export function CardHead({
    * by its anchor (the Settings Sections card, design spec 14.4).
    */
   titleRef?: React.Ref<HTMLHeadingElement>;
+  /** Ids for the sub line and the chip-and-count group, so a disclosure button can be described by them (M22). */
+  subId?: string;
+  metaId?: string;
+  /** After the Count, inside the same nowrap group: a Roadmap phase's small progress bar (M22, design spec 22.2). */
+  trailing?: React.ReactNode;
 }) {
   const hasCount = done !== undefined && total !== undefined;
   const focusable = titleRef !== undefined;
@@ -47,12 +55,17 @@ export function CardHead({
         <h2 ref={titleRef} id={titleId} tabIndex={focusable ? -1 : undefined} className={cn("type-title [overflow-wrap:anywhere]", focusable && "w-fit")}>
           {title}
         </h2>
-        {sub && <p className={cn("max-w-[34em] text-muted", subIsDate ? "type-num" : "type-small")}>{sub}</p>}
+        {sub && (
+          <p id={subId} className={cn("max-w-[34em] text-muted", subIsDate ? "type-num" : "type-small")}>
+            {sub}
+          </p>
+        )}
       </div>
       {(chip || hasCount) && (
-        <div className="flex items-center gap-3 self-start whitespace-nowrap">
+        <div id={metaId} className="flex items-center gap-3 self-start whitespace-nowrap">
           {chip && <StatusChip chip={chip} />}
           {hasCount && <Count done={done} total={total} word={countWord} />}
+          {trailing}
         </div>
       )}
     </div>

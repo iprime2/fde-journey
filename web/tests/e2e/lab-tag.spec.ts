@@ -128,7 +128,9 @@ test.describe("\"Labs only\" filter on the Roadmap", () => {
     await expect(tick(page, NOT_A_LAB)).toBeVisible();
   });
 
-  test("takes its own full-width row below 768 px and sits in the one row from 768 px", async ({ page }) => {
+  test("shares a row below 768 px (with Show at 320, with Collapse all at 390) and sits in the one row from 768 px", async ({ page }) => {
+    // M22 (design spec 22.4): the filter no longer takes a full row of its own below 768 px; it grows
+    // to fill a row it shares, so the sticky toolbar stays two rows tall at 390 px.
     test.skip(isPhone(test.info()), "sets its own screen sizes");
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
@@ -137,15 +139,28 @@ test.describe("\"Labs only\" filter on the Roadmap", () => {
       const search = await boxOf(page.getByRole("searchbox", { name: "Search this page" }));
       const status = await boxOf(page.getByRole("combobox", { name: "Show" }));
       const filter = await boxOf(taskFilter(page));
+      const button = await boxOf(page.getByRole("button", { name: /^(Collapse|Expand) all phases$/ }));
       expect(filter.height, `${width} px`).toBeGreaterThanOrEqual(44);
-      if (width < 768) {
-        expect(filter.y, `${width} px`).toBeGreaterThan(Math.max(search.y, status.y));
+      const rowEnd = Math.round(Math.max(search.x + search.width, status.x + status.width));
+      if (width === 320) {
+        // Search / Show and the filter / the button.
+        expect(status.y, `${width} px`).toBeGreaterThan(search.y);
+        expect(filter.y, `${width} px`).toBe(status.y);
+        expect(Math.round(filter.x + filter.width), `${width} px`).toBe(Math.round(search.x + search.width));
+        expect(button.y, `${width} px`).toBeGreaterThan(filter.y);
+        expect(Math.round(button.x), `${width} px`).toBe(Math.round(search.x));
+      } else if (width < 768) {
+        // Search and Show / the filter (growing) and the button.
+        expect(status.y, `${width} px`).toBe(search.y);
+        expect(filter.y, `${width} px`).toBeGreaterThan(search.y);
+        expect(button.y, `${width} px`).toBe(filter.y);
         expect(Math.round(filter.x), `${width} px`).toBe(Math.round(search.x));
-        const rowEnd = Math.max(search.x + search.width, status.x + status.width);
-        expect(Math.round(filter.x + filter.width), `${width} px`).toBe(Math.round(rowEnd));
+        expect(Math.round(button.x + button.width), `${width} px`).toBe(rowEnd);
+        expect(filter.width, `${width} px`).toBeGreaterThan(120);
       } else {
         expect(filter.y, `${width} px`).toBe(search.y);
         expect(filter.y, `${width} px`).toBe(status.y);
+        expect(button.y, `${width} px`).toBe(search.y);
       }
     }
   });

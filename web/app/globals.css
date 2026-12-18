@@ -269,6 +269,42 @@
       scroll-padding-bottom: calc(48px + env(safe-area-inset-bottom) + 16px);
     }
   }
+  /* The Roadmap's toolbar sticks to the top while the phases scroll (M22, design spec 22.4): from
+     360 px wide, and never on short screens (below 1024 px and at most 500 px tall), where it would
+     cover too much of the list. Above the rows (the Switch sets z-index 1), below the sidebar (20).
+     While it sticks, nothing focused or linked hides under it: html gets scroll-padding-top of its
+     height plus 8 px. Two rows (113 px) below 768 px, one row (61 px) from 768 px and 69 px from
+     1024 px. Plain media queries, not a Tailwind variant: a variant drops the second query of a list. */
+  @media (width >= 22.5rem) and (height > 500px), (width >= 64rem) {
+    [data-sticky-toolbar] {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    html:has([data-sticky-toolbar]) {
+      --sticky-toolbar-room: 121px;
+      scroll-padding-top: var(--sticky-toolbar-room);
+    }
+  }
+  @media (width >= 48rem) and (height > 500px) {
+    html:has([data-sticky-toolbar]) {
+      --sticky-toolbar-room: 69px;
+    }
+  }
+  @media (width >= 64rem) {
+    html:has([data-sticky-toolbar]) {
+      --sticky-toolbar-room: 77px;
+    }
+  }
+  /* The bar's own select and buttons never count as hidden under that padding: their scroll area is
+     moved down by the same amount, so focusing one (Tab, Shift+Tab, focus()) doesn't scroll the page
+     up while the bar is stuck in view. Zero wherever the bar doesn't stick. Chrome reveals a text
+     field's caret without scroll-margin, so focusing the search field by keyboard or focus() while
+     scrolled deep still scrolls the page up; a click into it doesn't. */
+  [data-sticky-toolbar] :is(input, select, button) {
+    scroll-margin-top: calc(-1 * var(--sticky-toolbar-room, 0px));
+    scroll-margin-bottom: var(--sticky-toolbar-room, 0px);
+  }
   body {
     background: var(--page);
     color: var(--ink);

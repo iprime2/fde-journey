@@ -1,6 +1,11 @@
 import { expect, test as base } from "@playwright/test";
 import { type E2eSession, type PerProjectUser, SESSION_COOKIE, type SharedUser, PER_PROJECT_USERS, signedSessionCookie, spareSessionToken, spareUserFor, userSessionToken } from "./auth";
 import { AVATAR_ROUTE, TEST_AVATAR_PNG } from "./avatar";
+import { trackerContent } from "../../content/tracker-data";
+import { OPEN_PHASES_KEY } from "../../lib/open-state";
+
+/** Every Roadmap phase card's key, in phase order (M22). */
+export const ALL_PHASES = trackerContent.phases.map((p) => `phase-${p.n}`);
 
 /**
  * Every e2e test runs signed in as the (made-up) owner unless it opts out with
@@ -15,6 +20,11 @@ import { AVATAR_ROUTE, TEST_AVATAR_PNG } from "./avatar";
  *
  * One exception: a 404 for the page document itself (a test that visits a missing
  * address on purpose). A 404 for any asset (script, style, image, font) still fails.
+ *
+ * Roadmap phases (M22): on a first visit only the current phase is open. So that tests which tick
+ * rows in any phase keep testing what they test, every test starts with all nine phases stored as
+ * open (`fde-open-phases`, set whenever nothing is stored, so a test's own changes survive its
+ * reloads). The M22 specs opt out with `test.use({ seedOpenPhases: false })`.
  */
 export const test = base.extend<{
   signedIn: boolean;
@@ -22,6 +32,8 @@ export const test = base.extend<{
   /** Who is signed in: the owner (default) or one of M4b's made-up users (tests/e2e/auth.ts). */
   as: "owner" | SharedUser | PerProjectUser;
   allowedConsoleErrors: RegExp[];
+  seedOpenPhases: boolean;
+  openPhasesSeed: void;
   ownerSession: void;
   avatarRoute: void;
   failOnPageErrors: void;
@@ -34,6 +46,25 @@ export const test = base.extend<{
    * when the test cuts a save request. Opt in per test with `test.use({ allowedConsoleErrors: [...] })`.
    */
   allowedConsoleErrors: [[], { option: true }],
+  seedOpenPhases: [true, { option: true }],
+  openPhasesSeed: [
+    async ({ context, seedOpenPhases }, use) => {
+      if (seedOpenPhases) {
+        await context.addInitScript(
+          ({ key, value }) => {
+            try {
+              if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, value);
+            } catch {
+              // No storage on this document (about:blank): nothing to seed.
+            }
+          },
+          { key: OPEN_PHASES_KEY, value: JSON.stringify(ALL_PHASES) },
+        );
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   ownerSession: [
     async ({ context, signedIn, session, as, baseURL }, use, testInfo) => {
       if (signedIn) {
