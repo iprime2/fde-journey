@@ -10,11 +10,13 @@
 // - Starred: open items first, then done ones; inside each, the most recently starred first.
 // - In progress: per group, oldest start first, so stale items lead. Done items never count.
 // - Ties keep content order: each page's own order, pages in navigation order.
+import { type CertStage, STAGES, type Stage, stageLabel } from "@/content/stages";
 import type { Course, Labs, TrackerContent } from "@/content/types";
 import type { SectionChoices } from "./access-types";
 import { EMPTY_PUBLISHED, type PublishedContent } from "./content-items";
 import { dateIn, daysBetween } from "./dates";
-import { bookId, careerId, certTaskId, certsInDisplayOrder, courseId, labId, paperId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "./ids";
+import { bookId, careerId, certsInDisplayOrder, courseId, labId, paperId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "./ids";
+import { certStepIds } from "./timeline";
 import { type ProgressMap, isInProgress, isStarred } from "./progress";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
 import { mergeByWeek } from "./views";
@@ -120,7 +122,15 @@ export function listMarkableItems(
   sections: SectionChoices,
   labs: Labs,
   added: PublishedContent = EMPTY_PUBLISHED,
+  stages: readonly Stage[] = STAGES,
 ): MarkableItem[] {
+  /**
+   * The certification phase that shows a retired task's learning resources under its step 1 (M23,
+   * design spec 23.4, `resourcesFrom`), or undefined. Certification phases show only while the
+   * person's Certifications section is on.
+   */
+  const stageShowing = (taskId: string): CertStage | undefined =>
+    sections.certs === true ? stages.find((s): s is CertStage => s.kind === "cert" && s.resourcesFrom === taskId) : undefined;
   const shows = (page: MarkPage) => {
     const key = SECTION_OF_PAGE[page];
     return key === null || sections[key] === true;
@@ -134,8 +144,17 @@ export function listMarkableItems(
         for (const phase of c.phases) {
           phase.tasks.forEach(([title], j) => {
             const taskId = phaseTaskId(phase.n, j);
-            out.push(item(taskId, title, "tasks", `Roadmap · Phase ${phase.n}`, `Phase ${phase.n}`));
-            const resourcePlace = (n: number) => [`Roadmap · Phase ${n} · learning resource`, `Phase ${n} · ${title}`] as const;
+            // A retired task (M23, design spec 23.2) is never offered and has no row to link to.
+            // Its learning resources show under the certification step that took them, named by
+            // that phase, and only while that phase shows; with no such phase they aren't offered.
+            const retired = c.retired.includes(taskId);
+            if (!retired) out.push(item(taskId, title, "tasks", `Roadmap · Phase ${phase.n}`, `Phase ${phase.n}`));
+            const stage = retired ? stageShowing(taskId) : undefined;
+            if (retired && !stage) return;
+            const resourcePlace = (n: number) =>
+              stage
+                ? ([`Roadmap · ${stageLabel(stage)} · learning resource`, stageLabel(stage)] as const)
+                : ([`Roadmap · Phase ${n} · learning resource`, `Phase ${n} · ${title}`] as const);
             c.resources[taskId]?.items.forEach((r, k) => out.push(item(resourceId(taskId, k), r.title, "resources", ...resourcePlace(phase.n))));
             for (const r of added.resources[taskId] ?? []) {
               const n = phaseOfTask(r.taskId);
@@ -162,8 +181,11 @@ export function listMarkableItems(
         for (const m of c.scaler) m.classes.forEach((title, j) => out.push(item(scalerClassId(m.n, j), title, "scaler", `Scaler course · Module ${m.n}`, `Module ${m.n}`)));
         break;
       case "certs":
+        // Steps in display order, retired ones left out (M23, design spec 23.3).
         for (const { cert, index } of certsInDisplayOrder(c)) {
-          cert.tasks.forEach((title, j) => out.push(item(certTaskId(index, j), title, "certs", `Certifications · ${cert.name}`, cert.name)));
+          for (const id of certStepIds(cert, index, c.retired)) {
+            out.push(item(id, cert.tasks[Number(id.split("-")[1]) - 1], "certs", `Certifications · ${cert.name}`, cert.name));
+          }
         }
         break;
       case "courses":

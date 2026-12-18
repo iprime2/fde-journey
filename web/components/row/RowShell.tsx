@@ -69,6 +69,9 @@ const ACTION_CELL = ":scope > .action-cell";
 
 const NO_RESOURCES: ResourceTick[] = [];
 
+/** A roadmap task id ("l7-5"), the only kind of row the soft lock asks for. */
+const ROADMAP_TASK = /^l[1-9][0-9]*-[1-9][0-9]*$/;
+
 const RowContext = createContext<RowState | null>(null);
 
 /** What a tick's save answers: SaveResult, or a plan task's ActionResult (only `ok` and the error's code and field are read). */
@@ -123,7 +126,10 @@ export function RowShell({
   const [shownResources, setShownResources] = useOptimistic(resources ?? NO_RESOURCES, withResourceTick);
   const reportResource = useCallback((itemId: string, next: boolean) => setShownResources({ id: itemId, done: next }), [setShownResources]);
   const progress = resources ? resourceProgress(shownResources) : null;
-  const core: CoreCount = { done: progress?.coreDone ?? 0, total: progress?.coreTotal ?? 0 };
+  // The soft lock and its hint are for roadmap tasks only (`l` ids): a certification step carrying a
+  // retired task's resources (AIP-C01 step 1, M23, design spec 23.5) never asks.
+  const lockable = progress !== null && ROADMAP_TASK.test(id);
+  const core: CoreCount = { done: lockable ? progress.coreDone : 0, total: lockable ? progress.coreTotal : 0 };
   const [asking, setAsking] = useState(false);
   const [shownStarred, setShownStarred] = useOptimistic(starred);
   const [shownStarted, setShownStarted] = useOptimistic(inProgress);
@@ -218,7 +224,7 @@ export function RowShell({
       setAsking(false);
       if (markDone) toggle(true);
     },
-    hint: resources ? coreHint(shownDone, core) : null,
+    hint: lockable ? coreHint(shownDone, core) : null,
     hintId,
     descriptionId: described ? descriptionId : null,
     resources: progress ? { progress, report: reportResource } : null,

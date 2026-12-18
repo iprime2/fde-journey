@@ -12,17 +12,18 @@
 // open, as a click would, then scrolls once the row is shown. A Scaler class (`item-s…`, linked from
 // Home's Starred card and Insights' In progress card, design spec 12.11) opens its module the same
 // way, and a lab (`item-lb…`, linked from the same cards and the pickers, design spec 20.5) its
-// task's Labs group (M20). A certification step or a badge in a phase's "Certifications & badges"
-// group (`item-c…`, `item-cr…`, M21) opens that group, when the page passes `extras` (the Roadmap).
-// On the Roadmap (`phases`, M22, design spec 22.6) every row sits in a phase card that can be
-// closed: the phase opens first (stored, as a click), then the group inside it, then the row
+// task's Labs group (M20).
+// On the Roadmap (`phases`, M22, design spec 22.6) every row sits in a card that can be closed: a
+// numbered phase, or a certification or badge phase (M23, 23.8; `stageRows` places their rows,
+// learning resources under a step included). The card opens first (stored, as a click), then the
+// resource list or Labs group inside it, then the row
 // scrolls under the sticky toolbar (the rows' scroll-margin-top, globals.css). There the first scroll attempt is
 // always in the next frame: on a full load the stored open phases apply in a re-render right after
 // hydration, and phases above the target opening or closing then would move the row after it was
 // scrolled to. Focus doesn't move.
 //
 // With Cache Components a hidden page can stay mounted, so the same `item-…` id can be in the
-// document twice (a certification step on /certs and in a Roadmap group, M21). The target is the
+// document twice (a certification step on /certs and in a Roadmap certification phase). The target is the
 // first element with the id that is rendered (`getClientRects()`), never the first match: a hidden
 // page's rows have no boxes.
 //
@@ -32,7 +33,7 @@
 // Focus goes to the page's h1 there: RouteFocus.)
 import { useEffect, useEffectEvent, useRef } from "react";
 import { labTaskOf, resourceTaskOf, roadmapPhaseOf, scalerModuleOf } from "@/lib/content-view";
-import { revealLabs, revealModule, revealPhase, revealPhaseExtras, revealResources } from "./useRememberedOpen";
+import { revealLabs, revealModule, revealPhase, revealResources } from "./useRememberedOpen";
 
 /** Frames to wait for an opened list to show its row (about a second). */
 const MAX_FRAMES = 60;
@@ -45,25 +46,30 @@ function renderedById(id: string): HTMLElement | null {
   return null;
 }
 
-const NO_EXTRAS: Readonly<Record<string, string>> = {};
+const NO_INDEX: Readonly<Record<string, string>> = {};
+const NO_IDS: readonly string[] = [];
 
 export function ScrollToHash({
   path,
-  extras,
+  stageRows,
+  retired,
   phases = false,
 }: {
   path: string;
-  /** Item id → the phase group that holds its row ("c1-2" → "phase-6"); the Roadmap's (M21). */
-  extras?: Readonly<Record<string, string>>;
+  /** Item id → the Roadmap card that holds its row, for certification and badge phases ("c1-4" → "exam-aif-c01", M23). */
+  stageRows?: Readonly<Record<string, string>>;
+  /** Retired ids (M23): a link to one opens nothing. */
+  retired?: readonly string[];
   /** The page's rows sit in collapsible phase cards: open the row's phase first (the Roadmap, M22). */
   phases?: boolean;
 }) {
   const handled = useRef<string | null>(null);
-  // Read through an effect event, never as a dependency: the Roadmap builds `extras` on the server,
+  // Read through an effect event, never as a dependency: the Roadmap builds `stageRows` on the server,
   // so every payload (each tick revalidates the layout) brings a new object. As a dependency it
   // re-ran the effect after each tick and scrolled back to the address's #target (M21 review).
-  const groupOf = useEffectEvent((itemId: string): string | null => extras?.[itemId] ?? null);
-  const phaseOf = useEffectEvent((elementId: string): string | null => (phases ? roadmapPhaseOf(elementId, extras ?? NO_EXTRAS) : null));
+  const phaseOf = useEffectEvent((elementId: string): string | null =>
+    phases ? roadmapPhaseOf(elementId, stageRows ?? NO_INDEX, retired ?? NO_IDS) : null,
+  );
   const inPhases = useEffectEvent(() => phases);
   useEffect(() => {
     const href = window.location.href;
@@ -82,14 +88,12 @@ export function ScrollToHash({
     const task = resourceTaskOf(id);
     const labTask = labTaskOf(id);
     const scalerModule = scalerModuleOf(id);
-    const group = id.startsWith("item-") ? groupOf(id.slice("item-".length)) : null;
     // The phase card first, then the disclosure inside it (design spec 22.6).
     const phase = phaseOf(id);
     if (phase) revealPhase(phase);
     if (task) revealResources(task);
     else if (labTask) revealLabs(labTask);
     else if (scalerModule !== null) revealModule(scalerModule);
-    else if (group) revealPhaseExtras(group);
     else if (!inPhases()) {
       const el = renderedById(id);
       if (el) {

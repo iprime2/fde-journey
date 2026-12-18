@@ -8,7 +8,8 @@ import type { Request } from "@playwright/test";
 import { msUntilNextIstMidnight } from "../../lib/dates";
 import { EXAMPLE_NOTE, SAVE_FAILED_TEXT, WAITING_TEXT, announced, boxOf, expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone, pageHeading, shownLine } from "./helpers";
 
-const PROVIDER_CARDS = ["OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy"];
+// M23 added Microsoft, Google, MongoDB and NVIDIA (cr33 to cr41).
+const PROVIDER_CARDS = ["OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy", "Microsoft Applied Skills", "Google Skills", "MongoDB University", "NVIDIA Deep Learning Institute"];
 const PATH_CARD = "Claude FDE path";
 const FILTER_LABEL = "Filter by badge, top pick, path or phase";
 /** The app's titles of the path's 11 courses, in path order (content/courses.ts, CLAUDE_FDE_PATH). */
@@ -34,31 +35,35 @@ const card = (page: Page, title: string) => page.locator("section", { has: page.
 
 const ticks = (scope: Page | Locator) => scope.getByRole("checkbox", { name: /^Mark done: / });
 
-/** "3 of 32" -> 3. */
+/** "3 of 41" -> 3. */
 const firstNumber = async (l: Locator) => Number((await l.textContent())?.split(" ")[0]);
 
 test.describe("courses and badges", () => {
-  test("lists all 32 courses, grouped by provider, with their chips and links", async ({ page }) => {
+  test("lists all 41 courses, grouped by provider, with their chips and links", async ({ page }) => {
     await gotoReady(page, "/courses");
     await expect(pageHeading(page)).toHaveText("Courses & badges");
     await expect(page).toHaveTitle("Courses & badges · FDE Journey");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
-    await expect(ticks(page)).toHaveCount(32);
+    await expect(ticks(page)).toHaveCount(41);
     await expect(ticks(card(page, "OpenAI developer tracks"))).toHaveCount(3);
     await expect(ticks(card(page, "OpenAI Academy"))).toHaveCount(8);
     await expect(ticks(card(page, "Anthropic Claude Academy"))).toHaveCount(21);
+    await expect(ticks(card(page, "Microsoft Applied Skills"))).toHaveCount(3);
+    await expect(ticks(card(page, "Google Skills"))).toHaveCount(3);
+    await expect(ticks(card(page, "MongoDB University"))).toHaveCount(2);
+    await expect(ticks(card(page, "NVIDIA Deep Learning Institute"))).toHaveCount(1);
 
-    // Four header facts (Before applying from M21); the stated length says how many of the 32 courses give one.
+    // Four header facts (Before applying from M21); the stated length says how many of the 41 courses give one.
     await expect(page.locator("header dl dt")).toHaveText(["Done", "Badges earned", "Before applying", "Stated length"]);
-    await expect(fact(page, "Stated length")).toHaveText("47–52 h (21 of 32 courses)");
+    await expect(fact(page, "Stated length")).toHaveText("63–68 h (27 of 41 courses)");
 
-    // A course with a badge: the Badge tag (outlined, not a filled status chip), its phase with the
-    // short name, length as meta, and a title link to a new tab.
+    // A course with a badge: the Badge tag (outlined, not a filled status chip), its place (from M23
+    // its badge phase), length as meta, and a title link to a new tab.
     const api = page.locator("#item-cr12");
     const badge = api.getByText("Badge", { exact: true });
     await expect(badge).toBeVisible();
     await expect(badge).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(api.getByText("Phase 1 · Foundations", { exact: true })).toBeVisible();
+    await expect(api.getByText("Badges · 10–16 Feb", { exact: true })).toBeVisible();
     await expect(api.getByText("67 lessons · 9 h", { exact: true })).toBeVisible();
     const link = api.getByRole("link", { name: /^Building with the Claude API/ });
     await expect(link).toHaveAttribute("href", "https://academy.claude.com/courses/building-with-the-claude-api");
@@ -75,7 +80,7 @@ test.describe("courses and badges", () => {
     await expect(lead).toBeVisible();
     await expect(lead).toHaveCSS("font-weight", "600");
     await expect(pick).toContainText(`${TOP_PICK_LEAD} it pairs with the AWS certifications.`);
-    await expect(pick.getByText("Phase 6 · AWS", { exact: true })).toBeVisible();
+    await expect(pick.getByText("Badges · 10–16 Feb", { exact: true })).toBeVisible();
     await expect(page.locator("b", { hasText: TOP_PICK_LEAD })).toHaveCount(6);
     await expect(page.getByText("Top pick", { exact: true })).toHaveCount(0);
 
@@ -86,6 +91,7 @@ test.describe("courses and badges", () => {
     await expect(page.getByText("Lengths and badges from the providers' pages, checked 26 Nov 2026.", { exact: false })).toBeVisible();
     await expect(page.getByRole("link", { name: /^OpenAI Academy/ })).toHaveAttribute("href", "https://academy.openai.com/pages/courses");
     await expect(page.getByRole("link", { name: /^Anthropic Claude Academy/ })).toHaveAttribute("href", "https://academy.claude.com/courses");
+    await expect(page.getByText("Microsoft, Google, MongoDB and NVIDIA facts from their pages, checked 17 Dec 2026.", { exact: false })).toBeVisible();
   });
 
   test("a tick saves, counts towards badges earned and survives a reload", async ({ page }, testInfo) => {
@@ -113,13 +119,13 @@ test.describe("courses and badges", () => {
     await expect.poll(() => firstNumber(fact(page, "Badges earned"))).toBe(badgesBefore + 1);
     if (!isPhone(testInfo)) {
       const nav = page.getByRole("navigation", { name: "Sections" });
-      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 32 done` })).toBeVisible();
+      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 41 done` })).toBeVisible();
     }
 
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(tick).toBeChecked();
-    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 32`);
+    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 41`);
 
     await tick.click();
     await expect(tick).not.toBeChecked();
@@ -162,8 +168,8 @@ test.describe("courses and badges", () => {
     // The provider, the chips, the full phase name and top picks are searchable too.
     await search.fill("openai academy");
     await expect(ticks(page).filter({ visible: true })).toHaveCount(8);
-    await search.fill("aws cloud and deployment");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(1);
+    await search.fill("agents and harnesses");
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(4);
     await search.fill("top pick");
     await expect(ticks(page).filter({ visible: true })).toHaveCount(6);
 
@@ -171,7 +177,7 @@ test.describe("courses and badges", () => {
     await expect(page.getByText("Nothing matches this search or filter.")).toBeVisible();
     await page.getByRole("button", { name: "Clear search and filter" }).click();
     await expect(search).toBeFocused();
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
   });
 
   test("the badge, top pick and phase filter narrows the list and stays in the address", async ({ page }) => {
@@ -179,27 +185,29 @@ test.describe("courses and badges", () => {
     const filter = page.getByRole("combobox", { name: FILTER_LABEL });
     await expect(filter).toHaveValue("");
 
+    // Credentials and certificates (cr33 to cr36) count as badges too (M23).
     await filter.selectOption({ label: "With a badge" });
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(22);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(31);
     await expect(page.locator("#item-cr21")).toBeHidden();
     await expect(page).toHaveURL("/courses?tag=badge");
 
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(filter).toHaveValue("badge");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(22);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(31);
 
-    await filter.selectOption({ label: "Phase 6 · AWS" });
+    // A course in a badge phase is listed under it, not its roadmap phase (M23): Phase 7 keeps cr3 only.
+    await filter.selectOption({ label: "Phase 7 · Evaluation" });
     await expect(ticks(page).filter({ visible: true })).toHaveCount(1);
-    await expect(page.locator("#item-cr25")).toBeVisible();
-    // Only the Anthropic card has a match; the path card above the toolbar always shows.
-    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, "Anthropic Claude Academy"]);
+    await expect(page.locator("#item-cr3")).toBeVisible();
+    // Only the OpenAI developer tracks card has a match; the path card above the toolbar always shows.
+    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, "OpenAI developer tracks"]);
 
     await filter.selectOption({ label: "Top picks" });
     await expect(ticks(page).filter({ visible: true })).toHaveCount(6);
 
     await filter.selectOption({ label: "All courses" });
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
     await expect(page).toHaveURL("/courses");
   });
 
@@ -209,8 +217,8 @@ test.describe("courses and badges", () => {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, "/courses");
       await expectNoSidewaysScroll(page);
-      // The longest phase chip stays inside its row.
-      const chip = page.locator("#item-cr12").getByText("Phase 1 · Foundations", { exact: true });
+      // A long place chip stays inside its row.
+      const chip = page.locator("#item-cr12").getByText("Badges · 10–16 Feb", { exact: true });
       const [chipBox, rowBox] = [await boxOf(chip), await boxOf(page.locator("#item-cr12"))];
       expect(chipBox.x + chipBox.width, `${width} px`).toBeLessThanOrEqual(rowBox.x + rowBox.width);
       // No chip wraps inside itself: every row chip is one line, as tall as the others.
@@ -359,7 +367,7 @@ test.describe("Claude FDE path (M14)", () => {
     await region.getByRole("button", { name: "Show all courses" }).click();
     await expect(page).toHaveURL("/courses");
     await expect(filter).toHaveValue("");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
     await expect(region.getByRole("status")).toHaveText("Showing all courses by provider.");
     // Back in list order, with no step numbers.
     await expect(page.locator("#item-cr29 .item-text > .type-num")).toHaveCount(0);
@@ -429,7 +437,7 @@ test.describe("Claude FDE path (M14)", () => {
 
       // To all courses and back: the same row, the editor still open with the text, still waiting.
       await filter.selectOption({ label: "All courses" });
-      await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+      await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
       await expect(page.locator(`#item-${item.id}`)).toHaveCount(1);
       await expect(note).toHaveValue(text);
       await expect(shownLine(row, WAITING_TEXT)).toBeVisible();
@@ -498,7 +506,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(search).toBeFocused();
     await expect(page).toHaveURL("/courses");
     await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(32);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
   });
 
   test("a link to a path row lands on it in path order; each row is on the page once", async ({ page }) => {
@@ -513,7 +521,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(page.locator("#item-cr12")).toBeHidden();
     const ids = await page.locator('[id^="item-cr"]').evaluateAll((els) => els.map((el) => el.id));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(32);
+    expect(ids).toHaveLength(41);
   });
 
   test("a quiet data refresh keeps the path view", async ({ page }) => {
@@ -564,7 +572,7 @@ test.describe("navigation to Courses", () => {
     const nav = page.getByRole("navigation", { name: "Sections" });
     if (isPhone(testInfo)) {
       // Owner: Home, Roadmap, Reading and Scaler in the bar; Courses in the More sheet.
-      const more = nav.getByRole("button", { name: "More" });
+      const more = nav.getByRole("button", { name: /^More(, |$)/ });
       await more.click();
       await nav.getByRole("link", { name: "Courses", exact: true }).click();
       await expect(page).toHaveURL("/courses");
@@ -573,7 +581,7 @@ test.describe("navigation to Courses", () => {
       await expect(nav.getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Escape");
     } else {
-      const link = nav.getByRole("link", { name: /^Courses \d+ of 32 done$/ });
+      const link = nav.getByRole("link", { name: /^Courses \d+ of 41 done$/ });
       await expect(link).toHaveAttribute("href", "/courses");
       await link.click();
       await expect(page).toHaveURL("/courses");
@@ -587,7 +595,7 @@ test.describe("navigation to Courses", () => {
     await gotoReady(page, "/");
     const tile = page.getByRole("region", { name: "Summary" }).getByRole("link", { name: /Courses done/ });
     await expect(tile).toHaveAttribute("href", "/courses");
-    await expect(tile).toHaveAccessibleName(/^\d+ of 32 done, Courses done · \d+ badges? earned$/);
+    await expect(tile).toHaveAccessibleName(/^\d+ of 41 done, Courses done · \d+ badges? earned$/);
   });
 
   test("Home's seven tiles fill every row, with the bars lined up", async ({ page }) => {

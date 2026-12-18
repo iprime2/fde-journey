@@ -177,6 +177,11 @@ export interface ClaudeProgressItemExport extends ProgressItemExport {
   description?: string;
   /** A lab's task ("l2-5" for "lb2-5-1"): ticking one never ticks the other. */
   labFor?: string;
+  /**
+   * A retired item (M23, design spec 23.11): kept so its saved record isn't lost, but no longer
+   * shown or counted in the app. A session must not read an old tick on it as current.
+   */
+  retired?: true;
 }
 
 /** Roadmap task descriptions by id (public content, M15). */
@@ -185,11 +190,17 @@ const TASK_DESCRIPTIONS = phaseTaskDescriptions(trackerContent);
 /** Labs by id, with their task (public content, M18; several per task since M19). */
 const LAB_TASK_OF = new Map(trackerContent.labTasks.flatMap((taskId) => (LABS[taskId] ?? []).map((_, k) => [labId(taskId, k), taskId] as const)));
 
-const withDescription = (p: ProgressItemExport): ClaudeProgressItemExport => {
+/** Retired ids (public content, M23). */
+const RETIRED = new Set(trackerContent.retired);
+
+export const withDescription = (p: ProgressItemExport): ClaudeProgressItemExport => {
   const description = TASK_DESCRIPTIONS.get(p.itemId);
-  if (description) return { ...p, description };
   const labFor = LAB_TASK_OF.get(p.itemId);
-  return labFor ? { ...p, labFor } : p;
+  return {
+    ...p,
+    ...(description ? { description } : labFor ? { labFor } : {}),
+    ...(RETIRED.has(p.itemId) ? { retired: true as const } : {}),
+  };
 };
 
 /** Everything a user has saved, as "Download my data" gives it. Only that user's rows. */

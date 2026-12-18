@@ -195,7 +195,7 @@ test.describe("notifications on this device", () => {
     await expect(chip(rows(card(page)).first(), "This device")).toBeVisible();
 
     if (isPhone(testInfo)) {
-      await page.getByRole("button", { name: "More" }).click();
+      await page.getByRole("button", { name: /^More(, |$)/ }).click();
       await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Sign out" }).click();
     } else {
       await page.getByRole("button", { name: /^Account: / }).click();

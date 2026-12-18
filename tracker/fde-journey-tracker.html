@@ -113,7 +113,7 @@ footer{color:var(--muted);font-size:.8rem}
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 30 Apr 2027</div>
+    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 28 May 2027</div>
     <h1>FDE Journey Tracker</h1>
     <dl class="facts">
       <div><dt>Scaler classes</dt><dd>Mon · Wed · Fri, 09:00–11:30 IST</dd></div>
@@ -156,7 +156,7 @@ footer{color:var(--muted);font-size:.8rem}
 
   <main id="content"></main>
 
-  <footer>Progress and notes are saved to this artifact, so they follow you across devices and Claude can read them to plan your week. February 15 is a portfolio and job-readiness milestone, not a deadline to pass every certification. Claude Certified Architect access depends on Claude Partner Network eligibility, so verify before planning that exam.</footer>
+  <footer>Progress and notes are saved to this artifact, so they follow you across devices and Claude can read them to plan your week. March 12 is a portfolio and job-readiness milestone, not a deadline to pass every certification. Claude Certified Architect access depends on Claude Partner Network eligibility, so verify before planning that exam.</footer>
 </div>
 
 <script>
@@ -215,36 +215,36 @@ const PHASES = [
   ["CloudWatch, security and cost optimization","Operations"],
   ["Deploy NexusRAG or major components to AWS","Deployment"],
   ["Customer security note for AWS","Security · FDE craft","Write the one-page customer security note for the AWS deployment: data flow, IAM scope, logging, PII"]]},
- {n:7,title:"Evaluation and Project 3",start:"2027-01-27",end:"2027-02-09",tasks:[
+ {n:7,title:"Evaluation and Project 3",start:"2027-02-17",end:"2027-03-02",tasks:[
   ["RAG and agent evaluation metrics","Evaluation"],
   ["Prompt injection, tenant isolation and guardrails","Security"],
   ["Load testing, reliability and performance","Production engineering"],
   ["Build AI Research Agent","Portfolio"],
   ["AWS GenAI Professional mock exams and labs","Certification preparation"],
   ["AI Research Agent: design and handover docs","FDE craft","Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent"]]},
- {n:8,title:"Portfolio and career",start:"2027-02-10",end:"2027-02-15",tasks:[
+ {n:8,title:"Portfolio and career",start:"2027-03-07",end:"2027-03-12",tasks:[
   ["Polish GitHub repositories and READMEs","GitHub"],
   ["Prepare project demos and architecture diagrams","Portfolio"],
   ["Publish reproducible benchmark results","Evidence"],
   ["AI system design and interview preparation","Interviews"],
   ["Prepare the application kit: target list, CV, LinkedIn and cover note","Job search"]]},
- {n:9,title:"Certifications, system design and applications",start:"2027-02-16",end:"2027-04-30",tasks:[
+ {n:9,title:"System design and applications",start:"2027-04-17",end:"2027-04-30",tasks:[
   ["Classic system design: scaling, caching, queues, databases and consistency","System design"],
   ["AI system design: RAG and agents at scale, evals, monitoring, cost and latency","System design","Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets"],
   ["Timed system design mock interviews with written feedback","System design · Interviews"],
-  ["Wave 1 applications: a short targeted list","Job search","A short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March)"],
+  ["Wave 1 applications: a short targeted list","Job search","A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-April)"],
   ["Add each new certification and badge to your CV, LinkedIn and portfolio","Career"],
   ["Wave 2: the full application push","Job search","The full push once AIP-C01 is passed (about May)"]]}
 ];
 
 const CERTS = [
- {name:"AWS Certified AI Practitioner (AIF-C01)",rank:1,priority:"First",date:"By 26 January 2027 (end of the AWS phase)",phase:6,desc:"AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",status:"Target exam",tasks:["Review official exam guide and domains","Complete practice questions and review weak areas","Pass exam and confirm 50% benefit is available"]},
+ {name:"AWS Certified AI Practitioner (AIF-C01)",rank:1,priority:"First",date:"By 9 February 2027 (end of its certification phase)",desc:"AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",status:"Target exam",tasks:["Read the exam guide and do the official 20-question practice set (free)","Review the domains where you're weakest","Take the exam and claim the 50% voucher for your next exam","Take the official exam prep course on AWS Skill Builder","Mock 1: the Official Practice Exam on Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[1,4,2,5,6,7,3]},
  {name:"Claude Certified Architect – Foundations (CCAR-F)",rank:5,priority:"When eligible",date:"After joining a Claude partner company",desc:"Claude application and agent architecture, tools, MCP, context and reliability. Exams are open only to members of the Claude Partner Network, which organisations join, so plan it once an employer makes you eligible.",status:"Eligibility-dependent",tasks:["Verify organization and exam eligibility","Study official preparation materials","Practice architecture and agent scenarios","Pass exam if eligible"]},
- {name:"AWS Certified Generative AI Developer – Professional (AIP-C01)",rank:3,priority:"Third",date:"By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2",phase:9,prep:[6,7],desc:"Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",status:"Advanced target",tasks:["Study Bedrock, RAG and agent domains","Complete hands-on AWS implementation","Take timed mock exams","Book only when ready; apply 50% benefit if valid","Pass exam"]},
+ {name:"AWS Certified Generative AI Developer – Professional (AIP-C01)",rank:3,priority:"Third",date:"By 28 May 2027 (end of its certification phase), then wave 2 of applications",desc:"Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",status:"Advanced target",tasks:["Review the domains where you're weakest","Complete hands-on AWS implementation","Mock 1: the Official Practice Exam on Skill Builder","Book only when ready; apply 50% benefit if valid","Take the exam and claim the 50% voucher for your next exam","Read the exam guide and do the official 20-question practice set (free)","Take the official exam prep course on AWS Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[6,7,1,3,8,9,5]},
  {name:"Microsoft Azure AI Apps and Agents Developer Associate (AI-103)",rank:6,priority:"Parked",date:"After job applications are going",desc:"Microsoft Foundry, AI applications, agents and Azure AI services.",status:"Parked",tasks:["Study official skills outline","Complete Microsoft Learn modules and labs","Build an Azure AI application","Pass exam"]},
  {name:"NVIDIA Certified Associate – Generative AI LLMs (NCA-GENL)",rank:4,priority:"Optional",date:"After AIP-C01, only if time allows",desc:"LLM concepts and generative AI application development in the NVIDIA ecosystem.",status:"Optional",tasks:["Review official exam objectives","Study LLM and GenAI application concepts","Complete practice assessment","Pass exam"]},
  {name:"Google Cloud Generative AI Leader",rank:7,priority:"Parked",date:"After job applications are going",desc:"GenAI fundamentals, Google Cloud AI offerings, Gemini and business adoption.",status:"Parked",tasks:["Study official exam guide","Review Gemini and Google Cloud AI offerings","Complete practice questions","Pass exam"]},
- {name:"AWS Solutions Architect – Associate (SAA-C03)",rank:2,priority:"Second",date:"By 15 March 2027 (Phase 9), then wave 1 of applications",phase:9,prep:[6],desc:"Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",status:"Target",tasks:["Study official exam domains","Complete architecture labs","Take timed mock exams","Pass exam"]}
+ {name:"AWS Solutions Architect – Associate (SAA-C03)",rank:2,priority:"Second",date:"By 9 April 2027 (end of its certification phase), then wave 1 of applications",desc:"Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",status:"Target",tasks:["Review the domains where you're weakest","Complete architecture labs","Mock 1: the Official Practice Exam on Skill Builder","Take the exam and claim the 50% voucher for your next exam","Read the exam guide and do the official 20-question practice set (free)","Take the official exam prep course on AWS Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[5,6,1,3,7,8,4]}
 ];
 
 const PROJECTS = [
@@ -254,10 +254,10 @@ const PROJECTS = [
 ];
 
 const CAREER = [
- {title:"Start job applications",date:"Wave 1 mid-March 2027; wave 2 May 2027",desc:"Wave 1: a short targeted list once AIF-C01 and SAA-C03 are passed and Portfolio v1 is live. Wave 2: the full push once AIP-C01 is passed. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."},
+ {title:"Start job applications",date:"Wave 1 from mid-April 2027; wave 2 from late May 2027",desc:"Wave 1: a short targeted list from mid-April, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from late May. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."},
  {title:"Publish portfolio progress",date:"January 2027",desc:"Share project architecture, demos, tests, decisions and measured results."},
  {title:"Prepare for technical interviews",date:"December 2026 – February 2027",desc:"Start light in December: one timed Python problem and one AI system-design walkthrough a week. Full practice in January–February: Python, backend engineering, AI system design, RAG, agents, cloud and debugging."},
- {title:"February readiness review",date:"February 10–15, 2027",desc:"Review portfolio quality, interview readiness, applications and remaining certification gaps."},
+ {title:"Readiness review",date:"March 7–12, 2027",desc:"Review portfolio quality, interview readiness, applications and remaining certification gaps."},
  {title:"Job-post gap review",date:"December 2026",desc:"Before applying, collect 10 real FDE and Applied AI Engineer job posts. List the skills and experience they ask for, mark what your portfolio already shows, and turn the gaps into roadmap or project tasks."},
  {title:"Real-business pilot",date:"January 2027",desc:"With the owner's permission, pick one real small business or team and one painful workflow. Measure it for a week, build a small Claude fix, measure again, and write a one-page result: the problem, what you built, before and after, and what you would fix next."}
 ];
@@ -548,6 +548,8 @@ const resId = (taskId, j) => `r${taskId.slice(1)}-${j+1}`;
 /* ---------- Labs: roadmap tasks whose result is something that runs (code, an experiment, an eval run, a deployment).
    They show a "Lab" chip. When adding a roadmap task whose result runs, add its id here. ---------- */
 const LAB_TASKS = ["l1-5","l1-6","l1-7","l2-5","l2-7","l2-8","l3-1","l3-2","l3-3","l3-4","l3-6","l3-7","l4-6","l4-7","l4-9","l4-10","l4-11","l4-12","l5-1","l5-2","l5-3","l5-4","l5-6","l6-5","l7-3","l7-4","l8-3"];
+/* Retired ids (M23): kept in ITEMS so saved progress keeps its id, but never shown or counted. Append only. */
+const RETIRED_IDS = ["l7-5","l9-6","c3-2","c3-4","c7-2"];
 
 /* ---------- Reading: weekly papers (ids pp{n}) and books (ids bk{n}); append only, never reorder ---------- */
 const PAPERS = [
@@ -582,9 +584,9 @@ const BOOKS = [
 /* ---------- Ids and groups ---------- */
 const GROUPS = {}; // key -> [item ids]
 const ITEMS = {};  // id -> {title, meta}
-function reg(group, id, title, meta){ (GROUPS[group] ||= []).push(id); ITEMS[id] = {title, meta: meta || ""}; }
+function reg(group, id, title, meta){ if (!RETIRED_IDS.includes(id)) (GROUPS[group] ||= []).push(id); ITEMS[id] = {title, meta: meta || ""}; }
 PHASES.forEach(p => p.tasks.forEach((t,j) => reg("phase-"+p.n, `l${p.n}-${j+1}`, t[0], t[1])));
-CERTS.forEach((c,i) => c.tasks.forEach((t,j) => reg("cert-"+i, `c${i+1}-${j+1}`, t, c.name)));
+CERTS.forEach((c,i) => { const nums = [...(c.order || []), ...c.tasks.map((t,j) => j+1).filter(n => !(c.order || []).includes(n))]; nums.forEach(n => reg("cert-"+i, `c${i+1}-${n}`, c.tasks[n-1], c.name)); });
 PROJECTS.forEach((p,i) => p.tasks.forEach((t,j) => reg("proj-"+i, `p${i+1}-${j+1}`, t, p.name)));
 CAREER.forEach((c,i) => reg("career", `k${i+1}`, c.title, `${c.date} · ${c.desc}`));
 SCALER.forEach(m => m.classes.forEach((t,j) => reg("mod-"+m.n, `s${m.n}-${j+1}`, t, `Module ${m.n} · ${m.title}`)));
@@ -702,7 +704,7 @@ function renderRoadmap(){
     return `<section class="block" data-section>
       <div class="block-head"><div class="grow"><h2>Phase ${p.n} · ${esc(p.title)}</h2><div class="sub mono">${fmtRange(p.start,p.end)}</div></div>
       <span class="chip ${cls}" data-chip="phase-${p.n}">${label}</span><span class="count" data-count="phase-${p.n}"></span></div>
-      <ul class="items">${GROUPS["phase-"+p.n].map((id,j) => { const desc = p.tasks[j][2]; return itemHTML(id, {tail:resBlock(id), searchExtra:resSearch(id), ...(LAB_TASKS.includes(id) ? {chip:"Lab"} : {}), ...(desc ? {why:desc, whyId:"ds-"+id} : {})}); }).join("")}</ul></section>`;
+      <ul class="items">${GROUPS["phase-"+p.n].map(id => { const desc = p.tasks[+id.split("-")[1]-1][2]; return itemHTML(id, {tail:resBlock(id), searchExtra:resSearch(id), ...(LAB_TASKS.includes(id) ? {chip:"Lab"} : {}), ...(desc ? {why:desc, whyId:"ds-"+id} : {})}); }).join("")}</ul></section>`;
   }).join("");
 }
 function renderScaler(){
@@ -808,8 +810,8 @@ function updateSummary(){
     <div style="min-width:0"><span class="kicker">Up next this phase</span>
       ${nexts.length ? `<ul class="nexts" style="margin-top:8px">${nexts.map(id => `<li>${esc(ITEMS[id].title)}</li>`).join("")}</ul>` : `<p class="count" style="margin-top:8px">All tasks in this phase are done.</p>`}
     </div>`;
-  const days = Math.ceil((new Date("2027-02-15T00:00:00") - new Date(todayISO+"T00:00:00"))/86400e3);
-  $("#countdown").textContent = days > 0 ? `15 Feb 2027 · ${days} days left` : days === 0 ? "Today" : "15 Feb 2027 (passed)";
+  const days = Math.ceil((new Date("2027-03-12T00:00:00") - new Date(todayISO+"T00:00:00"))/86400e3);
+  $("#countdown").textContent = days > 0 ? `12 Mar 2027 · ${days} days left` : days === 0 ? "Today" : "12 Mar 2027 (passed)";
   $("#nextClass").textContent = nextClassIST();
   const counts = {roadmap:`${ld}/${LEARNING_IDS.length}`, reading:`${countDone(READING_IDS)}/${READING_IDS.length}`, scaler:`${sd}/${SCALER_IDS.length}`, certs:`${passed}/7`, projects:`${pdone}/3`, career:`${countDone(CAREER_IDS)}/${CAREER_IDS.length}`};
   TABS.forEach(t => { const b = $("#tab-"+t); const label = b.dataset.label || (b.dataset.label = b.textContent); b.innerHTML = `${esc(label)}<span class="mono">${counts[t]}</span>`; });

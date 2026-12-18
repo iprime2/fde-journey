@@ -28,15 +28,12 @@ export interface Cert {
   status: string;
   tasks: string[];
   /**
-   * The exam phase: a `Phase.n`; the group in design spec 21.3 reads it (M21). The certification's
-   * steps show as rows in that phase's "Certifications & badges" group. Absent: Certifications page only.
+   * The steps' display order (M23, design spec 23.3): 1-based task numbers (an id's last part) in
+   * step order. Old ids keep their array place and new steps are appended, so the two differ. Every
+   * task number is either here or retired (TrackerContent.retired), exactly once. "Passed" means
+   * the last step in this order (the exam). Absent: array order.
    */
-  phase?: number;
-  /**
-   * The phases that prepare for the exam: each a `Phase.n`; the group in design spec 21.3 reads it
-   * (M21). Each shows a "Prepare here for …" line, never rows. Every one comes before `phase`.
-   */
-  prep?: number[];
+  order?: number[];
 }
 
 export interface Project {
@@ -115,6 +112,11 @@ export interface TrackerContent {
    * roadmap order, and a task's id never changes.
    */
   labTasks: string[];
+  /**
+   * Retired item ids (M23, design spec 23.2; the tracker's RETIRED_IDS): kept in every id list, so
+   * saved progress keeps its id, but never shown, counted or offered in a picker. Append only.
+   */
+  retired: string[];
 }
 
 /**
@@ -135,7 +137,7 @@ export interface Lab {
 export type Labs = Readonly<Record<string, readonly Lab[]>>;
 
 /** Who runs a course (web/docs/COURSES.md). */
-export type CourseProvider = "OpenAI" | "OpenAI Academy" | "Anthropic";
+export type CourseProvider = "OpenAI" | "OpenAI Academy" | "Anthropic" | "Microsoft" | "Google" | "MongoDB" | "NVIDIA";
 
 export type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 
@@ -177,8 +179,15 @@ export interface Course {
    */
   topPick?: string;
   /**
-   * One of the badges to earn before applying for jobs (M21, design spec 21.2); only on `badge: true`
-   * courses. Shows "Before applying" on Courses & badges and in the phase's group on the Roadmap.
+   * The price as the provider states it ("$90", M23, design spec 23.6), shown in the meta line. Only
+   * where stated. A course with a price is always optional in its badge phase (a unit test checks).
    */
-  beforeApplying?: true;
+  price?: string;
+  /** A cost that isn't a price ("Uses Google Skills credits"), shown in the meta line (M23). */
+  costNote?: string;
+  /**
+   * What the provider calls the award (M23): the chip on Courses & badges shows this word instead
+   * of "Badge" (Microsoft "Credential", NVIDIA "Certificate"). Only on `badge: true` courses.
+   */
+  award?: "Credential" | "Certificate";
 }

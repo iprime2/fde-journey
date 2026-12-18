@@ -27,7 +27,7 @@ function slice(html, from, to) {
 export function extractContent(html) {
   const data = slice(html, DATA_START, IDS_START);
   const read = new Function(
-    `${data}\nreturn { phases: PHASES, certs: CERTS, projects: PROJECTS, career: CAREER, scaler: SCALER, resources: RESOURCES, papers: PAPERS, books: BOOKS, labTasks: LAB_TASKS };`,
+    `${data}\nreturn { phases: PHASES, certs: CERTS, projects: PROJECTS, career: CAREER, scaler: SCALER, resources: RESOURCES, papers: PAPERS, books: BOOKS, labTasks: LAB_TASKS, retired: RETIRED_IDS };`,
   );
   return JSON.parse(JSON.stringify(read()));
 }

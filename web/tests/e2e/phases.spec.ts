@@ -2,38 +2,48 @@
 // "fde-open-phases"; on a first visit only the current phase is open. "Collapse all" / "Expand all"
 // changes the phases only, the search and filter toolbar is sticky, a search opens the phases with
 // a match without storing anything, and deep links open their phase first, landing under the bar.
+// M23: the same holds for all 15 cards of the timeline (nine numbered phases, three certification
+// and three badge phases), keyed by their card key ("phase-3", "exam-aif-c01").
 //
-// These tests start with nothing stored (the shared fixture seeds all nine phases open for every
+// These tests start with nothing stored (the shared fixture seeds all 15 cards open for every
 // other spec). Only the tick test saves: desktop l9-2, phone l9-5, which no other test ticks.
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { trackerContent } from "../../content/tracker-data";
-import { ALL_PHASES, expect, test } from "./fixtures";
+import { ALL_PHASES, TIMELINE, expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, forProject, gotoReady, isPhone } from "./helpers";
 
 test.use({ seedOpenPhases: false });
 
 const KEY = "fde-open-phases";
 const AUTO_KEY = "fde-open-phases-auto";
-const INNER_KEYS = ["fde-open-res", "fde-open-labs", "fde-open-phase-extras"] as const;
+const INNER_KEYS = ["fde-open-res", "fde-open-labs"] as const;
 
-const card = (page: Page, n: number) => page.locator(`section[data-phase="phase-${n}"]`);
-const head = (page: Page, n: number) => page.getByRole("button", { name: new RegExp(`^Phase ${n} · `) });
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const entryOf = (key: string) => TIMELINE.find((e) => e.key === key)!;
+/** A card by its key ("phase-6", "badges-claude"), or a numbered phase by its number. */
+const keyOf = (k: string | number) => (typeof k === "number" ? `phase-${k}` : k);
+const card = (page: Page, k: string | number) => page.locator(`section[data-phase="${keyOf(k)}"]`);
+const head = (page: Page, k: string | number) => page.getByRole("button", { name: new RegExp(`^${escape(entryOf(keyOf(k)).label)}`) });
+/** The card holding a row, and its head. */
+const cardWith = (page: Page, id: string) => page.locator("section[data-phase]", { has: page.locator(`#${id}`) });
 const master = (page: Page) => page.getByRole("button", { name: /^(Collapse|Expand) all phases$/ });
 const bar = (page: Page) => page.locator("[data-sticky-toolbar]");
 const search = (page: Page) => page.getByRole("searchbox", { name: "Search this page" });
 const stored = (page: Page, key = KEY) => page.evaluate((k) => localStorage.getItem(k), key);
-const phaseNumbers = trackerContent.phases.map((p) => p.n);
-
-/** The phase with the "This phase" chip: the one open on a first visit. */
-async function currentPhase(page: Page): Promise<number> {
+/** The card with the "This phase" chip: the one open on a first visit. */
+async function currentPhase(page: Page): Promise<string> {
   const current = page.locator("section[data-phase]").filter({ has: page.getByText("This phase", { exact: true }) });
   await expect(current).toHaveCount(1);
-  return Number((await current.getAttribute("data-phase"))!.replace("phase-", ""));
+  return (await current.getAttribute("data-phase"))!;
 }
 
-async function expectOpen(page: Page, open: readonly number[]) {
-  for (const n of phaseNumbers) await expect(head(page, n), `Phase ${n}`).toHaveAttribute("aria-expanded", String(open.includes(n)));
+async function expectOpen(page: Page, open: readonly (string | number)[]) {
+  const keys = open.map(keyOf);
+  for (const k of ALL_PHASES) await expect(head(page, k), k).toHaveAttribute("aria-expanded", String(keys.includes(k)));
 }
+
+/** Home's phase panel, named by the current timeline entry's label (M23). */
+const HOME_PANEL = /^(Phase \d+|Certification|Badges) · /;
 
 const top = (l: Locator) => l.evaluate((el) => el.getBoundingClientRect().top);
 const barBottom = (page: Page) => bar(page).evaluate((el) => el.getBoundingClientRect().bottom);
@@ -56,23 +66,25 @@ async function expectLandedUnderBar(page: Page, id: string) {
 }
 
 test.describe("collapsible phases", () => {
-  test("first visit: only the current phase is open; every head shows its title, dates, chip and count", async ({ page }) => {
+  test("first visit: only the current phase is open; all 15 heads show their title, dates, chip and count in timeline order", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const current = await currentPhase(page);
     await expectOpen(page, [current]);
-    for (const p of trackerContent.phases) {
-      const c = card(page, p.n);
-      await expect(head(page, p.n)).toHaveText(new RegExp(`Phase ${p.n} · ${p.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    await expect(page.locator("section[data-phase]")).toHaveCount(15);
+    expect(await page.locator("section[data-phase]").evaluateAll((els) => els.map((el) => el.getAttribute("data-phase")))).toEqual(ALL_PHASES);
+    for (const e of TIMELINE) {
+      const c = card(page, e.key);
+      await expect(c.getByRole("heading", { level: 2 })).toHaveAccessibleName(e.label);
       await expect(c.locator(".type-num").first()).toBeVisible();
-      await expect(c.getByText(/^(Complete|This phase|Behind|Upcoming)$/).first()).toBeVisible();
-      await expect(c.locator(".sr-only", { hasText: new RegExp(`^\\d+ of ${p.tasks.length} done$`) }).first()).toBeAttached();
-      await expect(page.locator(`#item-l${p.n}-1`)).toBeVisible({ visible: p.n === current });
+      await expect(c.getByText(/^(Complete|This phase|Behind|Upcoming|Passed)$/).first()).toBeVisible();
+      await expect(c.locator(".sr-only", { hasText: new RegExp(`^\\d+ of ${e.counted.length} done$`) }).first()).toBeAttached();
+      await expect(page.locator(`#item-${e.counted[0]}`)).toBeVisible({ visible: e.key === current });
     }
     // Described by its dates and progress, so tabbing through closed heads tells them.
     await expect(head(page, 1)).toHaveAccessibleDescription(/^\d+ \w+ – \d+ \w+ \d{4} (Complete|This phase|Behind|Upcoming) \d+ of 7 done$/);
     // Nothing stored until the person acts; the current phase is remembered as already opened.
     expect(await stored(page)).toBeNull();
-    await expect.poll(() => stored(page, AUTO_KEY)).toBe(JSON.stringify([`phase-${current}`]));
+    await expect.poll(() => stored(page, AUTO_KEY)).toBe(JSON.stringify([current]));
   });
 
   test("a head opens with Enter and closes with Space, shows the focus ring and survives a reload", async ({ page }) => {
@@ -82,7 +94,7 @@ test.describe("collapsible phases", () => {
     await master(page).focus();
     await page.keyboard.press("Tab");
     await expect(head(page, 1)).toBeFocused();
-    const n = current === 1 ? 2 : 1;
+    const n = current === "phase-1" ? 2 : 1;
     if (n === 2) await head(page, 2).focus();
     await expect(head(page, n)).toHaveAttribute("aria-expanded", "false");
     await expect(card(page, n).locator(".card-head")).toHaveCSS("outline-style", "solid");
@@ -90,7 +102,7 @@ test.describe("collapsible phases", () => {
     await page.keyboard.press("Enter");
     await expect(head(page, n)).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator(`#item-l${n}-1`)).toBeVisible();
-    await expect.poll(() => stored(page)).toBe(JSON.stringify([`phase-${current}`, `phase-${n}`]));
+    await expect.poll(() => stored(page)).toBe(JSON.stringify([current, `phase-${n}`]));
     await page.keyboard.press("Space");
     await expect(head(page, n)).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator(`#item-l${n}-1`)).toBeHidden();
@@ -104,7 +116,7 @@ test.describe("collapsible phases", () => {
 
   test("Collapse all and Expand all change every phase, are remembered and leave the inner groups alone", async ({ page }) => {
     await gotoReady(page, "/roadmap");
-    const inner = { "fde-open-res": '["l1-1"]', "fde-open-labs": '["l2-8"]', "fde-open-phase-extras": '["phase-6"]' };
+    const inner = { "fde-open-res": '["l1-1"]', "fde-open-labs": '["l2-8"]' };
     await page.evaluate((values) => {
       for (const [k, v] of Object.entries(values)) localStorage.setItem(k, v);
     }, inner);
@@ -123,22 +135,22 @@ test.describe("collapsible phases", () => {
     await expectOpen(page, []);
 
     await master(page).click();
-    await expectOpen(page, phaseNumbers);
+    await expectOpen(page, ALL_PHASES);
     await expect(master(page)).toHaveAccessibleName("Collapse all phases");
     await expect(page.getByRole("status").filter({ hasText: "All phases expanded." })).toHaveText("All phases expanded.");
     expect(await stored(page)).toBe(JSON.stringify(ALL_PHASES));
     for (const k of INNER_KEYS) expect(await stored(page, k), k).toBe(inner[k]);
-    // The groups inside come back as they were.
-    await expect(card(page, 6).getByRole("button", { name: /^Certifications & badges for Phase 6/ })).toHaveAttribute("aria-expanded", "true");
+    // The M21 groups' key is gone (M23): nothing writes it.
+    expect(await stored(page, "fde-open-phase-extras")).toBeNull();
   });
 
   test("Collapse all and Expand all keep the card being read just under the bar", async ({ page }) => {
-    // Desktop at 1280×600, so nine closed cards still scroll (from 1024 px wide it is never "short").
+    // Desktop at 1280×600, so 15 closed cards still scroll (from 1024 px wide it is never "short").
     if (!isPhone(test.info())) await page.setViewportSize({ width: 1280, height: 600 });
     await gotoReady(page, "/roadmap");
     await master(page).click(); // collapse
     await master(page).click(); // expand
-    await expectOpen(page, phaseNumbers);
+    await expectOpen(page, ALL_PHASES);
 
     // Scrolled into Phase 5: its head is partly under the bar, so it is the card being read.
     const phase5 = card(page, 5);
@@ -169,14 +181,14 @@ test.describe("collapsible phases", () => {
     expect(anchor).not.toBeNull();
     const anchorCard = page.locator(`section[data-phase="${anchor}"]`);
     await master(page).click();
-    await expectOpen(page, phaseNumbers);
+    await expectOpen(page, ALL_PHASES);
     await expect.poll(async () => Math.round((await top(anchorCard)) - (await barBottom(page)))).toBe(8);
   });
 
   test("a search opens only the phases with a match, without storing; clearing closes them again", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const current = await currentPhase(page);
-    const other = current === 6 ? 5 : 6;
+    const other = current === "phase-6" ? 5 : 6;
     await search(page).fill(`l${other}-1`);
     await expect(head(page, other)).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator(`#item-l${other}-1`)).toBeVisible();
@@ -194,8 +206,10 @@ test.describe("collapsible phases", () => {
 
     // "Labs only" opens every phase with a Lab task (the others hide).
     const labPhases = [...new Set(trackerContent.labTasks.map((id) => Number(/^l(\d+)-/.exec(id)![1])))];
+    // A stage has no Lab task, so none shows.
     await page.getByRole("combobox", { name: "Filter by task type" }).selectOption("lab");
     for (const n of labPhases) await expect(head(page, n)).toHaveAttribute("aria-expanded", "true");
+    for (const e of TIMELINE.filter((x) => x.kind !== "phase")) await expect(card(page, e.key)).toBeHidden();
     expect(await stored(page)).toBeNull();
     await page.getByRole("combobox", { name: "Filter by task type" }).selectOption("");
 
@@ -220,16 +234,18 @@ test.describe("collapsible phases", () => {
 });
 
 test.describe("deep links open the phase first", () => {
-  const cases: { id: string; phase: number; inner?: { key: string; value: string } }[] = [
-    { id: "item-l6-1", phase: 6 },
-    { id: "item-r1-1-1", phase: 1, inner: { key: "fde-open-res", value: "l1-1" } },
-    { id: "item-lb2-8-1", phase: 2, inner: { key: "fde-open-labs", value: "l2-8" } },
-    { id: "item-c1-2", phase: 6, inner: { key: "fde-open-phase-extras", value: "phase-6" } },
-    { id: "item-cr25", phase: 6, inner: { key: "fde-open-phase-extras", value: "phase-6" } },
+  const cases: { id: string; phase: string; inner?: { key: string; value: string } }[] = [
+    { id: "item-l6-1", phase: "phase-6" },
+    { id: "item-r1-1-1", phase: "phase-1", inner: { key: "fde-open-res", value: "l1-1" } },
+    { id: "item-lb2-8-1", phase: "phase-2", inner: { key: "fde-open-labs", value: "l2-8" } },
+    // M23: a step and a badge open their certification or badge phase; l7-5's resources live under AIP-C01's step 1.
+    { id: "item-c1-4", phase: "exam-aif-c01" },
+    { id: "item-cr17", phase: "badges-claude" },
+    { id: "item-r7-5-1", phase: "exam-aip-c01", inner: { key: "fde-open-res", value: "l7-5" } },
   ];
 
   for (const c of cases) {
-    test(`#${c.id} on a full load opens Phase ${c.phase}, stores it, and lands under the bar`, async ({ page }) => {
+    test(`#${c.id} on a full load opens ${c.phase}, stores it, and lands under the bar`, async ({ page }) => {
       // Phase stored closed, with another phase open that must stay so.
       // The current phase was already opened by itself on this device, so only the link opens a phase.
       await page.addInitScript(
@@ -241,7 +257,7 @@ test.describe("deep links open the phase first", () => {
       );
       await gotoReady(page, `/roadmap#${c.id}`);
       await expect(head(page, c.phase)).toHaveAttribute("aria-expanded", "true");
-      await expect.poll(async () => JSON.parse((await stored(page)) ?? "[]")).toEqual(["phase-9", `phase-${c.phase}`]);
+      await expect.poll(async () => JSON.parse((await stored(page)) ?? "[]")).toEqual(["phase-9", c.phase]);
       if (c.inner) await expect.poll(async () => JSON.parse((await stored(page, c.inner!.key)) ?? "[]")).toContain(c.inner.value);
       await expectLandedUnderBar(page, c.id);
     });
@@ -253,15 +269,16 @@ test.describe("deep links open the phase first", () => {
     await expectOpen(page, []);
 
     await gotoReady(page, "/");
-    const next = page.getByRole("region", { name: /^Phase / }).getByRole("link").first();
+    const next = page.getByRole("region", { name: HOME_PANEL }).getByRole("link").first();
     const href = (await next.getAttribute("href"))!;
-    const phase = Number(/#item-l(\d+)-/.exec(href)![1]);
+    const target = href.split("#")[1];
     await next.click();
-    await expect(page).toHaveURL(new RegExp(`/roadmap#item-l${phase}-\\d+$`));
+    await expect(page).toHaveURL(new RegExp(`/roadmap#${target}$`));
+    const phase = (await cardWith(page, target).getAttribute("data-phase"))!;
     await expect(head(page, phase)).toHaveAttribute("aria-expanded", "true");
-    await expectLandedUnderBar(page, href.split("#")[1]);
+    await expectLandedUnderBar(page, target);
 
-    // Both pages hold their own #item-c1-2 and #item-cr25 while hidden.
+    // Both pages hold their own rows while hidden: #item-c1-1 to #item-c1-7 on /certs, #item-cr25 on /courses.
     await page.evaluate((key) => localStorage.setItem(key, "[]"), KEY);
     await gotoReady(page, "/certs");
     const push = (h: string) => page.evaluate((x) => (window as unknown as { next: { router: { push(h: string): void } } }).next.router.push(x), h);
@@ -270,7 +287,7 @@ test.describe("deep links open the phase first", () => {
     await page.waitForLoadState("networkidle");
     await push("/roadmap#item-cr25");
     await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
-    await expect(head(page, 6)).toHaveAttribute("aria-expanded", "true");
+    await expect(head(page, "badges-claude")).toHaveAttribute("aria-expanded", "true");
     await expectLandedUnderBar(page, "item-cr25");
   });
 
@@ -283,14 +300,15 @@ test.describe("deep links open the phase first", () => {
     expect(await stored(page)).toBe("[]");
     await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Home", exact: true }).filter({ visible: true }).click();
     await expect(page).toHaveURL("/");
-    const next = page.getByRole("region", { name: /^Phase / }).getByRole("link").first();
+    const next = page.getByRole("region", { name: HOME_PANEL }).getByRole("link").first();
     const href = (await next.getAttribute("href"))!;
-    const phase = Number(/#item-l(\d+)-/.exec(href)![1]);
+    const target = href.split("#")[1];
     await next.click();
-    await expect(page).toHaveURL(new RegExp(`/roadmap#item-l${phase}-\\d+$`));
+    await expect(page).toHaveURL(new RegExp(`/roadmap#${target}$`));
+    const phase = (await cardWith(page, target).filter({ visible: true }).getAttribute("data-phase"))!;
     await expect(head(page, phase)).toHaveAttribute("aria-expanded", "true");
-    await expect.poll(() => stored(page)).toBe(JSON.stringify([`phase-${phase}`]));
-    await expectLandedUnderBar(page, href.split("#")[1]);
+    await expect.poll(() => stored(page)).toBe(JSON.stringify([phase]));
+    await expectLandedUnderBar(page, target);
   });
 
   for (const c of [
@@ -355,7 +373,7 @@ test.describe("the sticky toolbar", () => {
     await gotoReady(page, "/roadmap");
     await master(page).click();
     await master(page).click();
-    await expectOpen(page, phaseNumbers);
+    await expectOpen(page, ALL_PHASES);
     for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       await card(page, 9).evaluate((el) => el.scrollIntoView({ block: "start" }));

@@ -53,11 +53,6 @@ export interface FilterEntry {
    * task shown and opens the Labs group (M20), never the resource list.
    */
   lab?: boolean;
-  /**
-   * A row in a phase's "Certifications & badges" group (M21, design spec 21.4): the group's member
-   * ("phase-4"). Its match keeps the card shown and opens that group; it never has a `parent`.
-   */
-  extraFor?: string;
   /** Weekly notes: shown only under "All items" and "With notes". */
   journal?: boolean;
   /** What the page's tag filter matches ("badge", "phase-4"). */
@@ -136,11 +131,10 @@ export interface Visibility {
   openParents: ReadonlySet<string>;
   /** Tasks with at least one matching lab: their Labs group opens (M20, design spec 20.4); none under "Not done" alone. */
   openLabParents: ReadonlySet<string>;
-  /** Phase groups ("phase-4") with at least one matching row: they open (M21); none under "Not done" alone. */
-  openExtras: ReadonlySet<string>;
   /**
    * Cards to show open while a search or filter is active (M22, design spec 22.3): the Roadmap's
-   * phases with a shown row. None with no filter, and none under "Not done" alone (the v0.27 rule).
+   * phases (numbered, certification and badge phases, M23) with a shown row. None with no filter,
+   * and none under "Not done" alone (the v0.27 rule).
    */
   openSections: ReadonlySet<string>;
 }
@@ -154,14 +148,12 @@ export function computeVisibility(entries: readonly FilterEntry[], s: FilterStat
   const direct = new Set(entries.filter((e) => matchesEntry(e, s)).map((e) => e.id));
   const openParents = new Set<string>();
   const openLabParents = new Set<string>();
-  const openExtras = new Set<string>();
   const keptParents = new Set<string>();
   // "Not done" alone leaves the Labs groups closed (owner's choice, M20): it would open nearly all of
   // them. A search or a tag filter still opens a group whose lab matches, with or without "Not done".
-  // A phase's "Certifications & badges" group follows the same rule (M21), and so does a phase card (M22).
+  // A phase card follows the same rule (M22).
   const labsOpen = !(s.status === "open" && s.q.trim() === "" && !s.tag);
   for (const e of entries) {
-    if (e.extraFor && labsOpen && direct.has(e.id)) openExtras.add(e.extraFor);
     if (!e.parent || !direct.has(e.id)) continue;
     keptParents.add(e.parent);
     if (!e.lab) openParents.add(e.parent);
@@ -179,7 +171,7 @@ export function computeVisibility(entries: readonly FilterEntry[], s: FilterStat
   }
   // The Roadmap's phase cards (M22) follow the same rule: open while the filter shows a row inside.
   const openSections = labsOpen && isFilterActive(s) ? new Set(sections) : new Set<string>();
-  return { items, sections, groups, openParents, openLabParents, openExtras, openSections };
+  return { items, sections, groups, openParents, openLabParents, openSections };
 }
 
 /** What a page knows about the URL: the filter key it last saw, and its own writes still in flight. */

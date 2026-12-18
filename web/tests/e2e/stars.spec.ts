@@ -142,7 +142,7 @@ test.describe("starring and In progress", () => {
   });
 
   test("In progress shows on the certification, the filter, Home and Insights, and ticking done clears it", async ({ page }) => {
-    const step = { id: "c3-1", title: "Study Bedrock, RAG and agent domains" };
+    const step = { id: "c3-1", title: "Review the domains where you're weakest" };
     const certName = "AWS Certified Generative AI Developer – Professional (AIP-C01)";
 
     await gotoReady(page, "/certs");
@@ -164,7 +164,7 @@ test.describe("starring and In progress", () => {
 
     await gotoReady(page, "/certs?status=in-progress");
     await expect(row).toBeVisible();
-    await expect(page.locator("#item-c3-2")).toBeHidden();
+    await expect(page.locator("#item-c3-3")).toBeHidden();
 
     // Insights: the entry, its place and its age, under its group.
     await gotoReady(page, "/insights");

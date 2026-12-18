@@ -200,7 +200,7 @@ test.describe("a new person", () => {
     await button(tour(page), "Skip tour").click();
     expect(await page.evaluate(() => sessionStorage.getItem("fdej:tour-closed"))).toBe("1");
 
-    if (isPhone(test.info())) await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "More" }).click();
+    if (isPhone(test.info())) await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: /^More(, |$)/ }).click();
     else await page.getByRole("button", { name: /^Account: / }).click();
     await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/login/);

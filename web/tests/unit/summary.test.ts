@@ -12,7 +12,9 @@ const empty: ProgressMap = new Map();
 describe("navigation counts", () => {
   it("start at zero with the tracker's totals", () => {
     const n = navCounts(c, empty);
-    expect(n.roadmap).toEqual({ done: 0, total: c.phases.reduce((s, p) => s + p.tasks.length, 0) });
+    // Retired tasks (l7-5, l9-6; M23) are kept but never counted: 64 stored, 62 shown.
+    expect(n.roadmap).toEqual({ done: 0, total: c.phases.reduce((s, p) => s + p.tasks.length, 0) - 2 });
+    expect(n.roadmap.total).toBe(62);
     expect(n.reading).toEqual({ done: 0, total: c.papers.length + c.books.length });
     expect(n.scaler.total).toBe(c.scaler.reduce((s, m) => s + m.classes.length, 0));
     expect(n.certs).toEqual({ done: 0, total: 7 });
@@ -22,7 +24,7 @@ describe("navigation counts", () => {
   });
 
   it("count done courses for Courses", () => {
-    expect(navCounts(c, done(courseId(0), courseId(26))).courses).toEqual({ done: 2, total: 32 });
+    expect(navCounts(c, done(courseId(0), courseId(26))).courses).toEqual({ done: 2, total: 41 });
   });
 
   it("count roadmap tasks only (not resources) for Roadmap", () => {
@@ -45,7 +47,7 @@ describe("Home", () => {
       `0/${Object.values(c.resources).reduce((s, g) => s + g.items.length, 0)}`,
       `0/${scalerIds(c).length}`,
       "0/7",
-      "0/32",
+      "0/41",
       "0/3",
     ]);
     expect(m.tiles[0].label).toBe(`0 of ${milestoneIds(c).length} roadmap milestones`);
@@ -57,7 +59,8 @@ describe("Home", () => {
 
   it("puts today's phase in the panel with its first three open tasks", () => {
     const m = dashboardModel(c, done(phaseTaskId(2, 1)), "2026-12-05");
-    expect(m.now.phase.n).toBe(2);
+    expect(m.now.phase.key).toBe("phase-2");
+    expect(m.now.phase.kind).toBe("phase");
     expect(m.now.phase.chip.label).toBe("This phase");
     expect(m.now.upNext.map((t) => t.id)).toEqual(["l2-1", "l2-3", "l2-4"]);
     expect(m.now.phase.done).toBe(1);

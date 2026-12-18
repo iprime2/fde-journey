@@ -33,10 +33,12 @@ import { progress, progressEvent, user } from "@/db/schema";
 import { trackerContent } from "@/content/tracker-data";
 import { getInsights, getProgress } from "@/lib/data";
 import { istDate } from "@/lib/dates";
-import { phaseTaskId } from "@/lib/ids";
 import { readEvents, readProgress, setDone, setLink, setNote, setStarred, setStarted } from "@/lib/progress-db";
 import { requireUser } from "@/lib/session";
 import { pickCurrentPhase } from "@/lib/status";
+import { roadmapTimeline } from "@/lib/timeline";
+import { STAGES } from "@/content/stages";
+import { COURSES } from "@/content/courses";
 import { checkSqlText } from "./support/query-guard";
 import { emptyDb, seedUser, setTestEnv } from "./support/db";
 
@@ -208,15 +210,16 @@ describe("reads", () => {
     expect(empty.phase.done).toBe(0);
     expect(empty.certs.every((c) => c.done === 0)).toBe(true);
 
-    // A task of the phase that is current today (A has nothing done, so no phase counts as
-    // complete), so the phase card counts it on any date the tests run.
+    // An item the timeline entry that is current today counts (A has nothing done, so no entry
+    // counts as complete; M23: a numbered phase, a certification phase or a badge phase), so the
+    // phase card counts it on any date the tests run.
     const today = istDate(Date.now());
-    const current = pickCurrentPhase(trackerContent.phases, today, () => false);
-    await toggleDone(phaseTaskId(current.n, 1), true);
+    const current = pickCurrentPhase(roadmapTimeline(trackerContent, STAGES, COURSES, { certs: true }), today, () => false);
+    await toggleDone(current.counted[1], true);
     const forA = await getInsights();
     // Same day as the pick (a run across midnight IST would pick from the day before).
     expect(forA.today).toBe(today);
-    expect(forA.phase.n).toBe(current.n);
+    expect(forA.phase.key).toBe(current.key);
     expect(forA.thisWeek.done).toBe(1);
     expect(forA.weekly.reduce((n, w) => n + w.total, 0)).toBe(1);
     expect(forA.activity.days.reduce((n, d) => n + d.count, 0)).toBe(1);

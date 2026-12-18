@@ -36,17 +36,17 @@ test.describe("Home", () => {
     await gotoReady(page, "/");
     await expect(page.getByRole("link", { name: /roadmap milestones/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Certifications passed/ })).toHaveAttribute("href", "/certs");
-    await expect(page.getByText(/^Phase \d · /).first()).toBeVisible();
+    await expect(page.getByText(/^(Phase \d · |Certification · |Badges · )/).first()).toBeVisible();
     await expect(page.getByText(/^(In class now \(until 11:30 IST\)|Today, 09:00 IST|(Mon|Wed|Fri) \d{1,2} \w{3}, 09:00 IST)$/)).toBeVisible();
-    await expect(page.getByText(/^(15 Feb 2027 · \d+ days? left|Today|15 Feb 2027 \(passed\))$/)).toBeVisible();
+    await expect(page.getByText(/^(12 Mar 2027 · \d+ days? left|Today|12 Mar 2027 \(passed\))$/)).toBeVisible();
   });
 
   test("Up next links go to the task on the roadmap", async ({ page }) => {
     await gotoReady(page, "/");
-    const next = page.getByRole("region", { name: /^Phase / }).getByRole("link").first();
+    const next = page.getByRole("region", { name: /^(Phase \d+|Certification|Badges) · / }).getByRole("link").first();
     const title = (await next.innerText()).replace(/^→\s*/, "").trim();
     await next.click();
-    await expect(page).toHaveURL(/\/roadmap#item-l\d+-\d+$/);
+    await expect(page).toHaveURL(/\/roadmap#item-(l\d+-\d+|c\d+-\d+|cr\d+)$/);
     await expect(page.getByRole("checkbox", { name: `Mark done: ${title}` })).toBeInViewport();
   });
 });

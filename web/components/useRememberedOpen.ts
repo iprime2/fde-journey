@@ -4,7 +4,7 @@
 // no filter is active; forced open while a search or filter matches inside, until the owner
 // closes it again.
 import { useEffect, useEffectEvent, useState } from "react";
-import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_PHASES_KEY, OPEN_PHASE_EXTRAS_KEY, OPEN_RESOURCES_KEY, isStoredOpen, withMember } from "@/lib/open-state";
+import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_PHASES_KEY, OPEN_RESOURCES_KEY, isStoredOpen, withMember } from "@/lib/open-state";
 import { useFilter } from "./filter/FilterProvider";
 import { readStoredList, useStoredList, writeStoredList } from "./useStoredList";
 
@@ -33,12 +33,7 @@ export function revealLabs(taskId: string) {
   reveal({ storageKey: OPEN_LABS_KEY, member: taskId });
 }
 
-/** Opens a phase's "Certifications & badges" group ("phase-6") and stores it as open, as a click would (M21, design spec 21.4). */
-export function revealPhaseExtras(member: string) {
-  reveal({ storageKey: OPEN_PHASE_EXTRAS_KEY, member });
-}
-
-/** Opens a Roadmap phase card ("phase-6") and stores it as open, as a click would (M22, design spec 22.6). */
+/** Opens a Roadmap card ("phase-6", "exam-aif-c01") and stores it as open, as a click would (M22, design spec 22.6). */
 export function revealPhase(member: string) {
   reveal({ storageKey: OPEN_PHASES_KEY, member });
 }

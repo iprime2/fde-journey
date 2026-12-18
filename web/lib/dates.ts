@@ -107,6 +107,15 @@ export function formatRange(startIso: string, endIso: string): string {
   return `${sameYear ? formatDayMonth(startIso) : formatDate(startIso)} – ${formatDate(endIso)}`;
 }
 
+/** "10–16 Feb" within one month, else "27 Jan – 9 Feb": a short range for a chip (M23, design spec 23.9). */
+export function formatShortRange(startIso: string, endIso: string): string {
+  const a = parseIso(startIso);
+  const b = parseIso(endIso);
+  return a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear()
+    ? `${a.getUTCDate()}–${formatDayMonth(endIso)}`
+    : `${formatDayMonth(startIso)} – ${formatDayMonth(endIso)}`;
+}
+
 const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 

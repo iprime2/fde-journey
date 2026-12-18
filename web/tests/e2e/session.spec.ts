@@ -16,7 +16,7 @@ import {
 /** Sign out from the More sheet's account row (phone) or the sidebar's account menu (desktop). */
 async function clickSignOut(page: Page, testInfo: TestInfo) {
   if (isPhone(testInfo)) {
-    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("button", { name: /^More(, |$)/ }).click();
     await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Sign out" }).click();
   } else {
     await page.getByRole("button", { name: `Account: ${E2E_OWNER_NAME}` }).click();
@@ -53,7 +53,7 @@ test.describe("signing out", () => {
     const item = forProject(
       testInfo,
       { id: "c6-1", title: "Study official exam guide" },
-      { id: "c7-1", title: "Study official exam domains" },
+      { id: "c7-1", title: "Review the domains where you're weakest" },
     );
     // A second tab stays open on a page with tick boxes, to try a save once signed out.
     const other = await context.newPage();

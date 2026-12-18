@@ -1,6 +1,6 @@
 # Courses & badges (content plan, approved 2026-11-26)
 
-A new **Courses & badges** section: vendor courses from OpenAI and Anthropic, each mapped to the roadmap phase where it fits.
+A new **Courses & badges** section: vendor courses from OpenAI and Anthropic (and, from M23, Microsoft, Google, MongoDB and NVIDIA), each mapped to the roadmap phase where it fits.
 - The owner chose a section of its own, with a curated set (2026-11-26).
 - Each course has a tick, a note, a link, a badge chip where the provider says one is awarded, and its phase.
 - Item ids are `cr{n}`, in the order below. They are append-only like `pp{n}` and `bk{n}`: never reorder or delete, only append; hide with a flag.
@@ -46,6 +46,15 @@ Recheck badges and lengths before relying on them; providers change their catalo
 | cr30 | Anthropic | [Claude Platform and Model Foundations](https://anthropic-partners.skilljar.com/path/claude-fde/claude-platform-model-foundations) | — | — | 1 Foundations |
 | cr31 | Anthropic | [Delivery Methodology](https://anthropic-partners.skilljar.com/path/claude-fde) | — | — | 8 Portfolio and career |
 | cr32 | Anthropic | [Driving enterprise adoption of Claude](https://anthropic.skilljar.com/driving-enterprise-adoption-of-claude) | — | — | 8 Portfolio and career |
+| cr33 | NVIDIA | [Building RAG Agents With LLMs](https://courses.nvidia.com/courses/course-v1:DLI+S-FX-15+V1/) | Self-paced · 8 h | ✓ | 2 RAG and retrieval |
+| cr34 | Microsoft | [Develop an agent with integrated tools](https://learn.microsoft.com/en-us/credentials/applied-skills/develop-an-agent-with-integrated-tools/) | Study 58 min + 53 min · lab assessment 45 min | ✓ | 4 Agents and harnesses |
+| cr35 | Microsoft | [Integrate model context protocol tools with agents in Microsoft Foundry](https://learn.microsoft.com/en-us/credentials/applied-skills/integrate-model-context-protocol-tools-with-agents-in-microsoft-foundry/) | Study 51 min · lab assessment 45 min | ✓ | 4 Agents and harnesses |
+| cr36 | Microsoft | [Develop a Generative AI Chat App Using the Microsoft Foundry SDK](https://learn.microsoft.com/en-us/credentials/applied-skills/build-a-generative-ai-chat-app/) | Lab assessment 45 min | ✓ | 1 Foundations |
+| cr37 | Google | [Engineer AI Agents with Agent Development Kit (ADK)](https://www.skills.google/course_templates/1596) | 1 h 45 min | ✓ | 4 Agents and harnesses |
+| cr38 | Google | [Inspect Rich Documents with Gemini Multimodality and Multimodal RAG](https://www.skills.google/course_templates/981) | 45 min | ✓ | 2 RAG and retrieval |
+| cr39 | Google | [Deploy an Agent with Agent Development Kit](https://www.skills.google/paths/3802) | — | ✓ | 6 AWS cloud and deployment |
+| cr40 | MongoDB | [Building RAG Apps Using MongoDB](https://learn.mongodb.com/courses/rag-with-mongodb) | — | ✓ | 2 RAG and retrieval |
+| cr41 | MongoDB | [Building AI Agents with MongoDB](https://learn.mongodb.com/) | — | ✓ | 4 Agents and harnesses |
 
 **Mentor's top picks for the FDE role** (reasons as the app shows them after "Top pick for the FDE role:", reworded in design spec v0.7; a unit test checks this list against `web/content/courses.ts`):
 - cr4: scoping a customer's problem into a solution plan.
@@ -56,11 +65,19 @@ Recheck badges and lengths before relying on them; providers change their catalo
 
 **Added later:** cr29 on 2026-12-09 at the owner's request: the model-choice tutorial in Anthropic's FDE learning path. It is written for Claude app users; for choosing a model in the API, see the Claude docs page "Choosing the right model".
 
-## Before applying (added 2026-12-16, M21)
+## Before applying (added 2026-12-16, M21; derived from the badge phases since M23, 2026-12-17)
 
-The badges to earn before applying for jobs (owner's decision 2026-12-16; design spec 21.2). The app marks them "Before applying" on Courses & badges and in each phase's "Certifications & badges" group on the Roadmap (flag `beforeApplying` in `web/content/courses.ts`; a unit test checks it against this list). Every other badge is optional.
+The badges to earn before applying for jobs. Since M23 (design spec 23.6, owner's decision 23.16.3) this is no longer a hand-picked flag: it is every **core** badge of the Roadmap's three badge phases (`web/content/stages.ts`), all of which end before wave 1 of applications. The app marks them "Before applying" on Courses & badges; a unit test checks the derived list against this one. Every other badge is optional, and every paid one is optional (a unit test checks).
 
-Before applying: cr4, cr5, cr17, cr18, cr20, cr25, cr26, cr27, cr28.
+Before applying: cr28, cr17, cr18, cr20, cr26, cr27, cr25, cr4, cr5, cr6, cr7, cr8, cr34, cr35, cr37, cr40, cr41.
+
+## Badge providers added in M23 (2026-12-17)
+
+cr33 to cr41 add Microsoft Applied Skills, Google Skills, MongoDB University and the NVIDIA Deep Learning Institute (design spec 23.6). Facts from the providers' pages as given in the design spec, checked 17 Dec 2026:
+- **NVIDIA** (cr33): self-paced, 8 h, $90, with a certificate. Paid, so optional in its badge phase.
+- **Microsoft** (cr34 to cr36): each credential is a 45-minute interactive lab assessment, with a 72-hour wait before another attempt; the credential pages state no price. The app calls the award "Credential".
+- **Google** (cr37 to cr39): skill badges from labs that use Google Skills credits; the free plan's monthly credits may not cover all three. cr39 is a challenge lab in the path "Deploy Production Ready Agents", so it links to the path page.
+- **MongoDB** (cr40, cr41): free courses with badges on Credly. cr41 links to the MongoDB University catalogue until the owner gives the course's own address.
 
 ## Claude FDE path (added 2026-12-11, M14)
 

@@ -1,5 +1,6 @@
-// Courses & badges: vendor courses from OpenAI and Anthropic, each placed in the roadmap phase
-// where it fits. Copied from the approved content plan, web/docs/COURSES.md (2026-11-26); a unit
+// Courses & badges: vendor courses from OpenAI, Anthropic, Microsoft, Google, MongoDB and NVIDIA,
+// each placed in the roadmap phase where it fits; a course in a badge phase (content/stages.ts,
+// M23) shows that phase instead. Copied from the approved content plan, web/docs/COURSES.md (2026-11-26); a unit
 // test checks this list against the plan's table. This content lives only in the app (the old
 // tracker artifact never had it).
 //
@@ -45,7 +46,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.openai.com/public/courses/scope-ai-solutions-kjplw",
     length: "",
     badge: true,
-    beforeApplying: true,
     phase: 8,
     topPick: "scoping a customer's problem into a solution plan",
   },
@@ -56,7 +56,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.openai.com/public/courses/evaluate-ai-applications-pxds7",
     length: "",
     badge: true,
-    beforeApplying: true,
     phase: 7,
     topPick: "evals, the tests that show whether an AI app's answers are good enough",
   },
@@ -166,7 +165,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.claude.com/courses/tool-use-with-the-messages-api",
     length: "9 lessons · 1.5 h",
     badge: true,
-    beforeApplying: true,
     phase: 4,
   },
   // cr18
@@ -176,7 +174,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.claude.com/courses/introduction-to-model-context-protocol",
     length: "10 lessons · 1 h",
     badge: true,
-    beforeApplying: true,
     phase: 4,
   },
   // cr19
@@ -195,7 +192,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.claude.com/courses/claude-code-in-action",
     length: "9 lessons · 1 h",
     badge: true,
-    beforeApplying: true,
     phase: 4,
   },
   // cr21
@@ -241,7 +237,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.claude.com/courses/claude-with-amazon-bedrock",
     length: "65 lessons · 8 h",
     badge: true,
-    beforeApplying: true,
     phase: 6,
     topPick: "it pairs with the AWS certifications",
   },
@@ -252,7 +247,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.claude.com/courses/introduction-to-evals",
     length: "4 lessons · 1 h",
     badge: true,
-    beforeApplying: true,
     phase: 7,
     topPick: "evals, the tests that show whether an AI app's answers are good enough",
   },
@@ -263,7 +257,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence",
     length: "14 lessons · 2.5 h",
     badge: true,
-    beforeApplying: true,
     phase: 8,
     topPick: "rolling Claude out at a customer",
   },
@@ -274,7 +267,6 @@ export const COURSES: readonly Course[] = [
     url: "https://academy.claude.com/courses/ai-fluency-for-builders",
     length: "9 lessons · 3 h",
     badge: true,
-    beforeApplying: true,
     phase: 1,
     topPick: "breaking a customer problem into parts and writing acceptance tests before any code",
   },
@@ -319,6 +311,99 @@ export const COURSES: readonly Course[] = [
     lengthNote: "Length: see the course page",
     badge: false,
     phase: 8,
+  },
+  // cr33 (M23, 2026-12-17): NVIDIA Deep Learning Institute. Paid, so optional in its badge phase.
+  {
+    provider: "NVIDIA",
+    title: "Building RAG Agents With LLMs",
+    url: "https://courses.nvidia.com/courses/course-v1:DLI+S-FX-15+V1/",
+    length: "Self-paced · 8 h",
+    price: "$90",
+    badge: true,
+    award: "Certificate",
+    phase: 2,
+  },
+  // cr34 (M23): Microsoft Applied Skills. The credential pages state no price.
+  {
+    provider: "Microsoft",
+    title: "Develop an agent with integrated tools",
+    url: "https://learn.microsoft.com/en-us/credentials/applied-skills/develop-an-agent-with-integrated-tools/",
+    length: "Study 58 min + 53 min · lab assessment 45 min",
+    badge: true,
+    award: "Credential",
+    phase: 4,
+  },
+  // cr35 (M23)
+  {
+    provider: "Microsoft",
+    title: "Integrate model context protocol tools with agents in Microsoft Foundry",
+    url: "https://learn.microsoft.com/en-us/credentials/applied-skills/integrate-model-context-protocol-tools-with-agents-in-microsoft-foundry/",
+    length: "Study 51 min · lab assessment 45 min",
+    badge: true,
+    award: "Credential",
+    phase: 4,
+  },
+  // cr36 (M23)
+  {
+    provider: "Microsoft",
+    title: "Develop a Generative AI Chat App Using the Microsoft Foundry SDK",
+    url: "https://learn.microsoft.com/en-us/credentials/applied-skills/build-a-generative-ai-chat-app/",
+    length: "Lab assessment 45 min",
+    badge: true,
+    award: "Credential",
+    phase: 1,
+  },
+  // cr37 (M23): Google Skills. Labs use credits.
+  {
+    provider: "Google",
+    title: "Engineer AI Agents with Agent Development Kit (ADK)",
+    url: "https://www.skills.google/course_templates/1596",
+    length: "1 h 45 min",
+    costNote: "Uses Google Skills credits",
+    badge: true,
+    phase: 4,
+  },
+  // cr38 (M23)
+  {
+    provider: "Google",
+    title: "Inspect Rich Documents with Gemini Multimodality and Multimodal RAG",
+    url: "https://www.skills.google/course_templates/981",
+    length: "45 min",
+    costNote: "Uses Google Skills credits",
+    badge: true,
+    phase: 2,
+  },
+  // cr39 (M23): a challenge lab inside a path, so the path page.
+  {
+    provider: "Google",
+    title: "Deploy an Agent with Agent Development Kit",
+    url: "https://www.skills.google/paths/3802",
+    length: "",
+    lengthNote: "Challenge lab in the path “Deploy Production Ready Agents”; see the path page",
+    costNote: "Uses Google Skills credits",
+    badge: true,
+    phase: 6,
+  },
+  // cr40 (M23): MongoDB University. Free.
+  {
+    provider: "MongoDB",
+    title: "Building RAG Apps Using MongoDB",
+    url: "https://learn.mongodb.com/courses/rag-with-mongodb",
+    length: "",
+    lengthNote: "Length: check the course page",
+    badge: true,
+    phase: 2,
+  },
+  // cr41 (M23): its own address isn't known yet, so the MongoDB University catalogue (owner's
+  // decision 2026-12-17, design spec 23.16), never a guessed slug.
+  {
+    provider: "MongoDB",
+    title: "Building AI Agents with MongoDB",
+    url: "https://learn.mongodb.com/",
+    length: "",
+    lengthNote: "Length: check the course page",
+    badge: true,
+    phase: 4,
   },
 ];
 
@@ -453,6 +538,30 @@ export const COURSE_GROUPS: readonly CourseGroup[] = [
     title: "Anthropic Claude Academy",
     sub: "Most courses give their lessons and length, and most award a completion badge, marked Badge. Partner Academy marks a course on Anthropic's partner site, where registration is for Claude Partner Network members.",
   },
+  {
+    provider: "Microsoft",
+    key: "microsoft",
+    title: "Microsoft Applied Skills",
+    sub: "Each credential is a 45-minute interactive lab assessment, with a 72-hour wait before another attempt. Microsoft Learn modules prepare you for it. The credential pages state no price.",
+  },
+  {
+    provider: "Google",
+    key: "google",
+    title: "Google Skills",
+    sub: "Skill badges from hands-on labs. Labs use credits; the free plan's monthly credits may not cover all three, and per-lab costs aren't published.",
+  },
+  {
+    provider: "MongoDB",
+    key: "mongodb",
+    title: "MongoDB University",
+    sub: "Free courses with badges on Credly, a service that issues digital badges. Lengths aren't shown here: check each course page.",
+  },
+  {
+    provider: "NVIDIA",
+    key: "nvidia",
+    title: "NVIDIA Deep Learning Institute",
+    sub: "Self-paced paid courses with a certificate.",
+  },
 ];
 
 /** Where the lengths and badges come from (the plan's sources, read on COURSES_CHECKED). Labels match the card titles. */
@@ -472,6 +581,27 @@ export const COURSE_SOURCES = [
     url: "https://academy.claude.com/courses",
     note: "“Completion badge” is listed per course where it applies.",
   },
+  // M23 (2026-12-17): only addresses the design spec gives (23.6); the course pages stand for their provider.
+  {
+    label: "Microsoft Applied Skills",
+    url: "https://learn.microsoft.com/en-us/credentials/applied-skills/develop-an-agent-with-integrated-tools/",
+    note: "The credential pages: a 45-minute lab assessment, a 72-hour wait before another attempt, and no stated price.",
+  },
+  {
+    label: "Google Skills",
+    url: "https://www.skills.google/course_templates/1596",
+    note: "The course and path pages: skill badges from labs that use credits.",
+  },
+  {
+    label: "MongoDB University",
+    url: "https://learn.mongodb.com/",
+    note: "The catalogue and course pages: free courses with badges on Credly.",
+  },
+  {
+    label: "NVIDIA Deep Learning Institute",
+    url: "https://courses.nvidia.com/courses/course-v1:DLI+S-FX-15+V1/",
+    note: "The course page: self-paced, 8 h, $90, with a certificate.",
+  },
 ] as const;
 
 /** ISO date the providers' pages were read. */
@@ -480,6 +610,9 @@ export const COURSES_CHECKED = "2026-11-26";
 /** Small print under the list: recheck before relying on the lengths and badges. */
 export const COURSES_DISCLAIMER =
   "Lengths and badges from the providers' pages, checked 26 Nov 2026. Providers change their catalogues, so check before relying on them.";
+
+/** Small print for the four providers added in M23 (cr33 to cr41). */
+export const COURSES_M23_DISCLAIMER = "Microsoft, Google, MongoDB and NVIDIA facts from their pages, checked 17 Dec 2026.";
 
 /** Small print for the three path courses added in M14 (cr30 to cr32), whose pages couldn't be read. */
 export const COURSES_PATH_DISCLAIMER =

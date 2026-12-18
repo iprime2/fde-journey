@@ -14,7 +14,7 @@ const saveButton = (page: Page) => card(page).getByRole("button", { name: "Save 
 const deviceButton = (page: Page) => card(page).getByRole("button", { name: "Use this device's time zone" });
 const status = (page: Page) => card(page).getByRole("status");
 
-const READINESS_REVIEW = "2027-02-15";
+const READINESS_REVIEW = "2027-03-12";
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -45,7 +45,7 @@ test.describe("the time zone", () => {
 
   test("the card offers the list and this device's zone, and saves a zone that every date then follows", async ({ page }) => {
     await gotoReady(page, "/");
-    await expect(page.getByText(`15 Feb 2027 · ${daysLeftIn("Asia/Kolkata")} days left`)).toBeVisible();
+    await expect(page.getByText(`12 Mar 2027 · ${daysLeftIn("Asia/Kolkata")} days left`)).toBeVisible();
 
     await gotoReady(page, "/settings");
     // Fourth, after Weekly goal, before Notifications on this device (a new user: Scaler's unlock card shows too).
@@ -96,7 +96,7 @@ test.describe("the time zone", () => {
 
     // Home and the sidebar count the days left in the saved zone.
     await gotoReady(page, "/");
-    await expect(page.getByText(`15 Feb 2027 · ${left} days left`)).toBeVisible();
+    await expect(page.getByText(`12 Mar 2027 · ${left} days left`)).toBeVisible();
     if (!isPhone(test.info())) await expect(page.getByText(`Readiness review · ${left} days left`)).toBeVisible();
 
     // Insights names the zone and counts this week in it.

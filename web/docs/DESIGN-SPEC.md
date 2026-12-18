@@ -1,7 +1,9 @@
-# FDE Journey web app: design spec (v0.29)
+# FDE Journey web app: design spec (v0.30)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17).
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17). v0.30 written 2026-12-17 for M23 (certification and badge phases on the Roadmap, section 23), against the lead's M23 brief (order and dates approved by the owner 2026-12-17).
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan. For M22, the M22 row of `PLAN.md` is the plan.
+
+**Changes in v0.30** (M23, 2026-12-17; no new tokens, icons, routes, id prefixes or migration): new section 23. Certifications and badges become their own **phases** on the Roadmap, unnumbered and in date order between the numbered ones: Certification · AIF-C01 (27 Jan – 9 Feb), Badges · Claude Academy (10–16 Feb), Phase 7 (17 Feb – 2 Mar), Badges · OpenAI (3–6 Mar), Phase 8 (7–12 Mar), Certification · SAA-C03 (13 Mar – 9 Apr), Badges · Microsoft, Google and MongoDB (10–16 Apr), Phase 9 "System design and applications" (17–30 Apr), Certification · AIP-C01 (1–28 May). Stored app-only in `content/stages.ts`; their rows reuse `c{cert}-{task}` and `cr{n}` ids (one tick shared with Certifications and Courses & badges). Each certification has seven steps in a display order (`Cert.order`); "Passed" is the exam step. A `RETIRED_IDS` list hides but keeps `l7-5`, `l9-6`, `c3-2`, `c3-4` and `c7-2`. 21 new ids: `c1-4`–`c1-7`, `c3-6`–`c3-9`, `c7-5`–`c7-8`, `cr33`–`cr41` (Microsoft, Google, MongoDB, NVIDIA). Optional badges (every paid one) are listed but not counted. M21's "Certifications & badges" groups and `fde-open-phase-extras` go. The current phase (Home, Insights, the Roadmap's first-visit open phase) is picked from the whole timeline, which now runs to 28 May 2027. The owner accepted all seven recommendations on 2026-12-17 (23.16).
 
 **Changes in v0.29** (M22, 2026-12-17; no new tokens, icons, routes, ids or migration): new section 22, at the owner's request ("make each phase collapsible … a master button … fix the search field and filter section"). Each **roadmap phase card becomes a disclosure** built like the Scaler module card: the head (caret, title, dates, chip, Count and a new 64 px progress bar) always shows. Open state is remembered per phase on the device under `fde-open-phases`; on first visit **only the current phase is open** (owner's decision, 2026-12-17). A search or filter opens the phases with matches without storing anything; "Not done" alone opens none (22.3). A **"Collapse all" / "Expand all"** button joins the toolbar; it changes the phases only and is stored (22.5). On the Roadmap **the toolbar is sticky** (CSS only, `page` background, 1 px `line` border; 113 px on phones, 61 to 69 px from 768 px; not sticky below 360 px or on short screens), with `scroll-padding-top` so nothing hides under it (22.4). Deep links open the phase, then any inner group, then scroll (22.6). Section 4 (CollapsibleCard, Toolbar), section 5 (`/roadmap`) and Later are updated to point here; "a sticky toolbar on long pages" is now planned for `/roadmap`.
 
@@ -6538,6 +6540,433 @@ Lead's defaults, for the owner to keep or change:
 6. **The small progress bar** after each phase's count: keep it, or drop it and keep only "x/y".
 7. **Find in page** (Ctrl+F) won't find words inside a closed phase; the page's search box does, and opens the phase. OK?
 8. **"Jump to phase"** (22.13): not in M22; decide after a week of use.
+
+## 23. Certification and badge phases on the Roadmap (M23, v0.30)
+
+The plan: the lead's M23 brief (the owner approved the order and dates on 2026-12-17). Written from the code as read on 2026-12-17: `lib/views.ts` (`roadmapView`, `phaseExtras`, `phaseExtrasIndex`, `certsView`, `courseRow`, `courseFacts`, `knownHours`, `filterEntries`, `defaultOpenPhases`), `components/PhaseExtras.tsx`, `PhaseExtrasDisclosure.tsx`, `SectionCards.tsx`, `PhaseOpenProvider.tsx`, `ScrollToHash.tsx`, `lib/content-view.ts` (`roadmapPhaseOf`), `lib/status.ts` (`pickCurrentPhase`), `lib/summary.ts`, `lib/insights.ts` (`targetDateOf`, the phase projection, the certification card), `lib/insights-view.ts`, `lib/ids.ts`, `lib/settings.ts` (Claude export), `content/courses.ts`, `content/types.ts`, `scripts/tracker-source.mjs`, `tests/unit/ids.test.ts`, `baseline-ids.json`, and the tracker's `PHASES` (line 164), `CERTS` (240), `CAREER` (256), `reg`, `renderRoadmap`, `updateCounts` and `updateSummary`.
+
+No migration, no id renumbering, no new id prefix, no new route, no new token, no new icon. Section 22 (M22, in review) is not edited; where M23 changes one of its numbers, 23.8 says so.
+
+### 23.0 Three corrections to the brief
+- **CERTS steps are 3, 4 and 5**, not 3 each: AIF-C01 has `c1-1` to `c1-3`, SAA-C03 `c7-1` to `c7-4`, AIP-C01 `c3-1` to `c3-5`. The mapping in 23.3 covers all twelve.
+- **`l7-5` prepares AIP-C01**, not AIF-C01: "AWS GenAI Professional mock exams and labs", with two core resources (`r7-5-1` the AIP-C01 exam guide, `r7-5-2` its certification page). The AIP-C01 phase replaces it (23.3).
+- **Phase 9 has no certification tasks.** M21 put the certification steps in Phase 9's "Certifications & badges" group, not in its task list. That group goes (23.1). Of `l9-1` to `l9-6`, only `l9-6` "Wave 2: the full application push" no longer fits: wave 2 starts after AIP-C01 (end of May), after Phase 9 ends (30 Apr). It is retired (23.2; open question 2).
+
+### 23.1 Decisions at a glance
+- **Six new phases** on the Roadmap, between and after the numbered ones, in date order: three **certification phases** ("Certification · …") and three **badge phases** ("Badges · …"). They are unnumbered. Numbered phases keep their `n`, so every `l{phase}-{task}` id stays put.
+- **Stored as their own kind, app only**: a new file `web/content/stages.ts` (23.4), not `PHASES` entries. Their rows reuse existing ids: certification steps are `c{cert}-{task}` (one tick shared with Certifications), badges are `cr{n}` (one tick shared with Courses & badges). **No new id prefix.**
+- **M21's "Certifications & badges" groups go**, with everything only they used (23.12).
+- **Retired but kept**: a new list of retired ids, `RETIRED_IDS`, in the tracker next to `LAB_TASKS` (the same "list of ids as a flag" pattern as M16). A retired id stays in the content and in every id list, so saved progress and the baseline test keep it. It is never shown, never counted, and never offered in a picker (23.2).
+- **Certification steps get a display order** (`Cert.order`), because the seven steps mix old ids and appended ones. "Passed" means the **last step in that order** (the exam), never the last id in the array (23.3).
+- **Optional badges are listed but not counted**: a badge phase's count, bar, chip and "complete" use its core badges only. Paid badges are always optional (a unit test enforces it) (23.6).
+- **Where you are now** is picked from the whole timeline: Home's phase panel, Insights' current-phase card and the Roadmap's first-visit open phase all show a certification or badge phase while today falls inside it (23.8, 23.9).
+
+### 23.2 Retired items
+- **Data**: in the tracker's data section, after `LAB_TASKS`: `const RETIRED_IDS = ["l7-5","l9-6","c3-2","c3-4","c7-2"];`. `content:sync` copies it to `TrackerContent.retired: string[]` (`extractContent` returns it too). Append-only, like every list. A retired task's learning resources and labs stay too (none of `l7-5`'s resources are lost: 23.5 shows them in the AIP-C01 phase).
+- **Kept**: `listTrackerItems`, `listItems`, the baseline test, the tracker's `ITEMS`, import, server validation (a save to a retired id is still accepted: old weekly-plan entries and imports may point at one) and Download my data.
+- **Hidden and not counted**: `roadmapView` and `certsView` skip retired rows; `learningIds`, `milestoneIds`, `certIds` (`lib/summary.ts`), Insights' phase projection and certification counts, the nav counts and the tracker's `GROUPS` leave them out. Pickers (weekly plan, learning log, admin and suggestion task pickers) don't offer them.
+- **Where a retired item is still referenced**: Home's Starred card and Insights' In progress card leave it out (it has no row to link to). A weekly-plan entry or a learning-log link to one shows as the existing "unavailable" entry (section 15.6), with no link.
+- **Claude export**: each retired entry gets `retired: true` (23.11).
+
+| Id | Title (unchanged) | Why retired |
+|---|---|---|
+| `l7-5` | AWS GenAI Professional mock exams and labs | The AIP-C01 certification phase replaces it |
+| `l9-6` | Wave 2: the full application push | Wave 2 starts after AIP-C01 (end of May), after Phase 9. Career `k1` keeps it |
+| `c3-2` | Complete hands-on AWS implementation | No matching step |
+| `c3-4` | Book only when ready; apply 50% benefit if valid | Folded into step 6 ("book only once mocks score 80% or more") and the phase's voucher note |
+| `c7-2` | Complete architecture labs | No matching step |
+
+### 23.3 Certification steps: mapping and order
+Every certification phase has the same seven steps, in this order (titles at most 80 characters, plain English, final copy):
+
+| Step | Title |
+|---|---|
+| 1 | Read the exam guide and do the official 20-question practice set (free) |
+| 2 | Take the official exam prep course on AWS Skill Builder |
+| 3 | Review the domains where you're weakest |
+| 4 | Mock 1: the Official Practice Exam on Skill Builder |
+| 5 | Mock 2, from another practice source |
+| 6 | Mock 3; book the exam only once mocks score 80% or more |
+| 7 | Take the exam and claim the 50% voucher for your next exam |
+
+Old ids keep their place in the array and take the closest step's title (a deliberate retitle: their baseline titles change in the same pull request). New steps are appended. `order` lists 1-based task numbers (the id's last part) in step order; every task number is either in `order` or in `RETIRED_IDS`, exactly once.
+
+| Certification (array index) | Old ids → step | Appended | `order` |
+|---|---|---|---|
+| AIF-C01 (0, `c1-…`) | `c1-1` → 1, `c1-2` → 3, `c1-3` → 7 | `c1-4` step 2, `c1-5` step 4, `c1-6` step 5, `c1-7` step 6 | `[1,4,2,5,6,7,3]` |
+| SAA-C03 (6, `c7-…`) | `c7-1` → 3, `c7-3` → 4, `c7-4` → 7; `c7-2` retired | `c7-5` step 1, `c7-6` step 2, `c7-7` step 5, `c7-8` step 6 | `[5,6,1,3,7,8,4]` |
+| AIP-C01 (2, `c3-…`) | `c3-1` → 3, `c3-3` → 4, `c3-5` → 7; `c3-2`, `c3-4` retired | `c3-6` step 1, `c3-7` step 2, `c3-8` step 5, `c3-9` step 6 | `[6,7,1,3,8,9,5]` |
+
+Why these: `c1-1` already names the exam guide; `c1-2`, `c7-1` and `c3-1` are domain study; the old "Take timed mock exams" becomes Mock 1; every "Pass exam" becomes the exam step, so a saved pass stays a pass. The other four certifications have no `order` and keep their array order.
+
+**"Passed" follows the order.** `certChipOf` already reads the last row, so building rows in `order` is enough there. Change the two places that read the last id of the array: `certsPassed` (`lib/summary.ts`, `certIds(c, i).at(-1)`) and the `passed` flag in `lib/insights.ts`. A helper `certStepIds(cert, index, retired)` (ids in `order`, retired left out) feeds all of them. Exam step ids: `c1-3`, `c7-4`, `c3-5`.
+
+**Other `CERTS` changes** (text only): `date` becomes "By 9 February 2027 (end of its certification phase)" (AIF-C01), "By 9 April 2027 (end of its certification phase), then wave 1 of applications" (SAA-C03) and "By 28 May 2027 (end of its certification phase), then wave 2 of applications" (AIP-C01). `targetDateOf` already reads "By {day} {Month} {year}", so Insights counts down to 9 Feb, 9 Apr and 28 May with no parser change. M21's `phase` and `prep` fields are removed from `CERTS` and from `Cert` (they would now be wrong).
+
+### 23.4 Data: `web/content/stages.ts` (app only)
+```ts
+interface StageBase { key: string; title: string; start: string; end: string; note: string }
+interface CertStage extends StageBase {
+  kind: "cert";
+  cert: number;            // CERTS array index (ids c{cert+1}-…)
+  facts: string;           // "65 questions · 90 min · pass mark 700 · $100"
+  resourcesFrom?: string;  // a retired task whose learning resources show under step 1
+}
+interface BadgeStage extends StageBase {
+  kind: "badges";
+  core: string[];          // cr ids, in the order to do them; counted
+  optional: string[];      // cr ids; listed, never counted
+}
+export type Stage = CertStage | BadgeStage;
+export const STAGES: readonly Stage[];
+```
+- **Keys** are the stage's open-state and filter key. They never change, and never start with `phase-` or `cert-` (the Certifications page's section keys).
+- A pure helper, `roadmapTimeline(content, stages, courses)` in a new `lib/timeline.ts`, merges `PHASES` and `STAGES` by start date. Each entry is `{ kind, key, label, start, end, counted: string[] }`. `counted` holds the visible task ids, the steps in order, or the core badges. Everything that asks "which phase" reads the timeline: the Roadmap, Home, Insights, `defaultOpenPhases`, Home's `JOURNEY`, `outsideRoadmap` and `roadmapSpan`.
+
+| Key | Label on the Roadmap | Dates (2027) | Rows |
+|---|---|---|---|
+| `exam-aif-c01` | Certification · AWS AI Practitioner (AIF-C01) | 27 Jan – 9 Feb | `c1-…` in order |
+| `badges-claude` | Badges · Claude Academy | 10 – 16 Feb | core cr28, cr17, cr18, cr20, cr26, cr27, cr25; optional cr12, cr19 |
+| `badges-openai` | Badges · OpenAI | 3 – 6 Mar | core cr4, cr5, cr6, cr7, cr8; optional cr33 |
+| `exam-saa-c03` | Certification · AWS Solutions Architect Associate (SAA-C03) | 13 Mar – 9 Apr | `c7-…` in order |
+| `badges-msft-google-mongodb` | Badges · Microsoft, Google and MongoDB | 10 – 16 Apr | core cr34, cr35, cr37, cr40, cr41; optional cr36, cr38, cr39 |
+| `exam-aip-c01` | Certification · AWS Generative AI Developer Professional (AIP-C01) | 1 – 28 May | `c3-…` in order; `resourcesFrom: "l7-5"` |
+
+**Numbered phases** (tracker `PHASES`, text only):
+- Phase 7: `start` "2027-02-17", `end` "2027-03-02".
+- Phase 8: "2027-03-07" to "2027-03-12".
+- Phase 9: title **"System design and applications"**, "2027-04-17" to "2027-04-30". `l9-4`'s description becomes "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-April)".
+- Phases 1 to 6 are unchanged.
+
+The full timeline runs **24 Nov 2026 to 28 May 2027** with no gaps or overlaps (a unit test checks it).
+
+**Facts and notes** (final copy; facts from aws.amazon.com as given in the brief; no prep-course hours):
+
+| Key | `facts` | `note` |
+|---|---|---|
+| `exam-aif-c01` | 65 questions · 90 min · pass mark 700 · $100 | Only Mock 1 is official: AWS has one Official Practice Exam per certification, it needs a Skill Builder subscription ($29 a month), and a retake shows the same questions in a new order. Take Mocks 2 and 3 from another source you choose. A pass earns a 50% voucher for your next AWS exam. |
+| `exam-saa-c03` | 65 questions · 130 min · pass mark 720 · $150 | Same note, then: "Book it with the 50% voucher from AIF-C01." |
+| `exam-aip-c01` | 75 questions · 180 min · pass mark 750 · $300 | Same note, then: "Book it with the 50% voucher from SAA-C03." |
+| `badges-claude` | – | Free. Claude Academy limits how many badges you can earn in a day: check the limit there and spread these over the week. |
+| `badges-openai` | – | Free. Each badge needs 80% or more on the course's assessment. Optimize AI Application Performance builds on the evals from Phase 7. |
+| `badges-msft-google-mongodb` | – | Microsoft Applied Skills: each is a 45-minute lab assessment, with a 72-hour wait before another attempt. Google Skills labs use credits; the free plan's monthly credits may not cover all three. MongoDB University courses are free. |
+
+### 23.5 The Roadmap, sketched
+All 15 cards use the M22 phase card (`PhaseSectionCard`, 22.2): the same head, caret, dates, chip, Count and 64 px bar, opened and closed the same way. A certification or badge phase is told apart by its title's first word ("Certification ·", "Badges ·") and by its rows, never by colour. There is no new style.
+
+**Phone, 390 px, closed (scrolled; sticky bar as 22.4)**
+```
++--------------------------------------------+
+| [ Search tasks…            ] [All items  v]|
+| [All tasks                v] [Collapse all]|
+|--------------------------------------------|
+| +----------------------------------------+ |
+| | › Phase 6 · AWS cloud and deployment   | |
+| |   13 Jan – 26 Jan 2027                 | |
+| |   [UPCOMING] 0/6 [      ]              | |
+| +----------------------------------------+ |
+| +----------------------------------------+ |
+| | › Certification · AWS AI Practitioner  | |
+| |   (AIF-C01)                            | |  "(AIF-C01)" never breaks
+| |   27 Jan – 9 Feb 2027                  | |
+| |   [UPCOMING] 0/7 [      ]              | |  7 steps
+| +----------------------------------------+ |
+| +----------------------------------------+ |
+| | › Badges · Claude Academy              | |
+| |   10 Feb – 16 Feb 2027                 | |
+| |   [UPCOMING] 0/7 [      ]              | |  core badges only
+| +----------------------------------------+ |
+| +----------------------------------------+ |
+| | › Phase 7 · Evaluation and Project 3   | |
+| |   17 Feb – 2 Mar 2027                  | |
+| |   [UPCOMING] 0/5 [      ]              | |  l7-5 retired: 5 tasks
+| +----------------------------------------+ |
+  bottom bar
+```
+
+**Desktop, 1280 px, closed** (one line per head, the chip group on the right, as 22.8)
+```
+| › Phase 6 · AWS cloud and deployment                          [UPCOMING] 0/6 [      ] |
+|   13 Jan – 26 Jan 2027                                                                |
+| › Certification · AWS AI Practitioner (AIF-C01)               [UPCOMING] 0/7 [      ] |
+|   27 Jan – 9 Feb 2027                                                                 |
+| › Badges · Claude Academy                                     [UPCOMING] 0/7 [      ] |
+|   10 Feb – 16 Feb 2027                                                                |
+| › Phase 7 · Evaluation and Project 3                          [UPCOMING] 0/5 [      ] |
+| › Badges · OpenAI                                             [UPCOMING] 0/5 [      ] |
+| › Phase 8 · Portfolio and career                              [UPCOMING] 0/5 [      ] |
+| › Certification · AWS Solutions Architect Associate (SAA-C03) [UPCOMING] 0/7 [      ] |
+| › Badges · Microsoft, Google and MongoDB                      [UPCOMING] 0/5 [      ] |
+| › Phase 9 · System design and applications                    [UPCOMING] 0/5 [      ] |
+| › Certification · AWS Generative AI Developer Professional (AIP-C01)                  |
+|                                                               [UPCOMING] 0/7 [      ] |
+```
+
+**A certification phase, open** (1280; at 390 the same column, action cells under the text as every ItemRow)
+```
+| ⌄ Certification · AWS AI Practitioner (AIF-C01)             [THIS PHASE] 2/7 [==    ] |
+|   27 Jan – 9 Feb 2027                                                                 |
+|---------------------------------------------------------------------------------------|
+| 65 questions · 90 min · pass mark 700 · $100                                          |  type-num
+| Only Mock 1 is official: AWS has one Official Practice Exam … A pass earns a 50%      |  small muted, 34em
+| voucher for your next AWS exam.                                                       |
+| The same steps as on Certifications: a tick shows on both pages.                      |  small muted
+|---------------------------------------------------------------------------------------|
+| [x] 1. Read the exam guide and do the official 20-question practice set (free)        |
+|        c1-1                                                     [Note ✓] [☆]          |
+| [x] 2. Take the official exam prep course on AWS Skill Builder                        |
+|        c1-4                                                     [Add note] [☆]        |
+| [ ] 3. Review the domains where you're weakest                                        |
+|        c1-2                                          [Add note] [In progress] [☆]     |
+| [ ] 4. Mock 1: the Official Practice Exam on Skill Builder      c1-5  ...             |
+| [ ] 5. Mock 2, from another practice source                     c1-6  ...             |
+| [ ] 6. Mock 3; book the exam only once mocks score 80% or more  c1-7  ...             |
+| [ ] 7. Take the exam and claim the 50% voucher for your next exam  c1-3  ...          |
+```
+- **Head chip**: "Passed" (`ok`) once step 7 is ticked, whatever else is ticked. Otherwise the phase chip by dates: This phase, Behind, Upcoming, or Complete once all seven are ticked. Count and bar: steps done out of 7.
+- **Body**, in order:
+  1. The description: the `facts` line in the number face, then the `note` in `small` `muted` (34em cap), then "The same steps as on Certifications: a tick shows on both pages."
+  2. The seven step rows: tick box, index "1." to "7." (the ResourceList's index style), title, then the meta line with the id (section 19), then the action cell. Note placeholder: the task one.
+- **AIP-C01 only**: step 1's row carries `l7-5`'s ResourceList, "› Learning resources 0/2 · core 0/2" with its bar, built exactly as on a task. Its member is still `l7-5` in `fde-open-res`; `r7-5-1` and `r7-5-2` keep their ids and ticks. **No soft lock on certification steps**: the confirmation (v0.8.3) applies to roadmap task ticks (`l` ids) only, so ItemRow asks it only when the row's id is a task.
+
+**A badge phase, open**
+```
+| ⌄ Badges · Claude Academy                                   [THIS PHASE] 2/7 [==    ] |
+|   10 Feb – 16 Feb 2027                                                                |
+|---------------------------------------------------------------------------------------|
+| Free. Claude Academy limits how many badges you can earn in a day: check the limit    |
+| there and spread these over the week.                                                 |
+| The same badges as on Courses & badges: a tick shows on both pages.                   |
+|---------------------------------------------------------------------------------------|
+| [x] AI Fluency for builders ↗                                   [Note ✓] [☆]          |
+|     cr28 · Anthropic · 9 lessons · 3 h                                                |
+| [x] Tool use with the Messages API ↗                            [Add note] [☆]        |
+|     cr17 · Anthropic · 9 lessons · 1.5 h                                              |
+| ... cr18, cr20, cr26, cr27, cr25                                                      |
+|---------------------------------------------------------------------------------------|
+| Optional, not counted                                                     0/2         |  h3 + Count
+| [ ] Building with the Claude API ↗                    [Add note] [In progress] [☆]    |
+|     cr12 · Anthropic · 67 lessons · 9 h                                               |
+|     [OPTIONAL]                                                                        |
+| [ ] Model Context Protocol: Advanced topics ↗          ...                            |
+|     cr19 · Anthropic · 11 lessons · 1.5 h                                             |
+|     [OPTIONAL]                                                                        |
+```
+At 390 (Badges · OpenAI, the paid row):
+```
+| [ ] Building RAG Agents With LLMs ↗      |
+|     cr33 · NVIDIA · 8 h · $90            |
+|     [OPTIONAL]                           |
+|     [Add note] [In progress]        [☆]  |
+```
+- **Core rows**: in the stage's `core` order. Linked title (new tab, "↗"); the meta line is "{id} · {provider} · {length or length note} · {price or cost note}", with the parts that exist. No chips: core is the default, so it needs no mark. No Badge chip and no top-pick why line (both stay on Courses).
+- **The optional block** shows only when the stage has optional badges. It is a block head like M21's (`h3` "Optional, not counted", `body-strong`, Count on the right, 12 px 16 px padding, a 1 px `line` above), then its rows. Each row carries the outlined `tag` chip **"Optional"**, so a row found by search still says it on its own.
+- **Optional badges never count** toward the head's Count, the bar, the chip, "complete" (current-phase choice, Home, Insights) or the Before applying figures. Why: the owner's rule makes every paid badge optional, so counting optional badges would leave a phase looking Behind until money is spent. The head says what must be done; the optional block's own Count shows what else was done.
+- **Shared ticks** work as in M21. A row here is the same item as on Certifications or Courses & badges. A tick shows at once in the row, the head's Count and bar, and the optional block's Count (optimistic, as today), and goes back if the save fails. The other page shows it on its next render (`revalidatePath("/", "layout")`, as today). No id appears twice on the Roadmap: each `cr` id is in at most one stage (unit test).
+- **Section switch**: certification phases show only while the person's Certifications section is on (as M21's certification blocks did). With it off they leave the Roadmap and the timeline. Badge phases always show (Courses & badges has no switch).
+- **Read-only mode, done style, failure lines**: as any ItemRow.
+
+### 23.6 Badges content: `content/courses.ts`
+**Model changes** (`content/types.ts`):
+- `CourseProvider` gains `"Microsoft" | "Google" | "MongoDB" | "NVIDIA"`.
+- New optional `price?: string`: the price as the provider states it ("$90"). It is shown in the meta line. Only where stated, so Microsoft gets none.
+- New optional `costNote?: string`: a cost that isn't a price ("Uses Google Skills credits"). Also shown in the meta line.
+- New optional `award?: "Credential" | "Certificate"`: what the provider calls it. The Badge chip on Courses shows this word instead of "Badge" (Microsoft "Credential", NVIDIA "Certificate"). `badge` stays `true` for all nine new courses, and they count in "Badges earned".
+- **`beforeApplying` is removed.** "Before applying" is now derived: **a course in the `core` list of any badge phase** (all three end by 16 Apr, before wave 1). That is 17 courses, against 9 before. COURSES.md's "Before applying" list follows (open question 3).
+- A unit test checks: every `cr` id with a `price` is in an `optional` list. That is the owner's rule, "make the badges which are not free as optional".
+
+**New courses** (appended in this order; ids `cr33` to `cr41`):
+
+| Id | Provider | Title | URL | `length` / `lengthNote` | Cost | `award` | `phase` (topic fit) | In stage |
+|---|---|---|---|---|---|---|---|---|
+| cr33 | NVIDIA | Building RAG Agents With LLMs | https://courses.nvidia.com/courses/course-v1:DLI+S-FX-15+V1/ | "Self-paced · 8 h" | price "$90" | Certificate | 2 | OpenAI, optional |
+| cr34 | Microsoft | Develop an agent with integrated tools | https://learn.microsoft.com/en-us/credentials/applied-skills/develop-an-agent-with-integrated-tools/ | "Study 58 min + 53 min · lab assessment 45 min" | – | Credential | 4 | Msft/Google/MongoDB, core |
+| cr35 | Microsoft | Integrate model context protocol tools with agents in Microsoft Foundry | https://learn.microsoft.com/en-us/credentials/applied-skills/integrate-model-context-protocol-tools-with-agents-in-microsoft-foundry/ | "Study 51 min · lab assessment 45 min" | – | Credential | 4 | core |
+| cr36 | Microsoft | Develop a Generative AI Chat App Using the Microsoft Foundry SDK | https://learn.microsoft.com/en-us/credentials/applied-skills/build-a-generative-ai-chat-app/ | "Lab assessment 45 min" | – | Credential | 1 | optional |
+| cr37 | Google | Engineer AI Agents with Agent Development Kit (ADK) | https://www.skills.google/course_templates/1596 | "1 h 45 min" | costNote "Uses Google Skills credits" | – | 4 | core |
+| cr38 | Google | Inspect Rich Documents with Gemini Multimodality and Multimodal RAG | https://www.skills.google/course_templates/981 | "45 min" | costNote | – | 2 | optional |
+| cr39 | Google | Deploy an Agent with Agent Development Kit | https://www.skills.google/paths/3802 | lengthNote "Challenge lab in the path “Deploy Production Ready Agents”; see the path page" | costNote | – | 6 | optional |
+| cr40 | MongoDB | Building RAG Apps Using MongoDB | https://learn.mongodb.com/courses/rag-with-mongodb | lengthNote "Length: check the course page" | – | – | 2 | core |
+| cr41 | MongoDB | Building AI Agents with MongoDB | **not in the brief**: until the lead gives its address, use https://learn.mongodb.com/ (the catalogue), never a guessed slug | lengthNote "Length: check the course page" | – | – | 4 | core |
+
+- `knownHours` today reads only the first "h" or "min" in a length, so "1 h 45 min" would count as 1 h. Make it **add every "N h" and "N min" part** in a length ("Study 58 min + 53 min · lab assessment 45 min" = 2.6 h). A range keeps its low and high. Existing lengths give the same totals (unit test).
+- **Not added**: the Hugging Face AI Agents course certificate, Elastic GenAI Associate and Databricks GenAI Fundamentals. They are optional and belong to no phase. Their lengths and prices aren't verified, and each would need a new provider card. Keep the scope small; they are listed under 23.15.
+
+### 23.7 Toolbar filters on the Roadmap
+- **Search**: a step row's search text is its id, title, the certification's name and date text and the stage's label ("AIF-C01", "Mock 2 SAA" and "Certification" all find it). A badge row's is its id, title, provider, meta, "Badge", "Optional" when optional, and the stage's label. A match keeps the card shown and opens it while the search is active (22.3, `openSections`). It never opens a resource list unless a resource matches (`r7-5-…` opens step 1's list, as on tasks).
+- **"Not done"** filters stage rows like any row. On its own it opens no phase (22.3). A stage card with no row left hides, as any card does. Prep lines and summaries no longer exist.
+- **Done, In progress, Starred, With notes**: as 22.3 (they open the cards that have matches).
+- **"Labs only"**: stage rows carry no `lab` tag, so every certification and badge phase hides, as Phase 9 does.
+- **The filter model**: stage rows go into `filterEntries` as plain rows of their card. Resources go under step 1 with `parent` set to the step's id, as for a task. M21's `extraFor` and `openExtras` are removed.
+
+### 23.8 Interaction with M22 (section 22)
+- **Every stage card is collapsible**, built as 22.2. Nothing in 22.2 to 22.7 is special-cased.
+- **Storage keys: no new key.** `fde-open-phases` and `fde-open-phases-auto` hold stage keys beside phase keys (`["phase-3","exam-aif-c01"]`). Stored values that aren't a card on the page are ignored (this widens 22.3's "values that aren't a phase"). `fde-open-res` stores `l7-5` for the AIP-C01 resource list, as before. **`fde-open-phase-extras` is retired**: no code reads or writes it, and a stale value on a device does nothing.
+- **`members`** passed to `PhaseOpenProvider` are the timeline's 15 keys, in date order. **Expand all** stores all 15. Collapse all stores `[]`. Labels and names are unchanged ("Collapse all phases": every stage is a phase in the UI's words).
+- **`pickCurrentPhase`** is unchanged in shape. It is called with the timeline entries instead of `PHASES`, with `isComplete` by kind: a phase when every visible task is done; a certification phase when it is passed (step 7 ticked); a badge phase when every core badge is done.
+  - During the timeline: the entry whose dates hold today.
+  - Before 24 Nov 2026: Phase 1.
+  - After 28 May 2027: the first entry not complete, else `exam-aip-c01`. This replaces 22.3's "else Phase 9".
+  - `defaultOpenPhases` returns that entry's key, so on 1 Feb 2027 a first visit opens `exam-aif-c01` only. When a stage becomes current, 22.3's open-once rule opens it once per device.
+- **Deep links**: `roadmapPhaseOf(elementId, index)` takes a **stage index** (item id → card key, built by `stageRowIndex(cards)`, which replaces `phaseExtrasIndex`). The index is checked first, so `item-r7-5-1` goes to `exam-aip-c01`, not `phase-7`. Then the regex for `l`, `r`, `xr` and `lb` ids, as now.
+  - Order: `revealPhase(key)`, then `revealResources(task)` when the row is a resource, then the frame loop (22.6). `revealPhaseExtras` goes.
+  - Mappings: `item-c1-4` → `exam-aif-c01`; `item-cr17` → `badges-claude`; `item-cr33` → `badges-openai`.
+  - Null, so the link only scrolls: `item-cr1` (a course in no stage), retired ids (`item-l7-5`, `item-c7-2`; the helper returns null for any id in `retired`), and `item-c5-1` (NCA-GENL has no stage).
+- **Sticky toolbar, skeleton, hydration, master scroll anchor**: unchanged (22.4, 22.5, 22.7). Fifteen closed heads take about 1,300 px at 1280 (75 px each with 12 px gaps; about 1.4 windows at 1280×900, against 22.8's "nearly one window" for nine), and about 1,650 to 2,100 px at 390. Collapse all still gives the shortest index. "Jump to phase" (22.13) gains weight; it stays a decision for after a week of use.
+- **Numbers in section 22 that M23 changes** (section 22 itself is not edited):
+  - "nine keys" (22.5, 22.12 test 3) → 15;
+  - "else Phase 9" (22.3, 22.12 test 2) → `exam-aip-c01`;
+  - "after 2027-04-30" → after 2027-05-28;
+  - the e2e fixture that seeds `fde-open-phases` with nine keys → all 15 timeline keys, read from content, not hard-coded.
+
+### 23.9 Home, Insights, Certifications, Courses, Career
+**Home**
+- **Eyebrow**: "AI Engineering & FDE · 24 Nov 2026 – 28 May 2027". `JOURNEY` reads the timeline's first start and last end.
+- **Phase panel** (the NowPanel): the current timeline entry.
+  - Kicker "Roadmap · 27 Jan – 9 Feb 2027"; the title is the entry's label ("Certification · AWS AI Practitioner (AIF-C01)").
+  - Chip as on its Roadmap head.
+  - The count line names the kind: "2/7 steps done", "2/7 core badges done", "1/5 tasks done".
+  - "Up next this phase" lists the first three not-done steps in order, or core badges in order, each linking to `/roadmap#item-c1-4` or `/roadmap#item-cr17`.
+  - When nothing is left: "All steps are done." / "All core badges are done." / "All tasks in this phase are done." (unchanged).
+- **Tiles**:
+  - "Technical learning" and the Roadmap nav count are visible tasks only: 62 (was 64).
+  - "Roadmap milestones" counts visible tasks, visible certification steps, project steps and career milestones.
+  - "Certifications passed" uses the exam step (23.3).
+  - Starred: cert steps still link to `/certs#item-…` and courses to `/courses#item-…` (M21 rule). Retired items drop out.
+- **Readiness review**: unchanged until the owner answers open question 1. If moved: `READINESS_REVIEW` "2027-03-12"; career `k4` retitled "Readiness review" (a deliberate retitle, baseline updated); its date text "March 7–12, 2027"; the footer and the fact read 12 Mar; the tracker's countdown (line 812) reads "12 Mar 2027". If not moved: M21's unit test "`READINESS_REVIEW` equals Phase 8's end" must change to compare with the constant, because Phase 8 now ends 12 Mar.
+
+**Insights**
+- **Countdowns**: AIF-C01 9 Feb, SAA-C03 9 Apr, AIP-C01 28 May (the new date texts; `targetDateOf` unchanged). Passed by the exam step. Counts are of visible steps ("2 of 7").
+- **Current phase card** and pace: over the current timeline entry's `counted` ids. Its sub line is the entry's label.
+  - Pace line: "At your pace over the last 4 weeks: 3 steps done." (or "core badges", "roadmap tasks").
+  - Not enough activity: "Mark at least 2 steps done within 4 weeks to see a projected finish." (likewise "core badges").
+  - Complete: "All steps are done." / "All core badges are done." / "All tasks in this phase are done."
+- **Outside the roadmap**: "The roadmap's last phase ended on 28 May 2027." Charts are unchanged (certification steps count as Certifications, badges as Courses).
+
+**Certifications (`/certs`)**
+- Steps in `order`, retired hidden, each with its index "1." to "7.". The three AWS cards read "x/7".
+- Sub lines take the new date texts.
+- A card that has a certification phase gets one line under its description: the link **"See it on the Roadmap (27 Jan – 9 Feb 2027)"** to `/roadmap#item-{its first step in order}` (`c1-1`, `c7-5`, `c3-6`). Same tab; the deep link opens the phase. `CERTS_DESCRIPTION` is unchanged ("passed when its last step is ticked" now means the last step shown).
+
+**Courses & badges (`/courses`)**
+- **Four new provider cards** after Anthropic, in `COURSE_GROUPS` order:
+  - "Microsoft Applied Skills", sub: "Each credential is a 45-minute interactive lab assessment, with a 72-hour wait before another attempt. Microsoft Learn modules prepare you for it. The credential pages state no price."
+  - "Google Skills", sub: "Skill badges from hands-on labs. Labs use credits; the free plan's monthly credits may not cover all three, and per-lab costs aren't published."
+  - "MongoDB University", sub: "Free courses with badges on Credly, a service that issues digital badges. Lengths aren't shown here: check each course page."
+  - "NVIDIA Deep Learning Institute", sub: "Self-paced paid courses with a certificate."
+  - `COURSE_SOURCES` gains the four pages.
+  - A third small-print line: "Microsoft, Google, MongoDB and NVIDIA facts from their pages, checked 17 Dec 2026." (the lead confirms the date).
+- **Place chip**: a course in a badge phase shows that phase, with its dates, in place of its numbered phase: "Badges · 10–16 Feb", "Badges · 3–6 Mar", "Badges · 10–16 Apr". Short, so no chip wraps at 320 px. The rest keep "Phase 4 · Agents".
+- **The page filter's place options** are the numbered phases that still hold a course, then the three badge phases. Labels: "Badges · Claude Academy", "Badges · OpenAI", "Badges · Microsoft, Google and MongoDB", the same words as the Roadmap cards (as built: with the dates added, the longest option made the native select about 452 px wide and wrapped the toolbar at 768 and 1024 px; the dates stay on the chips). Tag `stage-{key}`.
+- **Chips**: "Before applying" (derived, 23.6) after the Badge, Credential or Certificate chip. Still no "Optional" chip on this page; the price or cost note in the meta says why a course is optional.
+- **Facts**: "Done x of 41", "Badges earned x of 31", "Before applying x of 17", "Stated length" recomputed. The Home tile and nav count read "/41".
+- `COURSES_DESCRIPTION`: **"41 courses from OpenAI, Anthropic, Microsoft, Google, MongoDB and NVIDIA. A course in a badge phase shows it; the rest show the roadmap phase where they fit. Tracked on their own, apart from task progress."**
+- **The page filter's hidden label**: "Filter by badge, top pick, path or phase" (unchanged: badge phases are phases).
+- **Leaving the Roadmap**: cr9, cr10, cr11, cr13 to cr16 and cr23 are on no badge phase now, so they leave the Roadmap (M21 showed them as Optional in phases 1, 4 and 5). They stay on Courses.
+
+**Career (`/career`)**
+- `k1` "Start job applications" keeps its title. `date` becomes "Wave 1 from mid-April 2027; wave 2 from late May 2027". `desc`: "Wave 1: a short targeted list from mid-April, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from late May. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
+- `CAREER_SUB` is unchanged (still true).
+- `k4`: see Readiness review above.
+
+### 23.10 Roadmap page copy
+- `ROADMAP_DESCRIPTION`: **"Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 28 May 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own."**
+- Labels: "Certification · {name}", "Badges · {provider or providers}", "Optional, not counted", the chip "Optional", "The same steps as on Certifications: a tick shows on both pages.", "The same badges as on Courses & badges: a tick shows on both pages."
+- Plain English: "Mock" is defined on first use by the note ("Only Mock 1 is official: AWS has one Official Practice Exam…"), and Credly is defined on the MongoDB card's sub line.
+
+### 23.11 Exports and the tracker artifact
+- **Claude export** (`/api/export`): each progress entry whose id is retired gets `retired: true`, so a session doesn't read an old `c7-2` tick as current. Nothing else changes: stages are public content in the repo, and ids and records are unchanged.
+- **Download my data**: unchanged.
+- **The tracker** (single file, data and three small code changes; no redesign; it doesn't show the new phases):
+  1. Data: `PHASES` 7 to 9 dates and Phase 9's title; `l9-4`'s description; `CERTS`: appended tasks, `order`, the new step titles, the date texts, `phase` and `prep` removed; `CAREER` `k1` (and `k4` if question 1 says yes); `const RETIRED_IDS = [...]` after `LAB_TASKS`. `scripts/tracker-source.mjs` returns `retired: RETIRED_IDS`.
+  2. `reg`: every id still goes into `ITEMS` (so the parity test, which reads `ITEMS`, keeps every id), but only ids not in `RETIRED_IDS` go into `GROUPS`. Certifications register in `order` (then any task not in it). Counts, chips, "Passed" (`list[list.length-1]`, `.at(-1)`) and the Certifications tab then follow the order with no further change.
+  3. `renderRoadmap` reads a task's description by its own number (`p.tasks[+id.split("-")[1]-1][2]`), not by its place in `GROUPS`, which skips retired tasks.
+  4. Text: the eyebrow (line 116) becomes "24 Nov 2026 → 28 May 2027"; the countdown (line 812) changes only if question 1 says yes.
+  - Known limit, accepted: between numbered phases (for example 1 Feb), the tracker's "now" panel falls back to the first phase not complete, as it does today in any gap. `r7-5-1` and `r7-5-2` still count in its "Learning resources studied" tile but are no longer shown there.
+
+### 23.12 What M21 code goes
+- `components/PhaseExtras.tsx` and `PhaseExtrasDisclosure.tsx`.
+- In `lib/views.ts`: `PhaseExtrasModel`, `PhaseExtrasInput`, `phaseExtras`, `phaseExtrasIndex`, `extrasRows`, `BADGES_LINE`, `BEFORE_APPLYING_SUMMARY_PHASE`, `CardModel.extras`. `OPTIONAL_CHIP` and `certSub` / `certChipOf` stay.
+- `extraFor` and `openExtras` in `lib/filter.ts`; `OPEN_PHASE_EXTRAS_KEY` and `revealPhaseExtras`; `Cert.phase` and `Cert.prep`; `Course.beforeApplying`.
+- `tests/e2e/phase-extras.spec.ts` (replaced by the stage spec, 23.13) and M21's unit tests for the group.
+
+### 23.13 Tests
+Unit (Vitest):
+1. **Stages**: keys unique and never `phase-…` or `cert-…`; labels, dates, facts and notes as in 23.4 word for word. The timeline (phases plus stages, sorted) starts 2026-11-24, ends 2027-05-28, and each start is the day after the previous end. Phases 1 to 6 have their old dates.
+2. **Certification steps**: for each AWS certification, `order` plus its retired ids cover every task number exactly once; the titles in order equal 23.3's seven. `targetDateOf(cert.date)` equals its stage's `end`. The four other certifications have no `order` and no stage.
+3. **Badge stages**: every id exists, is `badge: true`, and is in at most one list of one stage. The lists are exactly 23.4's. Every course with a `price` is in an `optional` list. "Before applying" (derived) is the 17 core ids and equals COURSES.md's list.
+4. **Retired**: `retired` is exactly `["l7-5","l9-6","c3-2","c3-4","c7-2"]`, and every one is in `listTrackerItems`.
+   - None of them is rendered by `roadmapView` or `certsView`, counted by `learningIds`, `milestoneIds`, `certsPassed` or the Insights projection, or offered by a picker.
+   - `task-titles.test.ts`: visible counts `[7, 8, 8, 12, 6, 6, 5, 5, 5]` (62); stored counts `[7, 8, 8, 12, 6, 6, 6, 5, 6]` (64).
+5. **Ids and baseline** (`tests/unit/ids.test.ts`, `baseline-ids.json`):
+   - Append the 21 new ids with their titles: `c1-4` to `c1-7`, `c3-6` to `c3-9`, `c7-5` to `c7-8`, `cr33` to `cr41`.
+   - Update the 9 deliberate retitles: `c1-1`, `c1-2`, `c1-3`, `c3-1`, `c3-3`, `c3-5`, `c7-1`, `c7-3`, `c7-4` (plus `k4` if question 1 says yes).
+   - Retired ids keep their baseline titles.
+   - Nothing removed or moved; the documented formats are unchanged (no new prefix); the tracker parity test passes after `content:sync`, with `retired` and `order`.
+6. **`roadmapView`**:
+   - 15 cards in timeline order with the keys in 23.4.
+   - Certification cards have 7 rows in `order`, count and chip from them, "Passed" when the exam step is done.
+   - Badge cards count core only, with the optional rows after them carrying the Optional chip.
+   - AIP-C01's step 1 carries `r7-5-1` and `r7-5-2`.
+   - No id appears twice.
+   - With Certifications off, no certification card.
+7. **The timeline and `pickCurrentPhase`**: 2026-12-17 → `phase-3`; 2027-02-01 → `exam-aif-c01`; 2027-02-12 → `badges-claude`; 2027-03-04 → `badges-openai`; 2027-04-01 → `exam-saa-c03`; 2027-04-12 → `badges-msft-google-mongodb`; 2027-04-20 → `phase-9`; 2027-05-10 → `exam-aip-c01`; 2027-06-01 → the first entry not complete, else `exam-aip-c01`. `defaultOpenPhases` matches Home's panel for the same day.
+8. **Home summary**: the panel for each kind (label, count noun, up next in order, links); `certsPassed` with `c1-7` done and `c1-3` not → not passed, and the reverse → passed.
+9. **Insights**: three countdowns (9 Feb, 9 Apr, 28 May); the projection over a stage's ids; the pace nouns; `outsideRoadmap` after 28 May.
+10. **Deep-link helper**: `item-c1-4` → `exam-aif-c01`; `item-cr17` → `badges-claude`; `item-cr33` → `badges-openai`; `item-r7-5-1` → `exam-aip-c01`; `item-l6-1` → `phase-6`; `item-l7-5`, `item-c7-2`, `item-cr1`, `item-c5-1` → null.
+11. **`computeVisibility`**: `openSections` holds stage keys under the 22.3 rules; "Labs only" leaves no stage row; `openExtras` and `extraFor` are gone.
+12. **Courses**:
+    - Four new groups.
+    - Place chips and options for the badge phases.
+    - Facts 41, 31 and 17.
+    - `knownHours("1 h 45 min")` is 1.75; "Study 58 min + 53 min · lab assessment 45 min" is 2.6; every existing length gives its old value.
+    - Meta shows "$90" and the cost note.
+    - Award words replace "Badge" on cr33 to cr36.
+13. **Claude export**: `retired: true` on exactly the retired ids that have progress, and on nothing else.
+14. **Copy**: `ROADMAP_DESCRIPTION` and `COURSES_DESCRIPTION` match the counts and dates; `READINESS_REVIEW` as decided.
+
+End to end (Playwright, 390 and 1280, made-up data). The full suite runs in CI; locally, run only the affected specs: the new `stages.spec.ts`, `phases.spec.ts`, `filter.spec.ts`, `disclosure.spec.ts`, `back-to-hash.spec.ts`, `courses.spec.ts`, `saving.spec.ts`, `responsive.spec.ts`.
+1. The Roadmap shows 15 heads in timeline order, with the labels and counts of 23.5; only the current one is open on first visit.
+2. **A certification phase**: open `exam-aif-c01` with the keyboard; the steps show "1." to "7." with ids `c1-1`, `c1-4`, `c1-2`, `c1-5`, `c1-6`, `c1-7`, `c1-3`. Tick `c1-4`: the head reads 1/7 at once, and `/certs` shows it ticked. Untick it there, and the Roadmap shows it unticked. Tick `c1-3` alone: the head chip reads "Passed".
+3. **A badge phase**: tick `cr17` in `badges-claude`, and `/courses` shows it ticked. Tick `cr12`: the head's Count doesn't move, and the optional block's Count reads 1/2.
+4. **A failed save** puts the box back, reverts the head's Count and shows the row's failure line.
+5. **Filters**: search "AIF-C01" opens only `exam-aif-c01` and stores nothing; clearing closes it. "Not done" alone opens none. "Labs only" hides all six stages.
+6. **Deep links**, on a full load and after a client navigation, also with `/certs` and `/courses` kept in the background:
+   - `#item-c1-4` and `#item-cr17` open their stage and land below the sticky bar.
+   - `#item-r7-5-1` opens `exam-aip-c01` and step 1's resource list.
+   - `#item-l7-5` opens nothing and logs no error.
+7. **Master button**: Expand all stores 15 keys; Collapse all stores `[]`. `fde-open-res` and `fde-open-labs` are unchanged.
+8. **Retired**: no `l7-5` or `l9-6` row on `/roadmap`; no `c3-2`, `c3-4` or `c7-2` row on `/certs`. Phase 7 and Phase 9 read "x/5"; the AWS certification cards read "x/7".
+9. **Courses**: the four new cards; cr33's meta has "$90"; cr25's place chip is "Badges · 10–16 Feb"; that filter option lists exactly the Claude stage's courses and survives a reload; Before applying "0 of 17" for a new user.
+10. **Certifications**: "See it on the Roadmap (27 Jan – 9 Feb 2027)" opens `exam-aif-c01` and scrolls to step 1.
+11. If the suite can set today (as the Insights seeds set times), check Home's panel and Insights' current-phase card on 2027-02-01: "Certification · AWS AI Practitioner (AIF-C01)" and "steps".
+12. Screens at 320, 390 and 1280, light and dark, with no sideways scroll; the longest head ("Certification · AWS Generative AI Developer Professional (AIP-C01)") wraps between words and keeps "(AIP-C01)" whole.
+
+### 23.14 Accessibility and contrast
+- **Contrast**: no new pairs. Heads, chips, Count and bar as 22.9. The `tag` chip, `muted` notes, `ink` h3 and `accent` links on `surface` as in 2.2 (all at 4.5:1 or more in both schemes).
+- **Headings**: every stage is an `h2` in the card's `section`, so heading navigation lists all 15. The optional block's `h3` reads "Optional, not counted" with a visually hidden " in {label}", and its `<ul>` is labelled by it.
+- **Names**:
+  - A step's tick box reads "Mark done: Mock 2, from another practice source". The same name appears in all three certification phases and on Certifications, told apart by the list's name (the card's `h2`); making the names unique stays under Later (from M21).
+  - The head button's description (22.2) reads e.g. "27 Jan – 9 Feb 2027, This phase, 2 of 7 done".
+- **Not colour alone**: kinds are told apart by words (the title's first word, the "Optional" chip, the h3).
+- **Targets, keyboard, focus and motion**: as 22.10. Focus never moves on a tick, a filter or a deep link.
+
+### 23.15 Later (from M23)
+- The Hugging Face AI Agents course certificate, Elastic GenAI Associate and Databricks GenAI Fundamentals, as optional courses with no stage, once their lengths and prices are checked on their own pages.
+- Exam facts (questions, time, pass mark, price) on the Certifications cards too.
+- A "Certifications and badges only" option in the Roadmap's page filter.
+- Showing the certification and badge phases in the tracker artifact's Roadmap tab, if it's ever redesigned.
+- A "Jump to phase" select (22.13), now with 15 cards to jump between.
+
+### 23.16 Owner's decisions (2026-12-17)
+The owner accepted every recommendation:
+1. **Readiness review** moves to **12 Mar 2027**, the end of Phase 8; `k4` is retitled "Readiness review", date text "March 7–12, 2027". Update the M21 unit test that ties it to Phase 8's end.
+2. **Wave 2 (`l9-6`)** is retired from Phase 9; wave 2 is tracked on Career `k1` only.
+3. **"Before applying" on Courses** means "a core badge in a badge phase" (17 courses), replacing the hand-picked 9.
+4. **Old certification steps**: retitle `c1-1`, `c1-2`, `c1-3`, `c3-1`, `c3-3`, `c3-5`, `c7-1`, `c7-3`, `c7-4` to the closest new step (ticks kept); retire `c7-2` and `c3-2`.
+5. **`l7-5`'s two resources** move under step 1 of the AIP-C01 phase.
+6. **"Building AI Agents with MongoDB" (cr41)** uses the MongoDB University catalogue link until the owner supplies the course address.
+7. **Optional badges are not counted** toward a badge phase's progress.
 
 ## Later (not M1 to M3)
 

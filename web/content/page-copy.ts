@@ -2,7 +2,7 @@
 // counts they mention still match the content.
 
 export const ROADMAP_DESCRIPTION =
-  "Nine phases from 24 Nov 2026 to 30 Apr 2027. A phase's count covers its tasks only: learning resources, labs, certifications and badges are counted on their own.";
+  "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 28 May 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.";
 
 export const READING_DESCRIPTION = "One core paper a week, plus books. Tracked separately from roadmap progress.";
 
@@ -12,7 +12,7 @@ export const CERTS_DESCRIPTION =
   "In the order to take them. A certification counts as passed when its last step is ticked.";
 
 export const COURSES_DESCRIPTION =
-  "32 courses from OpenAI and Anthropic, each placed in the roadmap phase where it fits. Tracked separately from roadmap progress.";
+  "41 courses from OpenAI, Anthropic, Microsoft, Google, MongoDB and NVIDIA. A course in a badge phase shows it; the rest show the roadmap phase where they fit. Tracked on their own, apart from task progress.";
 
 export const PROJECTS_DESCRIPTION = "Three portfolio projects. A project is complete when every step is ticked.";
 

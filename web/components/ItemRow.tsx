@@ -100,7 +100,9 @@ export function ItemRow({
         }
       />
       {row.resources && (
-        <ResourceList taskId={row.id}>
+        // Its list is the task's (`resources.taskId`): a certification step can carry a retired
+        // task's resources (AIP-C01 step 1, `l7-5`, M23), remembered open under that task.
+        <ResourceList taskId={row.resources.taskId} rowId={row.id}>
           {row.resources.start && (
             <p className="type-small mt-1 mb-2 max-w-[34em] text-muted">
               <b className="font-semibold text-ink">Start here:</b> {row.resources.start}
@@ -113,15 +115,18 @@ export function ItemRow({
           </ul>
           {/* M6c (design spec 11.14.3): shows only while the list is open; not a row, so filters never hide it. */}
           {/* Named "…, {task title}" so the 57 links aren't 57 identical names; the visible words start the name. */}
-          <Link
-            href={suggestTaskHref(row.id)}
-            prefetch={false}
-            aria-label={`Suggest a resource for this task, ${row.title}`}
-            className="type-small mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 font-semibold text-accent underline underline-offset-2"
-          >
-            <PlusIcon size={16} />
-            Suggest a resource for this task
-          </Link>
+          {/* Only under a task's own row: a retired task's list under a certification step takes no suggestions (M23). */}
+          {row.resources.taskId === row.id && (
+            <Link
+              href={suggestTaskHref(row.id)}
+              prefetch={false}
+              aria-label={`Suggest a resource for this task, ${row.title}`}
+              className="type-small mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 font-semibold text-accent underline underline-offset-2"
+            >
+              <PlusIcon size={16} />
+              Suggest a resource for this task
+            </Link>
+          )}
         </ResourceList>
       )}
       {row.labs && row.labs.length > 0 && (

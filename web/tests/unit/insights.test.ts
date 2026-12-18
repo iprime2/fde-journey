@@ -57,6 +57,7 @@ const CONTENT: TrackerContent = {
   ],
   books: [{ core: true, title: "Book 1", by: "", url: "https://example.com/b", why: "" }],
   labTasks: [],
+  retired: [],
 };
 const COURSE_LIST: Course[] = [
   { provider: "Anthropic", title: "Course 1", url: "https://example.com/c1", length: "", badge: false, phase: 1 },
@@ -100,7 +101,8 @@ function aggregate(raw: readonly RawEvent[], nowMs: number): { events: InsightEv
 
 function run({ raw = [], ...partial }: Partial<InsightsInput> & { raw?: readonly RawEvent[] } = {}) {
   const nowMs = partial.nowMs ?? NOW;
-  return computeInsights({ nowMs, progress: [], ...aggregate(raw, nowMs), settings: ALL, content: CONTENT, courses: COURSE_LIST, labs: LABS, ...partial });
+  // No certification or badge phases in the made-up content (M23): its timeline is its two phases.
+  return computeInsights({ nowMs, progress: [], ...aggregate(raw, nowMs), settings: ALL, content: CONTENT, courses: COURSE_LIST, labs: LABS, stages: [], ...partial });
 }
 
 describe("the IST week model (lib/dates.ts)", () => {
@@ -418,13 +420,13 @@ describe("active days", () => {
 describe("current phase and projection", () => {
   it("picks the phase whose dates include today, with done, total and days left", () => {
     const i = run({ progress: [done("l1-1", null), done("l2-1", ist("2026-12-01"))] });
-    expect(i.phase).toMatchObject({ n: 1, title: "Phase one", start: "2026-11-24", end: "2026-12-14", inDates: true, done: 1, total: 5, daysLeft: 11 });
-    expect(run({ nowMs: at("2026-12-14T12:00:00Z") }).phase).toMatchObject({ n: 1, daysLeft: 0 });
+    expect(i.phase).toMatchObject({ key: "phase-1", kind: "phase", label: "Phase 1 · Phase one", start: "2026-11-24", end: "2026-12-14", inDates: true, done: 1, total: 5, daysLeft: 11 });
+    expect(run({ nowMs: at("2026-12-14T12:00:00Z") }).phase).toMatchObject({ key: "phase-1", daysLeft: 0 });
   });
 
   it("falls back as Home does when today is in no phase", () => {
     const after = run({ nowMs: at("2027-01-10T04:30:00Z") });
-    expect(after.phase).toMatchObject({ n: 1, inDates: false, daysLeft: -27 });
+    expect(after.phase).toMatchObject({ key: "phase-1", inDates: false, daysLeft: -27 });
   });
 
   it("needs at least 2 of the phase's completions in the last 28 days to project", () => {
@@ -486,12 +488,11 @@ describe("certifications", () => {
     expect(targetDateOf("After AIP-C01, only if time allows")).toBeNull();
   });
 
-  it("counts down to 26 Jan, 15 Mar and 30 Apr 2027, and not for NCA-GENL (M21)", () => {
+  it("counts down to 9 Feb, 9 Apr and 28 May 2027, the ends of their certification phases, and not for NCA-GENL (M23)", () => {
     const byName = new Map(trackerContent.certs.map((cert) => [/\(([A-Z0-9-]+)\)$/.exec(cert.name)?.[1] ?? cert.name, targetDateOf(cert.date)]));
-    // Phase 6, the AWS phase, ends on 26 Jan 2027 (owner's choice, 2026-12-16).
-    expect(byName.get("AIF-C01")).toBe("2027-01-26");
-    expect(byName.get("SAA-C03")).toBe("2027-03-15");
-    expect(byName.get("AIP-C01")).toBe("2027-04-30");
+    expect(byName.get("AIF-C01")).toBe("2027-02-09");
+    expect(byName.get("SAA-C03")).toBe("2027-04-09");
+    expect(byName.get("AIP-C01")).toBe("2027-05-28");
     expect(byName.get("NCA-GENL")).toBeNull();
     expect([...byName.values()].filter(Boolean)).toHaveLength(3);
   });
@@ -567,7 +568,7 @@ describe("users with little or old data", () => {
     expect(i.weekly).toHaveLength(12);
     expect(i.weekly.every((w) => w.total === 0)).toBe(true);
     expect(i.activity).toMatchObject({ activeDays30: 0, hasActivity: false, reachesBeforeHistory: true });
-    expect(i.phase).toMatchObject({ n: 1, done: 0, total: 5, recentCompletions: 0, projection: { status: "not-enough-activity" } });
+    expect(i.phase).toMatchObject({ key: "phase-1", done: 0, total: 5, recentCompletions: 0, projection: { status: "not-enough-activity" } });
     expect(i.certs.every((c) => c.done === 0 && !c.passed)).toBe(true);
     expect(i.thisMonth).toEqual({ monthStart: "2026-12-01", notesSaved: 0, resourcesDone: 0 });
     expect(i.today).toBe("2026-12-03");
@@ -692,5 +693,51 @@ describe("in the person's time zone (M5c)", () => {
     // Later on Monday in New York, the same tick is last week's.
     const later = run({ nowMs: at("2026-11-30T15:00:00Z"), progress, timeZone: "America/New_York" });
     expect(later.thisWeek).toMatchObject({ weekStart: "2026-11-30", done: 0, lastWeek: 1 });
+  });
+});
+
+describe("the current phase over the whole timeline (M23, design spec 23.9)", () => {
+  const real = (nowIso: string, progress: InsightsInput["progress"] = [], settings = ALL) =>
+    computeInsights({ nowMs: at(nowIso), progress, events: [], settings, content: trackerContent, courses: COURSES, labs: LABS });
+
+  it("is the certification phase on 1 Feb 2027, counting its seven steps", () => {
+    const i = real("2027-02-01T06:00:00Z", [done("c1-4", ist("2027-01-28")), done("c1-1", ist("2027-01-29"))]);
+    expect(i.phase).toMatchObject({
+      key: "exam-aif-c01",
+      kind: "cert",
+      label: "Certification · AWS AI Practitioner (AIF-C01)",
+      start: "2027-01-27",
+      end: "2027-02-09",
+      inDates: true,
+      done: 2,
+      total: 7,
+      passed: false,
+      recentCompletions: 2,
+    });
+    expect(i.phase.projection.status).toBe("projected");
+  });
+
+  it("is passed once the exam step is ticked, whatever else is", () => {
+    expect(real("2027-02-01T06:00:00Z", [done("c1-3", ist("2027-01-30"))]).phase).toMatchObject({ key: "exam-aif-c01", done: 1, passed: true });
+    expect(real("2027-02-01T06:00:00Z", [done("c1-7", ist("2027-01-30"))]).phase).toMatchObject({ key: "exam-aif-c01", done: 1, passed: false });
+  });
+
+  it("is the badge phase on 12 Feb 2027, counting its core badges only", () => {
+    const i = real("2027-02-12T06:00:00Z", [done("cr17", ist("2027-02-11")), done("cr12", ist("2027-02-11"))]);
+    expect(i.phase).toMatchObject({ key: "badges-claude", kind: "badges", label: "Badges · Claude Academy", done: 1, total: 7, passed: false, recentCompletions: 1 });
+  });
+
+  it("leaves certification phases out while Certifications is hidden", () => {
+    const i = real("2027-02-01T06:00:00Z", [], { sections: { ...OWNER_SECTIONS, certs: false }, scalerUnlocked: true });
+    expect(i.phase.key).not.toMatch(/^exam-/);
+    expect(i.phase.inDates).toBe(false);
+  });
+
+  it("never counts a retired step: AIP-C01 has 7 steps and passes on its exam step, c3-5", () => {
+    const i = real("2027-05-10T06:00:00Z", [done("c3-2", ist("2027-05-02")), done("c3-4", ist("2027-05-02"))]);
+    expect(i.phase).toMatchObject({ key: "exam-aip-c01", done: 0, total: 7, recentCompletions: 0 });
+    const aip = i.certs.find((x) => x.name.includes("AIP-C01"))!;
+    expect(aip).toMatchObject({ done: 0, total: 7, passed: false, targetDate: "2027-05-28" });
+    expect(real("2027-05-10T06:00:00Z", [done("c3-5", ist("2027-05-02"))]).certs.find((x) => x.name.includes("AIP-C01"))!.passed).toBe(true);
   });
 });

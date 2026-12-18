@@ -37,22 +37,40 @@ export function labTaskOf(elementId: string): string | null {
   return m ? `l${m[1]}-${m[2]}` : null;
 }
 
-/** A task (`l6-1`), a learning resource (`r1-1-3`, `xr2-3-1`) or a lab (`lb2-8-1`); the group is the phase. */
-const ROADMAP_ROW = /^item-(?:l([1-9][0-9]*)-[1-9][0-9]*|x?r([1-9][0-9]*)-[1-9][0-9]*-[1-9][0-9]*|lb([1-9][0-9]*)-[1-9][0-9]*-[1-9][0-9]*)$/;
-/** A certification step (`c1-2`) or a course (`cr25`). */
-const GROUP_ROW = /^item-(?:c[1-9][0-9]*-[1-9][0-9]*|cr[1-9][0-9]*)$/;
+/** A task (`l6-1`), a learning resource (`r1-1-3`, `xr2-3-1`) or a lab (`lb2-8-1`); the card is the phase. */
+const ROADMAP_ROW = /^item-(?:(l)([1-9][0-9]*)-[1-9][0-9]*|x?r([1-9][0-9]*)-[1-9][0-9]*-[1-9][0-9]*|lb([1-9][0-9]*)-[1-9][0-9]*-[1-9][0-9]*)$/;
 
 /**
- * The Roadmap phase card that holds the row with this element id ("phase-6"), for a deep link
- * (M22, design spec 22.6): `item-l6-1`, `item-r1-1-3`, `item-xr2-3-1` and `item-lb2-8-1` by their
- * own phase number; a certification step or badge in a phase's "Certifications & badges" group
- * (`item-c1-2`, `item-cr25`) through `extras` (item id → phase key, lib/views.ts phaseExtrasIndex).
- * Null for anything else: the link only scrolls.
+ * The Roadmap card that holds the row with this element id, for a deep link (M22, design spec 22.6;
+ * M23, 23.8). First `index` (lib/views.ts stageRowIndex: item id → card key), which places the rows
+ * of certification and badge phases, the learning resources under a step included (`c1-4` →
+ * "exam-aif-c01", `cr17` → "badges-claude", `r7-5-1` → "exam-aip-c01"). Then `item-l6-1`,
+ * `item-r1-1-3`, `item-xr2-3-1` and `item-lb2-8-1` by their own phase number ("phase-6"). Null for
+ * a retired id (`item-l7-5`), for a learning resource of a retired task the index doesn't place
+ * (`item-r7-5-1` with Certifications off) and for anything else (`item-cr1`, `item-c5-1`): the link only scrolls.
  */
-export function roadmapPhaseOf(elementId: string, extras: Readonly<Record<string, string>>): string | null {
+export function roadmapPhaseOf(elementId: string, index: Readonly<Record<string, string>>, retired: readonly string[] = []): string | null {
+  if (!elementId.startsWith("item-")) return null;
+  const id = elementId.slice("item-".length);
+  if (retired.includes(id)) return null;
+  const placed = index[id];
+  if (placed) return placed;
+  // A learning resource of a retired task shows only under the certification step that took it,
+  // which the index holds; anywhere else (Certifications off) it has no card.
+  const parent = resourceTaskOf(elementId);
+  if (parent && retired.includes(parent)) return null;
   const own = ROADMAP_ROW.exec(elementId);
-  if (own) return `phase-${own[1] ?? own[2] ?? own[3]}`;
-  return GROUP_ROW.test(elementId) ? (extras[elementId.slice("item-".length)] ?? null) : null;
+  return own ? `phase-${own[2] ?? own[3] ?? own[4]}` : null;
+}
+
+/**
+ * A suggestion's task for the add form's picker (M23): kept when the picker offers it, otherwise ""
+ * so the admin has to choose. A suggestion made before M23 can name a task that is now retired
+ * (`l7-5`), which the picker no longer lists.
+ */
+export function offeredTaskId(taskId: string | null | undefined, groups: readonly { tasks: readonly { id: string }[] }[]): string {
+  if (!taskId) return "";
+  return groups.some((g) => g.tasks.some((t) => t.id === taskId)) ? taskId : "";
 }
 
 /**

@@ -49,7 +49,7 @@ async function tableRows(table: Locator): Promise<string[][]> {
  */
 async function navigateTo(page: Page, name: "Home" | "Insights" | "Settings") {
   const nav = page.getByRole("navigation", { name: "Sections" });
-  if (isPhone(test.info()) && name !== "Home") await nav.getByRole("button", { name: "More" }).click();
+  if (isPhone(test.info()) && name !== "Home") await nav.getByRole("button", { name: /^More(, |$)/ }).click();
   await nav.getByRole("link", { name, exact: true }).filter({ visible: true }).click();
   await expect(page).toHaveURL({ Home: "/", Insights: "/insights", Settings: "/settings" }[name]);
   await expect(pageHeading(page)).toHaveText({ Home: "FDE Journey", Insights: "Insights", Settings: "Settings" }[name]);
@@ -137,7 +137,7 @@ test.describe("the weekly goal", () => {
     // Settings from the navigation, without the anchor: the h1 has focus, as on any page.
     await navigateToInsights(page);
     const nav = page.getByRole("navigation", { name: "Sections" });
-    if (isPhone(test.info())) await nav.getByRole("button", { name: "More" }).click();
+    if (isPhone(test.info())) await nav.getByRole("button", { name: /^More(, |$)/ }).click();
     await nav.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
     await expect(page).toHaveURL("/settings");
     await expect(pageHeading(page)).toBeFocused();

@@ -1,7 +1,7 @@
-// Which Scaler modules, resource lists, Labs groups, phase groups and roadmap phases are open,
-// remembered on the device in localStorage: modules and resource lists under the tracker's keys,
-// Labs groups, the phases' "Certifications & badges" groups and the phase cards themselves (app
-// only, M20, M21 and M22) under their own. Pure helpers; the browser side is
+// Which Scaler modules, resource lists, Labs groups and roadmap phases are open, remembered on the
+// device in localStorage: modules and resource lists under the tracker's keys, Labs groups and the
+// phase cards themselves (app only, M20 and M22) under their own. M21's `fde-open-phase-extras`
+// (the phases' "Certifications & badges" groups) is retired by M23: nothing reads or writes it. Pure helpers; the browser side is
 // components/useStoredList.ts and components/PhaseOpenProvider.tsx.
 
 /** JSON array of module numbers, e.g. [1, 3]. */
@@ -14,14 +14,9 @@ export const OPEN_RESOURCES_KEY = "fde-open-res";
  */
 export const OPEN_LABS_KEY = "fde-open-labs";
 /**
- * JSON array of phase card keys whose "Certifications & badges" group is open, e.g. ["phase-4"]
- * (M21, design spec 21.4). App only, never in the tracker.
- */
-export const OPEN_PHASE_EXTRAS_KEY = "fde-open-phase-extras";
-/**
- * JSON array of roadmap phase card keys that are open, e.g. ["phase-3", "phase-6"] (M22, design
- * spec 22.3). App only, never in the tracker. Apart from OPEN_PHASE_EXTRAS_KEY, which keeps
- * meaning the groups inside the phases.
+ * JSON array of Roadmap card keys that are open, e.g. ["phase-3", "exam-aif-c01"] (M22, design
+ * spec 22.3; certification and badge phases since M23, 23.8). App only, never in the tracker.
+ * Values that aren't a card on the page are ignored.
  */
 export const OPEN_PHASES_KEY = "fde-open-phases";
 /**

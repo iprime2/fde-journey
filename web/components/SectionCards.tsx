@@ -1,15 +1,16 @@
 // Cards for the section pages. Server Components.
 import { useId } from "react";
-import type { CardModel, ModuleCardModel } from "@/lib/views";
+import Link from "next/link";
+import { type CardModel, type CertRoadmapLink, type ModuleCardModel, OPTIONAL_HEADING, type StageModel } from "@/lib/views";
 import { CARD_STYLES, CardDescription, CardHead } from "./Card";
 import { CollapsibleCard, PhaseCard } from "./CollapsibleCard";
 import { FilterSection } from "./filter/Filtered";
-import { ItemList } from "./ItemRow";
+import { ItemList, ItemRow } from "./ItemRow";
 import { JournalEditor } from "./JournalEditor";
-import { PhaseExtras } from "./PhaseExtras";
+import { LiveCount, StageBlock, StageCard } from "./StageCard";
 import { NameWithCode } from "./ui";
 
-export function SectionCard({ card, readOnly }: { card: CardModel; readOnly: boolean }) {
+export function SectionCard({ card, readOnly }: { card: CardModel & { roadmap?: CertRoadmapLink }; readOnly: boolean }) {
   return (
     <FilterSection section={card.key} className="grid">
       <section className={CARD_STYLES}>
@@ -22,28 +23,86 @@ export function SectionCard({ card, readOnly }: { card: CardModel; readOnly: boo
           total={card.rows.length}
         />
         {card.desc && <CardDescription>{card.desc}</CardDescription>}
+        {/* A certification with a certification phase links to it (M23, design spec 23.9): same tab; the deep link opens the phase. */}
+        {card.roadmap && (
+          <p className="type-small px-4 pb-3">
+            <Link href={card.roadmap.href} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2">
+              {card.roadmap.text}
+            </Link>
+          </p>
+        )}
         <ItemList rows={card.rows} readOnly={readOnly} />
-        {/* A roadmap phase's "Certifications & badges" group, last in the card (M21, design spec 21.3). */}
-        {card.extras && <PhaseExtras extras={card.extras} readOnly={readOnly} />}
       </section>
     </FilterSection>
   );
 }
 
 /**
- * A Roadmap phase (M22, design spec 22.2): a disclosure whose head (title, dates, chip, count and a
- * small progress bar) always shows; its tasks and its "Certifications & badges" group show while
- * open. The FilterSection wrapper stays, so a phase with no match still hides whole.
+ * A Roadmap card (M22, design spec 22.2): a disclosure whose head (title, dates, chip, count and a
+ * small progress bar) always shows; its rows show while open. A certification or badge phase (M23,
+ * 23.5) adds its description and, for badges, the optional block, and its head follows its ticks
+ * at once. The FilterSection wrapper stays, so a card with no match still hides whole.
  */
-export function PhaseSectionCard({ card, readOnly }: { card: CardModel; readOnly: boolean }) {
+export function PhaseSectionCard({ card, readOnly, today }: { card: CardModel; readOnly: boolean; today: string }) {
+  const stage = card.stage;
   return (
     <FilterSection section={card.key} className="grid">
-      <PhaseCard member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} chip={card.chip} done={card.done} total={card.rows.length}>
-        {card.desc && <CardDescription>{card.desc}</CardDescription>}
-        <ItemList rows={card.rows} readOnly={readOnly} />
-        {card.extras && <PhaseExtras extras={card.extras} readOnly={readOnly} />}
-      </PhaseCard>
+      {stage ? (
+        <StageCard
+          member={card.key}
+          title={card.title}
+          sub={card.sub}
+          kind={stage.kind}
+          start={stage.start}
+          end={stage.end}
+          today={today}
+          counted={card.rows.map((r) => ({ id: r.id, done: r.done }))}
+          optional={stage.optional.map((r) => ({ id: r.id, done: r.done }))}
+        >
+          <StageDescription stage={stage} />
+          <ItemList rows={card.rows} readOnly={readOnly} />
+          {stage.optional.length > 0 && <OptionalBlock stage={stage} readOnly={readOnly} />}
+        </StageCard>
+      ) : (
+        <PhaseCard member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} chip={card.chip} done={card.done} total={card.rows.length}>
+          {card.desc && <CardDescription>{card.desc}</CardDescription>}
+          <ItemList rows={card.rows} readOnly={readOnly} />
+        </PhaseCard>
+      )}
     </FilterSection>
+  );
+}
+
+/** The facts (a certification's), the note and where else the rows show (design spec 23.5). */
+function StageDescription({ stage }: { stage: StageModel }) {
+  return (
+    <div className="grid gap-1 px-4 pb-3">
+      {stage.facts && <p className="type-num">{stage.facts}</p>}
+      <p className="type-small max-w-[34em] text-muted">{stage.note}</p>
+      <p className="type-small max-w-[34em] text-muted">{stage.same}</p>
+    </div>
+  );
+}
+
+/** A badge phase's optional badges, after the core ones: listed, never counted in the head. */
+function OptionalBlock({ stage, readOnly }: { stage: StageModel; readOnly: boolean }) {
+  const titleId = useId();
+  const ids = stage.optional.map((r) => r.id);
+  return (
+    <StageBlock ids={ids} className="border-t border-line">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+        <h3 id={titleId} className="type-body-strong min-w-0 flex-[1_1_200px]">
+          {OPTIONAL_HEADING}
+          <span className="sr-only"> in {stage.label}</span>
+        </h3>
+        <LiveCount ids={ids} className="self-start" />
+      </div>
+      <ul aria-labelledby={titleId}>
+        {stage.optional.map((r) => (
+          <ItemRow key={r.id} row={r} readOnly={readOnly} />
+        ))}
+      </ul>
+    </StageBlock>
   );
 }
 

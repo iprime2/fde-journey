@@ -4,6 +4,7 @@
 // deterministic; the components in components/insights/ only lay these out.
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
+import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import type { SwitchableSection } from "./access-types";
 import { SWITCHABLE_SECTIONS } from "./access-types";
@@ -13,6 +14,7 @@ import type { TimeZone } from "./time-zone";
 import { SECTION_LABELS } from "./nav";
 import type { ProgressMap } from "./progress";
 import type { SectionSettings } from "./sections";
+import { ALL_DONE_LINE, roadmapTimeline } from "./timeline";
 import type { WeeklyGoal } from "./weekly-goal";
 
 // ---- Words
@@ -532,12 +534,13 @@ export function hiddenSectionsLine(settings: SectionSettings): { text: string; l
 
 // ---- Current phase (spec 10.2 D)
 
-const PHASES = trackerContent.phases;
+/** The whole timeline (M23): numbered phases and the certification and badge phases. */
+const TIMELINE = roadmapTimeline(trackerContent, STAGES, COURSES);
 
 /** Where today sits when no phase includes it: before the roadmap, after it, or null (in a phase or a gap). */
 export function outsideRoadmap(today: string): { text: string } | null {
-  const first = PHASES[0];
-  const last = PHASES[PHASES.length - 1];
+  const first = TIMELINE[0];
+  const last = TIMELINE[TIMELINE.length - 1];
   if (today < first.start) return { text: `The roadmap starts on ${formatDate(first.start)}.` };
   if (today > last.end) return { text: `The roadmap's last phase ended on ${formatDate(last.end)}.` };
   return null;
@@ -562,12 +565,16 @@ export function projectionText(phase: PhaseInsight): string | null {
   return before > 0 ? `${finish} · ${plural(before, "day")} before it ends` : `${finish} · ${plural(-before, "day")} after it ends`;
 }
 
+/** What the pace line counts, by the entry's kind (M23, design spec 23.9). */
+const PACE_NOUN: Record<PhaseInsight["kind"], string> = { phase: "roadmap task", cert: "step", badges: "core badge" };
+
 /** The line under the facts. */
 export function paceLine(phase: PhaseInsight): string {
   const p = phase.projection;
-  if (p.status === "complete") return "All tasks in this phase are done.";
-  if (p.status === "not-enough-activity") return "Mark at least 2 roadmap tasks done within 4 weeks to see a projected finish.";
-  return `At your pace over the last 4 weeks: ${plural(phase.recentCompletions, "roadmap task")} done.`;
+  const noun = PACE_NOUN[phase.kind];
+  if (p.status === "complete") return ALL_DONE_LINE[phase.kind];
+  if (p.status === "not-enough-activity") return `Mark at least 2 ${noun}s done within 4 weeks to see a projected finish.`;
+  return `At your pace over the last 4 weeks: ${plural(phase.recentCompletions, noun)} done.`;
 }
 
 // ---- This month (spec 10.2 E)

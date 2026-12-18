@@ -93,7 +93,7 @@ test.describe("navigation", () => {
     const nav = page.getByRole("navigation", { name: "Sections" });
     const bar = nav.locator(":scope > ul").last();
     await expect(bar.getByRole("link")).toHaveText(["Home", "Roadmap", "Reading", "Scaler"]);
-    const more = nav.getByRole("button", { name: "More" });
+    const more = nav.getByRole("button", { name: /^More(, |$)/ });
     await more.click();
     await expect(nav.getByRole("link", { name: "Plan", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -195,10 +195,10 @@ test.describe("a user with history", () => {
     const sameMonth = seed.today.slice(0, 7) === e2eIstDate(new Date()).slice(0, 7);
     const notes = card(page, "This month").getByText(/^items? with a note saved$/).locator("xpath=following-sibling::dd");
     await expect(notes).toHaveText(sameMonth ? "1" : "0");
-    // Certifications: the first in rank order has 2 of its 3 prep steps done.
+    // Certifications: the first in rank order (AIF-C01) has 2 of its 7 steps done (seven from M23).
     const certRows = card(page, "Certifications").getByRole("listitem");
     await expect(certRows).toHaveCount(7);
-    await expect(certRows.first().getByText("2 of 3 done")).toBeAttached();
+    await expect(certRows.first().getByText("2 of 7 done")).toBeAttached();
   });
 
   test("a tick on another page changes This week after a reload", async ({ page }) => {

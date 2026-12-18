@@ -256,8 +256,8 @@ export const trackerContent = {
   {
    "n": 7,
    "title": "Evaluation and Project 3",
-   "start": "2027-01-27",
-   "end": "2027-02-09",
+   "start": "2027-02-17",
+   "end": "2027-03-02",
    "tasks": [
     [
      "RAG and agent evaluation metrics",
@@ -289,8 +289,8 @@ export const trackerContent = {
   {
    "n": 8,
    "title": "Portfolio and career",
-   "start": "2027-02-10",
-   "end": "2027-02-15",
+   "start": "2027-03-07",
+   "end": "2027-03-12",
    "tasks": [
     [
      "Polish GitHub repositories and READMEs",
@@ -316,8 +316,8 @@ export const trackerContent = {
   },
   {
    "n": 9,
-   "title": "Certifications, system design and applications",
-   "start": "2027-02-16",
+   "title": "System design and applications",
+   "start": "2027-04-17",
    "end": "2027-04-30",
    "tasks": [
     [
@@ -336,7 +336,7 @@ export const trackerContent = {
     [
      "Wave 1 applications: a short targeted list",
      "Job search",
-     "A short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March)"
+     "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-April)"
     ],
     [
      "Add each new certification and badge to your CV, LinkedIn and portfolio",
@@ -355,14 +355,26 @@ export const trackerContent = {
    "name": "AWS Certified AI Practitioner (AIF-C01)",
    "rank": 1,
    "priority": "First",
-   "date": "By 26 January 2027 (end of the AWS phase)",
-   "phase": 6,
+   "date": "By 9 February 2027 (end of its certification phase)",
    "desc": "AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",
    "status": "Target exam",
    "tasks": [
-    "Review official exam guide and domains",
-    "Complete practice questions and review weak areas",
-    "Pass exam and confirm 50% benefit is available"
+    "Read the exam guide and do the official 20-question practice set (free)",
+    "Review the domains where you're weakest",
+    "Take the exam and claim the 50% voucher for your next exam",
+    "Take the official exam prep course on AWS Skill Builder",
+    "Mock 1: the Official Practice Exam on Skill Builder",
+    "Mock 2, from another practice source",
+    "Mock 3; book the exam only once mocks score 80% or more"
+   ],
+   "order": [
+    1,
+    4,
+    2,
+    5,
+    6,
+    7,
+    3
    ]
   },
   {
@@ -383,20 +395,28 @@ export const trackerContent = {
    "name": "AWS Certified Generative AI Developer – Professional (AIP-C01)",
    "rank": 3,
    "priority": "Third",
-   "date": "By 30 April 2027 (Phase 9), when timed mocks say ready; then wave 2",
-   "phase": 9,
-   "prep": [
-    6,
-    7
-   ],
+   "date": "By 28 May 2027 (end of its certification phase), then wave 2 of applications",
    "desc": "Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",
    "status": "Advanced target",
    "tasks": [
-    "Study Bedrock, RAG and agent domains",
+    "Review the domains where you're weakest",
     "Complete hands-on AWS implementation",
-    "Take timed mock exams",
+    "Mock 1: the Official Practice Exam on Skill Builder",
     "Book only when ready; apply 50% benefit if valid",
-    "Pass exam"
+    "Take the exam and claim the 50% voucher for your next exam",
+    "Read the exam guide and do the official 20-question practice set (free)",
+    "Take the official exam prep course on AWS Skill Builder",
+    "Mock 2, from another practice source",
+    "Mock 3; book the exam only once mocks score 80% or more"
+   ],
+   "order": [
+    6,
+    7,
+    1,
+    3,
+    8,
+    9,
+    5
    ]
   },
   {
@@ -445,18 +465,27 @@ export const trackerContent = {
    "name": "AWS Solutions Architect – Associate (SAA-C03)",
    "rank": 2,
    "priority": "Second",
-   "date": "By 15 March 2027 (Phase 9), then wave 1 of applications",
-   "phase": 9,
-   "prep": [
-    6
-   ],
+   "date": "By 9 April 2027 (end of its certification phase), then wave 1 of applications",
    "desc": "Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",
    "status": "Target",
    "tasks": [
-    "Study official exam domains",
+    "Review the domains where you're weakest",
     "Complete architecture labs",
-    "Take timed mock exams",
-    "Pass exam"
+    "Mock 1: the Official Practice Exam on Skill Builder",
+    "Take the exam and claim the 50% voucher for your next exam",
+    "Read the exam guide and do the official 20-question practice set (free)",
+    "Take the official exam prep course on AWS Skill Builder",
+    "Mock 2, from another practice source",
+    "Mock 3; book the exam only once mocks score 80% or more"
+   ],
+   "order": [
+    5,
+    6,
+    1,
+    3,
+    7,
+    8,
+    4
    ]
   }
  ],
@@ -505,8 +534,8 @@ export const trackerContent = {
  "career": [
   {
    "title": "Start job applications",
-   "date": "Wave 1 mid-March 2027; wave 2 May 2027",
-   "desc": "Wave 1: a short targeted list once AIF-C01 and SAA-C03 are passed and Portfolio v1 is live. Wave 2: the full push once AIP-C01 is passed. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
+   "date": "Wave 1 from mid-April 2027; wave 2 from late May 2027",
+   "desc": "Wave 1: a short targeted list from mid-April, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from late May. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
   },
   {
    "title": "Publish portfolio progress",
@@ -519,8 +548,8 @@ export const trackerContent = {
    "desc": "Start light in December: one timed Python problem and one AI system-design walkthrough a week. Full practice in January–February: Python, backend engineering, AI system design, RAG, agents, cloud and debugging."
   },
   {
-   "title": "February readiness review",
-   "date": "February 10–15, 2027",
+   "title": "Readiness review",
+   "date": "March 7–12, 2027",
    "desc": "Review portfolio quality, interview readiness, applications and remaining certification gaps."
   },
   {
@@ -3298,5 +3327,12 @@ export const trackerContent = {
   "l7-3",
   "l7-4",
   "l8-3"
+ ],
+ "retired": [
+  "l7-5",
+  "l9-6",
+  "c3-2",
+  "c3-4",
+  "c7-2"
  ]
 } satisfies TrackerContent;

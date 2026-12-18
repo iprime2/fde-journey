@@ -73,7 +73,7 @@ test.describe("when a save fails", () => {
     const item = forProject(
       testInfo,
       { id: "c2-1", title: "Verify organization and exam eligibility" },
-      { id: "c3-1", title: "Study Bedrock, RAG and agent domains" },
+      { id: "c3-1", title: "Review the domains where you're weakest" },
     );
     await gotoReady(page, "/certs");
     const row = page.locator(`#item-${item.id}`);
@@ -144,7 +144,7 @@ test.describe("offline after a failed save", () => {
     const item = forProject(
       testInfo,
       { id: "c2-2", title: "Study official preparation materials" },
-      { id: "c3-2", title: "Complete hands-on AWS implementation" },
+      { id: "c4-3", title: "Build an Azure AI application" },
     );
     await gotoReady(page, "/certs");
     const row = page.locator(`#item-${item.id}`);

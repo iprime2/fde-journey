@@ -1,22 +1,14 @@
 // Numbers for the Home tiles, the current-phase panel and the navigation counts. Same rules as
 // the tracker. Pure functions; every id comes from lib/ids.ts.
 import { COURSES } from "@/content/courses";
+import { STAGES, type Stage } from "@/content/stages";
 import type { Course, TrackerContent } from "@/content/types";
 import { EMPTY_PUBLISHED, type PublishedContent, addedReadingIds, addedResourceIds } from "@/lib/content-items";
 import { formatRange } from "@/lib/dates";
-import {
-  bookId,
-  careerId,
-  certTaskId,
-  courseId,
-  paperId,
-  phaseTaskId,
-  projectTaskId,
-  resourceId,
-  scalerClassId,
-} from "@/lib/ids";
+import { bookId, careerId, courseId, paperId, projectTaskId, resourceId, scalerClassId } from "@/lib/ids";
 import { type ProgressMap, countDone, isDone, isInProgress } from "@/lib/progress";
-import { type ChipState, phaseChip, pickCurrentPhase } from "@/lib/status";
+import { type ChipState, pickCurrentPhase } from "@/lib/status";
+import { type TimelineKind, certStepIds, entryComplete, entryPassed, roadmapTimeline, timelineChip, visibleTaskIds } from "@/lib/timeline";
 import { courseFacts, currentModuleNumber } from "@/lib/views";
 
 export interface Fraction {
@@ -28,13 +20,13 @@ export const percent = (f: Fraction) => (f.total ? Math.round((f.done / f.total)
 
 const fraction = (progress: ProgressMap, ids: readonly string[]): Fraction => ({ done: countDone(progress, ids), total: ids.length });
 
-const phaseIds = (p: TrackerContent["phases"][number]) => p.tasks.map((_, j) => phaseTaskId(p.n, j));
 const moduleIds = (m: TrackerContent["scaler"][number]) => m.classes.map((_, j) => scalerClassId(m.n, j));
-const certIds = (c: TrackerContent, i: number) => c.certs[i].tasks.map((_, j) => certTaskId(i, j));
+/** A certification's visible steps in display order (M23): the last one is the exam. */
+const certIds = (c: TrackerContent, i: number) => certStepIds(c.certs[i], i, c.retired);
 const projectIds = (c: TrackerContent, i: number) => c.projects[i].tasks.map((_, j) => projectTaskId(i, j));
 
-/** Roadmap tasks only (l ids): what the tracker calls technical learning. */
-export const learningIds = (c: TrackerContent) => c.phases.flatMap(phaseIds);
+/** Roadmap tasks only (l ids, retired ones left out): what the tracker calls technical learning. */
+export const learningIds = (c: TrackerContent) => c.phases.flatMap((p) => visibleTaskIds(c, p));
 export const careerIds = (c: TrackerContent) => c.career.map((_, i) => careerId(i));
 export const scalerIds = (c: TrackerContent) => c.scaler.flatMap(moduleIds);
 export const resourceIds = (c: TrackerContent) =>
@@ -43,7 +35,7 @@ export const readingIds = (c: TrackerContent) => [...c.papers.map((_, i) => pape
 /** Courses & badges (cr ids), from content/courses.ts rather than the tracker content. */
 export const courseIds = (courses: readonly Course[] = COURSES) => courses.map((_, i) => courseId(i));
 
-/** Roadmap milestones: tasks, certification steps, project steps and career milestones. */
+/** Roadmap milestones: visible tasks, visible certification steps, project steps and career milestones. */
 export const milestoneIds = (c: TrackerContent) => [
   ...learningIds(c),
   ...c.certs.flatMap((_, i) => certIds(c, i)),
@@ -51,7 +43,7 @@ export const milestoneIds = (c: TrackerContent) => [
   ...careerIds(c),
 ];
 
-/** A certification is passed when its last step is ticked. */
+/** A certification is passed when its exam step (the last step in display order, M23) is ticked. */
 export const certsPassed = (c: TrackerContent, progress: ProgressMap): Fraction => ({
   done: c.certs.filter((_, i) => isDone(progress, certIds(c, i).at(-1) ?? "")).length,
   total: c.certs.length,
@@ -93,8 +85,15 @@ export interface TileModel {
 }
 
 export interface NowModel {
-  phase: { n: number; title: string; range: string; chip: ChipState } & Fraction;
-  /** First three tasks of the phase not yet done. `inProgress` (M9, design spec 12.11): marked In progress. */
+  /**
+   * The current timeline entry (M23, design spec 23.9): a numbered phase, a certification phase or
+   * a badge phase. `label` is its Roadmap title; `kind` names what its count counts.
+   */
+  phase: { key: string; kind: TimelineKind; label: string; range: string; chip: ChipState } & Fraction;
+  /**
+   * First three tasks, steps (in order) or core badges of the entry not yet done. `inProgress` (M9,
+   * design spec 12.11): marked In progress.
+   */
   upNext: { id: string; title: string; inProgress: boolean }[];
   module: { n: number; title: string; sub: string; nextClass: string | null } & Fraction;
 }
@@ -122,8 +121,36 @@ function coursesTile(progress: ProgressMap): TileModel {
   return tile("courses", { done: f.done, total: f.total }, `Courses done · ${badges}`, "/courses");
 }
 
-/** Home's tiles and panel. Published admin resources (M6a, `added`) count in the resources tile. */
-export function dashboardModel(c: TrackerContent, progress: ProgressMap, todayIso: string, added: PublishedContent = EMPTY_PUBLISHED): DashboardModel {
+/** What the phase panel picks from besides the tracker content (M23): the stages, the courses, and whether Certifications is on. */
+export interface TimelineInput {
+  stages: readonly Stage[];
+  courses: readonly Course[];
+  certs: boolean;
+}
+
+const ALL_STAGES: TimelineInput = { stages: STAGES, courses: COURSES, certs: true };
+
+/** An item's title for "Up next": a task's, a step's or a course's. */
+function titleOf(c: TrackerContent, courses: readonly Course[], id: string): string {
+  let m = /^l(\d+)-(\d+)$/.exec(id);
+  if (m) return c.phases.find((p) => p.n === Number(m![1]))?.tasks[Number(m[2]) - 1]?.[0] ?? id;
+  m = /^c(\d+)-(\d+)$/.exec(id);
+  if (m) return c.certs[Number(m[1]) - 1]?.tasks[Number(m[2]) - 1] ?? id;
+  m = /^cr(\d+)$/.exec(id);
+  return (m && courses[Number(m[1]) - 1]?.title) || id;
+}
+
+/**
+ * Home's tiles and panel. Published admin resources (M6a, `added`) count in the resources tile.
+ * The panel shows the current timeline entry (M23): certification phases only while `timeline.certs`.
+ */
+export function dashboardModel(
+  c: TrackerContent,
+  progress: ProgressMap,
+  todayIso: string,
+  added: PublishedContent = EMPTY_PUBLISHED,
+  timeline: TimelineInput = ALL_STAGES,
+): DashboardModel {
   const milestones = fraction(progress, milestoneIds(c));
   const moduleN = currentModuleNumber(c, progress);
   const mod = c.scaler.find((m) => m.n === moduleN) ?? c.scaler[c.scaler.length - 1];
@@ -144,12 +171,14 @@ export function dashboardModel(c: TrackerContent, progress: ProgressMap, todayIs
     tile("projects", projectsComplete(c, progress), "Portfolio projects complete", "/projects"),
   ];
 
-  const phase = pickCurrentPhase(c.phases, todayIso, (p) => countDone(progress, phaseIds(p)) === p.tasks.length);
-  const ids = phaseIds(phase);
+  const done = (id: string) => isDone(progress, id);
+  const entries = roadmapTimeline(c, timeline.stages, timeline.courses, { certs: timeline.certs });
+  const phase = pickCurrentPhase(entries, todayIso, (e) => entryComplete(e, done));
+  const ids = phase.counted;
   const phaseDone = fraction(progress, ids);
   const upNext = ids
-    .map((id, j) => ({ id, title: phase.tasks[j][0] }))
-    .filter((t) => !isDone(progress, t.id))
+    .filter((id) => !done(id))
+    .map((id) => ({ id, title: titleOf(c, timeline.courses, id) }))
     .slice(0, 3)
     .map((t) => ({ ...t, inProgress: isInProgress(progress.get(t.id)) }));
   const mIds = moduleIds(mod);
@@ -159,10 +188,11 @@ export function dashboardModel(c: TrackerContent, progress: ProgressMap, todayIs
     tiles,
     now: {
       phase: {
-        n: phase.n,
-        title: phase.title,
+        key: phase.key,
+        kind: phase.kind,
+        label: phase.label,
         range: formatRange(phase.start, phase.end),
-        chip: phaseChip(phase, todayIso, phaseDone.done, phaseDone.total),
+        chip: timelineChip(phase, todayIso, phaseDone.done, phaseDone.total, entryPassed(phase, done)),
         ...phaseDone,
       },
       upNext,

@@ -13,6 +13,7 @@ import { ListSkeleton } from "@/components/Skeleton";
 import { ROADMAP_DESCRIPTION, ROADMAP_FILTER_LABEL, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
+import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
 import { PHASE_LIST_ATTR } from "@/lib/open-state";
@@ -21,7 +22,7 @@ import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyToday } from "@/lib/today";
 import { mySections } from "@/components/nav/navData";
-import { ROADMAP_TAG_OPTIONS, defaultOpenPhases, filterEntries, phaseExtrasIndex, roadmapView } from "@/lib/views";
+import { ROADMAP_TAG_OPTIONS, defaultOpenPhases, filterEntries, roadmapView, stageRowIndex } from "@/lib/views";
 
 export const metadata: Metadata = { title: "Roadmap" };
 
@@ -44,8 +45,8 @@ export default function RoadmapPage({ searchParams }: PageProps<"/roadmap">) {
 async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "searchParams">) {
   // Published admin items (M6a) follow the code items: one cached query per request.
   // "This phase", "This week" and "New" follow the person's today, in their time zone (M5c).
-  // Each phase's "Certifications & badges" group (M21): certifications only while the person's
-  // Certifications section is on; badges always (Courses & badges has no switch).
+  // The certification and badge phases (M23, design spec 23.4): certification phases only while the
+  // person's Certifications section is on; badge phases always (Courses & badges has no switch).
   const [sp, progress, { today, timeZone }, readOnly, added, sections] = await Promise.all([
     searchParams,
     getProgress(),
@@ -54,23 +55,25 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
     getPublishedContent(),
     mySections(),
   ]);
-  const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone, { courses: COURSES, certs: sections.certs });
-  // Each phase opens and closes (M22, design spec 22.2); on a first visit only the current phase is
-  // open, worked out here from the person's today so the server and the first browser render agree.
+  const stages = { stages: STAGES, courses: COURSES, certs: sections.certs };
+  const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone, stages);
+  // Each card opens and closes (M22, design spec 22.2); on a first visit only the current one (a
+  // numbered, certification or badge phase, M23) is open, worked out here from the person's today
+  // so the server and the first browser render agree.
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
-      <PhaseOpenProvider members={cards.map((card) => card.key)} defaults={defaultOpenPhases(trackerContent, progress, today)}>
+      <PhaseOpenProvider members={cards.map((card) => card.key)} defaults={defaultOpenPhases(trackerContent, progress, today, stages)}>
         <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} sticky action={<PhaseMasterButton />} />
         <div className="grid gap-3" {...{ [PHASE_LIST_ATTR]: "" }}>
           {cards.map((card) => (
-            <PhaseSectionCard key={card.key} card={card} readOnly={readOnly} />
+            <PhaseSectionCard key={card.key} card={card} readOnly={readOnly} today={today} />
           ))}
           <FilterEmpty />
         </div>
         {/* "Up next" on Home links to /roadmap#item-…: scroll there once the cards are in. Every row */}
-        {/* is in a phase, which opens first (M22); a row in a phase's group (#item-c1-2, #item-cr25) */}
-        {/* then opens its group (M21). */}
-        <ScrollToHash path="/roadmap" extras={phaseExtrasIndex(cards)} phases />
+        {/* is in a card, which opens first (M22); a certification step or badge (#item-c1-4, #item-cr17) */}
+        {/* is placed by the stage index (M23). A link to a retired id opens nothing. */}
+        <ScrollToHash path="/roadmap" stageRows={stageRowIndex(cards)} retired={trackerContent.retired} phases />
       </PhaseOpenProvider>
     </FilterProvider>
   );

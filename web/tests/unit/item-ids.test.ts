@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { LABS } from "@/content/labs";
 import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
+import { STAGES } from "@/content/stages";
 import { trackerContent as c } from "@/content/tracker-data";
 import { COPY_ID_TEXT, COPY_ID_MS } from "@/components/row/CopyId";
 import type { PublishedContent } from "@/lib/content-items";
@@ -39,10 +40,13 @@ const ADDED: PublishedContent = {
 };
 
 const roadmap = roadmapView(c, empty, TODAY, LABS, ADDED);
+/** The Roadmap with its certification and badge stages (M23): l7-5's resources live under AIP-C01 step 1. */
+const roadmapWithStages = roadmapView(c, empty, TODAY, LABS, ADDED, undefined, { stages: STAGES, courses: COURSES, certs: true });
 const reading = readingView(c, empty, TODAY, ADDED);
 const courses = coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, empty);
 const pages: Record<string, CardModel[]> = {
   roadmap,
+  roadmapWithStages,
   reading,
   scaler: scalerView(c, empty),
   certs: certsView(c, empty),
@@ -84,10 +88,12 @@ describe("search text holds the row's id", () => {
     expect(rowSearchText(rowOf("xb1"))).toContain("xb1");
   });
 
-  it("for every row on every section page, and the rows are exactly the items", () => {
+  it("for every row on every section page, and the rows are exactly the items but the retired ones (M23)", () => {
     for (const r of allRows) expect(rowSearchText(r), r.id).toContain(r.id);
     const ids = allRows.map((r) => r.id).filter((id) => !ADDED.ids.includes(id));
-    expect(new Set(ids)).toEqual(new Set(listItems(c, COURSES, LABS).map((i) => i.id).filter((id) => id !== JOURNAL_ID)));
+    const shown = listItems(c, COURSES, LABS).map((i) => i.id).filter((id) => id !== JOURNAL_ID && !c.retired.includes(id));
+    expect(new Set(ids)).toEqual(new Set(shown));
+    for (const id of c.retired) expect(ids).not.toContain(id);
   });
 
   it("is still lower case, with the title after the id", () => {
