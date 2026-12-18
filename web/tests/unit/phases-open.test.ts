@@ -2,9 +2,11 @@
 // `fde-open-phases`; on a first visit only the current phase is open. A search or filter opens the
 // phases with a match without storing anything ("Not done" alone opens none), deep links open their
 // phase first, and "Collapse all" / "Expand all" changes the phases only. Counts don't change.
+// M23 (design spec 23.8): the certification and badge phases are cards like any phase: 15 keys.
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
+import { STAGES } from "@/content/stages";
 import { trackerContent as c } from "@/content/tracker-data";
 import { roadmapPhaseOf } from "@/lib/content-view";
 import { type FilterState, computeVisibility } from "@/lib/filter";
@@ -14,7 +16,6 @@ import {
   OPEN_MODULES_KEY,
   OPEN_PHASES_AUTO_KEY,
   OPEN_PHASES_KEY,
-  OPEN_PHASE_EXTRAS_KEY,
   OPEN_RESOURCES_KEY,
   allPhasesStored,
   autoOpenPhase,
@@ -25,11 +26,15 @@ import {
 } from "@/lib/open-state";
 import { EMPTY_RECORD, type ProgressMap } from "@/lib/progress";
 import { dashboardModel } from "@/lib/summary";
-import { defaultOpenPhases, filterEntries, phaseExtrasIndex, roadmapView } from "@/lib/views";
+import { roadmapTimeline, visibleTaskIds } from "@/lib/timeline";
+import { defaultOpenPhases, filterEntries, roadmapView, stageRowIndex } from "@/lib/views";
 
 const TODAY = "2026-12-17";
-const ON = { courses: COURSES, certs: true };
-const MEMBERS = c.phases.map((p) => `phase-${p.n}`);
+const ON = { stages: STAGES, courses: COURSES, certs: true };
+/** Every card on the Roadmap, in timeline order (M23: 15). */
+const MEMBERS = roadmapTimeline(c, STAGES, COURSES).map((e) => e.key);
+/** Every timeline entry complete: every visible task, every step, every core badge. */
+const everythingDone = () => done(...roadmapTimeline(c, STAGES, COURSES).flatMap((e) => e.counted));
 const done = (...ids: string[]): ProgressMap => new Map(ids.map((id) => [id, { ...EMPTY_RECORD, done: true, doneAt: "2026-12-10T10:00:00.000Z" }]));
 const phaseDone = (...phases: number[]) =>
   done(...c.phases.filter((p) => phases.includes(p.n)).flatMap((p) => p.tasks.map((_, j) => phaseTaskId(p.n, j))));
@@ -42,7 +47,7 @@ const sorted = (xs: Iterable<string>) => [...xs].sort();
 describe("the open phases' key (lib/open-state)", () => {
   it("is fde-open-phases, apart from the other remembered disclosures", () => {
     expect(OPEN_PHASES_KEY).toBe("fde-open-phases");
-    const keys = [OPEN_PHASES_KEY, OPEN_PHASES_AUTO_KEY, OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, OPEN_LABS_KEY, OPEN_PHASE_EXTRAS_KEY];
+    const keys = [OPEN_PHASES_KEY, OPEN_PHASES_AUTO_KEY, OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, OPEN_LABS_KEY];
     expect(new Set(keys).size).toBe(keys.length);
   });
 
@@ -55,29 +60,32 @@ describe("the open phases' key (lib/open-state)", () => {
 
 describe("the phase open on a first visit (defaultOpenPhases)", () => {
   it("is the phase whose dates hold today: Phase 3 on 17 Dec 2026", () => {
-    expect(defaultOpenPhases(c, new Map(), TODAY)).toEqual(["phase-3"]);
+    expect(defaultOpenPhases(c, new Map(), TODAY, ON)).toEqual(["phase-3"]);
   });
 
   it("is Phase 1 before the roadmap starts", () => {
-    expect(defaultOpenPhases(c, new Map(), "2026-11-23")).toEqual(["phase-1"]);
+    expect(defaultOpenPhases(c, new Map(), "2026-11-23", ON)).toEqual(["phase-1"]);
   });
 
-  it("after the roadmap ends, is the first phase not complete, else Phase 9", () => {
-    expect(defaultOpenPhases(c, new Map(), "2027-05-01")).toEqual(["phase-1"]);
-    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-05-01")).toEqual(["phase-3"]);
-    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-05-01")).toEqual(["phase-9"]);
+  it("after the roadmap ends (28 May 2027), is the first entry not complete, else AIP-C01's phase (M23)", () => {
+    expect(defaultOpenPhases(c, new Map(), "2027-06-01", ON)).toEqual(["phase-1"]);
+    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-06-01", ON)).toEqual(["phase-3"]);
+    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-06-01", ON)).toEqual(["exam-aif-c01"]);
+    expect(defaultOpenPhases(c, everythingDone(), "2027-06-01", ON)).toEqual(["exam-aip-c01"]);
   });
 
   it("is the phase Home's phase panel shows on the same day", () => {
     const cases: [string, ProgressMap][] = [
       [TODAY, new Map()],
       ["2026-11-01", new Map()],
+      ["2027-02-01", new Map()],
       ["2027-02-20", new Map()],
-      ["2027-05-01", phaseDone(1, 2, 3)],
-      ["2027-05-01", phaseDone(...c.phases.map((p) => p.n))],
+      ["2027-05-10", new Map()],
+      ["2027-06-01", phaseDone(1, 2, 3)],
+      ["2027-06-01", everythingDone()],
     ];
     for (const [day, progress] of cases) {
-      expect(defaultOpenPhases(c, progress, day), day).toEqual([`phase-${dashboardModel(c, progress, day).now.phase.n}`]);
+      expect(defaultOpenPhases(c, progress, day, ON), day).toEqual([dashboardModel(c, progress, day).now.phase.key]);
     }
   });
 });
@@ -87,12 +95,13 @@ describe("phases opened by a search or filter (computeVisibility().openSections)
     expect(openFor({})).toEqual([]);
   });
 
-  it("a search opens only the phases with a match, through a task, a resource, a lab or a group row", () => {
+  it("a search opens only the cards with a match, through a task, a resource, a lab, a step or a badge", () => {
     expect(openFor({ q: "l6-1" })).toEqual(["phase-6"]);
     expect(openFor({ q: "r1-1-3" })).toEqual(["phase-1"]);
     expect(openFor({ q: "lb2-8-1" })).toEqual(["phase-2"]);
-    expect(openFor({ q: "cr25" })).toEqual(["phase-6"]);
-    expect(openFor({ q: "c7-1" })).toEqual(["phase-9"]);
+    expect(openFor({ q: "cr25" })).toEqual(["badges-claude"]);
+    expect(openFor({ q: "c7-1" })).toEqual(["exam-saa-c03"]);
+    expect(openFor({ q: "r7-5-1" })).toEqual(["exam-aip-c01"]);
   });
 
   it("\"Not done\" alone opens none; with a search it opens the phases with a match", () => {
@@ -115,7 +124,7 @@ describe("phases opened by a search or filter (computeVisibility().openSections)
     ]);
     expect(openFor({ status: "in-progress" }, marked)).toEqual(["phase-5"]);
     expect(openFor({ status: "starred" }, marked)).toEqual(["phase-7"]);
-    expect(openFor({ status: "noted" }, marked)).toEqual(["phase-6"]);
+    expect(openFor({ status: "noted" }, marked)).toEqual(["exam-aif-c01"]);
   });
 
   it("leaves the other sets as they were (exact sets for no filter, \"Not done\", \"Labs only\" and a search)", () => {
@@ -135,21 +144,19 @@ describe("phases opened by a search or filter (computeVisibility().openSections)
       groups: [],
       openParents: ids(tasks.filter((t) => t.resources).map((t) => t.id)),
       openLabParents: ids(tasks.filter((t) => t.labs?.length).map((t) => t.id)),
-      openExtras: sorted(cards.filter((card) => entries.some((e) => e.extraFor === card.key)).map((card) => card.key)),
       openSections: [],
     });
-    // "Not done" with nothing ticked: every row shows; resource lists open (20.4), Labs groups,
-    // phase groups and phases don't (the v0.27 rule).
+    // "Not done" with nothing ticked: every row shows; resource lists open (20.4), Labs groups and
+    // phases don't (the v0.27 rule).
     expect(asArrays({ status: "open" })).toEqual({
       items: ids(entries.map((e) => e.id)),
       sections: sorted(MEMBERS),
       groups: [],
       openParents: ids(tasks.filter((t) => t.resources).map((t) => t.id)),
       openLabParents: [],
-      openExtras: [],
       openSections: [],
     });
-    // "Labs only": Lab tasks, their resources and labs; their lists and Labs groups open; group rows hide.
+    // "Labs only": Lab tasks, their resources and labs; their lists and Labs groups open; steps and badges hide.
     const labTasks = tasks.filter((t) => c.labTasks.includes(t.id));
     expect(asArrays({ tag: "lab" })).toEqual({
       items: ids(labTasks.flatMap((t) => [t.id, ...(t.resources?.rows.map((r) => r.id) ?? []), ...(t.labs?.map((l) => l.id) ?? [])])),
@@ -157,7 +164,6 @@ describe("phases opened by a search or filter (computeVisibility().openSections)
       groups: [],
       openParents: ids(labTasks.filter((t) => t.resources).map((t) => t.id)),
       openLabParents: ids(labTasks.filter((t) => t.labs?.length).map((t) => t.id)),
-      openExtras: [],
       openSections: labPhases,
     });
     // A search: l2-7 and l2-8 match through their resources, l2-8's two labs match too.
@@ -167,27 +173,40 @@ describe("phases opened by a search or filter (computeVisibility().openSections)
       groups: [],
       openParents: ["l2-7", "l2-8"],
       openLabParents: ["l2-8"],
-      openExtras: [],
       openSections: ["phase-2"],
     });
   });
 });
 
-describe("deep links to a Roadmap row (roadmapPhaseOf)", () => {
-  const extras = phaseExtrasIndex(cardsWith());
+describe("deep links to a Roadmap row (roadmapPhaseOf, M23 design spec 23.8)", () => {
+  const index = stageRowIndex(cardsWith());
+  const retired = c.retired;
 
-  it("finds the phase from the id, or from the group index for a certification step or badge", () => {
-    expect(roadmapPhaseOf("item-l6-1", extras)).toBe("phase-6");
-    expect(roadmapPhaseOf("item-r1-1-3", extras)).toBe("phase-1");
-    expect(roadmapPhaseOf("item-xr2-3-1", extras)).toBe("phase-2");
-    expect(roadmapPhaseOf("item-lb2-8-1", extras)).toBe("phase-2");
-    expect(roadmapPhaseOf("item-c1-2", extras)).toBe("phase-6");
-    expect(roadmapPhaseOf("item-cr25", extras)).toBe("phase-6");
+  it("finds the card from the stage index first, then from the id", () => {
+    expect(roadmapPhaseOf("item-l6-1", index, retired)).toBe("phase-6");
+    expect(roadmapPhaseOf("item-r1-1-3", index, retired)).toBe("phase-1");
+    expect(roadmapPhaseOf("item-xr2-3-1", index, retired)).toBe("phase-2");
+    expect(roadmapPhaseOf("item-lb2-8-1", index, retired)).toBe("phase-2");
+    expect(roadmapPhaseOf("item-c1-4", index, retired)).toBe("exam-aif-c01");
+    expect(roadmapPhaseOf("item-c1-2", index, retired)).toBe("exam-aif-c01");
+    expect(roadmapPhaseOf("item-cr17", index, retired)).toBe("badges-claude");
+    expect(roadmapPhaseOf("item-cr25", index, retired)).toBe("badges-claude");
+    expect(roadmapPhaseOf("item-cr33", index, retired)).toBe("badges-openai");
+    // The index wins: l7-5's resources sit under AIP-C01's step 1, not in Phase 7.
+    expect(roadmapPhaseOf("item-r7-5-1", index, retired)).toBe("exam-aip-c01");
   });
 
-  it("is null for anything not in a phase", () => {
-    for (const id of ["item-cr1", "item-s3-2", "item-k1", "item-pp1", "item-l6", "item-lb2-8", "item-r1-1", "l6-1", "item-c5-1", "main"]) {
-      expect(roadmapPhaseOf(id, extras), id).toBeNull();
+  it("is null for a retired task's learning resource when no certification phase shows it (Certifications off)", () => {
+    const off = stageRowIndex(roadmapView(c, new Map(), TODAY, LABS, undefined, undefined, { ...ON, certs: false }));
+    for (const id of ["item-r7-5-1", "item-r7-5-2", "item-xr7-5-1"]) expect(roadmapPhaseOf(id, off, retired), id).toBeNull();
+    // Other tasks' resources still find their phase.
+    expect(roadmapPhaseOf("item-r7-4-1", off, retired)).toBe("phase-7");
+    expect(roadmapPhaseOf("item-xr7-4-1", off, retired)).toBe("phase-7");
+  });
+
+  it("is null for retired ids and anything not on the Roadmap", () => {
+    for (const id of ["item-l7-5", "item-l9-6", "item-c7-2", "item-c3-4", "item-cr1", "item-c5-1", "item-s3-2", "item-k1", "item-pp1", "item-l6", "item-lb2-8", "item-r1-1", "l6-1", "main"]) {
+      expect(roadmapPhaseOf(id, index, retired), id).toBeNull();
     }
   });
 });
@@ -218,9 +237,13 @@ describe("one phase's open state and the master button (phaseOpen, phaseMaster)"
     expect(phaseMaster([])).toEqual({ action: "expand", label: "Expand all", disabled: true });
   });
 
-  it("Collapse all stores [], Expand all stores the nine keys in order", () => {
+  it("Collapse all stores [], Expand all stores the 15 keys in timeline order (M23)", () => {
     expect(allPhasesStored(MEMBERS, false)).toEqual([]);
-    expect(allPhasesStored(MEMBERS, true)).toEqual(["phase-1", "phase-2", "phase-3", "phase-4", "phase-5", "phase-6", "phase-7", "phase-8", "phase-9"]);
+    expect(allPhasesStored(MEMBERS, true)).toEqual([
+      "phase-1", "phase-2", "phase-3", "phase-4", "phase-5", "phase-6",
+      "exam-aif-c01", "badges-claude", "phase-7", "badges-openai", "phase-8",
+      "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01",
+    ]);
   });
 });
 
@@ -240,14 +263,16 @@ describe("a new current phase opens once per device (autoOpenPhase)", () => {
 });
 
 describe("counts (roadmapView)", () => {
-  it("are unchanged: each phase counts its own tasks only", () => {
-    for (const card of cardsWith()) {
+  it("each phase counts its own visible tasks only; a stage its steps or core badges (M23)", () => {
+    for (const card of cardsWith().filter((x) => x.key.startsWith("phase-"))) {
       const phase = c.phases.find((p) => `phase-${p.n}` === card.key)!;
-      expect(card.rows.length).toBe(phase.tasks.length);
+      expect(card.rows.length).toBe(visibleTaskIds(c, phase).length);
       expect(card.done).toBe(0);
     }
-    const ticked = cardsWith(done("l3-1", "r3-1-1", "lb2-8-1", "c1-1", "cr25"));
+    const ticked = cardsWith(done("l3-1", "r3-1-1", "lb2-8-1", "c1-1", "cr25", "cr12"));
     expect(ticked.find((x) => x.key === "phase-3")!.done).toBe(1);
-    expect(ticked.filter((x) => x.key !== "phase-3").every((x) => x.done === 0)).toBe(true);
+    expect(ticked.find((x) => x.key === "exam-aif-c01")!.done).toBe(1);
+    expect(ticked.find((x) => x.key === "badges-claude")!.done).toBe(1);
+    expect(ticked.filter((x) => !["phase-3", "exam-aif-c01", "badges-claude"].includes(x.key)).every((x) => x.done === 0)).toBe(true);
   });
 });

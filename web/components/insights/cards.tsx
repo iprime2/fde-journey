@@ -39,7 +39,7 @@ import {
 } from "@/lib/insights-view";
 import type { InProgressGroup } from "@/lib/marks";
 import type { SectionSettings } from "@/lib/sections";
-import { phaseChip } from "@/lib/status";
+import { timelineChip } from "@/lib/timeline";
 import { WEEKLY_GOAL_HREF } from "@/lib/weekly-goal-card";
 import { CARD_STYLES, CardHead } from "../Card";
 import { cn } from "../cn";
@@ -307,8 +307,8 @@ export function PhaseCard({ data }: { data: Insights }) {
   return (
     <InsightCard
       title="Current phase"
-      sub={`Phase ${phase.n} · ${phase.title}`}
-      head={{ chip: phaseChip(phase, today, phase.done, phase.total), done: phase.done, total: phase.total }}
+      sub={phase.label}
+      head={{ chip: timelineChip(phase, today, phase.done, phase.total, phase.passed), done: phase.done, total: phase.total }}
     >
       <ProgressBar percent={phase.total > 0 ? (phase.done / phase.total) * 100 : 0} />
       <div className="mt-3">

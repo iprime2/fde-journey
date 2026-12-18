@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LABS } from "@/content/labs";
 import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
+import { STAGES } from "@/content/stages";
 import { trackerContent as c } from "@/content/tracker-data";
 import type { Resource, TrackerContent } from "@/content/types";
 import { JOURNAL_ID, certTaskId, listItems, projectTaskId, scalerClassId } from "@/lib/ids";
@@ -54,10 +55,18 @@ function allPageEntries(progress: ProgressMap) {
 }
 
 describe("pages show every item, under its tracker id", () => {
-  it("cover exactly the tracker's ids and the courses, once each", () => {
+  it("cover exactly the tracker's ids and the courses, once each, retired ids left out (M23)", () => {
     const shown = allPageEntries(empty).map((e) => e.id);
     expect(new Set(shown).size).toBe(shown.length);
-    expect(new Set(shown)).toEqual(new Set([...listItems(c, COURSES, LABS).map((i) => i.id), JOURNAL_ID]));
+    // Without its stages the Roadmap has nowhere for l7-5's resources: they live under AIP-C01 step 1.
+    const underStage = (id: string) => id.startsWith("r7-5-");
+    const expected = listItems(c, COURSES, LABS)
+      .map((i) => i.id)
+      .filter((id) => !c.retired.includes(id) && !underStage(id));
+    expect(new Set(shown)).toEqual(new Set([...expected, JOURNAL_ID]));
+    const withStages = filterEntries(roadmapView(c, empty, TODAY, LABS, undefined, undefined, { stages: STAGES, courses: COURSES, certs: true })).map((e) => e.id);
+    expect(withStages.filter(underStage)).toEqual(listItems(c, COURSES, LABS).map((i) => i.id).filter(underStage));
+    for (const id of c.retired) expect(withStages).not.toContain(id);
   });
 
   it("show each item with the tracker's title", () => {
@@ -149,17 +158,21 @@ describe("certifications", () => {
     const saa = cards.findIndex((x) => x.title.includes("SAA-C03"));
     expect(saa).toBe(1); // second in display order
     expect(cards[saa].key).toBe("cert-6");
-    expect(cards[saa].rows[0].id).toBe("c7-1");
+    // Steps in display order (M23): SAA-C03 starts with its new step c7-5.
+    expect(cards[saa].rows[0].id).toBe("c7-5");
+    expect(cards[saa].rows.map((r) => r.id)).toEqual(["c7-5", "c7-6", "c7-1", "c7-3", "c7-7", "c7-8", "c7-4"]);
   });
 
-  it("count as passed only when the last step is ticked", () => {
-    const steps = c.certs[0].tasks.length;
+  it("count as passed only when the exam step (the last in display order) is ticked (M23)", () => {
     expect(certsView(c, empty)[0].chip).toEqual({ label: "First", variant: "neutral" });
     // M9 (design spec 12.6): a step done (or In progress) shows "In progress" instead of the priority.
     const someDone = new Map([[certTaskId(0, 0), rec({ done: true })]]);
     expect(certsView(c, someDone)[0].chip).toEqual({ label: "In progress", variant: "neutral" });
-    const lastDone = new Map([[certTaskId(0, steps - 1), rec({ done: true })]]);
-    expect(certsView(c, lastDone)[0].chip).toEqual({ label: "Passed", variant: "ok" });
+    const examDone = new Map([["c1-3", rec({ done: true })]]);
+    expect(certsView(c, examDone)[0].chip).toEqual({ label: "Passed", variant: "ok" });
+    // c1-7 is the last stored step but a mock, not the exam.
+    const mockDone = new Map([[certTaskId(0, 6), rec({ done: true })]]);
+    expect(certsView(c, mockDone)[0].chip).toEqual({ label: "In progress", variant: "neutral" });
   });
 });
 

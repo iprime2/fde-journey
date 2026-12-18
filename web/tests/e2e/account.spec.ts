@@ -152,7 +152,7 @@ test.describe("signing out from the account controls", () => {
   test('shows "Signing out…" while the request is on its way', async ({ page }, testInfo) => {
     await gotoReady(page, "/roadmap");
     if (isPhone(testInfo)) {
-      await page.getByRole("button", { name: "More" }).click();
+      await page.getByRole("button", { name: "More", exact: true }).click();
     } else {
       await page.getByRole("button", { name: `Account: ${E2E_OWNER_NAME}` }).click();
     }
@@ -172,7 +172,7 @@ test.describe("phone More sheet", () => {
   test("ends with an account row: name, how they signed in, and Sign out", async ({ page }) => {
     await gotoReady(page, "/reading");
     const nav = page.getByRole("navigation", { name: "Sections" });
-    const more = nav.getByRole("button", { name: "More" });
+    const more = nav.getByRole("button", { name: "More", exact: true });
     const signOut = nav.getByRole("button", { name: "Sign out" });
     await expect(signOut).toBeHidden();
 
@@ -227,7 +227,7 @@ test.describe("phone More sheet", () => {
     expect(cell.height).toBeGreaterThanOrEqual(48);
     await expect(nav.getByRole("link", { name: "Roadmap", exact: true })).toHaveCSS("flex-direction", "row");
 
-    await nav.getByRole("button", { name: "More" }).click();
+    await nav.getByRole("button", { name: "More", exact: true }).click();
     const signOut = nav.getByRole("button", { name: "Sign out" });
     await expect(signOut).toBeVisible();
     // The owner's sheet is taller than the space above the bar, so it scrolls on its own

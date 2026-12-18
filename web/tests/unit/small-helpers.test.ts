@@ -17,10 +17,13 @@ import {
   pickBanners,
 } from "@/lib/banners";
 import { formatDate } from "@/lib/dates";
+import { roadmapTimeline } from "@/lib/timeline";
+import { STAGES } from "@/content/stages";
+import { COURSES } from "@/content/courses";
 import { CAREER_SUB } from "@/lib/views";
 import { LINK_ERROR, NOTE_MAX, NOTE_PREVIEW_LENGTH, NOTE_TOO_LONG, hasNoteOrLink, isHttpsUrl, linkError, notePreview, noteProblem } from "@/lib/notes";
 import { noteSchema } from "@/lib/validation";
-import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_PHASE_EXTRAS_KEY, OPEN_RESOURCES_KEY, isStoredOpen, parseStoredList, withMember } from "@/lib/open-state";
+import { OPEN_LABS_KEY, OPEN_MODULES_KEY, OPEN_RESOURCES_KEY, isStoredOpen, parseStoredList, withMember } from "@/lib/open-state";
 
 describe("banners", () => {
   const error: BannerSpec = { id: "e", tone: "error", text: "A change wasn't saved." };
@@ -99,25 +102,27 @@ describe("remembered open state", () => {
     expect(isStoredOpen(["2"], "2", false)).toBe(true);
   });
 
-  it("keeps the tracker's keys, and the Labs groups and phase groups under keys of their own (M20, M21)", () => {
+  it("keeps the tracker's keys, and the Labs groups under a key of their own (M20; the M21 phase-groups key went in M23)", async () => {
     expect(OPEN_MODULES_KEY).toBe("fde-open-modules");
     expect(OPEN_RESOURCES_KEY).toBe("fde-open-res");
     expect(OPEN_LABS_KEY).toBe("fde-open-labs");
-    expect(OPEN_PHASE_EXTRAS_KEY).toBe("fde-open-phase-extras");
+    expect(Object.keys(await import("@/lib/open-state"))).not.toContain("OPEN_PHASE_EXTRAS_KEY");
   });
 });
 
 describe("page copy still matches the content", () => {
-  it("roadmap: nine phases over the journey dates (M21)", () => {
+  it("roadmap: nine numbered phases plus the stages, over the whole timeline (M21, M23)", () => {
     expect(c.phases).toHaveLength(9);
-    expect(ROADMAP_DESCRIPTION).toMatch(/^Nine phases /);
-    expect(ROADMAP_DESCRIPTION).toContain(`from ${formatDate(c.phases[0].start)} to ${formatDate(c.phases[c.phases.length - 1].end)}`);
+    expect(ROADMAP_DESCRIPTION).toMatch(/^Nine numbered phases, three certification phases and three badge phases, /);
+    const timeline = roadmapTimeline(c, STAGES, COURSES);
+    expect(ROADMAP_DESCRIPTION).toContain(`from ${formatDate(timeline[0].start)} to ${formatDate(timeline[timeline.length - 1].end)}`);
     expect(ROADMAP_DESCRIPTION).toBe(
-      "Nine phases from 24 Nov 2026 to 30 Apr 2027. A phase's count covers its tasks only: learning resources, labs, certifications and badges are counted on their own.",
+      "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 28 May 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.",
     );
-    // The readiness review stays a checkpoint at Phase 8's end, not the roadmap's end (owner's choice).
+    // The readiness review is a checkpoint at Phase 8's end (12 Mar 2027, decision 23.16), not the roadmap's end.
+    expect(READINESS_REVIEW).toBe("2027-03-12");
     expect(c.phases[7].end).toBe(READINESS_REVIEW);
-    expect(c.phases[c.phases.length - 1].end).not.toBe(READINESS_REVIEW);
+    expect(timeline[timeline.length - 1].end).not.toBe(READINESS_REVIEW);
   });
 
   it("career: the sub line names the two waves (M21)", () => {

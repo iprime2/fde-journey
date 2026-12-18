@@ -231,17 +231,29 @@ describe("the learner's task picker (server)", async () => {
   const { roadmapTaskParam, suggestTaskGroups } = await import("@/lib/content-tasks");
   const { trackerContent } = await import("@/content/tracker-data");
 
-  it("groups every roadmap task by phase, with no counts", () => {
+  it("groups every roadmap task by phase, with no counts, retired tasks left out (M23)", () => {
     const groups = suggestTaskGroups();
     expect(groups.map((g) => g.label)).toEqual(trackerContent.phases.map((p) => `Phase ${p.n} · ${p.title}`));
     const all = groups.flatMap((g) => g.tasks);
-    expect(all).toHaveLength(trackerContent.phases.reduce((n, p) => n + p.tasks.length, 0));
+    expect(all).toHaveLength(trackerContent.phases.reduce((n, p) => n + p.tasks.length, 0) - 2);
+    expect(all.map((t) => t.id)).not.toContain("l7-5");
+    expect(all.map((t) => t.id)).not.toContain("l9-6");
     expect(all[0]).toEqual({ id: "l1-1", label: `1.1 · ${trackerContent.phases[0].tasks[0][0]}` });
+  });
+
+  it("drops a suggestion's retired task (made before M23) so the admin form asks for one", async () => {
+    const { offeredTaskId } = await import("@/lib/content-view");
+    const groups = suggestTaskGroups();
+    expect(offeredTaskId("l7-5", groups)).toBe("");
+    expect(offeredTaskId("l9-6", groups)).toBe("");
+    expect(offeredTaskId("l7-4", groups)).toBe("l7-4");
+    expect(offeredTaskId(null, groups)).toBe("");
+    expect(offeredTaskId("l99-1", groups)).toBe("");
   });
 
   it("accepts only a real task from the address", () => {
     expect(roadmapTaskParam("l1-1")).toBe("l1-1");
     expect(roadmapTaskParam(["l1-2", "l1-3"])).toBe("l1-2");
-    for (const bad of ["l99-1", "x", "", undefined, null, 3]) expect(roadmapTaskParam(bad)).toBeNull();
+    for (const bad of ["l99-1", "x", "", undefined, null, 3, "l7-5", "l9-6"]) expect(roadmapTaskParam(bad)).toBeNull();
   });
 });

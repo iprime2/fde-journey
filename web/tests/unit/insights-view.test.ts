@@ -307,8 +307,10 @@ describe("at a glance (spec 10.2 A)", () => {
 
 describe("current phase (spec 10.2 D)", () => {
   const phase = (p: Partial<PhaseInsight>): PhaseInsight => ({
-    n: 2,
-    title: "Phase two",
+    key: "phase-2",
+    kind: "phase",
+    label: "Phase 2 · Phase two",
+    passed: false,
     start: "2026-12-02",
     end: "2026-12-15",
     inDates: true,
@@ -344,10 +346,21 @@ describe("current phase (spec 10.2 D)", () => {
     expect(paceLine(phase({ projection: { status: "complete" } }))).toBe("All tasks in this phase are done.");
   });
 
-  it("says when today is before or after the roadmap", () => {
+  it("names what a certification or badge phase counts (M23, design spec 23.9)", () => {
+    const projected = { projection: { status: "projected" as const, finish: "2026-12-12", daysNeeded: 16, perWeek: 1.5, onTrack: true }, recentCompletions: 3 };
+    expect(paceLine(phase({ kind: "cert", ...projected }))).toBe("At your pace over the last 4 weeks: 3 steps done.");
+    expect(paceLine(phase({ kind: "badges", ...projected }))).toBe("At your pace over the last 4 weeks: 3 core badges done.");
+    expect(paceLine(phase({ kind: "cert", recentCompletions: 1 }))).toBe("Mark at least 2 steps done within 4 weeks to see a projected finish.");
+    expect(paceLine(phase({ kind: "badges" }))).toBe("Mark at least 2 core badges done within 4 weeks to see a projected finish.");
+    expect(paceLine(phase({ kind: "cert", projection: { status: "complete" } }))).toBe("All steps are done.");
+    expect(paceLine(phase({ kind: "badges", projection: { status: "complete" } }))).toBe("All core badges are done.");
+  });
+
+  it("says when today is before or after the roadmap, the whole timeline (M23: 24 Nov 2026 to 28 May 2027)", () => {
     const phases = trackerContent.phases;
-    expect(outsideRoadmap(addDays(phases[0].start, -1))?.text).toMatch(/^The roadmap starts on \d+ \w{3} \d{4}\.$/);
-    expect(outsideRoadmap(addDays(phases[phases.length - 1].end, 1))?.text).toMatch(/^The roadmap's last phase ended on \d+ \w{3} \d{4}\.$/);
+    expect(outsideRoadmap(addDays(phases[0].start, -1))?.text).toBe("The roadmap starts on 24 Nov 2026.");
+    expect(outsideRoadmap("2027-05-29")?.text).toBe("The roadmap's last phase ended on 28 May 2027.");
+    expect(outsideRoadmap("2027-05-28")).toBeNull();
     expect(outsideRoadmap(phases[0].start)).toBeNull();
   });
 });

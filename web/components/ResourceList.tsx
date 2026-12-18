@@ -37,7 +37,17 @@ const BAR_FILL: Record<ResourceBarState, string> = {
  * check mark follows the count when everything is ticked, and the button is described by the state
  * in words ("Core resources done, others left"), so colour is never the only sign.
  */
-export function ResourceList({ taskId, children }: { taskId: string; children: React.ReactNode }) {
+export function ResourceList({
+  taskId,
+  rowId = taskId,
+  children,
+}: {
+  /** The task whose list this is: its remembered-open member ("l7-5"). */
+  taskId: string;
+  /** The row that holds it, when that isn't the task (a certification step, M23): a match on a resource opens it through that row. */
+  rowId?: string;
+  children: React.ReactNode;
+}) {
   const f = useFilter();
   const bodyId = useId();
   const stateId = useId();
@@ -45,7 +55,7 @@ export function ResourceList({ taskId, children }: { taskId: string; children: R
     storageKey: OPEN_RESOURCES_KEY,
     member: taskId,
     defaults: NO_DEFAULTS,
-    matchInside: f.visibility.openParents.has(taskId),
+    matchInside: f.visibility.openParents.has(rowId),
     // A notification links straight to one of its rows (design spec 11.5).
     revealable: true,
   });

@@ -200,11 +200,24 @@ describe("course ids (cr…)", () => {
     expect((await readProgress("owner", db)).get("cr1")).toMatchObject({ done: true, note: NOTE });
   });
 
-  it("refuses cr33 (there are 32 courses) without writing", async () => {
-    expect(await toggleDone("cr33", true)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
-    expect(await saveNote("cr33", NOTE)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
-    expect(await saveLink("cr33", LINK)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+  it("refuses cr42 (there are 41 courses) without writing", async () => {
+    expect(await toggleDone("cr42", true)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+    expect(await saveNote("cr42", NOTE)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
+    expect(await saveLink("cr42", LINK)).toMatchObject({ ok: false, error: { code: "invalid", field: "itemId" } });
     expect(await db.select().from(progress)).toEqual([]);
+  });
+});
+
+describe("retired ids (M23, design spec 23.2)", () => {
+  beforeEach(signInAsOwner);
+
+  // Kept everywhere but never shown: a saved tick, note or link on one stays saveable (an import,
+  // the Claude export and older pages may still carry it).
+  it.each(["l7-5", "c7-2", "c3-4"])("still saves a tick, a note and a link on %s", async (id) => {
+    expect(await toggleDone(id, true)).toMatchObject({ ok: true, record: { itemId: id, done: true } });
+    expect(await saveNote(id, NOTE)).toMatchObject({ ok: true, record: { itemId: id, note: NOTE } });
+    expect(await saveLink(id, LINK)).toMatchObject({ ok: true, record: { itemId: id, link: LINK } });
+    expect((await readProgress("owner", db)).get(id)).toMatchObject({ done: true, note: NOTE, link: LINK });
   });
 });
 

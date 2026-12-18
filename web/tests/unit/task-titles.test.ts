@@ -82,7 +82,7 @@ describe("roadmap task titles (M15)", () => {
   });
 });
 
-/** Phase 9 (M21, design spec 21.2), word for word: [id, title, tag, description?]. */
+/** Phase 9 (M21, design spec 21.2; l9-4 reworded and l9-6 retired in M23, 23.2), word for word: [id, title, tag, description?]. */
 const PHASE_9: [string, string, string, string?][] = [
   ["l9-1", "Classic system design: scaling, caching, queues, databases and consistency", "System design"],
   [
@@ -92,18 +92,18 @@ const PHASE_9: [string, string, string, string?][] = [
     "Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets",
   ],
   ["l9-3", "Timed system design mock interviews with written feedback", "System design · Interviews"],
-  ["l9-4", "Wave 1 applications: a short targeted list", "Job search", "A short targeted list once AIF-C01 and SAA-C03 are passed (about mid-March)"],
+  ["l9-4", "Wave 1 applications: a short targeted list", "Job search", "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-April)"],
   ["l9-5", "Add each new certification and badge to your CV, LinkedIn and portfolio", "Career"],
   ["l9-6", "Wave 2: the full application push", "Job search", "The full push once AIP-C01 is passed (about May)"],
 ];
 
-describe("Phase 9 and the l8-5 retitle (M21)", () => {
-  it("appends Phase 9 after Phase 8 with its title, dates and six tasks, word for word", () => {
+describe("Phase 9 and the l8-5 retitle (M21; retitled and re-dated in M23)", () => {
+  it("appends Phase 9 after Phase 8 with its title, dates and six stored tasks, word for word", () => {
     const p9 = c.phases[8];
     expect({ n: p9.n, title: p9.title, start: p9.start, end: p9.end }).toEqual({
       n: 9,
-      title: "Certifications, system design and applications",
-      start: "2027-02-16",
+      title: "System design and applications",
+      start: "2027-04-17",
       end: "2027-04-30",
     });
     expect(tasks.filter((t) => t.id.startsWith("l9-")).map((t) => [t.id, t.title, t.tag, ...(t.description ? [t.description] : [])])).toEqual(PHASE_9);

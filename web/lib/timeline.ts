@@ -1,0 +1,141 @@
+// The Roadmap's whole timeline (M23, design spec 23.4): the numbered phases (tracker PHASES) and the
+// certification and badge phases (content/stages.ts), merged by start date. Everything that asks
+// "which phase" reads it: the Roadmap, Home's phase panel, Insights' current phase, the first-visit
+// open phase and the journey's first and last days. Pure functions.
+import type { BadgeStage, Stage } from "@/content/stages";
+import { stageLabel } from "@/content/stages";
+import type { Cert, Course, Phase, TrackerContent } from "@/content/types";
+import { certTaskId, courseId, phaseTaskId } from "./ids";
+import { type ChipState, phaseChip } from "./status";
+
+export type TimelineKind = "phase" | "cert" | "badges";
+
+export interface TimelineEntry {
+  kind: TimelineKind;
+  /** "phase-3", "exam-aif-c01", "badges-claude": the card's open-state and filter key. */
+  key: string;
+  /** "Phase 3 · {title}", "Certification · AWS AI Practitioner (AIF-C01)", "Badges · Claude Academy". */
+  label: string;
+  /** ISO dates, inclusive. */
+  start: string;
+  end: string;
+  /** What the head counts: the visible tasks, the steps in order, or the core badges. */
+  counted: string[];
+  /** A numbered phase's number. */
+  n?: number;
+  /** A certification phase's CERTS index. */
+  cert?: number;
+  /** A badge phase's optional badges: listed, never counted. */
+  optional?: string[];
+}
+
+/** An id the content keeps but never shows or counts (design spec 23.2). */
+export const isRetired = (c: Pick<TrackerContent, "retired">, id: string) => c.retired.includes(id);
+
+/** A numbered phase's task ids, retired tasks left out. */
+export const visibleTaskIds = (c: Pick<TrackerContent, "retired">, phase: Pick<Phase, "n" | "tasks">): string[] =>
+  phase.tasks.map((_, j) => phaseTaskId(phase.n, j)).filter((id) => !isRetired(c, id));
+
+/**
+ * A certification's step ids in display order (design spec 23.3): its `order`, then any task not in
+ * it, retired ids left out. The last one is the exam: "Passed" means it is ticked.
+ */
+export function certStepIds(cert: Pick<Cert, "tasks" | "order">, index: number, retired: readonly string[]): string[] {
+  const order = cert.order ?? [];
+  const numbers = [...order, ...cert.tasks.map((_, j) => j + 1).filter((n) => !order.includes(n))];
+  return numbers.map((n) => certTaskId(index, n - 1)).filter((id) => !retired.includes(id));
+}
+
+/** The exam step's id (the last step in order), or null for a certification with no steps. */
+export const certExamId = (cert: Pick<Cert, "tasks" | "order">, index: number, retired: readonly string[]): string | null =>
+  certStepIds(cert, index, retired).at(-1) ?? null;
+
+/** Which of the person's sections the timeline depends on: certification phases need Certifications on. */
+export interface TimelineOptions {
+  certs: boolean;
+}
+
+/**
+ * Phases plus stages, sorted by start date. Certification phases only while the person's
+ * Certifications section is on (`certs`); badge phases always (Courses & badges has no switch).
+ * A badge id that isn't a course is left out of the counts.
+ */
+export function roadmapTimeline(
+  c: TrackerContent,
+  stages: readonly Stage[],
+  courses: readonly Course[],
+  { certs }: TimelineOptions = { certs: true },
+): TimelineEntry[] {
+  const known = new Set(courses.map((_, i) => courseId(i)));
+  const phases: TimelineEntry[] = c.phases.map((p) => ({
+    kind: "phase",
+    key: `phase-${p.n}`,
+    label: `Phase ${p.n} · ${p.title}`,
+    start: p.start,
+    end: p.end,
+    counted: visibleTaskIds(c, p),
+    n: p.n,
+  }));
+  const fromStages: TimelineEntry[] = stages.flatMap((s): TimelineEntry[] => {
+    if (s.kind === "cert") {
+      if (!certs) return [];
+      return [{ kind: "cert", key: s.key, label: stageLabel(s), start: s.start, end: s.end, counted: certStepIds(c.certs[s.cert], s.cert, c.retired), cert: s.cert }];
+    }
+    return [
+      {
+        kind: "badges",
+        key: s.key,
+        label: stageLabel(s),
+        start: s.start,
+        end: s.end,
+        counted: s.core.filter((id) => known.has(id)),
+        optional: s.optional.filter((id) => known.has(id)),
+      },
+    ];
+  });
+  return [...phases, ...fromStages].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+}
+
+/** A certification phase is passed once its exam step (the last counted) is ticked. False for other kinds. */
+export const entryPassed = (entry: TimelineEntry, isDone: (id: string) => boolean): boolean =>
+  entry.kind === "cert" && entry.counted.length > 0 && isDone(entry.counted[entry.counted.length - 1]);
+
+/**
+ * Done, for picking the current phase (design spec 23.8): a phase when every visible task is done; a
+ * certification phase when it is passed; a badge phase when every core badge is done.
+ */
+export const entryComplete = (entry: TimelineEntry, isDone: (id: string) => boolean): boolean =>
+  entry.kind === "cert" ? entryPassed(entry, isDone) : entry.counted.every(isDone);
+
+/**
+ * A head's chip: "Passed" once a certification phase's exam step is ticked, whatever else is;
+ * otherwise the phase chip by dates (Complete, This phase, Behind, Upcoming).
+ */
+export function timelineChip(entry: Pick<TimelineEntry, "kind" | "start" | "end">, todayIso: string, done: number, total: number, passed: boolean): ChipState {
+  if (entry.kind === "cert" && passed) return { label: "Passed", variant: "ok" };
+  return phaseChip(entry, todayIso, done, total);
+}
+
+/** What a kind's count counts: "2/7 steps done", "2/7 core badges done", "1/5 tasks done". */
+export const COUNT_NOUN: Record<TimelineKind, { one: string; many: string }> = {
+  phase: { one: "task", many: "tasks" },
+  cert: { one: "step", many: "steps" },
+  badges: { one: "core badge", many: "core badges" },
+};
+
+/** "All tasks in this phase are done." / "All steps are done." / "All core badges are done." */
+export const ALL_DONE_LINE: Record<TimelineKind, string> = {
+  phase: "All tasks in this phase are done.",
+  cert: "All steps are done.",
+  badges: "All core badges are done.",
+};
+
+/** The badge phase whose core or optional list holds this course id, if any. */
+export const badgeStageOf = (stages: readonly Stage[], id: string): BadgeStage | undefined =>
+  stages.find((s): s is BadgeStage => s.kind === "badges" && (s.core.includes(id) || s.optional.includes(id)));
+
+/**
+ * The badges to earn before applying (design spec 23.6, owner's decision 23.16.3): every core
+ * badge of every badge phase, in timeline order. All three badge phases end before wave 1.
+ */
+export const beforeApplyingIds = (stages: readonly Stage[]): string[] => stages.flatMap((s) => (s.kind === "badges" ? s.core : []));

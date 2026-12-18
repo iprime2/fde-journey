@@ -9,6 +9,7 @@ import { ScrollToHash } from "@/components/ScrollToHash";
 import { SectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { CERTS_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
+import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
 import { getProgress } from "@/lib/data";
@@ -35,7 +36,8 @@ async function CertsContent({ searchParams }: Pick<PageProps<"/certs">, "searchP
   // Hidden by the user: an info banner; a locked Scaler: not found (design spec 5, v0.6).
   const hidden = await hiddenSectionBanner("certs");
   const [sp, progress, readOnly] = await Promise.all([searchParams, getProgress(), isReadOnly()]);
-  const cards = certsView(trackerContent, progress);
+  // Steps in their display order; a certification with a certification phase links to it (M23).
+  const cards = certsView(trackerContent, progress, STAGES);
   return (
     <FilterProvider path="/certs" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
       {hidden && (

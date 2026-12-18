@@ -258,8 +258,8 @@ test.describe("notes", () => {
   test("a change typed just before going Back saves, though the field was never left", async ({ page }, testInfo) => {
     const item = forProject(
       testInfo,
-      { id: "c1-1", title: "Review official exam guide and domains" },
-      { id: "c1-2", title: "Complete practice questions and review weak areas" },
+      { id: "c1-1", title: "Read the exam guide and do the official 20-question practice set (free)" },
+      { id: "c1-2", title: "Review the domains where you're weakest" },
     );
     const text = `Draft for ${item.id}: typed just before going back.`;
     await page.clock.install();
@@ -472,7 +472,7 @@ test.describe("a note that fails to save", () => {
     const item = forProject(
       testInfo,
       { id: "c6-2", title: "Review Gemini and Google Cloud AI offerings" },
-      { id: "c7-2", title: "Complete architecture labs" },
+      { id: "c6-3", title: "Complete practice questions" },
     );
     await gotoReady(page, "/certs");
     const row = page.locator(`#item-${item.id}`);
@@ -502,7 +502,7 @@ test.describe("a note that fails to save", () => {
     const item = forProject(
       testInfo,
       { id: "c2-3", title: "Practice architecture and agent scenarios" },
-      { id: "c3-3", title: "Take timed mock exams" },
+      { id: "c3-3", title: "Mock 1: the Official Practice Exam on Skill Builder" },
     );
     const text = `Draft for ${item.id}: failed, then saved once back online.`;
     await gotoReady(page, "/certs");

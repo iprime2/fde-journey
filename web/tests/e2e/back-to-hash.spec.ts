@@ -10,7 +10,7 @@ import { gotoReady, isPhone, pageHeading } from "./helpers";
 /** Follow a navigation link (on phones, Insights is in the More sheet): a client navigation. */
 async function navigateToInsights(page: Page) {
   const nav = page.getByRole("navigation", { name: "Sections" });
-  if (isPhone(test.info())) await nav.getByRole("button", { name: "More" }).click();
+  if (isPhone(test.info())) await nav.getByRole("button", { name: "More", exact: true }).click();
   await nav.getByRole("link", { name: "Insights", exact: true }).filter({ visible: true }).click();
   await expect(page).toHaveURL("/insights");
   await expect(pageHeading(page)).toHaveText("Insights");
@@ -27,13 +27,13 @@ async function expectHeadingKeepsFocus(page: Page, text: string) {
 
 test("Back and Forward to a roadmap task's address focus the Roadmap heading", async ({ page }) => {
   await gotoReady(page, "/");
-  const next = page.getByRole("region", { name: /^Phase / }).getByRole("link").first();
+  const next = page.getByRole("region", { name: /^(Phase \d+|Certification|Badges) · / }).getByRole("link").first();
   const title = (await next.innerText()).replace(/^→\s*/, "").trim();
   const task = page.getByRole("checkbox", { name: `Mark done: ${title}` });
 
   // First arrival: the task is scrolled into view and the h1 has focus.
   await next.click();
-  await expect(page).toHaveURL(/\/roadmap#item-l\d+-\d+$/);
+  await expect(page).toHaveURL(/\/roadmap#item-(l\d+-\d+|c\d+-\d+|cr\d+)$/);
   const address = page.url();
   await expect(task).toBeInViewport();
   await expect(pageHeading(page)).toBeFocused();

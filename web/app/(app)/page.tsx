@@ -7,6 +7,7 @@ import { Facts } from "@/components/PageHeader";
 import { PageHeader } from "@/components/PageHeader";
 import { HomeSkeleton } from "@/components/Skeleton";
 import { COURSES } from "@/content/courses";
+import { STAGES } from "@/content/stages";
 import { CLASS_SCHEDULE_LABEL, READINESS_REVIEW } from "@/content/schedule";
 import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
@@ -17,6 +18,7 @@ import { isReadOnly } from "@/lib/mode";
 import { getPublishedContent } from "@/lib/content";
 import { listMarkableItems, starredCard } from "@/lib/marks";
 import { dashboardModel } from "@/lib/summary";
+import { roadmapTimeline } from "@/lib/timeline";
 import { offSectionsPrompt } from "@/lib/nav";
 import { weekGlance } from "@/lib/insights-view";
 import { getMyRevisionDue } from "@/lib/my-log";
@@ -27,8 +29,9 @@ import { PlanTodayCard, PlanYourWeekLink } from "@/components/plan/PlanTodayCard
 import { planResourceTicks } from "@/components/plan/softLock";
 import { getMyPlanToday } from "@/lib/my-plan";
 
-const phases = trackerContent.phases;
-const JOURNEY = `${formatDate(phases[0].start)} – ${formatDate(phases[phases.length - 1].end)}`;
+// The whole timeline (M23, design spec 23.9): the numbered phases and the certification and badge phases.
+const timeline = roadmapTimeline(trackerContent, STAGES, COURSES);
+const JOURNEY = `${formatDate(timeline[0].start)} – ${formatDate(timeline[timeline.length - 1].end)}`;
 
 export default function HomePage() {
   return (
@@ -95,7 +98,8 @@ async function HomeContent() {
   ]);
   const today = dateIn(nowMs, settings.timeZone);
   const { sections } = settings;
-  const model = dashboardModel(trackerContent, progress, today, added);
+  // The phase panel shows the current timeline entry; certification phases only while Certifications is on.
+  const model = dashboardModel(trackerContent, progress, today, added, { stages: STAGES, courses: COURSES, certs: sections.certs });
   // This week's line: the Insights page's numbers, from the same progress rows and hidden-section rule.
   const week = weekGlance(progress, settings, nowMs, added.ids);
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);

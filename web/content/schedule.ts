@@ -11,5 +11,5 @@ export const CLASS_SCHEDULE = {
 
 export const CLASS_SCHEDULE_LABEL = "Mon · Wed · Fri, 09:00–11:30 IST";
 
-/** The February readiness review: a portfolio and job-readiness milestone. ISO date. */
-export const READINESS_REVIEW = "2027-02-15";
+/** The readiness review: a portfolio and job-readiness milestone, at the end of Phase 8 (M23, design spec 23.16). ISO date. */
+export const READINESS_REVIEW = "2027-03-12";

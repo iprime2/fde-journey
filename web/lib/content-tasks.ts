@@ -2,10 +2,13 @@
 // content on the server so the client never loads the whole roadmap: task names, the task
 // picker's phase groups, and the reading weeks' range.
 import "server-only";
+import { COURSES } from "@/content/courses";
+import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import type { TrackerContent } from "@/content/types";
 import { type ContentItem, type PickerData, type PublishedContent, roadmapTasks } from "./content-items";
 import { type TaskRef, type WeekOption, taskContextLine, taskNumber, weekOptions } from "./content-view";
+import { roadmapTimeline } from "./timeline";
 
 /** Every roadmap task, in order, with its phase and number ("Phase 2, task 3"). */
 export const adminTaskRefs = (): TaskRef[] =>
@@ -25,11 +28,14 @@ export interface TaskGroup {
   tasks: TaskChoice[];
 }
 
+/** Retired tasks (M23, design spec 23.2) are never offered in a picker. */
+const offered = (taskId: string) => !trackerContent.retired.includes(taskId);
+
 export function taskGroups(picker: PickerData): TaskGroup[] {
   return trackerContent.phases.map((phase) => ({
     label: `Phase ${phase.n} · ${phase.title}`,
     tasks: picker.tasks
-      .filter((t) => t.phase === phase.n)
+      .filter((t) => t.phase === phase.n && offered(t.id))
       .map((t) => {
         const n = taskNumber(t.id);
         return { id: t.id, title: t.title, phase: t.phase, n, label: `${t.phase}.${n} · ${t.title}`, context: taskContextLine(t), nextIndex: t.nextIndex };
@@ -37,10 +43,13 @@ export function taskGroups(picker: PickerData): TaskGroup[] {
   }));
 }
 
-/** The roadmap's first and last days: the paper weeks run from the first one's Monday. */
+/**
+ * The roadmap's first and last days, over the whole timeline (M23: the certification and badge
+ * phases included, so it ends 28 May 2027): the paper weeks run from the first one's Monday.
+ */
 export function roadmapSpan(): { firstDay: string; lastDay: string } {
-  const phases = trackerContent.phases;
-  return { firstDay: phases[0].start, lastDay: phases[phases.length - 1].end };
+  const timeline = roadmapTimeline(trackerContent, STAGES, COURSES);
+  return { firstDay: timeline[0].start, lastDay: timeline[timeline.length - 1].end };
 }
 
 /** One task by id, as the admin pages name it; null when the roadmap has no such task. */
@@ -83,7 +92,7 @@ export function suggestTaskGroups(): SuggestTaskGroup[] {
   const tasks = adminTaskRefs();
   return trackerContent.phases.map((phase) => ({
     label: `Phase ${phase.n} · ${phase.title}`,
-    tasks: tasks.filter((t) => t.phase === phase.n).map((t) => ({ id: t.id, label: `${t.phase}.${t.n} · ${t.title}` })),
+    tasks: tasks.filter((t) => t.phase === phase.n && offered(t.id)).map((t) => ({ id: t.id, label: `${t.phase}.${t.n} · ${t.title}` })),
   }));
 }
 
@@ -91,5 +100,5 @@ export function suggestTaskGroups(): SuggestTaskGroup[] {
 export function roadmapTaskParam(value: unknown): string | null {
   const v = Array.isArray(value) ? value[0] : value;
   if (typeof v !== "string") return null;
-  return adminTaskRefs().some((t) => t.id === v) ? v : null;
+  return offered(v) && adminTaskRefs().some((t) => t.id === v) ? v : null;
 }

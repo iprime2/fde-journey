@@ -23,12 +23,14 @@
 //   `xb…` as reading. Drafts and hidden items count nowhere, though their saved rows stay.
 // - The weekly goal (M5b) compares with exactly what "This week" counts. There is no goal history:
 //   every week in the series is compared with today's goal. Streaks don't use the goal.
+import { STAGES, type Stage } from "@/content/stages";
 import type { Course, Labs, TrackerContent } from "@/content/types";
 import type { DoneSection, SectionChoices } from "./access-types";
 import { addDays, dateIn, dayStartMsIn, daysBetween, weekStartOf } from "./dates";
-import { JOURNAL_ID, certTaskId, certsInDisplayOrder, itemKind, listItems, phaseTaskId } from "./ids";
+import { JOURNAL_ID, certsInDisplayOrder, itemKind, listItems } from "./ids";
 import type { SectionSettings } from "./sections";
 import { pickCurrentPhase } from "./status";
+import { type TimelineKind, certStepIds, entryComplete, entryPassed, roadmapTimeline } from "./timeline";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
 import { type GoalProgress, type WeeklyGoal, goalProgress, validGoalOrNull } from "./weekly-goal";
 
@@ -96,6 +98,8 @@ export interface InsightsInput {
   courses: readonly Course[];
   /** Every Lab task's labs (content/labs.ts LABS, M19): their ids count with the Roadmap. */
   labs: Labs;
+  /** The certification and badge phases (content/stages.ts, M23). STAGES when left out. */
+  stages?: readonly Stage[];
   /** Ids of published admin-added items (lib/content.ts). None when left out. */
   addedItemIds?: readonly string[];
   /** The user's weekly goal (M5b), 1 to 50, or null (also when left out) for none. */
@@ -161,8 +165,14 @@ export type PhaseProjection =
   | { status: "complete" };
 
 export interface PhaseInsight {
-  n: number;
-  title: string;
+  /** The current timeline entry's key ("phase-3", "exam-aif-c01", "badges-claude"; M23). */
+  key: string;
+  /** What its count counts: tasks, steps or core badges. */
+  kind: TimelineKind;
+  /** "Phase 3 · {title}", "Certification · AWS AI Practitioner (AIF-C01)", "Badges · Claude Academy". */
+  label: string;
+  /** A certification phase whose exam step is ticked: its chip says Passed. */
+  passed: boolean;
   /** ISO dates, inclusive. */
   start: string;
   end: string;
@@ -397,6 +407,7 @@ export function computeInsights({
   content,
   courses,
   labs,
+  stages = STAGES,
   addedItemIds = [],
   weeklyGoal = null,
   timeZone = DEFAULT_TIME_ZONE,
@@ -479,10 +490,12 @@ export function computeInsights({
   }
   const activeFrom = addDays(today, -(ACTIVE_DAYS_WINDOW - 1));
 
-  // The current phase, chosen as Home chooses it.
-  const phaseIds = (p: TrackerContent["phases"][number]) => p.tasks.map((_, j) => phaseTaskId(p.n, j));
-  const phase = pickCurrentPhase(content.phases, today, (p) => phaseIds(p).every((id) => doneIds.has(id)));
-  const ids = new Set(phaseIds(phase));
+  // The current timeline entry (M23), chosen as Home chooses it: certification phases only while
+  // Certifications shows. Its count is its visible tasks, its steps or its core badges.
+  const isDone = (id: string) => doneIds.has(id);
+  const timeline = roadmapTimeline(content, stages, courses, { certs: settings.sections.certs });
+  const phase = pickCurrentPhase(timeline, today, (e) => entryComplete(e, isDone));
+  const ids = new Set(phase.counted);
   const done = [...ids].filter((id) => doneIds.has(id)).length;
   const total = ids.size;
   const paceFrom = addDays(today, -(PACE_DAYS - 1));
@@ -500,7 +513,8 @@ export function computeInsights({
   const certs: CertInsight[] = !shown.has("certs")
     ? []
     : certsInDisplayOrder(content).map(({ cert, index }) => {
-        const taskIds = cert.tasks.map((_, j) => certTaskId(index, j));
+        // Visible steps in display order (M23): the last one is the exam.
+        const taskIds = certStepIds(cert, index, content.retired);
         const targetDate = targetDateOf(cert.date);
         return {
           index,
@@ -542,8 +556,10 @@ export function computeInsights({
       hasActivity: days.some((d) => d.count > 0),
     },
     phase: {
-      n: phase.n,
-      title: phase.title,
+      key: phase.key,
+      kind: phase.kind,
+      label: phase.label,
+      passed: entryPassed(phase, isDone),
       start: phase.start,
       end: phase.end,
       inDates: today >= phase.start && today <= phase.end,

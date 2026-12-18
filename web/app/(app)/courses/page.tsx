@@ -1,4 +1,5 @@
-// Courses & badges: vendor courses from OpenAI and Anthropic (web/docs/COURSES.md). Always on,
+// Courses & badges: vendor courses from OpenAI, Anthropic, Microsoft, Google, MongoDB and NVIDIA
+// (web/docs/COURSES.md). A course in a badge phase (M23) shows that phase as its place. Always on,
 // like Roadmap: no Settings switch. Built like Reading: one card per provider, rows with a tick,
 // a note and a link, plus a tag filter for badges, top picks, the Claude FDE path and phases.
 // M14: the Claude FDE path card sits above the toolbar; with the path filter on, the card that
@@ -23,8 +24,10 @@ import {
   COURSE_PHASE_SHORT_NAMES,
   COURSE_SOURCES,
   COURSES_DISCLAIMER,
+  COURSES_M23_DISCLAIMER,
   COURSES_PATH_DISCLAIMER,
 } from "@/content/courses";
+import { STAGES } from "@/content/stages";
 import { COURSES_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { getProgress } from "@/lib/data";
 import { filterFromRecord } from "@/lib/filter";
@@ -48,7 +51,7 @@ export const metadata: Metadata = { title: "Courses & badges" };
 /** The page filter's hidden label: what it narrows by (design spec 4, Toolbar). */
 const COURSE_FILTER_LABEL = "Filter by badge, top pick, path or phase";
 const PHASE_NAMES = { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES };
-const TAG_OPTIONS = courseTagOptions(COURSES, COURSE_PHASE_SHORT_NAMES, CLAUDE_FDE_PATH);
+const TAG_OPTIONS = courseTagOptions(COURSES, COURSE_PHASE_SHORT_NAMES, CLAUDE_FDE_PATH, STAGES);
 const PATH_NOTES = pathNotes(CLAUDE_FDE_PATH);
 const PATH_ORDER = coursePathOrder(CLAUDE_FDE_PATH);
 const TAGS = TAG_OPTIONS.map((o) => o.value).filter(Boolean);
@@ -74,6 +77,7 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
       <div className="type-small grid max-w-[34em] gap-1 text-muted">
         <p>{COURSES_DISCLAIMER}</p>
         <p>{COURSES_PATH_DISCLAIMER}</p>
+        <p>{COURSES_M23_DISCLAIMER}</p>
         <p>
           Sources:{" "}
           {COURSE_SOURCES.map((s, i) => (
@@ -90,8 +94,8 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
 }
 
 /**
- * Done, badges earned, the badges to earn before applying (M21, design spec 21.5) and the hours the
- * providers state (design spec 8, v0.7). `null` while loading.
+ * Done, badges earned, the badges to earn before applying (every core badge of a badge phase, M23,
+ * design spec 23.9) and the hours the providers state (design spec 8, v0.7). `null` while loading.
  */
 function courseFactList(f: CourseFacts | null): Fact[] {
   return [
@@ -103,12 +107,12 @@ function courseFactList(f: CourseFacts | null): Fact[] {
 }
 
 async function CourseFactsLoaded() {
-  return <Facts facts={courseFactList(courseFacts(COURSES, await getProgress()))} />;
+  return <Facts facts={courseFactList(courseFacts(COURSES, await getProgress(), STAGES))} />;
 }
 
 async function CoursesContent({ searchParams }: Pick<PageProps<"/courses">, "searchParams">) {
   const [sp, progress, readOnly] = await Promise.all([searchParams, getProgress(), isReadOnly()]);
-  const cards = coursesView(COURSES, COURSE_GROUPS, PHASE_NAMES, progress, CLAUDE_FDE_PATH);
+  const cards = coursesView(COURSES, COURSE_GROUPS, PHASE_NAMES, progress, CLAUDE_FDE_PATH, STAGES);
   const host = pathHostCard(cards, CLAUDE_FDE_PATH);
   const pathDone = pathProgress(CLAUDE_FDE_PATH, progress);
   return (

@@ -2,6 +2,7 @@
 // certification chip, Home's "Up next" flag, the Starred card (12.11) and the Insights In progress
 // card (12.8). Pure functions over the real content and made-up progress.
 import { describe, expect, it } from "vitest";
+import { certStepIds } from "@/lib/timeline";
 import { LABS } from "@/content/labs";
 import { COURSES } from "@/content/courses";
 import { trackerContent as c } from "@/content/tracker-data";
@@ -71,16 +72,20 @@ describe("rows and filter entries", () => {
 
 describe("certification chip (12.6)", () => {
   const first = certsInDisplayOrder(c)[0];
-  const steps = first.cert.tasks.map((_, j) => certTaskId(first.index, j));
+  // Display order (M23): the exam is the last step, and ticking it is what "Passed" means.
+  const steps = certStepIds(first.cert, first.index, c.retired);
   const chipOf = (progress: ProgressMap) => certsView(c, progress)[0].chip;
 
-  it("is the priority with nothing started, In progress once a step is in progress or done, Passed at the end", () => {
+  it("is the priority with nothing started, In progress once a step is in progress or done, Passed once the exam step is ticked (M23)", () => {
     expect(chipOf(map({}))).toEqual({ label: first.cert.priority, variant: "neutral" });
     expect(chipOf(map({ [steps[0]]: { startedAt: at("2026-12-01") } }))).toEqual({ label: "In progress", variant: "neutral" });
     expect(chipOf(map({ [steps[0]]: { done: true } }))).toEqual({ label: "In progress", variant: "neutral" });
     // A star alone doesn't start it.
     expect(chipOf(map({ [steps[0]]: { starredAt: at("2026-12-01") } }))).toEqual({ label: first.cert.priority, variant: "neutral" });
     expect(chipOf(map({ [steps.at(-1)!]: { done: true }, [steps[0]]: { startedAt: at("2026-12-01") } }))).toEqual({ label: "Passed", variant: "ok" });
+    // The old last step (c1-7, a mock) is not the exam any more: ticking it alone is In progress.
+    expect(steps.at(-1)).toBe("c1-3");
+    expect(chipOf(map({ "c1-7": { done: true } }))).toEqual({ label: "In progress", variant: "neutral" });
   });
 });
 
@@ -140,6 +145,31 @@ describe("listMarkableItems", () => {
     expect([...pages]).toEqual(["roadmap", "reading", "certs", "courses"]);
     const minimal = new Set(listMarkableItems(c, COURSES, { ...NEW_USER, reading: false, certs: false }, LABS).map((i) => i.page));
     expect([...minimal]).toEqual(["roadmap", "courses"]);
+  });
+
+  it("names a retired task's learning resources by the certification phase that shows them, and leaves them out with Certifications off (M23)", () => {
+    const AIP = "Certification · AWS Generative AI Developer Professional (AIP-C01)";
+    const withL75: PublishedContent = {
+      ...ADDED,
+      resources: {
+        ...ADDED.resources,
+        "l7-5": [{ id: "xr7-5-1", taskId: "l7-5", publishedAt: at("2026-12-01"), title: "A made-up admin resource on a retired task", url: "https://example.com/xr75", by: "", type: "article", length: "", level: "beginner", why: "" }],
+      },
+      ids: [...ADDED.ids, "xr7-5-1"],
+    };
+    const on = new Map(listMarkableItems(c, COURSES, OWNER_SECTIONS, LABS, withL75).map((i) => [i.id, i]));
+    for (const id of ["r7-5-1", "r7-5-2", "xr7-5-1"]) {
+      expect(on.get(id), id).toMatchObject({ page: "roadmap", group: "resources", homePlace: `Roadmap · ${AIP} · learning resource`, insightsPlace: AIP, href: `/roadmap#item-${id}` });
+    }
+    // The retired tasks themselves are never offered.
+    expect(on.has("l7-5")).toBe(false);
+    expect(on.has("l9-6")).toBe(false);
+    // Other tasks' resources keep their phase.
+    expect(on.get("r7-4-1")).toMatchObject({ homePlace: "Roadmap · Phase 7 · learning resource" });
+
+    const off = new Set(listMarkableItems(c, COURSES, { ...OWNER_SECTIONS, certs: false }, LABS, withL75).map((i) => i.id));
+    for (const id of ["r7-5-1", "r7-5-2", "xr7-5-1", "l7-5"]) expect(off.has(id), id).toBe(false);
+    expect(off.has("r7-4-1")).toBe(true);
   });
 
   it("knows only published admin items (those passed in)", () => {

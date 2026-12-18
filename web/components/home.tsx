@@ -8,6 +8,7 @@ import type { StarredCard as StarredCardModel } from "@/lib/marks";
 import type { RevisionDue } from "@/lib/my-log";
 import type { NowModel, TileModel } from "@/lib/summary";
 import { percent } from "@/lib/summary";
+import { ALL_DONE_LINE, COUNT_NOUN } from "@/lib/timeline";
 import type { WeeklyGoal } from "@/lib/weekly-goal";
 import { CARD_STYLES, CardHead } from "./Card";
 import { cn } from "./cn";
@@ -89,13 +90,13 @@ export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler
       <div className="grid min-w-0 content-start gap-2">
         <p className={KICKER}>Roadmap · {phase.range}</p>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h2 id={titleId} className="type-title">
-            Phase {phase.n} · {phase.title}
+          <h2 id={titleId} className="type-title [overflow-wrap:anywhere]">
+            <NameWithCode name={phase.label} />
           </h2>
           <StatusChip chip={phase.chip} />
         </div>
         <p className="type-num text-muted">
-          {phase.done}/{phase.total} tasks done
+          {phase.done}/{phase.total} {phase.total === 1 ? COUNT_NOUN[phase.kind].one : COUNT_NOUN[phase.kind].many} done
         </p>
         <ProgressBar percent={percent(phase)} />
         {showScaler && (
@@ -136,7 +137,7 @@ export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler
             ))}
           </ul>
         ) : (
-          <p className="type-num mt-2 text-muted">All tasks in this phase are done.</p>
+          <p className="type-num mt-2 text-muted">{ALL_DONE_LINE[phase.kind]}</p>
         )}
       </div>
     </section>

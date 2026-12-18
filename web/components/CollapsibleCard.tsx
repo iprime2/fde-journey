@@ -66,7 +66,7 @@ function DisclosureCard({
             onClick={onToggle}
             className="flex gap-2 text-left"
           >
-            <Caret open={open} className="text-muted" />
+            <Caret open={open} className="self-start text-muted" />
             <span>
               <NameWithCode name={title} />
             </span>

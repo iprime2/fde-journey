@@ -46,6 +46,7 @@ import {
   hiddenLine,
   weekLabel,
   hideBody,
+  offeredTaskId,
   oneLine,
   problemsLine,
   publishBody,
@@ -119,11 +120,14 @@ function coreOptions(kind: ContentKind | "") {
   ];
 }
 
-/** The add form opened from a suggestion (design spec 11.14.5): kind, task, title, link, by and why. */
-const fromSuggestion = (s: SuggestionForDraft): ContentFormValues => ({
+/**
+ * The add form opened from a suggestion (design spec 11.14.5): kind, task, title, link, by and why.
+ * A task the picker doesn't offer (retired since the suggestion was made, M23) is left unchosen.
+ */
+const fromSuggestion = (s: SuggestionForDraft, groups: readonly TaskGroup[]): ContentFormValues => ({
   ...EMPTY_FORM,
   kind: s.kind,
-  taskId: s.kind === "resource" ? (s.taskId ?? "") : "",
+  taskId: s.kind === "resource" ? offeredTaskId(s.taskId, groups) : "",
   title: s.title,
   url: s.url,
   by: s.by,
@@ -191,7 +195,7 @@ export function ContentForm({
   // The item as the server last returned it (null until the first save).
   const [current, setCurrent] = useState<AdminContentItem | null>(item);
   const [source, setSource] = useState(item);
-  const [values, setValues] = useState<ContentFormValues>(item ? toValues(item) : suggestion ? fromSuggestion(suggestion) : EMPTY_FORM);
+  const [values, setValues] = useState<ContentFormValues>(item ? toValues(item) : suggestion ? fromSuggestion(suggestion, groups) : EMPTY_FORM);
   const [saved, setSaved] = useState<ContentFormValues>(item ? toValues(item) : EMPTY_FORM);
   // Someone saved the item after this tab loaded it: the server's message. `n` changes on every
   // refusal, so the alert is announced again when the same words come back.

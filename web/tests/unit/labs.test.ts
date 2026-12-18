@@ -23,7 +23,8 @@ const PLAN_LABS = [
 
 const html = readTrackerHtml();
 const TODAY = "2026-11-25";
-const taskIds = listTrackerItems(c).filter((i) => /^l\d+-\d+$/.test(i.id)).map((i) => i.id);
+/** The roadmap tasks on the page: retired ones (l7-5, l9-6; M23) are kept but never shown. */
+const taskIds = listTrackerItems(c).filter((i) => /^l\d+-\d+$/.test(i.id) && !c.retired.includes(i.id)).map((i) => i.id);
 const cards = roadmapView(c, new Map(), TODAY, LABS);
 const tasks = cards.flatMap((card) => card.rows);
 const task = (id: string) => tasks.find((r) => r.id === id)!;
