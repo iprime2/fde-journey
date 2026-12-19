@@ -10,6 +10,7 @@
 // - Starred: open items first, then done ones; inside each, the most recently starred first.
 // - In progress: per group, oldest start first, so stale items lead. Done items never count.
 // - Ties keep content order: each page's own order, pages in navigation order.
+import { TASK_RESOURCES_FROM } from "@/content/resources-from";
 import { type CertStage, STAGES, type Stage, stageLabel } from "@/content/stages";
 import type { Course, Labs, TrackerContent } from "@/content/types";
 import type { SectionChoices } from "./access-types";
@@ -123,6 +124,7 @@ export function listMarkableItems(
   labs: Labs,
   added: PublishedContent = EMPTY_PUBLISHED,
   stages: readonly Stage[] = STAGES,
+  resourcesFrom: Readonly<Record<string, string>> = TASK_RESOURCES_FROM,
 ): MarkableItem[] {
   /**
    * The certification phase that shows a retired task's learning resources under its step 1 (M23,
@@ -155,10 +157,15 @@ export function listMarkableItems(
               stage
                 ? ([`Roadmap · ${stageLabel(stage)} · learning resource`, stageLabel(stage)] as const)
                 : ([`Roadmap · Phase ${n} · learning resource`, `Phase ${n} · ${title}`] as const);
-            c.resources[taskId]?.items.forEach((r, k) => out.push(item(resourceId(taskId, k), r.title, "resources", ...resourcePlace(phase.n))));
-            for (const r of added.resources[taskId] ?? []) {
-              const n = phaseOfTask(r.taskId);
-              if (n !== null) out.push(item(r.id, r.title, "resources", ...resourcePlace(n)));
+            // A task's own resources, then a retired task's that its list shows (M24, design spec
+            // 24.2: l3-7's under l6-5), all placed where the list is.
+            const from = retired ? undefined : resourcesFrom[taskId];
+            for (const listId of from ? [taskId, from] : [taskId]) {
+              c.resources[listId]?.items.forEach((r, k) => out.push(item(resourceId(listId, k), r.title, "resources", ...resourcePlace(phase.n))));
+              for (const r of added.resources[listId] ?? []) {
+                const n = listId === taskId ? phaseOfTask(r.taskId) : phase.n;
+                if (n !== null) out.push(item(r.id, r.title, "resources", ...resourcePlace(n)));
+              }
             }
             if (labTasks.has(taskId)) {
               (labs[taskId] ?? []).forEach((lab, k) => out.push(item(labId(taskId, k), lab.title, "tasks", `Roadmap · Phase ${phase.n}`, `Phase ${phase.n}`)));

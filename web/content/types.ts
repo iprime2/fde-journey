@@ -41,6 +41,11 @@ export interface Project {
   subtitle: string;
   desc: string;
   tasks: string[];
+  /**
+   * The roadmap phases each task belongs to (M24, design spec 24.3), one non-empty list per task, in
+   * task order: `[[2],[3],[3,7]]`. Shown in the task row's meta line ("Phases 3 and 7").
+   */
+  phases: number[][];
 }
 
 export interface CareerItem {

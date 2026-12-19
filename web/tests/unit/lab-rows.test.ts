@@ -26,6 +26,9 @@ const task = (id: string, progress: ProgressMap = empty) => tasks(progress).find
 const titleOf = (id: string) => listTrackerItems(c).find((i) => i.id === id)!.title;
 /** Every lab id, tasks in roadmap order, labs in list order. */
 const ALL_LAB_IDS = c.labTasks.flatMap((taskId) => (LABS[taskId] ?? []).map((_, k) => labId(taskId, k)));
+/** The Lab tasks on the page: a retired one (l3-7, retired into l6-5 in M24) keeps its labs but hides them. */
+const SHOWN_LAB_TASKS = c.labTasks.filter((id) => !c.retired.includes(id));
+const SHOWN_LAB_IDS = SHOWN_LAB_TASKS.flatMap((taskId) => (LABS[taskId] ?? []).map((_, k) => labId(taskId, k)));
 
 describe("content/labs.ts", () => {
   it("gives every Lab task at least one lab, and names only Lab tasks", () => {
@@ -41,6 +44,17 @@ describe("content/labs.ts", () => {
     }
     const all = Object.values(LABS).flatMap((list) => list.map((l) => l.title));
     expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("appends l6-5's third lab, the README that l3-7's second lab asked for (M24, design spec 24.2)", () => {
+    expect(LABS["l6-5"].map((l) => l.title)).toEqual([
+      "Push the NexusRAG image to Amazon ECR",
+      "Run the NexusRAG image on Amazon ECS behind HTTPS",
+      "NexusRAG README with a 2-minute demo and real eval numbers",
+    ]);
+    expect(labId("l6-5", 2)).toBe("lb6-5-3");
+    // l3-7's labs keep their ids and titles: saved ticks stay on them.
+    expect(LABS["l3-7"].map((l) => l.title)).toEqual(["Public HTTPS URL for NexusRAG (the AWS deploy of l6-5)", "README with a 2-minute demo and real eval numbers"]);
   });
 
   it("gives every link as https, and l2-5's first lab the Lab 01 repo link", () => {
@@ -92,9 +106,10 @@ describe("lab ids", () => {
 });
 
 describe("the Roadmap's Labs group", () => {
-  it("is on exactly the 27 Lab tasks, one row per lab in content order", () => {
+  it("is on exactly the 26 shown Lab tasks (27 stored, l3-7 retired), one row per lab in content order", () => {
     const withLabs = tasks(empty).filter((r) => r.labs);
-    expect(withLabs.map((r) => r.id)).toEqual(c.labTasks);
+    expect(SHOWN_LAB_TASKS).toHaveLength(26);
+    expect(withLabs.map((r) => r.id)).toEqual(SHOWN_LAB_TASKS);
     for (const r of withLabs) expect(r.labs!.map((l) => [l.id, l.title]), r.id).toEqual(LABS[r.id].map((l, k) => [labId(r.id, k), l.title]));
   });
 
@@ -138,7 +153,7 @@ describe("search and filters", () => {
 
   it("give every lab an entry under its task, marked as a lab", () => {
     expect(entries(empty).filter((e) => e.lab).map((e) => [e.id, e.parent])).toEqual(
-      c.labTasks.flatMap((taskId) => LABS[taskId].map((_, k) => [labId(taskId, k), taskId])),
+      SHOWN_LAB_TASKS.flatMap((taskId) => LABS[taskId].map((_, k) => [labId(taskId, k), taskId])),
     );
   });
 
@@ -199,8 +214,8 @@ describe("search and filters", () => {
 
   it("\"Labs only\" shows every lab, and every lab matches it directly, so each group opens as each list does", () => {
     const v = computeVisibility(entries(empty), { ...EMPTY_FILTER, tag: LAB_TAG });
-    for (const id of ALL_LAB_IDS) expect(v.items.has(id), id).toBe(true);
-    expect([...v.openLabParents]).toEqual(c.labTasks);
+    for (const id of SHOWN_LAB_IDS) expect(v.items.has(id), id).toBe(true);
+    expect([...v.openLabParents]).toEqual(SHOWN_LAB_TASKS);
   });
 });
 
@@ -237,7 +252,9 @@ describe("Home, Insights, the weekly plan and the pickers (lib/marks.ts)", () =>
   const ids = items.map((i) => i.id);
 
   it("list each lab once, after its task's resources, in list order, with the Roadmap tasks", () => {
-    for (const id of ALL_LAB_IDS) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+    for (const id of SHOWN_LAB_IDS) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+    // A retired task's labs are never offered (M24: l3-7's).
+    for (const id of ["lb3-7-1", "lb3-7-2"]) expect(ids, id).not.toContain(id);
     const at = ids.indexOf("l2-8");
     const resources = c.resources["l2-8"]?.items.length ?? 0;
     expect(ids.slice(at + resources + 1, at + resources + 3)).toEqual(["lb2-8-1", "lb2-8-2"]);

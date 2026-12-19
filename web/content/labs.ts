@@ -44,7 +44,12 @@ export const LABS: Labs = {
   "l5-3": [{ title: "Require human approval before any action" }, { title: "Audit log of every tool call and approval" }],
   "l5-4": [{ title: "Check recovery against an SLO after a fix" }, { title: "Score the agent on 5 staged incidents" }],
   "l5-6": [{ title: "Post an incident summary to Slack after approval" }, { title: "File an incident ticket as a GitHub issue after approval" }],
-  "l6-5": [{ title: "Push the NexusRAG image to Amazon ECR" }, { title: "Run the NexusRAG image on Amazon ECS behind HTTPS" }],
+  "l6-5": [
+    { title: "Push the NexusRAG image to Amazon ECR" },
+    { title: "Run the NexusRAG image on Amazon ECS behind HTTPS" },
+    // M24 (design spec 24.2): l3-7 is retired into l6-5; its labs (lb3-7-1, lb3-7-2) stay, hidden with it.
+    { title: "NexusRAG README with a 2-minute demo and real eval numbers" },
+  ],
   "l7-3": [{ title: "Load-test the query API with k6 and record p50 and p95" }, { title: "Fail a dependency and check the system degrades gracefully" }],
   "l7-4": [{ title: "Research agent with search and fetch tools" }, { title: "Multi-agent research agent, compared with the single-agent version" }],
   "l8-3": [{ title: "Benchmark script anyone can rerun with one command" }, { title: "Report the benchmark results with confidence intervals" }],

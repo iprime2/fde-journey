@@ -67,11 +67,11 @@ describe("the phase open on a first visit (defaultOpenPhases)", () => {
     expect(defaultOpenPhases(c, new Map(), "2026-11-23", ON)).toEqual(["phase-1"]);
   });
 
-  it("after the roadmap ends (28 May 2027), is the first entry not complete, else AIP-C01's phase (M23)", () => {
-    expect(defaultOpenPhases(c, new Map(), "2027-06-01", ON)).toEqual(["phase-1"]);
-    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-06-01", ON)).toEqual(["phase-3"]);
-    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-06-01", ON)).toEqual(["exam-aif-c01"]);
-    expect(defaultOpenPhases(c, everythingDone(), "2027-06-01", ON)).toEqual(["exam-aip-c01"]);
+  it("after the roadmap ends (26 Jun 2027 since M24), is the first entry not complete, else AIP-C01's phase (M23)", () => {
+    expect(defaultOpenPhases(c, new Map(), "2027-06-27", ON)).toEqual(["phase-1"]);
+    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-06-27", ON)).toEqual(["phase-3"]);
+    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-06-27", ON)).toEqual(["exam-aif-c01"]);
+    expect(defaultOpenPhases(c, everythingDone(), "2027-06-27", ON)).toEqual(["exam-aip-c01"]);
   });
 
   it("is the phase Home's phase panel shows on the same day", () => {

@@ -60,9 +60,11 @@ describe("pages show every item, under its tracker id", () => {
     expect(new Set(shown).size).toBe(shown.length);
     // Without its stages the Roadmap has nowhere for l7-5's resources: they live under AIP-C01 step 1.
     const underStage = (id: string) => id.startsWith("r7-5-");
+    // A retired task's labs hide with it (M24: lb3-7-1, lb3-7-2); its resources (r3-7-…) show under l6-5.
+    const labOfRetired = (id: string) => /^lb\d+-\d+-\d+$/.test(id) && c.retired.includes(`l${id.slice(2).split("-").slice(0, 2).join("-")}`);
     const expected = listItems(c, COURSES, LABS)
       .map((i) => i.id)
-      .filter((id) => !c.retired.includes(id) && !underStage(id));
+      .filter((id) => !c.retired.includes(id) && !underStage(id) && !labOfRetired(id));
     expect(new Set(shown)).toEqual(new Set([...expected, JOURNAL_ID]));
     const withStages = filterEntries(roadmapView(c, empty, TODAY, LABS, undefined, undefined, { stages: STAGES, courses: COURSES, certs: true })).map((e) => e.id);
     expect(withStages.filter(underStage)).toEqual(listItems(c, COURSES, LABS).map((i) => i.id).filter(underStage));
@@ -311,10 +313,15 @@ describe("core learning resources", () => {
   });
 
   it("marks every resource of the Phase 3 lists core", () => {
+    // l3-7 is retired (M24); its list shows under l6-5 as optional reading (the deploy is on AWS).
     for (let t = 1; t <= 8; t++) {
+      if (t === 7) continue;
       const list = resourceTicks(groupOf(empty, `l3-${t}`));
       expect(list.length, `l3-${t}`).toBeGreaterThan(0);
       expect(resourceProgress(list).coreTotal, `l3-${t}`).toBe(list.length);
     }
+    const moved = resourceTicks(groupOf(empty, "l6-5")).filter((r) => r.id.startsWith("r3-7-"));
+    expect(moved.length).toBe(items("l3-7").length);
+    expect(moved.some((r) => r.core)).toBe(false);
   });
 });

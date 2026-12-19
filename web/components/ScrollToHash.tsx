@@ -15,7 +15,8 @@
 // task's Labs group (M20).
 // On the Roadmap (`phases`, M22, design spec 22.6) every row sits in a card that can be closed: a
 // numbered phase, or a certification or badge phase (M23, 23.8; `stageRows` places their rows,
-// learning resources under a step included). The card opens first (stored, as a click), then the
+// learning resources under a step included; M24, 24.2: and a retired task's resources under another
+// task, whose list `movedResources` names). The card opens first (stored, as a click), then the
 // resource list or Labs group inside it, then the row
 // scrolls under the sticky toolbar (the rows' scroll-margin-top, globals.css). There the first scroll attempt is
 // always in the next frame: on a full load the stored open phases apply in a re-render right after
@@ -32,7 +33,7 @@
 // #target address are the browser's own: it scrolls to the target itself, with or without this.
 // Focus goes to the page's h1 there: RouteFocus.)
 import { useEffect, useEffectEvent, useRef } from "react";
-import { labTaskOf, resourceTaskOf, roadmapPhaseOf, scalerModuleOf } from "@/lib/content-view";
+import { labTaskOf, resourceListOf, roadmapPhaseOf, scalerModuleOf } from "@/lib/content-view";
 import { revealLabs, revealModule, revealPhase, revealResources } from "./useRememberedOpen";
 
 /** Frames to wait for an opened list to show its row (about a second). */
@@ -52,12 +53,15 @@ const NO_IDS: readonly string[] = [];
 export function ScrollToHash({
   path,
   stageRows,
+  movedResources,
   retired,
   phases = false,
 }: {
   path: string;
   /** Item id → the Roadmap card that holds its row, for certification and badge phases ("c1-4" → "exam-aif-c01", M23). */
   stageRows?: Readonly<Record<string, string>>;
+  /** Resource id → the task whose list shows it, when that isn't its own (M24: "r3-7-1" → "l6-5"). */
+  movedResources?: Readonly<Record<string, string>>;
   /** Retired ids (M23): a link to one opens nothing. */
   retired?: readonly string[];
   /** The page's rows sit in collapsible phase cards: open the row's phase first (the Roadmap, M22). */
@@ -71,6 +75,7 @@ export function ScrollToHash({
     phases ? roadmapPhaseOf(elementId, stageRows ?? NO_INDEX, retired ?? NO_IDS) : null,
   );
   const inPhases = useEffectEvent(() => phases);
+  const listOf = useEffectEvent((elementId: string) => resourceListOf(elementId, movedResources ?? NO_INDEX));
   useEffect(() => {
     const href = window.location.href;
     // Hidden pages kept by Cache Components can run this too: act only on this page's own address.
@@ -85,7 +90,7 @@ export function ScrollToHash({
     }
     // Same behaviour as following an in-page link: no smooth scrolling, `scroll-padding` and `scroll-margin` respected.
     const scroll = (el: HTMLElement) => el.scrollIntoView({ block: "start" });
-    const task = resourceTaskOf(id);
+    const task = listOf(id);
     const labTask = labTaskOf(id);
     const scalerModule = scalerModuleOf(id);
     // The phase card first, then the disclosure inside it (design spec 22.6).
