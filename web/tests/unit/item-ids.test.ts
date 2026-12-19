@@ -91,7 +91,11 @@ describe("search text holds the row's id", () => {
   it("for every row on every section page, and the rows are exactly the items but the retired ones (M23)", () => {
     for (const r of allRows) expect(rowSearchText(r), r.id).toContain(r.id);
     const ids = allRows.map((r) => r.id).filter((id) => !ADDED.ids.includes(id));
-    const shown = listItems(c, COURSES, LABS).map((i) => i.id).filter((id) => id !== JOURNAL_ID && !c.retired.includes(id));
+    // A retired task's labs hide with it (M24: lb3-7-1, lb3-7-2).
+    const labOfRetired = (id: string) => /^lb\d+-\d+-\d+$/.test(id) && c.retired.includes(`l${id.slice(2).split("-").slice(0, 2).join("-")}`);
+    const shown = listItems(c, COURSES, LABS)
+      .map((i) => i.id)
+      .filter((id) => id !== JOURNAL_ID && !c.retired.includes(id) && !labOfRetired(id));
     expect(new Set(ids)).toEqual(new Set(shown));
     for (const id of c.retired) expect(ids).not.toContain(id);
   });

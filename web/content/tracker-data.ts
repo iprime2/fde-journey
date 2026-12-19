@@ -87,7 +87,7 @@ export const trackerContent = {
    "n": 3,
    "title": "Project 1 — NexusRAG",
    "start": "2026-12-16",
-   "end": "2026-12-22",
+   "end": "2027-01-09",
    "tasks": [
     [
      "FastAPI architecture and ingestion API",
@@ -128,8 +128,8 @@ export const trackerContent = {
   {
    "n": 4,
    "title": "Agents and harnesses",
-   "start": "2026-12-23",
-   "end": "2027-01-05",
+   "start": "2027-01-10",
+   "end": "2027-01-20",
    "tasks": [
     [
      "Agent loops, planning and tool calling",
@@ -189,8 +189,8 @@ export const trackerContent = {
   {
    "n": 5,
    "title": "Project 2 — AI SRE Agent",
-   "start": "2027-01-06",
-   "end": "2027-01-12",
+   "start": "2027-01-21",
+   "end": "2027-02-03",
    "tasks": [
     [
      "Prometheus and log integrations",
@@ -223,8 +223,8 @@ export const trackerContent = {
   {
    "n": 6,
    "title": "AWS cloud and deployment",
-   "start": "2027-01-13",
-   "end": "2027-01-26",
+   "start": "2027-02-04",
+   "end": "2027-02-17",
    "tasks": [
     [
      "Amazon Bedrock and foundation models",
@@ -244,7 +244,8 @@ export const trackerContent = {
     ],
     [
      "Deploy NexusRAG or major components to AWS",
-     "Deployment"
+     "Deployment",
+     "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers"
     ],
     [
      "Customer security note for AWS",
@@ -256,8 +257,8 @@ export const trackerContent = {
   {
    "n": 7,
    "title": "Evaluation and Project 3",
-   "start": "2027-02-17",
-   "end": "2027-03-02",
+   "start": "2027-03-11",
+   "end": "2027-03-31",
    "tasks": [
     [
      "RAG and agent evaluation metrics",
@@ -289,8 +290,8 @@ export const trackerContent = {
   {
    "n": 8,
    "title": "Portfolio and career",
-   "start": "2027-03-07",
-   "end": "2027-03-12",
+   "start": "2027-04-05",
+   "end": "2027-04-10",
    "tasks": [
     [
      "Polish GitHub repositories and READMEs",
@@ -317,8 +318,8 @@ export const trackerContent = {
   {
    "n": 9,
    "title": "System design and applications",
-   "start": "2027-04-17",
-   "end": "2027-04-30",
+   "start": "2027-05-16",
+   "end": "2027-05-29",
    "tasks": [
     [
      "Classic system design: scaling, caching, queues, databases and consistency",
@@ -336,7 +337,7 @@ export const trackerContent = {
     [
      "Wave 1 applications: a short targeted list",
      "Job search",
-     "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-April)"
+     "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-May)"
     ],
     [
      "Add each new certification and badge to your CV, LinkedIn and portfolio",
@@ -345,7 +346,7 @@ export const trackerContent = {
     [
      "Wave 2: the full application push",
      "Job search",
-     "The full push once AIP-C01 is passed (about May)"
+     "The full push once AIP-C01 is passed (late June)"
     ]
    ]
   }
@@ -355,7 +356,7 @@ export const trackerContent = {
    "name": "AWS Certified AI Practitioner (AIF-C01)",
    "rank": 1,
    "priority": "First",
-   "date": "By 9 February 2027 (end of its certification phase)",
+   "date": "By 3 March 2027 (end of its certification phase)",
    "desc": "AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",
    "status": "Target exam",
    "tasks": [
@@ -395,7 +396,7 @@ export const trackerContent = {
    "name": "AWS Certified Generative AI Developer – Professional (AIP-C01)",
    "rank": 3,
    "priority": "Third",
-   "date": "By 28 May 2027 (end of its certification phase), then wave 2 of applications",
+   "date": "By 26 June 2027 (end of its certification phase), then wave 2 of applications",
    "desc": "Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",
    "status": "Advanced target",
    "tasks": [
@@ -465,7 +466,7 @@ export const trackerContent = {
    "name": "AWS Solutions Architect – Associate (SAA-C03)",
    "rank": 2,
    "priority": "Second",
-   "date": "By 9 April 2027 (end of its certification phase), then wave 1 of applications",
+   "date": "By 8 May 2027 (end of its certification phase), then wave 1 of applications",
    "desc": "Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",
    "status": "Target",
    "tasks": [
@@ -501,6 +502,31 @@ export const trackerContent = {
     "Add multi-tenancy, authorization and deletion handling",
     "Add evaluation, observability and load testing",
     "Deploy and publish a reproducible demo"
+   ],
+   "phases": [
+    [
+     2
+    ],
+    [
+     3
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     3,
+     5,
+     7
+    ],
+    [
+     3,
+     6
+    ]
    ]
   },
   {
@@ -515,6 +541,30 @@ export const trackerContent = {
     "Test failure scenarios and document results",
     "Integrate a ticketing or Slack connector with human approval",
     "Trace every agent run in Langfuse: tool calls, approvals and cost"
+   ],
+   "phases": [
+    [
+     5
+    ],
+    [
+     5
+    ],
+    [
+     5
+    ],
+    [
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5
+    ],
+    [
+     5
+    ]
    ]
   },
   {
@@ -528,14 +578,34 @@ export const trackerContent = {
     "Generate structured reports with citations",
     "Evaluate quality, test and publish demonstration",
     "Trace research runs in Langfuse and score reports on a small eval set"
+   ],
+   "phases": [
+    [
+     7
+    ],
+    [
+     7
+    ],
+    [
+     7
+    ],
+    [
+     7
+    ],
+    [
+     7
+    ],
+    [
+     7
+    ]
    ]
   }
  ],
  "career": [
   {
    "title": "Start job applications",
-   "date": "Wave 1 from mid-April 2027; wave 2 from late May 2027",
-   "desc": "Wave 1: a short targeted list from mid-April, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from late May. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
+   "date": "Wave 1 from mid-May 2027; wave 2 from late June 2027",
+   "desc": "Wave 1: a short targeted list from mid-May, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from late June. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
   },
   {
    "title": "Publish portfolio progress",
@@ -549,7 +619,7 @@ export const trackerContent = {
   },
   {
    "title": "Readiness review",
-   "date": "March 7–12, 2027",
+   "date": "April 5–10, 2027",
    "desc": "Review portfolio quality, interview readiness, applications and remaining certification gaps."
   },
   {
@@ -1586,7 +1656,7 @@ export const trackerContent = {
    "start": "Read Render's free-tier page before you choose a layout, because a separate free background worker is not offered. Then create the free Qdrant Cloud cluster for your vectors.",
    "items": [
     {
-     "core": true,
+     "core": false,
      "title": "Deploy for Free",
      "url": "https://render.com/docs/free",
      "by": "Render (docs)",
@@ -1596,7 +1666,7 @@ export const trackerContent = {
      "why": "Today Render offers free web services, Postgres, Key Value (Redis-compatible) and static sites; other service types, including background workers, have no free option. A free web service sleeps after 15 minutes without traffic and takes about a minute to wake, and each workspace gets 750 free hours a month. Free Postgres is 1 GB and expires 30 days after creation, and free Key Value keeps data in memory only, so plan the Celery worker and data with these limits in mind."
     },
     {
-     "core": true,
+     "core": false,
      "title": "Qdrant Cloud Pricing",
      "url": "https://qdrant.tech/pricing/",
      "by": "Qdrant",
@@ -3333,6 +3403,7 @@ export const trackerContent = {
   "l9-6",
   "c3-2",
   "c3-4",
-  "c7-2"
+  "c7-2",
+  "l3-7"
  ]
 } satisfies TrackerContent;

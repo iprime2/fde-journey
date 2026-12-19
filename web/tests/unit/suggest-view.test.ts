@@ -231,13 +231,14 @@ describe("the learner's task picker (server)", async () => {
   const { roadmapTaskParam, suggestTaskGroups } = await import("@/lib/content-tasks");
   const { trackerContent } = await import("@/content/tracker-data");
 
-  it("groups every roadmap task by phase, with no counts, retired tasks left out (M23)", () => {
+  it("groups every roadmap task by phase, with no counts, retired tasks left out (M23; l3-7, M24)", () => {
     const groups = suggestTaskGroups();
     expect(groups.map((g) => g.label)).toEqual(trackerContent.phases.map((p) => `Phase ${p.n} · ${p.title}`));
     const all = groups.flatMap((g) => g.tasks);
-    expect(all).toHaveLength(trackerContent.phases.reduce((n, p) => n + p.tasks.length, 0) - 2);
+    expect(all).toHaveLength(trackerContent.phases.reduce((n, p) => n + p.tasks.length, 0) - 3);
     expect(all.map((t) => t.id)).not.toContain("l7-5");
     expect(all.map((t) => t.id)).not.toContain("l9-6");
+    expect(all.map((t) => t.id)).not.toContain("l3-7");
     expect(all[0]).toEqual({ id: "l1-1", label: `1.1 · ${trackerContent.phases[0].tasks[0][0]}` });
   });
 

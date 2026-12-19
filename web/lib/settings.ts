@@ -199,7 +199,8 @@ export const withDescription = (p: ProgressItemExport): ClaudeProgressItemExport
   return {
     ...p,
     ...(description ? { description } : labFor ? { labFor } : {}),
-    ...(RETIRED.has(p.itemId) ? { retired: true as const } : {}),
+    // A lab of a retired task (l3-7's, M24) is hidden with it, so it is flagged too.
+    ...(RETIRED.has(p.itemId) || (labFor !== undefined && RETIRED.has(labFor)) ? { retired: true as const } : {}),
   };
 };
 

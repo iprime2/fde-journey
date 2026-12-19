@@ -117,10 +117,10 @@ describe("page copy still matches the content", () => {
     const timeline = roadmapTimeline(c, STAGES, COURSES);
     expect(ROADMAP_DESCRIPTION).toContain(`from ${formatDate(timeline[0].start)} to ${formatDate(timeline[timeline.length - 1].end)}`);
     expect(ROADMAP_DESCRIPTION).toBe(
-      "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 28 May 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.",
+      "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 26 Jun 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.",
     );
-    // The readiness review is a checkpoint at Phase 8's end (12 Mar 2027, decision 23.16), not the roadmap's end.
-    expect(READINESS_REVIEW).toBe("2027-03-12");
+    // The readiness review is a checkpoint at Phase 8's end (10 Apr 2027 since M24; decision 23.16), not the roadmap's end.
+    expect(READINESS_REVIEW).toBe("2027-04-10");
     expect(c.phases[7].end).toBe(READINESS_REVIEW);
     expect(timeline[timeline.length - 1].end).not.toBe(READINESS_REVIEW);
   });

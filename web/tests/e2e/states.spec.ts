@@ -38,7 +38,7 @@ test.describe("Home", () => {
     await expect(page.getByRole("link", { name: /Certifications passed/ })).toHaveAttribute("href", "/certs");
     await expect(page.getByText(/^(Phase \d · |Certification · |Badges · )/).first()).toBeVisible();
     await expect(page.getByText(/^(In class now \(until 11:30 IST\)|Today, 09:00 IST|(Mon|Wed|Fri) \d{1,2} \w{3}, 09:00 IST)$/)).toBeVisible();
-    await expect(page.getByText(/^(12 Mar 2027 · \d+ days? left|Today|12 Mar 2027 \(passed\))$/)).toBeVisible();
+    await expect(page.getByText(/^(10 Apr 2027 · \d+ days? left|Today|10 Apr 2027 \(passed\))$/)).toBeVisible();
   });
 
   test("Up next links go to the task on the roadmap", async ({ page }) => {

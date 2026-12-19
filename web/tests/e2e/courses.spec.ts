@@ -63,7 +63,7 @@ test.describe("courses and badges", () => {
     const badge = api.getByText("Badge", { exact: true });
     await expect(badge).toBeVisible();
     await expect(badge).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(api.getByText("Badges · 10–16 Feb", { exact: true })).toBeVisible();
+    await expect(api.getByText("Badges · 4–10 Mar", { exact: true })).toBeVisible();
     await expect(api.getByText("67 lessons · 9 h", { exact: true })).toBeVisible();
     const link = api.getByRole("link", { name: /^Building with the Claude API/ });
     await expect(link).toHaveAttribute("href", "https://academy.claude.com/courses/building-with-the-claude-api");
@@ -80,7 +80,7 @@ test.describe("courses and badges", () => {
     await expect(lead).toBeVisible();
     await expect(lead).toHaveCSS("font-weight", "600");
     await expect(pick).toContainText(`${TOP_PICK_LEAD} it pairs with the AWS certifications.`);
-    await expect(pick.getByText("Badges · 10–16 Feb", { exact: true })).toBeVisible();
+    await expect(pick.getByText("Badges · 4–10 Mar", { exact: true })).toBeVisible();
     await expect(page.locator("b", { hasText: TOP_PICK_LEAD })).toHaveCount(6);
     await expect(page.getByText("Top pick", { exact: true })).toHaveCount(0);
 
@@ -218,7 +218,7 @@ test.describe("courses and badges", () => {
       await gotoReady(page, "/courses");
       await expectNoSidewaysScroll(page);
       // A long place chip stays inside its row.
-      const chip = page.locator("#item-cr12").getByText("Badges · 10–16 Feb", { exact: true });
+      const chip = page.locator("#item-cr12").getByText("Badges · 4–10 Mar", { exact: true });
       const [chipBox, rowBox] = [await boxOf(chip), await boxOf(page.locator("#item-cr12"))];
       expect(chipBox.x + chipBox.width, `${width} px`).toBeLessThanOrEqual(rowBox.x + rowBox.width);
       // No chip wraps inside itself: every row chip is one line, as tall as the others.

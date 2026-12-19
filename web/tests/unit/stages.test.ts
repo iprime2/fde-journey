@@ -49,7 +49,8 @@ const STEP_TITLES = [
 ];
 const EXAM_NOTE =
   "Only Mock 1 is official: AWS has one Official Practice Exam per certification, it needs a Skill Builder subscription ($29 a month), and a retake shows the same questions in a new order. Take Mocks 2 and 3 from another source you choose. A pass earns a 50% voucher for your next AWS exam.";
-const RETIRED = ["l7-5", "l9-6", "c3-2", "c3-4", "c7-2"];
+// M24 (design spec 24.2) appends l3-7, retired into l6-5.
+const RETIRED = ["l7-5", "l9-6", "c3-2", "c3-4", "c7-2", "l3-7"];
 
 describe("stages (23.4)", () => {
   it("have unique keys that never start with phase- or cert-", () => {
@@ -60,12 +61,13 @@ describe("stages (23.4)", () => {
 
   it("have the labels, dates, facts and notes of 23.4, word for word", () => {
     expect(STAGES.map((s) => [s.key, stageLabel(s), s.start, s.end])).toEqual([
-      ["exam-aif-c01", "Certification · AWS AI Practitioner (AIF-C01)", "2027-01-27", "2027-02-09"],
-      ["badges-claude", "Badges · Claude Academy", "2027-02-10", "2027-02-16"],
-      ["badges-openai", "Badges · OpenAI", "2027-03-03", "2027-03-06"],
-      ["exam-saa-c03", "Certification · AWS Solutions Architect Associate (SAA-C03)", "2027-03-13", "2027-04-09"],
-      ["badges-msft-google-mongodb", "Badges · Microsoft, Google and MongoDB", "2027-04-10", "2027-04-16"],
-      ["exam-aip-c01", "Certification · AWS Generative AI Developer Professional (AIP-C01)", "2027-05-01", "2027-05-28"],
+      // M24 (design spec 24.1) moved every stage.
+      ["exam-aif-c01", "Certification · AWS AI Practitioner (AIF-C01)", "2027-02-18", "2027-03-03"],
+      ["badges-claude", "Badges · Claude Academy", "2027-03-04", "2027-03-10"],
+      ["badges-openai", "Badges · OpenAI", "2027-04-01", "2027-04-04"],
+      ["exam-saa-c03", "Certification · AWS Solutions Architect Associate (SAA-C03)", "2027-04-11", "2027-05-08"],
+      ["badges-msft-google-mongodb", "Badges · Microsoft, Google and MongoDB", "2027-05-09", "2027-05-15"],
+      ["exam-aip-c01", "Certification · AWS Generative AI Developer Professional (AIP-C01)", "2027-05-30", "2027-06-26"],
     ]);
     expect(certStages.map((s) => [s.key, s.cert, s.facts, s.note, s.resourcesFrom])).toEqual([
       ["exam-aif-c01", 0, "65 questions · 90 min · pass mark 700 · $100", EXAM_NOTE, undefined],
@@ -80,34 +82,35 @@ describe("stages (23.4)", () => {
     });
   });
 
-  it("merge with the numbered phases into one timeline from 24 Nov 2026 to 28 May 2027, each start the day after the last end", () => {
+  it("merge with the numbered phases into one timeline from 24 Nov 2026 to 26 Jun 2027 (M24), each start the day after the last end", () => {
     expect(timeline.map((e) => e.key)).toEqual([
       "phase-1", "phase-2", "phase-3", "phase-4", "phase-5", "phase-6",
       "exam-aif-c01", "badges-claude", "phase-7", "badges-openai", "phase-8",
       "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01",
     ]);
     expect(timeline[0].start).toBe("2026-11-24");
-    expect(timeline.at(-1)!.end).toBe("2027-05-28");
+    expect(timeline.at(-1)!.end).toBe("2027-06-26");
     for (let i = 1; i < timeline.length; i++) expect(timeline[i].start, timeline[i].key).toBe(dayAfter(timeline[i - 1].end));
     for (const e of timeline) expect(e.start <= e.end, e.key).toBe(true);
   });
 
-  it("leave Phases 1 to 6 on their old dates and move Phases 7 to 9 (23.4)", () => {
+  it("leave Phases 1 and 2 on their old dates and move Phases 3 to 9 (M24, design spec 24.1)", () => {
     expect(c.phases.map((p) => [p.n, p.start, p.end])).toEqual([
       [1, "2026-11-24", "2026-12-01"],
       [2, "2026-12-02", "2026-12-15"],
-      [3, "2026-12-16", "2026-12-22"],
-      [4, "2026-12-23", "2027-01-05"],
-      [5, "2027-01-06", "2027-01-12"],
-      [6, "2027-01-13", "2027-01-26"],
-      [7, "2027-02-17", "2027-03-02"],
-      [8, "2027-03-07", "2027-03-12"],
-      [9, "2027-04-17", "2027-04-30"],
+      [3, "2026-12-16", "2027-01-09"],
+      [4, "2027-01-10", "2027-01-20"],
+      [5, "2027-01-21", "2027-02-03"],
+      [6, "2027-02-04", "2027-02-17"],
+      [7, "2027-03-11", "2027-03-31"],
+      [8, "2027-04-05", "2027-04-10"],
+      [9, "2027-05-16", "2027-05-29"],
     ]);
     expect(c.phases[8].title).toBe("System design and applications");
-    // The readiness review (decision 23.16.1) sits at Phase 8's end.
+    // The readiness review (decision 23.16.1) sits at Phase 8's end: 10 Apr 2027 since M24.
     expect(READINESS_REVIEW).toBe(c.phases[7].end);
-    expect(c.career.find((k) => k.title === "Readiness review")?.date).toBe("March 7–12, 2027");
+    expect(READINESS_REVIEW).toBe("2027-04-10");
+    expect(c.career.find((k) => k.title === "Readiness review")?.date).toBe("April 5–10, 2027");
   });
 });
 
@@ -189,7 +192,7 @@ describe("badge stages (23.4, 23.6)", () => {
 });
 
 describe("retired ids (23.2)", () => {
-  it("are exactly the five, and every one is still a tracker item", () => {
+  it("are exactly the six (five from M23, l3-7 from M24), and every one is still a tracker item", () => {
     expect(c.retired).toEqual(RETIRED);
     const items = new Set(listTrackerItems(c).map((i) => i.id));
     for (const id of RETIRED) expect(items.has(id), id).toBe(true);
@@ -209,16 +212,18 @@ describe("retired ids (23.2)", () => {
     expect(certsPassed(c, done(...RETIRED)).done).toBe(0);
   });
 
-  it("leave 62 visible tasks of the 64 stored ones", () => {
-    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 12, 6, 6, 5, 5, 5]);
+  it("leave 61 visible tasks of the 64 stored ones (M24: l3-7 retired, Phase 3 shows 7)", () => {
+    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 7, 12, 6, 6, 5, 5, 5]);
     expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 8, 12, 6, 6, 6, 5, 6]);
-    expect(learningIds(c)).toHaveLength(62);
+    expect(learningIds(c)).toHaveLength(61);
   });
 
   it("carry retired: true in the Claude export, on those ids only", () => {
     const item = (itemId: string) => withDescription({ itemId, done: true, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null });
     for (const id of RETIRED) expect(item(id).retired, id).toBe(true);
-    for (const id of ["l7-4", "l9-5", "c3-1", "c3-5", "c7-1", "r7-5-1", "cr33", "k4"]) expect(item(id), id).not.toHaveProperty("retired");
+    // The labs of a retired task (l3-7, M24) are hidden with it: flagged, and still tied to their task.
+    for (const id of ["lb3-7-1", "lb3-7-2"]) expect(item(id), id).toMatchObject({ labFor: "l3-7", retired: true });
+    for (const id of ["l7-4", "l9-5", "c3-1", "c3-5", "c7-1", "r7-5-1", "cr33", "k4", "lb6-5-1", "lb6-5-3"]) expect(item(id), id).not.toHaveProperty("retired");
   });
 });
 
@@ -233,9 +238,9 @@ describe("the Roadmap (roadmapView with stages, 23.5)", () => {
   it("gives a certification card its seven steps in order, and Passed once the exam step is done", () => {
     const aif = cards.find((card) => card.key === "exam-aif-c01")!;
     expect(aif.rows.map((r) => r.id)).toEqual(["c1-1", "c1-4", "c1-2", "c1-5", "c1-6", "c1-7", "c1-3"]);
-    const passed = roadmapView(c, done("c1-3"), "2027-02-01", LABS, undefined, undefined, ALL).find((card) => card.key === "exam-aif-c01")!;
+    const passed = roadmapView(c, done("c1-3"), "2027-02-25", LABS, undefined, undefined, ALL).find((card) => card.key === "exam-aif-c01")!;
     expect(passed.chip).toEqual({ label: "Passed", variant: "ok" });
-    const mock = roadmapView(c, done("c1-7"), "2027-02-01", LABS, undefined, undefined, ALL).find((card) => card.key === "exam-aif-c01")!;
+    const mock = roadmapView(c, done("c1-7"), "2027-02-25", LABS, undefined, undefined, ALL).find((card) => card.key === "exam-aif-c01")!;
     expect(mock.chip?.label).not.toBe("Passed");
   });
 
@@ -270,39 +275,46 @@ describe("the current phase over the whole timeline (pickCurrentPhase, 23.8)", (
     pickCurrentPhase(timeline, today, (e) => entryComplete(e, (id) => progress.get(id)?.done === true)).key;
 
   it.each([
+    // M24 (design spec 24.1) dates.
     ["2026-12-17", "phase-3"],
-    ["2027-02-01", "exam-aif-c01"],
-    ["2027-02-12", "badges-claude"],
-    ["2027-03-04", "badges-openai"],
-    ["2027-04-01", "exam-saa-c03"],
-    ["2027-04-12", "badges-msft-google-mongodb"],
-    ["2027-04-20", "phase-9"],
-    ["2027-05-10", "exam-aip-c01"],
+    ["2027-01-09", "phase-3"],
+    ["2027-01-10", "phase-4"],
+    ["2027-02-10", "phase-6"],
+    ["2027-02-25", "exam-aif-c01"],
+    ["2027-03-06", "badges-claude"],
+    ["2027-03-20", "phase-7"],
+    ["2027-04-02", "badges-openai"],
+    ["2027-04-20", "exam-saa-c03"],
+    ["2027-05-12", "badges-msft-google-mongodb"],
+    ["2027-05-20", "phase-9"],
+    ["2027-06-10", "exam-aip-c01"],
   ])("%s → %s, and the first-visit open phase is the same", (day, key) => {
     expect(current(day)).toBe(key);
     expect(defaultOpenPhases(c, empty, day, ALL)).toEqual([key]);
   });
 
-  it("after 28 May is the first entry not complete, else AIP-C01's phase", () => {
-    expect(current("2027-06-01")).toBe("phase-1");
+  it("after 26 Jun (M24) is the first entry not complete, else AIP-C01's phase", () => {
+    expect(current("2027-06-26")).toBe("exam-aip-c01");
+    expect(current("2027-06-27")).toBe("phase-1");
     const everything = done(...timeline.flatMap((e) => e.counted));
-    expect(current("2027-06-01", everything)).toBe("exam-aip-c01");
+    expect(current("2027-06-27", everything)).toBe("exam-aip-c01");
     // A passed certification phase is complete even with steps left.
     const allButAif = done(...timeline.filter((e) => e.key !== "exam-aif-c01").flatMap((e) => e.counted), "c1-3");
-    expect(current("2027-06-01", allButAif)).toBe("exam-aip-c01");
+    expect(current("2027-06-27", allButAif)).toBe("exam-aip-c01");
   });
 });
 
 describe("Home's phase panel for each kind (23.9)", () => {
   it("a numbered phase: its label, tasks and the first three open ones", () => {
     const m = dashboardModel(c, done("l3-1"), TODAY);
-    expect(m.now.phase).toMatchObject({ key: "phase-3", kind: "phase", label: `Phase 3 · ${c.phases[2].title}`, done: 1, total: 8 });
+    // l3-7 is retired (M24): Phase 3 counts 7 tasks.
+    expect(m.now.phase).toMatchObject({ key: "phase-3", kind: "phase", label: `Phase 3 · ${c.phases[2].title}`, done: 1, total: 7 });
     expect(m.now.upNext.map((t) => t.id)).toEqual(["l3-2", "l3-3", "l3-4"]);
     expect(COUNT_NOUN.phase.many).toBe("tasks");
   });
 
   it("a certification phase: its steps in order", () => {
-    const m = dashboardModel(c, done("c1-1"), "2027-02-01");
+    const m = dashboardModel(c, done("c1-1"), "2027-02-25");
     expect(m.now.phase).toMatchObject({ key: "exam-aif-c01", kind: "cert", label: "Certification · AWS AI Practitioner (AIF-C01)", done: 1, total: 7 });
     expect(m.now.upNext.map((t) => [t.id, t.title])).toEqual([
       ["c1-4", STEP_TITLES[1]],
@@ -310,11 +322,11 @@ describe("Home's phase panel for each kind (23.9)", () => {
       ["c1-5", STEP_TITLES[3]],
     ]);
     expect(COUNT_NOUN.cert.many).toBe("steps");
-    expect(dashboardModel(c, done("c1-3"), "2027-02-01").now.phase.chip).toEqual({ label: "Passed", variant: "ok" });
+    expect(dashboardModel(c, done("c1-3"), "2027-02-25").now.phase.chip).toEqual({ label: "Passed", variant: "ok" });
   });
 
   it("a badge phase: its core badges, with course titles", () => {
-    const m = dashboardModel(c, empty, "2027-02-12");
+    const m = dashboardModel(c, empty, "2027-03-06");
     expect(m.now.phase).toMatchObject({ key: "badges-claude", kind: "badges", label: "Badges · Claude Academy", done: 0, total: 7 });
     expect(m.now.upNext.map((t) => [t.id, t.title])).toEqual(["cr28", "cr17", "cr18"].map((id) => [id, COURSES[Number(id.slice(2)) - 1].title]));
     expect(COUNT_NOUN.badges.many).toBe("core badges");
@@ -323,23 +335,23 @@ describe("Home's phase panel for each kind (23.9)", () => {
 
   it("skips certification phases while Certifications is off: a gap day picks the first entry not complete", () => {
     const OFF = { ...ALL, certs: false };
-    // 2027-02-01 falls in AIF-C01's phase, which isn't shown: no entry holds the day.
-    expect(dashboardModel(c, empty, "2027-02-01", undefined, OFF).now.phase.key).toBe("phase-1");
-    expect(defaultOpenPhases(c, empty, "2027-02-01", OFF)).toEqual(["phase-1"]);
+    // 2027-02-25 falls in AIF-C01's phase (M24 dates), which isn't shown: no entry holds the day.
+    expect(dashboardModel(c, empty, "2027-02-25", undefined, OFF).now.phase.key).toBe("phase-1");
+    expect(defaultOpenPhases(c, empty, "2027-02-25", OFF)).toEqual(["phase-1"]);
     const phases1to6 = done(...c.phases.filter((p) => p.n <= 6).flatMap((p) => visibleTaskIds(c, p)));
     // Phases 1 to 6 done: the next entry not complete is the Claude badges (all core badges open), not a certification.
-    const next = dashboardModel(c, phases1to6, "2027-02-01", undefined, OFF).now.phase.key;
+    const next = dashboardModel(c, phases1to6, "2027-02-25", undefined, OFF).now.phase.key;
     expect(next).toBe("badges-claude");
     // With the Claude badges done too, Phase 7.
     const claude = (STAGES.find((s) => s.key === "badges-claude") as BadgeStage).core;
-    expect(dashboardModel(c, done(...[...phases1to6.keys()], ...claude), "2027-02-01", undefined, OFF).now.phase.key).toBe("phase-7");
-    expect(defaultOpenPhases(c, done(...[...phases1to6.keys()], ...claude), "2027-02-01", OFF)).toEqual(["phase-7"]);
+    expect(dashboardModel(c, done(...[...phases1to6.keys()], ...claude), "2027-02-25", undefined, OFF).now.phase.key).toBe("phase-7");
+    expect(defaultOpenPhases(c, done(...[...phases1to6.keys()], ...claude), "2027-02-25", OFF)).toEqual(["phase-7"]);
   });
 });
 
 describe("the roadmap's span (roadmapSpan, the admin paper weeks)", () => {
-  it("runs over the whole timeline, 24 Nov 2026 to 28 May 2027", async () => {
+  it("runs over the whole timeline, 24 Nov 2026 to 26 Jun 2027 (M24)", async () => {
     const { roadmapSpan } = await import("@/lib/content-tasks");
-    expect(roadmapSpan()).toEqual({ firstDay: "2026-11-24", lastDay: "2027-05-28" });
+    expect(roadmapSpan()).toEqual({ firstDay: "2026-11-24", lastDay: "2027-06-26" });
   });
 });

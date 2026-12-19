@@ -2,10 +2,11 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
+import { TASK_RESOURCES_FROM } from "@/content/resources-from";
 import { type BadgeStage, type CertStage, type Stage, stageLabel } from "@/content/stages";
 import type { Book, Cert, Course, Labs, Paper, Phase, Resource, TrackerContent } from "@/content/types";
 import { type AddedResource, EMPTY_PUBLISHED, type PublishedContent } from "@/lib/content-items";
-import { isNewOnDay } from "@/lib/content-view";
+import { isNewOnDay, resourceTaskOf } from "@/lib/content-view";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "@/lib/time-zone";
 import { formatDayMonth, formatRange, formatShortRange, isInWeek } from "@/lib/dates";
 import type { FilterEntry, TagOption } from "@/lib/filter";
@@ -318,14 +319,34 @@ export const badgeMeta = (course: Course) =>
   [course.provider, course.length || course.lengthNote, course.price || course.costNote].filter(Boolean).join(" · ");
 
 /**
- * Item id → the Roadmap card that holds its row, for the rows a numbered phase doesn't place by its
- * own id: certification steps, badges and the learning resources under a step ("c1-4" →
- * "exam-aif-c01", "r7-5-1" → "exam-aip-c01"). ScrollToHash reads it first (design spec 23.8).
+ * A learning resource listed under a task other than its own (M24: `r3-7-1` under `l6-5`), by its
+ * id: the task whose list holds it. A step's list keeps its retired task's id (`l7-5`, M23), so
+ * its resources are left out. ScrollToHash opens this list for a deep link (design spec 24.2).
  */
-export function stageRowIndex(cards: readonly CardModel[]): Record<string, string> {
+export function movedResourceIndex(cards: readonly CardModel[]): Record<string, string> {
   return Object.fromEntries(
     cards.flatMap((card) =>
-      card.stage ? [...card.rows, ...card.stage.optional].flatMap((r) => [[r.id, card.key], ...(r.resources?.rows.map((x) => [x.id, card.key]) ?? [])]) : [],
+      card.rows.flatMap((r) => {
+        const list = r.resources;
+        return list ? list.rows.flatMap((x) => (resourceTaskOf(`item-${x.id}`) === list.taskId ? [] : [[x.id, list.taskId]])) : [];
+      }),
+    ),
+  );
+}
+
+/**
+ * Item id → the Roadmap card that holds its row, for the rows a numbered phase doesn't place by its
+ * own id: certification steps, badges and the learning resources under a step ("c1-4" →
+ * "exam-aif-c01", "r7-5-1" → "exam-aip-c01"), and a retired task's resources under another task
+ * (M24: "r3-7-1" → "phase-6"). ScrollToHash reads it first (design spec 23.8).
+ */
+export function stageRowIndex(cards: readonly CardModel[]): Record<string, string> {
+  const moved = movedResourceIndex(cards);
+  return Object.fromEntries(
+    cards.flatMap((card) =>
+      card.stage
+        ? [...card.rows, ...card.stage.optional].flatMap((r) => [[r.id, card.key], ...(r.resources?.rows.map((x) => [x.id, card.key]) ?? [])])
+        : card.rows.flatMap((r) => r.resources?.rows.flatMap((x) => (moved[x.id] ? [[x.id, card.key]] : [])) ?? []),
     ),
   );
 }
@@ -340,7 +361,8 @@ function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayI
     // A lab's resources carry its tag too, so a search under "Labs only" still finds the task
     // through one of them (computeVisibility shows the parent of a matching resource).
     const labTags = lab ? { tags: [LAB_TAG] } : {};
-    const { rows: resourceRows, searchExtra: resourceSearch, start } = resourceGroup(c, id, progress, todayIso, added, zone, labTags);
+    // A retired task's resources can follow the task's own (M24, design spec 24.2: l3-7's under l6-5).
+    const { rows: resourceRows, searchExtra: resourceSearch, start } = resourceGroup(c, id, progress, todayIso, added, zone, labTags, TASK_RESOURCES_FROM[id]);
     // The Lab chip is searchable, as Core is on resources: searching "lab" lists every lab.
     const searchExtra = [...resourceSearch, ...(lab ? [LAB_CHIP.label] : [])].join(" ");
     return [
@@ -360,7 +382,11 @@ function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayI
   });
 }
 
-/** A roadmap task's learning resources as rows (code ones, then published admin ones), and their search words. */
+/**
+ * A roadmap task's learning resources as rows (code ones, then published admin ones), and their
+ * search words. `from` (M24, content/resources-from.ts) names a retired task whose resources follow
+ * them in the same list, numbered on, with their own ids; the "start here" advice stays the task's.
+ */
 function resourceGroup(
   c: TrackerContent,
   taskId: string,
@@ -369,13 +395,17 @@ function resourceGroup(
   added: PublishedContent,
   zone: TimeZone,
   tags: { tags?: string[] },
+  from?: string,
 ): { rows: RowModel[]; searchExtra: string[]; start: string } {
   const group = c.resources[taskId];
-  const extra: readonly AddedResource[] = added.resources[taskId] ?? [];
-  const all: { id: string; r: Resource; publishedAt?: string }[] = [
-    ...(group?.items.map((r, k) => ({ id: resourceId(taskId, k), r })) ?? []),
-    ...extra.map((r) => ({ id: r.id, r, publishedAt: r.publishedAt })),
-  ];
+  const listOf = (id: string): { id: string; r: Resource; publishedAt?: string }[] => {
+    const extra: readonly AddedResource[] = added.resources[id] ?? [];
+    return [
+      ...(c.resources[id]?.items.map((r, k) => ({ id: resourceId(id, k), r })) ?? []),
+      ...extra.map((r) => ({ id: r.id, r, publishedAt: r.publishedAt })),
+    ];
+  };
+  const all = [...listOf(taskId), ...(from ? listOf(from) : [])];
   const rows = all.map(({ id: rid, r, publishedAt }, k) =>
     row(progress, rid, {
       title: r.title,
@@ -647,9 +677,20 @@ export function certsView(c: TrackerContent, progress: ProgressMap, stages: read
   });
 }
 
+/**
+ * A project task's roadmap phases for its meta line (M24, design spec 24.3): "Phase 3",
+ * "Phases 3 and 7", "Phases 3, 5 and 7". Empty for no phases.
+ */
+export function projectPhasesText(phases: readonly number[] | undefined): string {
+  if (!phases || phases.length === 0) return "";
+  if (phases.length === 1) return `Phase ${phases[0]}`;
+  return `Phases ${phases.slice(0, -1).join(", ")} and ${phases.at(-1)}`;
+}
+
 export function projectsView(c: TrackerContent, progress: ProgressMap): CardModel[] {
   return c.projects.map((p, i) => {
-    const rows = p.tasks.map((title, j) => row(progress, projectTaskId(i, j), { title }));
+    // The meta line names the phases the task belongs to, after the id; search reads it too.
+    const rows = p.tasks.map((title, j) => row(progress, projectTaskId(i, j), { title, meta: projectPhasesText(p.phases[j]) || undefined }));
     const done = doneIn(rows);
     return { key: `proj-${i}`, title: p.name, sub: p.subtitle, desc: p.desc, chip: projectChip(done, rows.length), done, rows };
   });
@@ -699,7 +740,7 @@ export const pathChip = (path: Pick<ClaudePath, "name">): ChipState => ({ label:
 /** The award chip: "Badge", or the provider's own word for it ("Credential", "Certificate", M23). */
 export const awardChip = (course: Pick<Course, "award">): ChipState => (course.award ? { label: course.award, variant: "tag" } : BADGE_CHIP);
 
-/** "Badges · 10–16 Feb": a badge phase's place chip on Courses & badges, short so no chip wraps at 320 px. */
+/** "Badges · 4–10 Mar": a badge phase's place chip on Courses & badges, short so no chip wraps at 320 px. */
 export const stagePlaceLabel = (stage: Pick<BadgeStage, "start" | "end">) => `Badges · ${formatShortRange(stage.start, stage.end)}`;
 
 /** Full phase names (search) and short ones (chips and filter options). */

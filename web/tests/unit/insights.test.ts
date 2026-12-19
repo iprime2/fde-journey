@@ -39,7 +39,7 @@ const CONTENT: TrackerContent = {
     { name: "Cert A", rank: 2, priority: "Second", date: "December 2026", desc: "", status: "", tasks: ["a1", "a2", "a3"] },
     { name: "Cert B", rank: 1, priority: "First", date: "After something else happens", desc: "", status: "", tasks: ["b1", "b2"] },
   ],
-  projects: [{ name: "Project", subtitle: "", desc: "", tasks: ["p1", "p2"] }],
+  projects: [{ name: "Project", subtitle: "", desc: "", tasks: ["p1", "p2"], phases: [[1], [2]] }],
   career: [
     { title: "Career one", date: "", desc: "" },
     { title: "Career two", date: "", desc: "" },
@@ -488,11 +488,11 @@ describe("certifications", () => {
     expect(targetDateOf("After AIP-C01, only if time allows")).toBeNull();
   });
 
-  it("counts down to 9 Feb, 9 Apr and 28 May 2027, the ends of their certification phases, and not for NCA-GENL (M23)", () => {
+  it("counts down to 3 Mar, 8 May and 26 Jun 2027, the ends of their certification phases, and not for NCA-GENL (M23; M24 dates)", () => {
     const byName = new Map(trackerContent.certs.map((cert) => [/\(([A-Z0-9-]+)\)$/.exec(cert.name)?.[1] ?? cert.name, targetDateOf(cert.date)]));
-    expect(byName.get("AIF-C01")).toBe("2027-02-09");
-    expect(byName.get("SAA-C03")).toBe("2027-04-09");
-    expect(byName.get("AIP-C01")).toBe("2027-05-28");
+    expect(byName.get("AIF-C01")).toBe("2027-03-03");
+    expect(byName.get("SAA-C03")).toBe("2027-05-08");
+    expect(byName.get("AIP-C01")).toBe("2027-06-26");
     expect(byName.get("NCA-GENL")).toBeNull();
     expect([...byName.values()].filter(Boolean)).toHaveLength(3);
   });
@@ -700,14 +700,14 @@ describe("the current phase over the whole timeline (M23, design spec 23.9)", ()
   const real = (nowIso: string, progress: InsightsInput["progress"] = [], settings = ALL) =>
     computeInsights({ nowMs: at(nowIso), progress, events: [], settings, content: trackerContent, courses: COURSES, labs: LABS });
 
-  it("is the certification phase on 1 Feb 2027, counting its seven steps", () => {
-    const i = real("2027-02-01T06:00:00Z", [done("c1-4", ist("2027-01-28")), done("c1-1", ist("2027-01-29"))]);
+  it("is the certification phase on 25 Feb 2027 (M24 dates), counting its seven steps", () => {
+    const i = real("2027-02-25T06:00:00Z", [done("c1-4", ist("2027-02-20")), done("c1-1", ist("2027-02-21"))]);
     expect(i.phase).toMatchObject({
       key: "exam-aif-c01",
       kind: "cert",
       label: "Certification · AWS AI Practitioner (AIF-C01)",
-      start: "2027-01-27",
-      end: "2027-02-09",
+      start: "2027-02-18",
+      end: "2027-03-03",
       inDates: true,
       done: 2,
       total: 7,
@@ -718,26 +718,26 @@ describe("the current phase over the whole timeline (M23, design spec 23.9)", ()
   });
 
   it("is passed once the exam step is ticked, whatever else is", () => {
-    expect(real("2027-02-01T06:00:00Z", [done("c1-3", ist("2027-01-30"))]).phase).toMatchObject({ key: "exam-aif-c01", done: 1, passed: true });
-    expect(real("2027-02-01T06:00:00Z", [done("c1-7", ist("2027-01-30"))]).phase).toMatchObject({ key: "exam-aif-c01", done: 1, passed: false });
+    expect(real("2027-02-25T06:00:00Z", [done("c1-3", ist("2027-02-22"))]).phase).toMatchObject({ key: "exam-aif-c01", done: 1, passed: true });
+    expect(real("2027-02-25T06:00:00Z", [done("c1-7", ist("2027-02-22"))]).phase).toMatchObject({ key: "exam-aif-c01", done: 1, passed: false });
   });
 
-  it("is the badge phase on 12 Feb 2027, counting its core badges only", () => {
-    const i = real("2027-02-12T06:00:00Z", [done("cr17", ist("2027-02-11")), done("cr12", ist("2027-02-11"))]);
+  it("is the badge phase on 6 Mar 2027 (M24 dates), counting its core badges only", () => {
+    const i = real("2027-03-06T06:00:00Z", [done("cr17", ist("2027-03-05")), done("cr12", ist("2027-03-05"))]);
     expect(i.phase).toMatchObject({ key: "badges-claude", kind: "badges", label: "Badges · Claude Academy", done: 1, total: 7, passed: false, recentCompletions: 1 });
   });
 
   it("leaves certification phases out while Certifications is hidden", () => {
-    const i = real("2027-02-01T06:00:00Z", [], { sections: { ...OWNER_SECTIONS, certs: false }, scalerUnlocked: true });
+    const i = real("2027-02-25T06:00:00Z", [], { sections: { ...OWNER_SECTIONS, certs: false }, scalerUnlocked: true });
     expect(i.phase.key).not.toMatch(/^exam-/);
     expect(i.phase.inDates).toBe(false);
   });
 
   it("never counts a retired step: AIP-C01 has 7 steps and passes on its exam step, c3-5", () => {
-    const i = real("2027-05-10T06:00:00Z", [done("c3-2", ist("2027-05-02")), done("c3-4", ist("2027-05-02"))]);
+    const i = real("2027-06-10T06:00:00Z", [done("c3-2", ist("2027-06-02")), done("c3-4", ist("2027-06-02"))]);
     expect(i.phase).toMatchObject({ key: "exam-aip-c01", done: 0, total: 7, recentCompletions: 0 });
     const aip = i.certs.find((x) => x.name.includes("AIP-C01"))!;
-    expect(aip).toMatchObject({ done: 0, total: 7, passed: false, targetDate: "2027-05-28" });
-    expect(real("2027-05-10T06:00:00Z", [done("c3-5", ist("2027-05-02"))]).certs.find((x) => x.name.includes("AIP-C01"))!.passed).toBe(true);
+    expect(aip).toMatchObject({ done: 0, total: 7, passed: false, targetDate: "2027-06-26" });
+    expect(real("2027-06-10T06:00:00Z", [done("c3-5", ist("2027-06-02"))]).certs.find((x) => x.name.includes("AIP-C01"))!.passed).toBe(true);
   });
 });

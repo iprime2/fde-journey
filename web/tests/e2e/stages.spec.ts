@@ -389,7 +389,7 @@ test.describe("Certifications", () => {
     }
     await page.evaluate((k) => localStorage.setItem(k, "[]"), KEY);
     const link = page.getByRole("link", {
-      name: "See it on the Roadmap (27 Jan – 9 Feb 2027)",
+      name: "See it on the Roadmap (18 Feb – 3 Mar 2027)",
     });
     await expect(link).toHaveAttribute("href", "/roadmap#item-c1-1");
     await link.click();
@@ -409,7 +409,7 @@ test.describe("Courses & badges", () => {
     await expect(page.locator("#item-cr33").getByText("Certificate", { exact: true })).toBeVisible();
     await expect(page.locator("#item-cr34").getByText("Credential", { exact: true })).toBeVisible();
     await expect(page.locator("#item-cr37")).toContainText("Uses Google Skills credits");
-    await expect(page.locator("#item-cr25").getByText("Badges · 10–16 Feb", { exact: true })).toBeVisible();
+    await expect(page.locator("#item-cr25").getByText("Badges · 4–10 Mar", { exact: true })).toBeVisible();
     await expect(page.locator("#item-cr25").getByText("Before applying", { exact: true })).toBeVisible();
     await expect(page.locator("#item-cr12").getByText("Before applying", { exact: true })).toHaveCount(0);
 

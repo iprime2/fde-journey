@@ -50,6 +50,11 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
   },
 };
 
+/** Descriptions added after M15 to tasks outside Phase 9, word for word (M24, design spec 24.2: l6-5 takes l3-7's work). */
+const LATER_DESCRIBED: Record<string, string> = {
+  "l6-5": "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers",
+};
+
 describe("roadmap task titles (M15)", () => {
   it("are at most 80 characters; instructions go in the description", () => {
     const long = tasks.filter((t) => t.title.length > 80).map((t) => `${t.id} (${t.title.length})`);
@@ -64,7 +69,8 @@ describe("roadmap task titles (M15)", () => {
 
   it("give exactly the 14 tasks their approved short title and their old text, word for word, as the description", () => {
     // Phase 9's three described tasks (M21) are pinned with the rest of Phase 9 below.
-    const described = tasks.filter((t) => t.description !== undefined && !t.id.startsWith("l9-"));
+    // l6-5's (M24) is pinned on its own: its title stays, its description is new text.
+    const described = tasks.filter((t) => t.description !== undefined && !t.id.startsWith("l9-") && !(t.id in LATER_DESCRIBED));
     expect(described.map((t) => t.id)).toEqual(Object.keys(DESCRIBED));
     for (const t of described) expect({ title: t.title, description: t.description }, t.id).toEqual(DESCRIBED[t.id]);
   });
@@ -73,16 +79,22 @@ describe("roadmap task titles (M15)", () => {
     for (const p of c.phases) for (const t of p.tasks) expect(t.length === 2 || (t.length === 3 && t[2]!.trim() !== ""), t[0]).toBe(true);
   });
 
+  it("give l6-5 its M24 description and keep its title (design spec 24.2)", () => {
+    const t = tasks.find((x) => x.id === "l6-5")!;
+    expect([t.title, t.description]).toEqual(["Deploy NexusRAG or major components to AWS", LATER_DESCRIBED["l6-5"]]);
+  });
+
   it("list the descriptions by task id (the Claude export reads this)", () => {
     const phase9 = PHASE_9.flatMap(([id, , , description]) => (description ? [[id, description]] : []));
     expect(Object.fromEntries(phaseTaskDescriptions(c))).toEqual({
       ...Object.fromEntries(Object.entries(DESCRIBED).map(([id, d]) => [id, d.description])),
+      ...LATER_DESCRIBED,
       ...Object.fromEntries(phase9),
     });
   });
 });
 
-/** Phase 9 (M21, design spec 21.2; l9-4 reworded and l9-6 retired in M23, 23.2), word for word: [id, title, tag, description?]. */
+/** Phase 9 (M21, design spec 21.2; l9-4 reworded and l9-6 retired in M23, 23.2; l9-4 re-dated in M24, 24.1), word for word: [id, title, tag, description?]. */
 const PHASE_9: [string, string, string, string?][] = [
   ["l9-1", "Classic system design: scaling, caching, queues, databases and consistency", "System design"],
   [
@@ -92,9 +104,9 @@ const PHASE_9: [string, string, string, string?][] = [
     "Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets",
   ],
   ["l9-3", "Timed system design mock interviews with written feedback", "System design · Interviews"],
-  ["l9-4", "Wave 1 applications: a short targeted list", "Job search", "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-April)"],
+  ["l9-4", "Wave 1 applications: a short targeted list", "Job search", "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-May)"],
   ["l9-5", "Add each new certification and badge to your CV, LinkedIn and portfolio", "Career"],
-  ["l9-6", "Wave 2: the full application push", "Job search", "The full push once AIP-C01 is passed (about May)"],
+  ["l9-6", "Wave 2: the full application push", "Job search", "The full push once AIP-C01 is passed (late June)"],
 ];
 
 describe("Phase 9 and the l8-5 retitle (M21; retitled and re-dated in M23)", () => {
@@ -103,8 +115,8 @@ describe("Phase 9 and the l8-5 retitle (M21; retitled and re-dated in M23)", () 
     expect({ n: p9.n, title: p9.title, start: p9.start, end: p9.end }).toEqual({
       n: 9,
       title: "System design and applications",
-      start: "2027-04-17",
-      end: "2027-04-30",
+      start: "2027-05-16",
+      end: "2027-05-29",
     });
     expect(tasks.filter((t) => t.id.startsWith("l9-")).map((t) => [t.id, t.title, t.tag, ...(t.description ? [t.description] : [])])).toEqual(PHASE_9);
     // The longest title is l9-2, at 78 characters.

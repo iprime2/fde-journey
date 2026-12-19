@@ -22,7 +22,7 @@ import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyToday } from "@/lib/today";
 import { mySections } from "@/components/nav/navData";
-import { ROADMAP_TAG_OPTIONS, defaultOpenPhases, filterEntries, roadmapView, stageRowIndex } from "@/lib/views";
+import { ROADMAP_TAG_OPTIONS, defaultOpenPhases, filterEntries, movedResourceIndex, roadmapView, stageRowIndex } from "@/lib/views";
 
 export const metadata: Metadata = { title: "Roadmap" };
 
@@ -73,7 +73,7 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
         {/* "Up next" on Home links to /roadmap#item-…: scroll there once the cards are in. Every row */}
         {/* is in a card, which opens first (M22); a certification step or badge (#item-c1-4, #item-cr17) */}
         {/* is placed by the stage index (M23). A link to a retired id opens nothing. */}
-        <ScrollToHash path="/roadmap" stageRows={stageRowIndex(cards)} retired={trackerContent.retired} phases />
+        <ScrollToHash path="/roadmap" stageRows={stageRowIndex(cards)} movedResources={movedResourceIndex(cards)} retired={trackerContent.retired} phases />
       </PhaseOpenProvider>
     </FilterProvider>
   );

@@ -2,7 +2,7 @@
 // counts they mention still match the content.
 
 export const ROADMAP_DESCRIPTION =
-  "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 28 May 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.";
+  "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 26 Jun 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.";
 
 export const READING_DESCRIPTION = "One core paper a week, plus books. Tracked separately from roadmap progress.";
 
