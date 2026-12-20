@@ -19,7 +19,7 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
       "Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
   },
   "l3-7": { title: "Portfolio v1: public deploy", description: "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers" },
-  "l3-8": {
+  "l3-9": {
     title: "NexusRAG handover doc and demo script",
     description: "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG",
   },
@@ -52,6 +52,7 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
 
 /** Descriptions added after M15 to tasks outside Phase 9, word for word (M24, design spec 24.2: l6-5 takes l3-7's work). */
 const LATER_DESCRIBED: Record<string, string> = {
+  "l3-2": "Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026",
   "l6-5": "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers",
 };
 
@@ -61,9 +62,9 @@ describe("roadmap task titles (M15)", () => {
     expect(long).toEqual([]);
   });
 
-  it("keep every task id and the count per phase (64 tasks, Phase 9 appended in M21)", () => {
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 8, 12, 6, 6, 6, 5, 6]);
-    expect(tasks).toHaveLength(64);
+  it("keep every task id and the count per phase (65 tasks, Phase 9 appended in M21)", () => {
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 6, 5, 6]);
+    expect(tasks).toHaveLength(65);
     expect(tasks.map((t) => t.id)).toEqual(c.phases.flatMap((p) => p.tasks.map((_, j) => `l${p.n}-${j + 1}`)));
   });
 

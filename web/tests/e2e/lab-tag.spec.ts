@@ -12,8 +12,8 @@ const LAB_TITLES = {
   "l6-5": "Deploy NexusRAG or major components to AWS",
   "l8-3": "Publish reproducible benchmark results",
 };
-const LAB_COUNT = 26; // 27 in LAB_TASKS; l3-7 retired (M24)
-const TASK_COUNT = 61; // 58 until Phase 9 (M21); 64 stored, l7-5 and l9-6 retired (M23), l3-7 (M24)
+const LAB_COUNT = 27; // 28 in LAB_TASKS; l3-7 retired (M24)
+const TASK_COUNT = 62; // 58 until Phase 9 (M21); 65 stored, l7-5 and l9-6 retired (M23), l3-7 (M24); l3-2 added (M25)
 const FILTER_LABEL = "Filter by task type";
 /** A task that isn't a lab, with no "lab" anywhere in its text. */
 const NOT_A_LAB = "Embeddings and vector databases";
@@ -72,7 +72,7 @@ test.describe("lab tag on roadmap tasks", () => {
 });
 
 test.describe("\"Labs only\" filter on the Roadmap", () => {
-  test("shows just the 26 lab tasks, stays in the address through a reload, and combines with the status filter", async ({ page }) => {
+  test("shows just the 27 lab tasks, stays in the address through a reload, and combines with the status filter", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const filter = taskFilter(page);
     await expect(filter).toHaveValue("");
