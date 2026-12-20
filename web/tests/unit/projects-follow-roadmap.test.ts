@@ -66,7 +66,7 @@ describe("l3-7 retired into l6-5 (24.2)", () => {
   it("is never shown, counted or offered; its labs hide with it", () => {
     const ids = rowsOf(cards).flatMap((r) => [r.id, ...(r.labs?.map((l) => l.id) ?? [])]);
     for (const id of ["l3-7", "lb3-7-1", "lb3-7-2"]) expect(ids, id).not.toContain(id);
-    expect(cards.find((card) => card.key === "phase-3")!.rows.map((r) => r.id)).toEqual(["l3-1", "l3-2", "l3-3", "l3-4", "l3-5", "l3-6", "l3-8"]);
+    expect(cards.find((card) => card.key === "phase-3")!.rows.map((r) => r.id)).toEqual(["l3-1", "l3-2", "l3-3", "l3-4", "l3-5", "l3-6", "l3-8", "l3-9"]);
     expect(learningIds(c)).not.toContain("l3-7");
     expect(milestoneIds(c)).not.toContain("l3-7");
     const offered = listMarkableItems(c, COURSES, OWNER_SECTIONS, LABS).map((i) => i.id);

@@ -212,10 +212,10 @@ describe("retired ids (23.2)", () => {
     expect(certsPassed(c, done(...RETIRED)).done).toBe(0);
   });
 
-  it("leave 61 visible tasks of the 64 stored ones (M24: l3-7 retired, Phase 3 shows 7)", () => {
-    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 7, 12, 6, 6, 5, 5, 5]);
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 8, 12, 6, 6, 6, 5, 6]);
-    expect(learningIds(c)).toHaveLength(61);
+  it("leave 62 visible tasks of the 65 stored ones (M24: l3-7 retired; M25: Phase 3 shows 8)", () => {
+    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 12, 6, 6, 5, 5, 5]);
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 6, 5, 6]);
+    expect(learningIds(c)).toHaveLength(62);
   });
 
   it("carry retired: true in the Claude export, on those ids only", () => {
@@ -307,8 +307,8 @@ describe("the current phase over the whole timeline (pickCurrentPhase, 23.8)", (
 describe("Home's phase panel for each kind (23.9)", () => {
   it("a numbered phase: its label, tasks and the first three open ones", () => {
     const m = dashboardModel(c, done("l3-1"), TODAY);
-    // l3-7 is retired (M24): Phase 3 counts 7 tasks.
-    expect(m.now.phase).toMatchObject({ key: "phase-3", kind: "phase", label: `Phase 3 · ${c.phases[2].title}`, done: 1, total: 7 });
+    // l3-7 is retired (M24): Phase 3 counts 8 tasks.
+    expect(m.now.phase).toMatchObject({ key: "phase-3", kind: "phase", label: `Phase 3 · ${c.phases[2].title}`, done: 1, total: 8 });
     expect(m.now.upNext.map((t) => t.id)).toEqual(["l3-2", "l3-3", "l3-4"]);
     expect(COUNT_NOUN.phase.many).toBe("tasks");
   });

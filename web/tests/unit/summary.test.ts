@@ -12,9 +12,9 @@ const empty: ProgressMap = new Map();
 describe("navigation counts", () => {
   it("start at zero with the tracker's totals", () => {
     const n = navCounts(c, empty);
-    // Retired tasks (l7-5, l9-6; M23; l3-7, M24) are kept but never counted: 64 stored, 61 shown.
+    // Retired tasks (l7-5, l9-6; M23; l3-7, M24) are kept but never counted: 65 stored, 62 shown.
     expect(n.roadmap).toEqual({ done: 0, total: c.phases.reduce((s, p) => s + p.tasks.length, 0) - 3 });
-    expect(n.roadmap.total).toBe(61);
+    expect(n.roadmap.total).toBe(62);
     expect(n.reading).toEqual({ done: 0, total: c.papers.length + c.books.length });
     expect(n.scaler.total).toBe(c.scaler.reduce((s, m) => s + m.classes.length, 0));
     expect(n.certs).toEqual({ done: 0, total: 7 });

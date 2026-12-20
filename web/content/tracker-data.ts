@@ -94,8 +94,9 @@ export const trackerContent = {
      "Backend"
     ],
     [
-     "Celery, Redis and asynchronous workers",
-     "Distributed processing"
+     "Embeddings in production: batching, rate limits and retries",
+     "Embeddings · Reliability",
+     "Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026"
     ],
     [
      "PostgreSQL and Qdrant integration",
@@ -106,17 +107,21 @@ export const trackerContent = {
      "Generation"
     ],
     [
-     "Architecture diagrams, tests and documentation",
-     "Portfolio"
-    ],
-    [
      "Run the evaluation set automatically on every change (small CI check)",
      "Evaluation"
+    ],
+    [
+     "Celery, Redis and asynchronous workers",
+     "Distributed processing"
     ],
     [
      "Portfolio v1: public deploy",
      "Portfolio v1",
      "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers"
+    ],
+    [
+     "Architecture diagrams, tests and documentation",
+     "Portfolio"
     ],
     [
      "NexusRAG handover doc and demo script",
@@ -1528,6 +1533,31 @@ export const trackerContent = {
    ]
   },
   "l3-2": {
+   "start": "Read OpenAI's embeddings guide for models, dimensions and input limits, then the rate-limits guide for how to handle 429 errors with backoff and jitter.",
+   "items": [
+    {
+     "core": true,
+     "title": "Vector embeddings",
+     "url": "https://developers.openai.com/api/docs/guides/embeddings",
+     "by": "OpenAI (docs)",
+     "type": "docs",
+     "length": "~4 min read",
+     "level": "beginner",
+     "why": "What an embedding is, the embedding models and their dimensions, the maximum input per text (8,192 tokens for the text-embedding-3 models) and how usage is billed by tokens."
+    },
+    {
+     "core": true,
+     "title": "Rate limits",
+     "url": "https://developers.openai.com/api/docs/guides/rate-limits",
+     "by": "OpenAI (docs)",
+     "type": "docs",
+     "length": "~6 min read",
+     "level": "intermediate",
+     "why": "How request and token limits work and how to handle a 429: respect Retry-After when it is sent, otherwise retry with an exponentially growing delay plus a small random delay (jitter)."
+    }
+   ]
+  },
+  "l3-6": {
    "start": "Follow the TestDriven.io tutorial end to end to get FastAPI, Redis and a Celery worker running together. Then use the Celery Tasks guide to add retries and make ingestion safe to run twice.",
    "items": [
     {
@@ -1602,7 +1632,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l3-5": {
+  "l3-8": {
    "start": "Write the tests first with FastAPI's TestClient, then draw one C4 container diagram of NexusRAG for the README.",
    "items": [
     {
@@ -1627,7 +1657,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l3-6": {
+  "l3-5": {
    "start": "Skim the continuous-evaluation and Q&A-over-docs parts of OpenAI's guide to decide which metrics should fail a change. Then build the workflow with GitHub's Python guide.",
    "items": [
     {
@@ -1677,7 +1707,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l3-8": {
+  "l3-9": {
    "start": "Read Diátaxis in five minutes to split the handover into how-to, reference and explanation parts. Then borrow the context, goals and alternatives sections from Design Docs at Google.",
    "items": [
     {
@@ -3380,6 +3410,7 @@ export const trackerContent = {
   "l3-2",
   "l3-3",
   "l3-4",
+  "l3-5",
   "l3-6",
   "l3-7",
   "l4-6",

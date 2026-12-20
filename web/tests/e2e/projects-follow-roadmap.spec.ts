@@ -1,5 +1,5 @@
 // M24 (design spec 24.2 and 24.3): projects follow the roadmap. `l3-7` is retired into `l6-5`: no
-// row on the Roadmap, Phase 3 counts 7 tasks, and `l6-5` shows the description, `l3-7`'s learning
+// row on the Roadmap, Phase 3 counts 8 tasks (M25 added l3-2), and `l6-5` shows the description, `l3-7`'s learning
 // resources after its own and a third lab. Each project task's meta line names its phases, and
 // search finds them. Read-only: nothing here saves.
 import type { Page } from "@playwright/test";
@@ -14,11 +14,11 @@ const headCount = (page: Page, key: string) => card(page, key).locator(".card-he
 const openResources = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("fde-open-res") ?? "[]") as string[]);
 
 test.describe("l3-7 retired into l6-5 on the Roadmap", () => {
-  test("Phase 3 has no l3-7 row and counts 7; l6-5 carries its text, its resources after its own and a third lab", async ({ page }) => {
+  test("Phase 3 has no l3-7 row and counts 8; l6-5 carries its text, its resources after its own and a third lab", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     await expect(page.locator("#item-l3-7")).toHaveCount(0);
     for (const id of ["lb3-7-1", "lb3-7-2"]) await expect(page.locator(`#item-${id}`)).toHaveCount(0);
-    await expect(headCount(page, "phase-3")).toHaveText(/^\d+\/7$/);
+    await expect(headCount(page, "phase-3")).toHaveText(/^\d+\/8$/);
 
     const task = page.locator("#item-l6-5");
     await expect(task.getByRole("checkbox", { name: "Mark done: Deploy NexusRAG or major components to AWS", exact: true })).toBeVisible();
