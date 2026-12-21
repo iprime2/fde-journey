@@ -1638,6 +1638,26 @@ export const trackerContent = {
      "length": "~6 min read",
      "level": "intermediate",
      "why": "How request and token limits work and how to handle a 429: respect Retry-After when it is sent, otherwise retry with an exponentially growing delay plus a small random delay (jitter)."
+    },
+    {
+     "core": true,
+     "title": "Exponential Backoff and Jitter",
+     "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+     "by": "Marc Brooker, AWS Architecture Blog (2015, updated 2023)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Why plain exponential backoff still makes many clients retry at the same moment, and how adding randomness fixes it. Compares Full, Equal and Decorrelated Jitter with simulations; the usual reference for choosing a retry delay."
+    },
+    {
+     "core": true,
+     "title": "Tenacity",
+     "url": "https://tenacity.readthedocs.io/en/latest/",
+     "by": "Tenacity (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "The Python retry library (Apache 2.0) used in the lab: a @retry decorator with stop_after_attempt, wait_random_exponential (backoff with jitter), retry_if_exception_type for retrying only on errors such as 429, before_sleep logging, and AsyncRetrying for async code."
     }
    ]
   },
