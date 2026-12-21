@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { coreLockCopy } from "@/lib/core-lock";
 import { ConfirmDialog } from "../Dialog";
 import { CheckIcon } from "../icons";
@@ -57,15 +57,45 @@ export function TickBox({ title }: { title: string }) {
 const describedBy = (...ids: (string | null)[]) => ids.filter(Boolean).join(" ") || undefined;
 
 /**
- * A roadmap task's description (M15, design spec 17.2): in full, under the tag line. Content, so not
- * hidden from screen readers; it also describes the tick box.
+ * A roadmap task's description (M15, design spec 17.2; clamped in M26): two lines at first, with
+ * "See more" when the text runs longer. The clamp is visual only, so the full text stays in the page
+ * for search, screen readers and the tick box's description.
  */
 export function TaskDescription({ text }: { text: string }) {
   const row = useRow();
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const measure = () => setLong(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [open, text]);
   return (
-    <p id={row.descriptionId ?? undefined} className="task-description type-small mt-1 max-w-[34em] text-muted">
-      {text}
-    </p>
+    <>
+      <p
+        ref={ref}
+        id={row.descriptionId ?? undefined}
+        className={`task-description type-small mt-1 max-w-[34em] text-muted${open ? "" : " line-clamp-2"}`}
+      >
+        {text}
+      </p>
+      {(long || open) && (
+        <button
+          type="button"
+          className="task-description-toggle type-small text-muted underline underline-offset-2 hover:text-ink"
+          aria-expanded={open}
+          aria-controls={row.descriptionId ?? undefined}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? "See less" : "See more"}
+        </button>
+      )}
+    </>
   );
 }
 
