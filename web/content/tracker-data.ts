@@ -493,6 +493,90 @@ export const trackerContent = {
     8,
     4
    ]
+  },
+  {
+   "name": "Databricks Certified Generative AI Engineer Associate",
+   "rank": 8,
+   "priority": "Optional",
+   "date": "After AIP-C01, if time allows",
+   "desc": "Design, build and deploy generative AI solutions on Databricks: RAG apps, agents, governance, evaluation and monitoring. $200, 45 questions, 90 minutes.",
+   "status": "Optional",
+   "tasks": [
+    "Study official exam guide",
+    "Complete the official preparation course",
+    "Complete practice questions",
+    "Pass exam"
+   ]
+  },
+  {
+   "name": "Databricks Certified Context Engineering Associate",
+   "rank": 9,
+   "priority": "Optional",
+   "date": "After AIP-C01, if time allows",
+   "desc": "Design, assemble and govern the context AI agents receive on Databricks. $200, 45 questions, 90 minutes.",
+   "status": "Optional",
+   "tasks": [
+    "Study official exam guide",
+    "Complete the official preparation course",
+    "Complete practice questions",
+    "Pass exam"
+   ]
+  },
+  {
+   "name": "Google Cloud Professional Agentic Architect",
+   "rank": 10,
+   "priority": "Optional",
+   "date": "After AIP-C01, if time allows",
+   "desc": "Design and build agentic solutions on Google Cloud. $200; part 1 is a 120-minute proctored exam of 50 to 60 questions, part 2 is hands-on labs in Google Skills. Valid one year; Google recommends 3+ years of cloud and 1+ year of agentic work.",
+   "status": "Optional",
+   "tasks": [
+    "Study official exam guide",
+    "Complete the official preparation course",
+    "Complete practice questions",
+    "Pass exam"
+   ]
+  },
+  {
+   "name": "CompTIA SecAI+ (CY0-001)",
+   "rank": 11,
+   "priority": "Optional",
+   "date": "After AIP-C01, if time allows",
+   "desc": "Securing AI systems and using AI in security operations. Up to 60 questions, 60 minutes, pass mark 600 of 900; CompTIA recommends 3 to 4 years in IT and 2+ in cybersecurity.",
+   "status": "Optional",
+   "tasks": [
+    "Study official exam guide",
+    "Complete the official preparation course",
+    "Complete practice questions",
+    "Pass exam"
+   ]
+  },
+  {
+   "name": "Salesforce Certified Agentforce Specialist",
+   "rank": 12,
+   "priority": "Optional",
+   "date": "After AIP-C01, if time allows",
+   "desc": "Build and configure Agentforce agents on the Salesforce platform. Check exam length and price on the Trailhead credential page before booking.",
+   "status": "Optional",
+   "tasks": [
+    "Study official exam guide",
+    "Complete the official preparation course",
+    "Complete practice questions",
+    "Pass exam"
+   ]
+  },
+  {
+   "name": "SnowPro Specialty: Gen AI",
+   "rank": 13,
+   "priority": "Optional",
+   "date": "After AIP-C01, if time allows",
+   "desc": "Generative AI on Snowflake (Cortex). Requires SnowPro Core or SnowPro Associate: Platform first. Check exam length and price on the Snowflake certification page before booking.",
+   "status": "Optional",
+   "tasks": [
+    "Study official exam guide",
+    "Complete the official preparation course",
+    "Complete practice questions",
+    "Pass exam"
+   ]
   }
  ],
  "projects": [

@@ -63,7 +63,7 @@ test.describe("a fresh user", () => {
     await expect(page.getByText("Show as table")).toHaveCount(0);
 
     await expect(card(page, "This month")).toContainText("Notes you save and learning resources you finish this month will show here.");
-    await expect(card(page, "Certifications").getByText("0 of 7 passed")).toBeAttached();
+    await expect(card(page, "Certifications").getByText("0 of 13 passed")).toBeAttached();
     await expect(card(page, "Current phase")).toBeVisible();
     await expectNoSidewaysScroll(page);
   });

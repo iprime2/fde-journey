@@ -142,7 +142,7 @@ export interface Lab {
 export type Labs = Readonly<Record<string, readonly Lab[]>>;
 
 /** Who runs a course (web/docs/COURSES.md). */
-export type CourseProvider = "OpenAI" | "OpenAI Academy" | "Anthropic" | "Microsoft" | "Google" | "MongoDB" | "NVIDIA";
+export type CourseProvider = "OpenAI" | "OpenAI Academy" | "Anthropic" | "Microsoft" | "Google" | "MongoDB" | "NVIDIA" | "AWS" | "Databricks";
 
 export type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 

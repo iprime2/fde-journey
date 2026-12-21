@@ -62,7 +62,7 @@ export const STAGES: readonly Stage[] = [
     start: "2027-03-04",
     end: "2027-03-10",
     core: ["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25"],
-    optional: ["cr12", "cr19"],
+    optional: ["cr12", "cr19", "cr14"],
     note: "Free. Claude Academy limits how many badges you can earn in a day: check the limit there and spread these over the week.",
   },
   {
@@ -72,7 +72,7 @@ export const STAGES: readonly Stage[] = [
     start: "2027-04-01",
     end: "2027-04-04",
     core: ["cr4", "cr5", "cr6", "cr7", "cr8"],
-    optional: ["cr33"],
+    optional: ["cr33", "cr9", "cr10", "cr11"],
     note: "Free. Each badge needs 80% or more on the course's assessment. Optimize AI Application Performance builds on the evals from Phase 7.",
   },
   {
@@ -88,12 +88,12 @@ export const STAGES: readonly Stage[] = [
   {
     kind: "badges",
     key: "badges-msft-google-mongodb",
-    title: "Microsoft, Google and MongoDB",
+    title: "Microsoft, Google and more",
     start: "2027-05-09",
     end: "2027-05-15",
     core: ["cr34", "cr35", "cr37", "cr40", "cr41"],
-    optional: ["cr36", "cr38", "cr39"],
-    note: "Microsoft Applied Skills: each is a 45-minute lab assessment, with a 72-hour wait before another attempt. Google Skills labs use credits; the free plan's monthly credits may not cover all three. MongoDB University courses are free.",
+    optional: ["cr36", "cr38", "cr39", "cr42", "cr43", "cr44"],
+    note: "Microsoft Applied Skills: each is a 45-minute lab assessment, with a 72-hour wait before another attempt. Google Skills labs use credits; the free plan's monthly credits may not cover all four. MongoDB University courses, the AWS microcredential and the Databricks accreditation are free.",
   },
   {
     kind: "cert",

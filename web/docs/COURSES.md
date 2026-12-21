@@ -55,6 +55,9 @@ Recheck badges and lengths before relying on them; providers change their catalo
 | cr39 | Google | [Deploy an Agent with Agent Development Kit](https://www.skills.google/paths/3802) | — | ✓ | 6 AWS cloud and deployment |
 | cr40 | MongoDB | [Building RAG Apps Using MongoDB](https://learn.mongodb.com/courses/rag-with-mongodb) | — | ✓ | 2 RAG and retrieval |
 | cr41 | MongoDB | [Building AI Agents with MongoDB](https://learn.mongodb.com/) | — | ✓ | 4 Agents and harnesses |
+| cr42 | AWS | [AWS Agentic AI Demonstrated](https://www.credly.com/org/amazon-web-services/badge/aws-agentic-ai-demonstrated) | — | ✓ | 6 AWS cloud and deployment |
+| cr43 | Databricks | [AI Agent Fundamentals](https://www.databricks.com/training/catalog/ai-agent-fundamentals-accreditation-4503) | 20-question quiz | ✓ | 4 Agents and harnesses |
+| cr44 | Google | [Prompt Design in Vertex AI](https://www.cloudskillsboost.google/course_templates/976) | — | ✓ | 1 Foundations |
 
 **Mentor's top picks for the FDE role** (reasons as the app shows them after "Top pick for the FDE role:", reworded in design spec v0.7; a unit test checks this list against `web/content/courses.ts`):
 - cr4: scoping a customer's problem into a solution plan.
@@ -76,7 +79,7 @@ Before applying: cr28, cr17, cr18, cr20, cr26, cr27, cr25, cr4, cr5, cr6, cr7, c
 cr33 to cr41 add Microsoft Applied Skills, Google Skills, MongoDB University and the NVIDIA Deep Learning Institute (design spec 23.6). Facts from the providers' pages as given in the design spec, checked 17 Dec 2026:
 - **NVIDIA** (cr33): self-paced, 8 h, $90, with a certificate. Paid, so optional in its badge phase.
 - **Microsoft** (cr34 to cr36): each credential is a 45-minute interactive lab assessment, with a 72-hour wait before another attempt; the credential pages state no price. The app calls the award "Credential".
-- **Google** (cr37 to cr39): skill badges from labs that use Google Skills credits; the free plan's monthly credits may not cover all three. cr39 is a challenge lab in the path "Deploy Production Ready Agents", so it links to the path page.
+- **Google** (cr37 to cr39, and cr44 from M27): skill badges from labs that use Google Skills credits; the free plan's monthly credits may not cover all four. cr39 is a challenge lab in the path "Deploy Production Ready Agents", so it links to the path page.
 - **MongoDB** (cr40, cr41): free courses with badges on Credly. cr41 links to the MongoDB University catalogue until the owner gives the course's own address.
 
 ## Claude FDE path (added 2026-12-11, M14)

@@ -405,6 +405,36 @@ export const COURSES: readonly Course[] = [
     badge: true,
     phase: 4,
   },
+  // cr42 (M27, 2026-12-21): AWS microcredential, free since 23 Apr 2026 (no Skill Builder subscription).
+  {
+    provider: "AWS",
+    title: "AWS Agentic AI Demonstrated",
+    url: "https://www.credly.com/org/amazon-web-services/badge/aws-agentic-ai-demonstrated",
+    length: "",
+    lengthNote: "Timed hands-on lab assessment; see the badge page",
+    badge: true,
+    phase: 6,
+  },
+  // cr43 (M27): Databricks accreditation, a 20-question quiz after the free course.
+  {
+    provider: "Databricks",
+    title: "AI Agent Fundamentals",
+    url: "https://www.databricks.com/training/catalog/ai-agent-fundamentals-accreditation-4503",
+    length: "20-question quiz",
+    badge: true,
+    phase: 4,
+  },
+  // cr44 (M27): Google Skills skill badge. Its pages give two lengths, so none here.
+  {
+    provider: "Google",
+    title: "Prompt Design in Vertex AI",
+    url: "https://www.cloudskillsboost.google/course_templates/976",
+    length: "",
+    lengthNote: "Course and challenge lab; see the course page for its length",
+    costNote: "Uses Google Skills credits",
+    badge: true,
+    phase: 1,
+  },
 ];
 
 /** One course of the Claude FDE path: the app's course, and the path's own name for it. */
@@ -548,7 +578,7 @@ export const COURSE_GROUPS: readonly CourseGroup[] = [
     provider: "Google",
     key: "google",
     title: "Google Skills",
-    sub: "Skill badges from hands-on labs. Labs use credits; the free plan's monthly credits may not cover all three, and per-lab costs aren't published.",
+    sub: "Skill badges from hands-on labs. Labs use credits; the free plan's monthly credits may not cover all four, and per-lab costs aren't published.",
   },
   {
     provider: "MongoDB",
@@ -561,6 +591,18 @@ export const COURSE_GROUPS: readonly CourseGroup[] = [
     key: "nvidia",
     title: "NVIDIA Deep Learning Institute",
     sub: "Self-paced paid courses with a certificate.",
+  },
+  {
+    provider: "AWS",
+    key: "aws",
+    title: "AWS microcredentials",
+    sub: "Hands-on lab assessments in a live AWS account, timed and without hints. Free since April 2026, with no Skill Builder subscription.",
+  },
+  {
+    provider: "Databricks",
+    key: "databricks",
+    title: "Databricks Academy",
+    sub: "Free accreditations: a short course, then a quiz that awards a badge.",
   },
 ];
 
@@ -602,6 +644,16 @@ export const COURSE_SOURCES = [
     url: "https://courses.nvidia.com/courses/course-v1:DLI+S-FX-15+V1/",
     note: "The course page: self-paced, 8 h, $90, with a certificate.",
   },
+  {
+    label: "AWS microcredentials",
+    url: "https://aws.amazon.com/blogs/training-and-certification/microcredentials-from-aws-are-now-free-heres-why-that-matters/",
+    note: "AWS's announcement of 23 Apr 2026: microcredentials are free, with no Skill Builder subscription; Agentic AI Demonstrated tests AI agents built with Amazon Bedrock.",
+  },
+  {
+    label: "Databricks Academy",
+    url: "https://www.databricks.com/training/catalog/ai-agent-fundamentals-accreditation-4503",
+    note: "The accreditation page: a 20-question quiz on AI agent fundamentals.",
+  },
 ] as const;
 
 /** ISO date the providers' pages were read. */
@@ -612,7 +664,7 @@ export const COURSES_DISCLAIMER =
   "Lengths and badges from the providers' pages, checked 26 Nov 2026. Providers change their catalogues, so check before relying on them.";
 
 /** Small print for the four providers added in M23 (cr33 to cr41). */
-export const COURSES_M23_DISCLAIMER = "Microsoft, Google, MongoDB and NVIDIA facts from their pages, checked 17 Dec 2026.";
+export const COURSES_M23_DISCLAIMER = "Microsoft, Google, MongoDB and NVIDIA facts from their pages, checked 17 Dec 2026; AWS, Databricks and Prompt Design in Vertex AI checked 21 Dec 2026.";
 
 /** Small print for the three path courses added in M14 (cr30 to cr32), whose pages couldn't be read. */
 export const COURSES_PATH_DISCLAIMER =
