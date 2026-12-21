@@ -27,7 +27,7 @@ Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan d
 
 **Changes in v0.20** (M15 short roadmap task titles, 2026-12-14; designed from the approved scope and the code, no screens yet; no new tokens, icons or copy)
 - New section 17. A roadmap task may have a **description**; 14 tasks get short titles and keep their old text, word for word, as the description (17.1).
-- **The roadmap task row** shows the description **in full** (no clamp; the longest is 375 characters, about 11 lines at 320 px) as a `small` `muted` paragraph, 4 px below the tag line and above the core hint, capped at 34em (17.2). The same in the tracker artifact, through its existing why-line style (17.4).
+- **The roadmap task row** shows the description clamped to **two lines** with a "See more" / "See less" button when it runs longer (M26, owner's request 2026-12-21; was in full, no clamp). The clamp is visual only: the full text stays in the page for search and screen readers. The description shows as a `small` `muted` paragraph, 4 px below the tag line and above the core hint, capped at 34em (17.2). The tracker artifact still shows it in full, through its existing why-line style (17.4).
 - **Everywhere else, title only:** Home's Up next and Starred, Insights, notifications, the Weekly plan, the Learning log, the admin and suggestion task pickers, the soft-lock Dialog and every control's name (17.3). The Roadmap search (app and tracker) matches description words.
 - **Accessibility:** the tick box keeps "Mark done: {short title}" and is described by the description, then the core hint (17.5). One question for the lead (17.8).
 
