@@ -12,7 +12,7 @@ export const CERTS_DESCRIPTION =
   "In the order to take them. A certification counts as passed when its last step is ticked.";
 
 export const COURSES_DESCRIPTION =
-  "41 courses from OpenAI, Anthropic, Microsoft, Google, MongoDB and NVIDIA. A course in a badge phase shows it; the rest show the roadmap phase where they fit. Tracked on their own, apart from task progress.";
+  "44 courses from OpenAI, Anthropic, Microsoft, Google, MongoDB, NVIDIA, AWS and Databricks. A course in a badge phase shows it; the rest show the roadmap phase where they fit. Tracked on their own, apart from task progress.";
 
 export const PROJECTS_DESCRIPTION = "Three portfolio projects. A project is complete when every step is ticked.";
 

@@ -168,9 +168,10 @@ test.describe("certification and badge phases on the Roadmap", () => {
         key: "badges-claude",
         core: "cr17",
         optional: "cr19",
-        optionalTotal: 2,
+        optionalTotal: 3,
       },
-      { key: "badges-openai", core: "cr6", optional: "cr33", optionalTotal: 1 },
+      // M27 added optional badges: cr14 to Claude Academy, cr9 to cr11 to OpenAI.
+      { key: "badges-openai", core: "cr6", optional: "cr33", optionalTotal: 4 },
     );
     await gotoReady(page, "/roadmap");
     await open(page, t.key);
@@ -420,7 +421,7 @@ test.describe("Courses & badges", () => {
       .selectOption({ label: "Badges · Claude Academy" });
     await expect(page).toHaveURL("/courses?tag=stage-badges-claude");
     const shown = () => page.getByRole("checkbox", { name: /^Mark done: / }).filter({ visible: true });
-    const claude = ["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25", "cr12", "cr19"];
+    const claude = ["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25", "cr12", "cr19", "cr14"];
     await expect(shown()).toHaveCount(claude.length);
     await page.reload();
     await page.waitForLoadState("networkidle");

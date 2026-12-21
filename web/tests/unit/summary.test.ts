@@ -17,14 +17,15 @@ describe("navigation counts", () => {
     expect(n.roadmap.total).toBe(62);
     expect(n.reading).toEqual({ done: 0, total: c.papers.length + c.books.length });
     expect(n.scaler.total).toBe(c.scaler.reduce((s, m) => s + m.classes.length, 0));
-    expect(n.certs).toEqual({ done: 0, total: 7 });
+    // Every certification counts, the optional ones too (c8 to c13 from M27).
+    expect(n.certs).toEqual({ done: 0, total: 13 });
     expect(n.projects).toEqual({ done: 0, total: 3 });
     expect(n.career).toEqual({ done: 0, total: c.career.length });
     expect(n.courses).toEqual({ done: 0, total: COURSES.length });
   });
 
   it("count done courses for Courses", () => {
-    expect(navCounts(c, done(courseId(0), courseId(26))).courses).toEqual({ done: 2, total: 41 });
+    expect(navCounts(c, done(courseId(0), courseId(26))).courses).toEqual({ done: 2, total: 44 });
   });
 
   it("count roadmap tasks only (not resources) for Roadmap", () => {
@@ -46,8 +47,8 @@ describe("Home", () => {
       `0/${learningIds(c).length}`,
       `0/${Object.values(c.resources).reduce((s, g) => s + g.items.length, 0)}`,
       `0/${scalerIds(c).length}`,
-      "0/7",
-      "0/41",
+      "0/13",
+      "0/44",
       "0/3",
     ]);
     expect(m.tiles[0].label).toBe(`0 of ${milestoneIds(c).length} roadmap milestones`);

@@ -136,7 +136,7 @@ describe("page copy still matches the content", () => {
   });
 
   it("certifications and projects", () => {
-    expect(c.certs).toHaveLength(7);
+    expect(c.certs).toHaveLength(13);
     expect(CERTS_DESCRIPTION).toContain("last step");
     expect(c.projects).toHaveLength(3);
     expect(PROJECTS_DESCRIPTION).toMatch(/^Three portfolio projects/);

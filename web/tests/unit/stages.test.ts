@@ -66,7 +66,8 @@ describe("stages (23.4)", () => {
       ["badges-claude", "Badges · Claude Academy", "2027-03-04", "2027-03-10"],
       ["badges-openai", "Badges · OpenAI", "2027-04-01", "2027-04-04"],
       ["exam-saa-c03", "Certification · AWS Solutions Architect Associate (SAA-C03)", "2027-04-11", "2027-05-08"],
-      ["badges-msft-google-mongodb", "Badges · Microsoft, Google and MongoDB", "2027-05-09", "2027-05-15"],
+      // M27 retitled the third badge phase (its key stays).
+      ["badges-msft-google-mongodb", "Badges · Microsoft, Google and more", "2027-05-09", "2027-05-15"],
       ["exam-aip-c01", "Certification · AWS Generative AI Developer Professional (AIP-C01)", "2027-05-30", "2027-06-26"],
     ]);
     expect(certStages.map((s) => [s.key, s.cert, s.facts, s.note, s.resourcesFrom])).toEqual([
@@ -78,7 +79,7 @@ describe("stages (23.4)", () => {
       "badges-claude": "Free. Claude Academy limits how many badges you can earn in a day: check the limit there and spread these over the week.",
       "badges-openai": "Free. Each badge needs 80% or more on the course's assessment. Optimize AI Application Performance builds on the evals from Phase 7.",
       "badges-msft-google-mongodb":
-        "Microsoft Applied Skills: each is a 45-minute lab assessment, with a 72-hour wait before another attempt. Google Skills labs use credits; the free plan's monthly credits may not cover all three. MongoDB University courses are free.",
+        "Microsoft Applied Skills: each is a 45-minute lab assessment, with a 72-hour wait before another attempt. Google Skills labs use credits; the free plan's monthly credits may not cover all four. MongoDB University courses, the AWS microcredential and the Databricks accreditation are free.",
     });
   });
 
@@ -141,10 +142,10 @@ describe("certification steps (23.3)", () => {
     for (const s of certStages) expect(targetDateOf(c.certs[s.cert].date), s.key).toBe(s.end);
   });
 
-  it("leave the four other certifications without order and without a stage", () => {
+  it("leave the ten other certifications without order and without a stage (four, then six optional ones from M27)", () => {
     const staged = new Set(certStages.map((s) => s.cert));
     const others = c.certs.map((cert, i) => ({ cert, i })).filter(({ i }) => !staged.has(i));
-    expect(others).toHaveLength(4);
+    expect(others).toHaveLength(10);
     for (const { cert, i } of others) {
       expect(cert.order, cert.name).toBeUndefined();
       expect(certStepIds(cert, i, c.retired)).toEqual(cert.tasks.map((_, j) => `c${i + 1}-${j + 1}`));
@@ -163,9 +164,10 @@ describe("badge stages (23.4, 23.6)", () => {
 
   it("list exactly 23.4's courses", () => {
     expect(badgeStages.map((s) => [s.key, s.core, s.optional])).toEqual([
-      ["badges-claude", ["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25"], ["cr12", "cr19"]],
-      ["badges-openai", ["cr4", "cr5", "cr6", "cr7", "cr8"], ["cr33"]],
-      ["badges-msft-google-mongodb", ["cr34", "cr35", "cr37", "cr40", "cr41"], ["cr36", "cr38", "cr39"]],
+      // M27 appended optional badges only: cr14; cr9 to cr11; cr42 to cr44 (AWS, Databricks, Google).
+      ["badges-claude", ["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25"], ["cr12", "cr19", "cr14"]],
+      ["badges-openai", ["cr4", "cr5", "cr6", "cr7", "cr8"], ["cr33", "cr9", "cr10", "cr11"]],
+      ["badges-msft-google-mongodb", ["cr34", "cr35", "cr37", "cr40", "cr41"], ["cr36", "cr38", "cr39", "cr42", "cr43", "cr44"]],
     ]);
   });
 
@@ -247,7 +249,7 @@ describe("the Roadmap (roadmapView with stages, 23.5)", () => {
   it("counts a badge card's core badges only, with the optional ones after them carrying the Optional chip", () => {
     const claude = cards.find((card) => card.key === "badges-claude")!;
     expect(claude.rows.map((r) => r.id)).toEqual(["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25"]);
-    expect(claude.stage?.optional.map((r) => r.id)).toEqual(["cr12", "cr19"]);
+    expect(claude.stage?.optional.map((r) => r.id)).toEqual(["cr12", "cr19", "cr14"]);
     for (const r of claude.stage!.optional) expect(r.chips, r.id).toContainEqual(OPTIONAL_CHIP);
     const ticked = roadmapView(c, done("cr17", "cr12"), TODAY, LABS, undefined, undefined, ALL).find((card) => card.key === "badges-claude")!;
     expect([ticked.done, ticked.rows.length]).toEqual([1, 7]);

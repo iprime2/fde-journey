@@ -8,8 +8,18 @@ import type { Request } from "@playwright/test";
 import { msUntilNextIstMidnight } from "../../lib/dates";
 import { EXAMPLE_NOTE, SAVE_FAILED_TEXT, WAITING_TEXT, announced, boxOf, expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone, pageHeading, shownLine } from "./helpers";
 
-// M23 added Microsoft, Google, MongoDB and NVIDIA (cr33 to cr41).
-const PROVIDER_CARDS = ["OpenAI developer tracks", "OpenAI Academy", "Anthropic Claude Academy", "Microsoft Applied Skills", "Google Skills", "MongoDB University", "NVIDIA Deep Learning Institute"];
+// M23 added Microsoft, Google, MongoDB and NVIDIA (cr33 to cr41); M27 AWS and Databricks (cr42, cr43; cr44 is Google's).
+const PROVIDER_CARDS = [
+  "OpenAI developer tracks",
+  "OpenAI Academy",
+  "Anthropic Claude Academy",
+  "Microsoft Applied Skills",
+  "Google Skills",
+  "MongoDB University",
+  "NVIDIA Deep Learning Institute",
+  "AWS microcredentials",
+  "Databricks Academy",
+];
 const PATH_CARD = "Claude FDE path";
 const FILTER_LABEL = "Filter by badge, top pick, path or phase";
 /** The app's titles of the path's 11 courses, in path order (content/courses.ts, CLAUDE_FDE_PATH). */
@@ -35,27 +45,29 @@ const card = (page: Page, title: string) => page.locator("section", { has: page.
 
 const ticks = (scope: Page | Locator) => scope.getByRole("checkbox", { name: /^Mark done: / });
 
-/** "3 of 41" -> 3. */
+/** "3 of 44" -> 3. */
 const firstNumber = async (l: Locator) => Number((await l.textContent())?.split(" ")[0]);
 
 test.describe("courses and badges", () => {
-  test("lists all 41 courses, grouped by provider, with their chips and links", async ({ page }) => {
+  test("lists all 44 courses, grouped by provider, with their chips and links", async ({ page }) => {
     await gotoReady(page, "/courses");
     await expect(pageHeading(page)).toHaveText("Courses & badges");
     await expect(page).toHaveTitle("Courses & badges · FDE Journey");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
-    await expect(ticks(page)).toHaveCount(41);
+    await expect(ticks(page)).toHaveCount(44);
     await expect(ticks(card(page, "OpenAI developer tracks"))).toHaveCount(3);
     await expect(ticks(card(page, "OpenAI Academy"))).toHaveCount(8);
     await expect(ticks(card(page, "Anthropic Claude Academy"))).toHaveCount(21);
     await expect(ticks(card(page, "Microsoft Applied Skills"))).toHaveCount(3);
-    await expect(ticks(card(page, "Google Skills"))).toHaveCount(3);
+    await expect(ticks(card(page, "Google Skills"))).toHaveCount(4);
     await expect(ticks(card(page, "MongoDB University"))).toHaveCount(2);
     await expect(ticks(card(page, "NVIDIA Deep Learning Institute"))).toHaveCount(1);
+    await expect(ticks(card(page, "AWS microcredentials"))).toHaveCount(1);
+    await expect(ticks(card(page, "Databricks Academy"))).toHaveCount(1);
 
-    // Four header facts (Before applying from M21); the stated length says how many of the 41 courses give one.
+    // Four header facts (Before applying from M21); the stated length says how many of the 44 courses give one.
     await expect(page.locator("header dl dt")).toHaveText(["Done", "Badges earned", "Before applying", "Stated length"]);
-    await expect(fact(page, "Stated length")).toHaveText("63–68 h (27 of 41 courses)");
+    await expect(fact(page, "Stated length")).toHaveText("63–68 h (27 of 44 courses)");
 
     // A course with a badge: the Badge tag (outlined, not a filled status chip), its place (from M23
     // its badge phase), length as meta, and a title link to a new tab.
@@ -91,16 +103,21 @@ test.describe("courses and badges", () => {
     await expect(page.getByText("Lengths and badges from the providers' pages, checked 26 Nov 2026.", { exact: false })).toBeVisible();
     await expect(page.getByRole("link", { name: /^OpenAI Academy/ })).toHaveAttribute("href", "https://academy.openai.com/pages/courses");
     await expect(page.getByRole("link", { name: /^Anthropic Claude Academy/ })).toHaveAttribute("href", "https://academy.claude.com/courses");
-    await expect(page.getByText("Microsoft, Google, MongoDB and NVIDIA facts from their pages, checked 17 Dec 2026.", { exact: false })).toBeVisible();
+    await expect(
+      page.getByText("Microsoft, Google, MongoDB and NVIDIA facts from their pages, checked 17 Dec 2026; AWS, Databricks and Prompt Design in Vertex AI checked 21 Dec 2026.", {
+        exact: false,
+      }),
+    ).toBeVisible();
   });
 
   test("a tick saves, counts towards badges earned and survives a reload", async ({ page }, testInfo) => {
     // Both give a badge and neither is on the Claude FDE path, whose counts the path test reads.
-    // No other test touches these ids.
+    // No other test touches these ids. The phone's is cr23, not cr9: M27 made cr9 an optional badge
+    // of Badges · OpenAI, whose optional count the phone's stages test reads at the same time.
     const item = forProject(
       testInfo,
       { id: "cr12", title: "Building with the Claude API", card: "Anthropic Claude Academy" },
-      { id: "cr9", title: "Get Started with Codex", card: "OpenAI Academy" },
+      { id: "cr23", title: "Building effective human-agent teams (beta)", card: "Anthropic Claude Academy" },
     );
     await gotoReady(page, "/courses");
     const tick = page.getByRole("checkbox", { name: `Mark done: ${item.title}` });
@@ -119,13 +136,13 @@ test.describe("courses and badges", () => {
     await expect.poll(() => firstNumber(fact(page, "Badges earned"))).toBe(badgesBefore + 1);
     if (!isPhone(testInfo)) {
       const nav = page.getByRole("navigation", { name: "Sections" });
-      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 41 done` })).toBeVisible();
+      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 44 done` })).toBeVisible();
     }
 
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(tick).toBeChecked();
-    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 41`);
+    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 44`);
 
     await tick.click();
     await expect(tick).not.toBeChecked();
@@ -168,8 +185,9 @@ test.describe("courses and badges", () => {
     // The provider, the chips, the full phase name and top picks are searchable too.
     await search.fill("openai academy");
     await expect(ticks(page).filter({ visible: true })).toHaveCount(8);
+    // cr2, cr21 and cr22 (M27 put cr9 in Badges · OpenAI, so it shows that phase instead).
     await search.fill("agents and harnesses");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(4);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(3);
     await search.fill("top pick");
     await expect(ticks(page).filter({ visible: true })).toHaveCount(6);
 
@@ -177,7 +195,7 @@ test.describe("courses and badges", () => {
     await expect(page.getByText("Nothing matches this search or filter.")).toBeVisible();
     await page.getByRole("button", { name: "Clear search and filter" }).click();
     await expect(search).toBeFocused();
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
   });
 
   test("the badge, top pick and phase filter narrows the list and stays in the address", async ({ page }) => {
@@ -185,16 +203,16 @@ test.describe("courses and badges", () => {
     const filter = page.getByRole("combobox", { name: FILTER_LABEL });
     await expect(filter).toHaveValue("");
 
-    // Credentials and certificates (cr33 to cr36) count as badges too (M23).
+    // Credentials and certificates (cr33 to cr36) count as badges too (M23), and M27's three.
     await filter.selectOption({ label: "With a badge" });
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(31);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(34);
     await expect(page.locator("#item-cr21")).toBeHidden();
     await expect(page).toHaveURL("/courses?tag=badge");
 
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(filter).toHaveValue("badge");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(31);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(34);
 
     // A course in a badge phase is listed under it, not its roadmap phase (M23): Phase 7 keeps cr3 only.
     await filter.selectOption({ label: "Phase 7 · Evaluation" });
@@ -207,7 +225,7 @@ test.describe("courses and badges", () => {
     await expect(ticks(page).filter({ visible: true })).toHaveCount(6);
 
     await filter.selectOption({ label: "All courses" });
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
     await expect(page).toHaveURL("/courses");
   });
 
@@ -367,7 +385,7 @@ test.describe("Claude FDE path (M14)", () => {
     await region.getByRole("button", { name: "Show all courses" }).click();
     await expect(page).toHaveURL("/courses");
     await expect(filter).toHaveValue("");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
     await expect(region.getByRole("status")).toHaveText("Showing all courses by provider.");
     // Back in list order, with no step numbers.
     await expect(page.locator("#item-cr29 .item-text > .type-num")).toHaveCount(0);
@@ -437,7 +455,7 @@ test.describe("Claude FDE path (M14)", () => {
 
       // To all courses and back: the same row, the editor still open with the text, still waiting.
       await filter.selectOption({ label: "All courses" });
-      await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+      await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
       await expect(page.locator(`#item-${item.id}`)).toHaveCount(1);
       await expect(note).toHaveValue(text);
       await expect(shownLine(row, WAITING_TEXT)).toBeVisible();
@@ -506,7 +524,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(search).toBeFocused();
     await expect(page).toHaveURL("/courses");
     await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
   });
 
   test("a link to a path row lands on it in path order; each row is on the page once", async ({ page }) => {
@@ -521,7 +539,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(page.locator("#item-cr12")).toBeHidden();
     const ids = await page.locator('[id^="item-cr"]').evaluateAll((els) => els.map((el) => el.id));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(41);
+    expect(ids).toHaveLength(44);
   });
 
   test("a quiet data refresh keeps the path view", async ({ page }) => {
@@ -581,7 +599,7 @@ test.describe("navigation to Courses", () => {
       await expect(nav.getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Escape");
     } else {
-      const link = nav.getByRole("link", { name: /^Courses \d+ of 41 done$/ });
+      const link = nav.getByRole("link", { name: /^Courses \d+ of 44 done$/ });
       await expect(link).toHaveAttribute("href", "/courses");
       await link.click();
       await expect(page).toHaveURL("/courses");
@@ -595,7 +613,7 @@ test.describe("navigation to Courses", () => {
     await gotoReady(page, "/");
     const tile = page.getByRole("region", { name: "Summary" }).getByRole("link", { name: /Courses done/ });
     await expect(tile).toHaveAttribute("href", "/courses");
-    await expect(tile).toHaveAccessibleName(/^\d+ of 41 done, Courses done · \d+ badges? earned$/);
+    await expect(tile).toHaveAccessibleName(/^\d+ of 44 done, Courses done · \d+ badges? earned$/);
   });
 
   test("Home's seven tiles fill every row, with the bars lined up", async ({ page }) => {

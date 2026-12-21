@@ -900,7 +900,7 @@ export function pathProgress(path: ClaudePath, progress: ProgressMap): PathProgr
  * The tag filter's choices: everything, badges, top picks, the badges to earn before applying,
  * the path (when given), then each numbered phase that still holds a course outside the badge
  * phases, then the badge phases (M23): "Badges · Claude Academy". No dates (the chips carry them), so the
- * longest option ("Badges · Microsoft, Google and MongoDB") keeps the toolbar on one row from md.
+ * longest option ("Badges · Microsoft, Google and more") keeps the toolbar on one row from md.
  */
 export function courseTagOptions(
   courses: readonly Course[],
