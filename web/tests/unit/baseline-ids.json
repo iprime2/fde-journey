@@ -439,6 +439,8 @@
   "r3-1-2": "Request Files",
   "r3-2-1": "Vector embeddings",
   "r3-2-2": "Rate limits",
+  "r3-2-3": "Exponential Backoff and Jitter",
+  "r3-2-4": "Tenacity",
   "r3-3-1": "SQL (Relational) Databases",
   "r3-3-2": "Payload",
   "r3-4-1": "Search results",
