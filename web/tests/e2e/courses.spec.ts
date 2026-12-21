@@ -385,7 +385,7 @@ test.describe("Claude FDE path (M14)", () => {
     await region.getByRole("button", { name: "Show all courses" }).click();
     await expect(page).toHaveURL("/courses");
     await expect(filter).toHaveValue("");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
     await expect(region.getByRole("status")).toHaveText("Showing all courses by provider.");
     // Back in list order, with no step numbers.
     await expect(page.locator("#item-cr29 .item-text > .type-num")).toHaveCount(0);
@@ -455,7 +455,7 @@ test.describe("Claude FDE path (M14)", () => {
 
       // To all courses and back: the same row, the editor still open with the text, still waiting.
       await filter.selectOption({ label: "All courses" });
-      await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+      await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
       await expect(page.locator(`#item-${item.id}`)).toHaveCount(1);
       await expect(note).toHaveValue(text);
       await expect(shownLine(row, WAITING_TEXT)).toBeVisible();
@@ -524,7 +524,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(search).toBeFocused();
     await expect(page).toHaveURL("/courses");
     await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(41);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
   });
 
   test("a link to a path row lands on it in path order; each row is on the page once", async ({ page }) => {
@@ -539,7 +539,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(page.locator("#item-cr12")).toBeHidden();
     const ids = await page.locator('[id^="item-cr"]').evaluateAll((els) => els.map((el) => el.id));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(41);
+    expect(ids).toHaveLength(44);
   });
 
   test("a quiet data refresh keeps the path view", async ({ page }) => {
@@ -599,7 +599,7 @@ test.describe("navigation to Courses", () => {
       await expect(nav.getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Escape");
     } else {
-      const link = nav.getByRole("link", { name: /^Courses \d+ of 41 done$/ });
+      const link = nav.getByRole("link", { name: /^Courses \d+ of 44 done$/ });
       await expect(link).toHaveAttribute("href", "/courses");
       await link.click();
       await expect(page).toHaveURL("/courses");
@@ -613,7 +613,7 @@ test.describe("navigation to Courses", () => {
     await gotoReady(page, "/");
     const tile = page.getByRole("region", { name: "Summary" }).getByRole("link", { name: /Courses done/ });
     await expect(tile).toHaveAttribute("href", "/courses");
-    await expect(tile).toHaveAccessibleName(/^\d+ of 41 done, Courses done · \d+ badges? earned$/);
+    await expect(tile).toHaveAccessibleName(/^\d+ of 44 done, Courses done · \d+ badges? earned$/);
   });
 
   test("Home's seven tiles fill every row, with the bars lined up", async ({ page }) => {

@@ -197,7 +197,7 @@ test.describe("a user with history", () => {
     await expect(notes).toHaveText(sameMonth ? "1" : "0");
     // Certifications: the first in rank order (AIF-C01) has 2 of its 7 steps done (seven from M23).
     const certRows = card(page, "Certifications").getByRole("listitem");
-    await expect(certRows).toHaveCount(7);
+    await expect(certRows).toHaveCount(13);
     await expect(certRows.first().getByText("2 of 7 done")).toBeAttached();
   });
 
