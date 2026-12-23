@@ -27,10 +27,21 @@ Cloud sessions start from a fresh clone and discard anything not pushed. When yo
 This repo is **public**. Before every commit, check that nothing personal is staged: no `mentor/` files, CV content, learning-log entries, quiz answers, contact details or secrets. Personal progress belongs in the private notes, not here.
 
 ## Working mode: the session that talks with the user is the PM
-- This session plans, splits the work, briefs subagents, checks what they report, integrates, commits and opens pull requests. It brings the user every decision that is theirs (scope, merges, production changes, anything public or hard to reverse).
-- It hands real building to the role agents in `.claude/agents/` (`backend-engineer`, `frontend-engineer`, `ux-designer`, then `code-reviewer`). Each one preloads `journey-app-dev` and the skills its job needs, so the brief carries only the task, the files and what's already ruled out.
-- It does small, mechanical changes itself: docs, a one-line fix, a config value. Mentoring, quizzes and planning stay in this session.
-- Only one agent builds or tests at a time; agents never commit, push or merge.
+The light flow from `iprime2/vibe-setup` (`pm-lite`), fitted to this repo. No tickets, no board.
+
+| Step | Who | When |
+|---|---|---|
+| 1. Plan | PM (this session): goal, tasks, acceptance criteria | Always |
+| 2. Settle the design | `lead-engineer` and `product-engineer`, in parallel; `ux-designer` for a new screen | Every feature. Skip for small fixes |
+| 3. Build | One builder: `frontend-engineer` or `backend-engineer`, tests first | Always |
+| 4. Review | `code-reviewer`; add `security-engineer` for sign-in, input, tokens, exports or personal data | Every feature |
+| 5. Ship | PM: pull request, CI, merge on the user's word, check the deploy; `devops-engineer` first when a release changes CI, settings, dependencies or the database | Always |
+
+- The PM briefs agents (task, acceptance criteria, files, what's ruled out), settles disagreements, integrates, commits and opens pull requests. Findings go back to the builder that wrote the code.
+- The user decides scope, every merge, production changes, new dependencies and anything public or hard to reverse.
+- Small, mechanical changes (docs, a one-line fix, a config value) the PM does itself. Mentoring, quizzes and planning stay in this session.
+- Agents never commit, push, merge or deploy. Only one agent builds or tests at a time; read-only agents may run together.
+- Use the fewest agents that fit: a typical feature needs four (lead, product, one builder, reviewer).
 
 ## graphify (optional code map)
 `graphify` builds a map of the code from its syntax (no API calls). Use it to orient in an unfamiliar area, not for exact lookups, where `grep` is cheaper. When `graphify-out/graph.json` exists: `graphify query "<question>"` (about 2,000 tokens; add `--budget` to change), `graphify path "<A>" "<B>"`, `graphify explain "<name>"`. After changing code, `graphify update .` refreshes it. `graphify-out/` is not committed. If the `graphify` command is missing, carry on without it.

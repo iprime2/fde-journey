@@ -1,11 +1,11 @@
 ---
 name: journey-app-dev
-description: Conventions for building the FDE Journey web app in `web/` (Next.js, Postgres, Better Auth). Use whenever you work on files under `web/`, plan or review a milestone of the app, or brief the ux-designer, frontend-engineer, backend-engineer or code-reviewer agents.
+description: Conventions for building the FDE Journey web app in `web/` (Next.js, Postgres, Better Auth). Use whenever you work on files under `web/`, plan or review a milestone of the app, or brief any of the app's role agents.
 ---
 
 # FDE Journey web app: shared conventions
 
-Every agent working on `web/` follows this page. If it conflicts with `web/docs/PLAN.md`, the plan wins; raise the conflict with the lead.
+Every agent working on `web/` follows this page. If it conflicts with `web/docs/PLAN.md`, the plan wins; raise the conflict with the PM.
 
 ## Read first
 1. `web/docs/PLAN.md`: goal, decisions, milestones, privacy rules.
@@ -15,13 +15,17 @@ Every agent working on `web/` follows this page. If it conflicts with `web/docs/
 ## Who does what
 | Role | Who | Owns |
 |---|---|---|
-| Lead engineer | The main Claude session | Plan, task split, integration, commits, pull requests, final decisions |
+| Project manager (PM) | The main Claude session | Plan, briefs, integration, commits, pull requests, releases |
+| Lead engineer | `lead-engineer` agent | Design decisions before a build. Read-only |
+| Product engineer | `product-engineer` agent | What the learner sees, acceptance criteria. Read-only |
 | UX designer | `ux-designer` agent | Design spec; screen reviews at phone and desktop width |
 | Front-end engineer | `frontend-engineer` agent | Pages, components, styling, client interactions |
 | Back-end engineer | `backend-engineer` agent | Schema, migrations, sign-in, Server Actions, import and export |
-| Reviewer | `code-reviewer` agent | Independent review before every pull request. Read-only |
+| Reviewer | `code-reviewer` agent | Independent review before every feature's pull request. Read-only |
+| Security engineer | `security-engineer` agent | Review of sign-in, input, token, export and personal-data changes. Read-only |
+| DevOps engineer | `devops-engineer` agent | Release plan for CI, settings, dependency and database changes. Read-only |
 
-Loop per milestone: design (if UI changes) → build → review → the lead fixes or sends work back → one pull request. Agents never commit, push, merge or deploy; the lead does that.
+The steps and when each role is needed are in `CLAUDE.md`, "Working mode". Where an agent file says "the lead" about briefs, reports or commits, read "the PM". Agents never commit, push, merge or deploy.
 
 Only one agent at a time may build, run or test the app (`next build`, `next start`, `next dev`, Playwright): they share `web/.next` and ports, and parallel runs break each other. Agents that only write docs or read code can run in parallel.
 
@@ -78,5 +82,5 @@ web/
 - Accessibility: text contrast at least 4.5:1, visible focus, full keyboard use, labelled controls, touch targets at least 44 px, reduced motion respected.
 - UI text in plain English. Define jargon once.
 
-## Reporting back to the lead
+## Reporting back to the PM
 End every task with: what changed (files), how it was checked (commands and results), screenshots taken (paths), open questions, and anything not done. Never claim a check passed unless you ran it.
