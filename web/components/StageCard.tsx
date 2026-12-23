@@ -5,7 +5,8 @@
 // Certifications or Courses & badges (same ids), server-rendered ItemRows; each reports its tick
 // through ResourceTickContext inside its own transition (as LabList's rows do), so the head's
 // Count and the optional block's Count move at once and go back with the box if the save fails.
-// Optional badges never reach the head.
+// Optional badges never reach the head. The completion line (M28, design spec 25) is the server's:
+// it hides at once on an untick, and after a finishing tick it arrives with the refresh.
 import { createContext, use, useCallback, useOptimistic } from "react";
 import { timelineChip } from "@/lib/timeline";
 import { type ResourceTick, withResourceTick } from "@/lib/views";
@@ -26,6 +27,7 @@ export function StageCard({
   member,
   title,
   sub,
+  completion,
   kind,
   start,
   end,
@@ -38,6 +40,8 @@ export function StageCard({
   member: string;
   title: string;
   sub?: string;
+  /** The saved completion line, shown only while the card is also complete as ticked now. */
+  completion?: string;
   kind: "cert" | "badges";
   start: string;
   end: string;
@@ -51,14 +55,25 @@ export function StageCard({
 }) {
   const saved: ResourceTick[] = [...counted, ...optional].map((r) => ({ id: r.id, done: r.done, core: false }));
   const [shown, setShown] = useOptimistic(saved, withResourceTick);
-  const report = useCallback((id: string, done: boolean) => setShown({ id, done }), [setShown]);
+  // Unticking what decides the date drops the saved line until the saves settle, so ticking it again
+  // straight away doesn't bring the old date back. A failed untick restores it.
+  const [line, setLine] = useOptimistic(completion);
+  const report = useCallback(
+    (id: string, done: boolean) => {
+      setShown({ id, done });
+      const deciding = kind === "cert" ? counted.slice(-1) : counted;
+      if (!done && deciding.some((r) => r.id === id)) setLine(undefined);
+    },
+    [setShown, setLine, kind, counted],
+  );
   const ticks = new Map(shown.map((r) => [r.id, r.done]));
   const done = counted.filter((r) => ticks.get(r.id) === true).length;
   // A certification phase is passed once its exam step, the last counted row, is ticked.
   const passed = kind === "cert" && counted.length > 0 && ticks.get(counted[counted.length - 1].id) === true;
   const chip = timelineChip({ kind, start, end }, today, done, counted.length, passed);
+  const complete = kind === "cert" ? passed : done === counted.length;
   return (
-    <PhaseCard member={member} title={title} sub={sub} subIsDate chip={chip} done={done} total={counted.length}>
+    <PhaseCard member={member} title={title} sub={sub} subIsDate completion={complete ? line : undefined} chip={chip} done={done} total={counted.length}>
       <LiveTicks value={ticks}>
         <ResourceTickContext value={report}>{children}</ResourceTickContext>
       </LiveTicks>

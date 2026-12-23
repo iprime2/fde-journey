@@ -17,6 +17,7 @@ import { pickCurrentPhase } from "@/lib/status";
 import { certsPassed, dashboardModel, learningIds, milestoneIds } from "@/lib/summary";
 import { ALL_DONE_LINE, COUNT_NOUN, beforeApplyingIds, certExamId, certStepIds, entryComplete, roadmapTimeline, visibleTaskIds } from "@/lib/timeline";
 import { OPTIONAL_CHIP, certsView, defaultOpenPhases, roadmapView } from "@/lib/views";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 const rec = (patch: Partial<ProgressRecord> = {}): ProgressRecord => ({
   done: false,
@@ -308,7 +309,7 @@ describe("the current phase over the whole timeline (pickCurrentPhase, 23.8)", (
 
 describe("Home's phase panel for each kind (23.9)", () => {
   it("a numbered phase: its label, tasks and the first three open ones", () => {
-    const m = dashboardModel(c, done("l3-1"), TODAY);
+    const m = dashboardModel(c, done("l3-1"), TODAY, DEFAULT_TIME_ZONE);
     // l3-7 is retired (M24): Phase 3 counts 8 tasks.
     expect(m.now.phase).toMatchObject({ key: "phase-3", kind: "phase", label: `Phase 3 · ${c.phases[2].title}`, done: 1, total: 8 });
     expect(m.now.upNext.map((t) => t.id)).toEqual(["l3-2", "l3-3", "l3-4"]);
@@ -316,7 +317,7 @@ describe("Home's phase panel for each kind (23.9)", () => {
   });
 
   it("a certification phase: its steps in order", () => {
-    const m = dashboardModel(c, done("c1-1"), "2027-02-25");
+    const m = dashboardModel(c, done("c1-1"), "2027-02-25", DEFAULT_TIME_ZONE);
     expect(m.now.phase).toMatchObject({ key: "exam-aif-c01", kind: "cert", label: "Certification · AWS AI Practitioner (AIF-C01)", done: 1, total: 7 });
     expect(m.now.upNext.map((t) => [t.id, t.title])).toEqual([
       ["c1-4", STEP_TITLES[1]],
@@ -324,11 +325,11 @@ describe("Home's phase panel for each kind (23.9)", () => {
       ["c1-5", STEP_TITLES[3]],
     ]);
     expect(COUNT_NOUN.cert.many).toBe("steps");
-    expect(dashboardModel(c, done("c1-3"), "2027-02-25").now.phase.chip).toEqual({ label: "Passed", variant: "ok" });
+    expect(dashboardModel(c, done("c1-3"), "2027-02-25", DEFAULT_TIME_ZONE).now.phase.chip).toEqual({ label: "Passed", variant: "ok" });
   });
 
   it("a badge phase: its core badges, with course titles", () => {
-    const m = dashboardModel(c, empty, "2027-03-06");
+    const m = dashboardModel(c, empty, "2027-03-06", DEFAULT_TIME_ZONE);
     expect(m.now.phase).toMatchObject({ key: "badges-claude", kind: "badges", label: "Badges · Claude Academy", done: 0, total: 7 });
     expect(m.now.upNext.map((t) => [t.id, t.title])).toEqual(["cr28", "cr17", "cr18"].map((id) => [id, COURSES[Number(id.slice(2)) - 1].title]));
     expect(COUNT_NOUN.badges.many).toBe("core badges");
@@ -338,15 +339,15 @@ describe("Home's phase panel for each kind (23.9)", () => {
   it("skips certification phases while Certifications is off: a gap day picks the first entry not complete", () => {
     const OFF = { ...ALL, certs: false };
     // 2027-02-25 falls in AIF-C01's phase (M24 dates), which isn't shown: no entry holds the day.
-    expect(dashboardModel(c, empty, "2027-02-25", undefined, OFF).now.phase.key).toBe("phase-1");
+    expect(dashboardModel(c, empty, "2027-02-25", DEFAULT_TIME_ZONE, undefined, OFF).now.phase.key).toBe("phase-1");
     expect(defaultOpenPhases(c, empty, "2027-02-25", OFF)).toEqual(["phase-1"]);
     const phases1to6 = done(...c.phases.filter((p) => p.n <= 6).flatMap((p) => visibleTaskIds(c, p)));
     // Phases 1 to 6 done: the next entry not complete is the Claude badges (all core badges open), not a certification.
-    const next = dashboardModel(c, phases1to6, "2027-02-25", undefined, OFF).now.phase.key;
+    const next = dashboardModel(c, phases1to6, "2027-02-25", DEFAULT_TIME_ZONE, undefined, OFF).now.phase.key;
     expect(next).toBe("badges-claude");
     // With the Claude badges done too, Phase 7.
     const claude = (STAGES.find((s) => s.key === "badges-claude") as BadgeStage).core;
-    expect(dashboardModel(c, done(...[...phases1to6.keys()], ...claude), "2027-02-25", undefined, OFF).now.phase.key).toBe("phase-7");
+    expect(dashboardModel(c, done(...[...phases1to6.keys()], ...claude), "2027-02-25", DEFAULT_TIME_ZONE, undefined, OFF).now.phase.key).toBe("phase-7");
     expect(defaultOpenPhases(c, done(...[...phases1to6.keys()], ...claude), "2027-02-25", OFF)).toEqual(["phase-7"]);
   });
 });

@@ -4,6 +4,7 @@ import { trackerContent as c } from "@/content/tracker-data";
 import { courseId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "@/lib/ids";
 import type { ProgressMap, ProgressRecord } from "@/lib/progress";
 import { dashboardModel, learningIds, milestoneIds, navCounts, percent, readingIds, scalerIds } from "@/lib/summary";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 const rec = (done: boolean): ProgressRecord => ({ done, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null });
 const done = (...ids: string[]): ProgressMap => new Map(ids.map((id) => [id, rec(true)]));
@@ -41,7 +42,7 @@ describe("navigation counts", () => {
 
 describe("Home", () => {
   it("shows zeros and empty bars before anything is ticked", () => {
-    const m = dashboardModel(c, empty, "2026-11-25");
+    const m = dashboardModel(c, empty, "2026-11-25", DEFAULT_TIME_ZONE);
     expect(m.tiles.map((t) => t.value)).toEqual([
       "0%",
       `0/${learningIds(c).length}`,
@@ -59,7 +60,7 @@ describe("Home", () => {
   });
 
   it("puts today's phase in the panel with its first three open tasks", () => {
-    const m = dashboardModel(c, done(phaseTaskId(2, 1)), "2026-12-05");
+    const m = dashboardModel(c, done(phaseTaskId(2, 1)), "2026-12-05", DEFAULT_TIME_ZONE);
     expect(m.now.phase.key).toBe("phase-2");
     expect(m.now.phase.kind).toBe("phase");
     expect(m.now.phase.chip.label).toBe("This phase");
@@ -70,13 +71,13 @@ describe("Home", () => {
 
   it("says when a phase has nothing left", () => {
     const ids = c.phases[0].tasks.map((_, j) => phaseTaskId(1, j));
-    const m = dashboardModel(c, done(...ids), "2026-11-26");
+    const m = dashboardModel(c, done(...ids), "2026-11-26", DEFAULT_TIME_ZONE);
     expect(m.now.upNext).toEqual([]);
     expect(m.now.phase.chip.label).toBe("Complete");
   });
 
   it("names the next Scaler class", () => {
-    const m = dashboardModel(c, done(scalerClassId(1, 0)), "2026-11-25");
+    const m = dashboardModel(c, done(scalerClassId(1, 0)), "2026-11-25", DEFAULT_TIME_ZONE);
     expect(m.now.module.n).toBe(1);
     expect(m.now.module.nextClass).toBe(c.scaler[0].classes[1]);
   });

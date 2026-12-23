@@ -5,8 +5,11 @@
 import type { BadgeStage, Stage } from "@/content/stages";
 import { stageLabel } from "@/content/stages";
 import type { Cert, Course, Phase, TrackerContent } from "@/content/types";
+import { dateIn, daysBetween, formatDate } from "./dates";
 import { certTaskId, courseId, phaseTaskId } from "./ids";
+import { type ProgressMap, isDone as isDoneIn } from "./progress";
 import { type ChipState, phaseChip } from "./status";
+import type { TimeZone } from "./time-zone";
 
 export type TimelineKind = "phase" | "cert" | "badges";
 
@@ -106,6 +109,50 @@ export const entryPassed = (entry: TimelineEntry, isDone: (id: string) => boolea
  */
 export const entryComplete = (entry: TimelineEntry, isDone: (id: string) => boolean): boolean =>
   entry.kind === "cert" ? entryPassed(entry, isDone) : entry.counted.every(isDone);
+
+/** When an entry was finished: the day in the person's zone, and days before its planned end (0 on it, negative after it). */
+export interface Completion {
+  day: string;
+  daysEarly: number;
+}
+
+/**
+ * When a finished entry was finished (M28, design spec 25), from its ticks' own times; nothing is
+ * stored. A certification phase: when its exam step was ticked, whatever the other steps say.
+ * Otherwise the latest tick over everything counted. Null when it isn't finished, counts nothing, or
+ * a deciding time is missing, unreadable or after the person's `today`.
+ */
+export function entryCompletion(
+  entry: Pick<TimelineEntry, "kind" | "end" | "counted">,
+  doneAtOf: (id: string) => string | null | undefined,
+  isDone: (id: string) => boolean,
+  zone: TimeZone,
+  today: string,
+): Completion | null {
+  const deciding = entry.kind === "cert" ? entry.counted.slice(-1) : entry.counted;
+  if (deciding.length === 0 || !deciding.every(isDone)) return null;
+  const last = Math.max(...deciding.map((id) => Date.parse(doneAtOf(id) ?? "")));
+  // One missing or unreadable time makes the maximum NaN.
+  if (Number.isNaN(last)) return null;
+  const day = dateIn(last, zone);
+  return daysBetween(today, day) > 0 ? null : { day, daysEarly: daysBetween(day, entry.end) };
+}
+
+/**
+ * "Completed 10 Dec 2026 · 5 days early", "… · on time", "… · 2 days late". A certification phase
+ * says "Exam ticked", never "Passed on": the tick's day isn't the exam's (design spec 10.2 F).
+ */
+export function completionText(kind: TimelineKind, { day, daysEarly }: Completion): string {
+  const days = Math.abs(daysEarly);
+  const against = days === 0 ? "on time" : `${days} ${days === 1 ? "day" : "days"} ${daysEarly > 0 ? "early" : "late"}`;
+  return `${kind === "cert" ? "Exam ticked" : "Completed"} ${formatDate(day)} · ${against}`;
+}
+
+/** An entry's completion line from saved progress: the one text the Roadmap and Home both show. */
+export function savedCompletionText(entry: TimelineEntry, progress: ProgressMap, zone: TimeZone, today: string): string | undefined {
+  const completion = entryCompletion(entry, (id) => progress.get(id)?.doneAt, (id) => isDoneIn(progress, id), zone, today);
+  return completion ? completionText(entry.kind, completion) : undefined;
+}
 
 /**
  * A head's chip: "Passed" once a certification phase's exam step is ticked, whatever else is;

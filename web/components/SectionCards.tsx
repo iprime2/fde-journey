@@ -52,6 +52,7 @@ export function PhaseSectionCard({ card, readOnly, today }: { card: CardModel; r
           member={card.key}
           title={card.title}
           sub={card.sub}
+          completion={card.completion}
           kind={stage.kind}
           start={stage.start}
           end={stage.end}
@@ -64,7 +65,7 @@ export function PhaseSectionCard({ card, readOnly, today }: { card: CardModel; r
           {stage.optional.length > 0 && <OptionalBlock stage={stage} readOnly={readOnly} />}
         </StageCard>
       ) : (
-        <PhaseCard member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} chip={card.chip} done={card.done} total={card.rows.length}>
+        <PhaseCard member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} completion={card.completion} chip={card.chip} done={card.done} total={card.rows.length}>
           {card.desc && <CardDescription>{card.desc}</CardDescription>}
           <ItemList rows={card.rows} readOnly={readOnly} />
         </PhaseCard>

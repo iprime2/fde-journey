@@ -6,11 +6,15 @@
 // and three badge phases), keyed by their card key ("phase-3", "exam-aif-c01").
 //
 // These tests start with nothing stored (the shared fixture seeds all 15 cards open for every
-// other spec). Only the tick test saves: desktop l9-2, phone l9-5, which no other test ticks.
+// other spec). As the owner only the tick test saves: desktop l9-2, phone l9-5, which no other test
+// ticks. The completion line's test (M28) finishes whole phases, so it runs as the spare "suggest"
+// user, whose other tests (suggestions.spec.ts) save no ticks.
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { trackerContent } from "../../content/tracker-data";
+import { dateIn } from "../../lib/dates";
+import { DEFAULT_TIME_ZONE } from "../../lib/time-zone";
 import { ALL_PHASES, TIMELINE, expect, test } from "./fixtures";
-import { expectNoSidewaysScroll, forProject, gotoReady, isPhone } from "./helpers";
+import { COMPLETION_LINE, expectNoSidewaysScroll, forProject, gotoReady, isPhone } from "./helpers";
 
 test.use({ seedOpenPhases: false });
 
@@ -365,6 +369,77 @@ test.describe("ticks", () => {
     await gotoReady(page, "/roadmap#item-l9-3");
     await expect(page.locator("#item-l9-3")).toBeInViewport();
     await tickWithoutMoving(page, t.title);
+  });
+});
+
+test.describe("the completion line (M28)", () => {
+  test.use({ as: "suggest", seedOpenPhases: true });
+
+  const line = (page: Page, key: string) => card(page, key).locator(".card-head").getByText(COMPLETION_LINE);
+
+  /** Sets an item's own tick (past the soft lock's question) and waits for the save. */
+  async function setTick(page: Page, id: string, checked: boolean) {
+    const box = page.locator(`#item-${id}`).filter({ visible: true }).locator(":scope > .tick-cell").getByRole("checkbox");
+    if ((await box.isChecked()) === checked) return;
+    const saved = page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
+    await box.click();
+    const anyway = page.getByRole("dialog").getByRole("button", { name: "Mark done anyway" });
+    await expect(async () => {
+      if (await anyway.isVisible()) await anyway.click();
+      await expect(box).toBeChecked({ checked, timeout: 500 });
+    }).toPass();
+    expect((await saved).ok()).toBe(true);
+    await page.waitForLoadState("networkidle");
+  }
+
+  test("a finished phase shows when it was completed, under its dates; unticking a task removes it; Home says the same", async ({ page }) => {
+    test.setTimeout(90_000);
+    const tasks = entryOf("phase-9").counted;
+    await gotoReady(page, "/roadmap");
+    for (const id of tasks.slice(0, -1)) await setTick(page, id, true);
+    await expect(line(page, "phase-9")).toHaveCount(0);
+    await setTick(page, tasks[tasks.length - 1], true);
+    await expect(line(page, "phase-9")).toHaveText(/^Completed /);
+    await expect(head(page, 9)).toHaveAccessibleDescription(new RegExp(`^\\d+ \\w+ – \\d+ \\w+ \\d{4}\\s?\\. Completed .+ (on time|early|late) Complete ${tasks.length} of ${tasks.length} done$`));
+
+    // The same head open and closed, and no sideways scroll on the narrowest phone.
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 320, height: 800 });
+    const cardHead = card(page, 9).locator(".card-head");
+    const height = () => cardHead.evaluate((el) => el.getBoundingClientRect().height);
+    const opened = await height();
+    await expectNoSidewaysScroll(page);
+    await head(page, 9).click();
+    await expect(head(page, 9)).toHaveAttribute("aria-expanded", "false");
+    expect(await height()).toBe(opened);
+    await head(page, 9).click();
+    await page.setViewportSize(size);
+
+    await setTick(page, tasks[0], false);
+    await expect(line(page, "phase-9")).toHaveCount(0);
+
+    // Home: whichever entry it shows today, once finished, says what its Roadmap card says.
+    await gotoReady(page, "/");
+    const panel = page.getByRole("region", { name: HOME_PANEL });
+    await expect(panel.getByText(COMPLETION_LINE)).toHaveCount(0);
+    const label = await panel.getByRole("heading", { level: 2 }).innerText();
+    const shown = TIMELINE.find((e) => e.label === label)!;
+    await gotoReady(page, "/roadmap");
+    for (const id of shown.kind === "cert" ? shown.counted.slice(-1) : shown.counted) await setTick(page, id, true);
+    await expect(line(page, shown.key)).toBeVisible();
+    const text = await line(page, shown.key).innerText();
+    await page.setViewportSize({ width: 320, height: 800 });
+    await gotoReady(page, "/");
+    const heading = panel.getByRole("heading", { level: 2 });
+    if (dateIn(Date.now(), DEFAULT_TIME_ZONE) <= TIMELINE[TIMELINE.length - 1].end) {
+      await expect(heading).toHaveText(label);
+      await expect(panel.getByText(COMPLETION_LINE)).toHaveText(text);
+    } else {
+      // After the roadmap's last day Home moves on to the first entry still open.
+      await expect(heading).not.toHaveText(label);
+      await expect(panel.getByText(COMPLETION_LINE)).toHaveCount(0);
+    }
+    await expectNoSidewaysScroll(page);
   });
 });
 

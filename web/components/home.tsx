@@ -98,6 +98,8 @@ export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler
         <p className="type-num text-muted">
           {phase.done}/{phase.total} {phase.total === 1 ? COUNT_NOUN[phase.kind].one : COUNT_NOUN[phase.kind].many} done
         </p>
+        {/* When it was finished (M28, design spec 25): the Roadmap card's own words. */}
+        {phase.completion && <p className="type-num text-muted">{phase.completion}</p>}
         <ProgressBar percent={percent(phase)} />
         {showScaler && (
           <>
