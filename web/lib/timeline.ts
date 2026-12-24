@@ -8,7 +8,7 @@ import type { Cert, Course, Phase, TrackerContent } from "@/content/types";
 import { dateIn, daysBetween, formatDate } from "./dates";
 import { certTaskId, courseId, phaseTaskId } from "./ids";
 import { type ProgressMap, isDone as isDoneIn } from "./progress";
-import { type ChipState, phaseChip } from "./status";
+import { type ChipState, OPTIONAL_CHIP, phaseChip, required } from "./status";
 import type { TimeZone } from "./time-zone";
 
 export type TimelineKind = "phase" | "cert" | "badges";
@@ -30,6 +30,8 @@ export interface TimelineEntry {
   cert?: number;
   /** A badge phase's optional badges: listed, never counted. */
   optional?: string[];
+  /** An optional numbered phase (M29, design spec 26): shown, never current, behind, or in a total. */
+  isOptional?: boolean;
 }
 
 /** An id the content keeps but never shows or counts (design spec 23.2). */
@@ -38,6 +40,10 @@ export const isRetired = (c: Pick<TrackerContent, "retired">, id: string) => c.r
 /** A numbered phase's task ids, retired tasks left out. */
 export const visibleTaskIds = (c: Pick<TrackerContent, "retired">, phase: Pick<Phase, "n" | "tasks">): string[] =>
   phase.tasks.map((_, j) => phaseTaskId(phase.n, j)).filter((id) => !isRetired(c, id));
+
+/** A task id in an optional phase (M29): it, its learning resources and its labs are in no total. */
+export const inOptionalPhase = (c: Pick<TrackerContent, "phases">, taskId: string): boolean =>
+  c.phases.some((p) => p.optional === true && taskId.startsWith(`l${p.n}-`));
 
 /**
  * A certification's step ids in display order (design spec 23.3): its `order`, then any task not in
@@ -78,6 +84,7 @@ export function roadmapTimeline(
     end: p.end,
     counted: visibleTaskIds(c, p),
     n: p.n,
+    ...(p.optional ? { isOptional: true } : {}),
   }));
   const fromStages: TimelineEntry[] = stages.flatMap((s): TimelineEntry[] => {
     if (s.kind === "cert") {
@@ -98,6 +105,16 @@ export function roadmapTimeline(
   });
   return [...phases, ...fromStages].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 }
+
+/** The journey's first and last days: an optional phase after the end never moves it (M29). */
+export function journeySpan(timeline: readonly TimelineEntry[]): { start: string; end: string } {
+  const entries = required(timeline);
+  return { start: entries[0].start, end: entries[entries.length - 1].end };
+}
+
+/** The optional phase to offer next: the first one not done, once every required entry is complete (M29); else undefined. */
+export const nextOptional = (timeline: readonly TimelineEntry[], isDone: (id: string) => boolean): TimelineEntry | undefined =>
+  required(timeline).every((e) => entryComplete(e, isDone)) ? timeline.find((e) => e.isOptional && !entryComplete(e, isDone)) : undefined;
 
 /** A certification phase is passed once its exam step (the last counted) is ticked. False for other kinds. */
 export const entryPassed = (entry: TimelineEntry, isDone: (id: string) => boolean): boolean =>
@@ -140,9 +157,11 @@ export function entryCompletion(
 
 /**
  * "Completed 10 Dec 2026 · 5 days early", "… · on time", "… · 2 days late". A certification phase
- * says "Exam ticked", never "Passed on": the tick's day isn't the exam's (design spec 10.2 F).
+ * says "Exam ticked", never "Passed on": the tick's day isn't the exam's (design spec 10.2 F). An
+ * optional phase's dates are only suggested, so it says just the day (M29).
  */
-export function completionText(kind: TimelineKind, { day, daysEarly }: Completion): string {
+export function completionText(kind: TimelineKind, { day, daysEarly }: Completion, isOptional = false): string {
+  if (isOptional) return `Completed ${formatDate(day)}`;
   const days = Math.abs(daysEarly);
   const against = days === 0 ? "on time" : `${days} ${days === 1 ? "day" : "days"} ${daysEarly > 0 ? "early" : "late"}`;
   return `${kind === "cert" ? "Exam ticked" : "Completed"} ${formatDate(day)} · ${against}`;
@@ -151,15 +170,17 @@ export function completionText(kind: TimelineKind, { day, daysEarly }: Completio
 /** An entry's completion line from saved progress: the one text the Roadmap and Home both show. */
 export function savedCompletionText(entry: TimelineEntry, progress: ProgressMap, zone: TimeZone, today: string): string | undefined {
   const completion = entryCompletion(entry, (id) => progress.get(id)?.doneAt, (id) => isDoneIn(progress, id), zone, today);
-  return completion ? completionText(entry.kind, completion) : undefined;
+  return completion ? completionText(entry.kind, completion, entry.isOptional) : undefined;
 }
 
 /**
  * A head's chip: "Passed" once a certification phase's exam step is ticked, whatever else is;
- * otherwise the phase chip by dates (Complete, This phase, Behind, Upcoming).
+ * an optional phase says "Optional" until it is done, whatever the date (M29); otherwise the phase
+ * chip by dates (Complete, This phase, Behind, Upcoming).
  */
-export function timelineChip(entry: Pick<TimelineEntry, "kind" | "start" | "end">, todayIso: string, done: number, total: number, passed: boolean): ChipState {
+export function timelineChip(entry: Pick<TimelineEntry, "kind" | "start" | "end" | "isOptional">, todayIso: string, done: number, total: number, passed: boolean): ChipState {
   if (entry.kind === "cert" && passed) return { label: "Passed", variant: "ok" };
+  if (entry.isOptional && done < total) return OPTIONAL_CHIP;
   return phaseChip(entry, todayIso, done, total);
 }
 

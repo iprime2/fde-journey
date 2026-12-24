@@ -17,8 +17,9 @@ const PLAN_LABS = [
   "l4-6", "l4-7", "l4-9", "l4-10", "l4-11", "l4-12",
   "l5-1", "l5-2", "l5-3", "l5-4", "l5-6",
   "l6-5",
-  "l7-3", "l7-4",
+  "l7-3", "l7-4", "l7-7", "l7-8",
   "l8-3",
+  "l10-1", "l10-2", "l10-3",
 ];
 
 const html = readTrackerHtml();
@@ -37,8 +38,8 @@ const resourcesSayLab = (id: string) =>
   ((c.resources as Record<string, { items: { title: string; by: string }[] }>)[id]?.items ?? []).some((r) => /\blab\b/i.test(`${r.title} ${r.by}`));
 
 describe("the lab list", () => {
-  it("is exactly the plan's 28 tasks, in roadmap order, in the tracker and the app", () => {
-    expect(PLAN_LABS).toHaveLength(28);
+  it("is exactly the plan's 33 tasks, in roadmap order, in the tracker and the app", () => {
+    expect(PLAN_LABS).toHaveLength(33);
     expect(c.labTasks).toEqual(PLAN_LABS);
     expect(extractContent(html).labTasks).toEqual(PLAN_LABS);
   });
@@ -109,7 +110,7 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
     expect(TAGS).toEqual(["lab"]);
   });
 
-  it("tags exactly the 27 shown lab tasks and their learning resources, and nothing else", () => {
+  it("tags exactly the 32 shown lab tasks and their learning resources, and nothing else", () => {
     for (const r of tasks) {
       const lab = SHOWN_LABS.includes(r.id);
       expect(r.tags, r.id).toEqual(lab ? [LAB_TAG] : undefined);
@@ -147,7 +148,7 @@ describe("the \"Labs only\" page filter (M16b, design spec 18.5)", () => {
     expect(rows.find((r) => r.id === "xr2-1-1")!.tags).toBeUndefined();
   });
 
-  it("shows exactly the 27 shown lab tasks, and only the phase cards that hold one", () => {
+  it("shows exactly the 32 shown lab tasks, and only the phase cards that hold one", () => {
     expect(shownTasks(labsOnly)).toEqual(SHOWN_LABS);
     const v = computeVisibility(entries, labsOnly);
     const phasesWithLabs = [...new Set(SHOWN_LABS.map((id) => `phase-${id.slice(1).split("-")[0]}`))];

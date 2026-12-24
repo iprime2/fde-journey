@@ -8,7 +8,7 @@ import { formatRange } from "@/lib/dates";
 import { bookId, careerId, courseId, paperId, projectTaskId, resourceId, scalerClassId } from "@/lib/ids";
 import { type ProgressMap, countDone, isDone, isInProgress } from "@/lib/progress";
 import { type ChipState, pickCurrentPhase } from "@/lib/status";
-import { type TimelineKind, certStepIds, entryComplete, entryPassed, roadmapTimeline, savedCompletionText, timelineChip, visibleTaskIds } from "@/lib/timeline";
+import { type TimelineKind, certStepIds, entryComplete, entryPassed, inOptionalPhase, nextOptional, roadmapTimeline, savedCompletionText, timelineChip, visibleTaskIds } from "@/lib/timeline";
 import type { TimeZone } from "@/lib/time-zone";
 import { courseFacts, currentModuleNumber } from "@/lib/views";
 
@@ -26,12 +26,14 @@ const moduleIds = (m: TrackerContent["scaler"][number]) => m.classes.map((_, j) 
 const certIds = (c: TrackerContent, i: number) => certStepIds(c.certs[i], i, c.retired);
 const projectIds = (c: TrackerContent, i: number) => c.projects[i].tasks.map((_, j) => projectTaskId(i, j));
 
-/** Roadmap tasks only (l ids, retired ones left out): what the tracker calls technical learning. */
-export const learningIds = (c: TrackerContent) => c.phases.flatMap((p) => visibleTaskIds(c, p));
+/** Roadmap tasks only (l ids, retired ones and an optional phase's, M29, left out): what the tracker calls technical learning. */
+export const learningIds = (c: TrackerContent) => c.phases.flatMap((p) => visibleTaskIds(c, p)).filter((id) => !inOptionalPhase(c, id));
+const countedResources = <T>(c: TrackerContent, byTask: Readonly<Record<string, T>>) => Object.entries(byTask).filter(([taskId]) => !inOptionalPhase(c, taskId));
 export const careerIds = (c: TrackerContent) => c.career.map((_, i) => careerId(i));
 export const scalerIds = (c: TrackerContent) => c.scaler.flatMap(moduleIds);
+/** Learning resources, an optional phase's (M29) left out. */
 export const resourceIds = (c: TrackerContent) =>
-  Object.entries(c.resources).flatMap(([taskId, g]) => g.items.map((_, k) => resourceId(taskId, k)));
+  countedResources(c, c.resources).flatMap(([taskId, g]) => g.items.map((_, k) => resourceId(taskId, k)));
 export const readingIds = (c: TrackerContent) => [...c.papers.map((_, i) => paperId(i)), ...c.books.map((_, i) => bookId(i))];
 /** Courses & badges (cr ids), from content/courses.ts rather than the tracker content. */
 export const courseIds = (courses: readonly Course[] = COURSES) => courses.map((_, i) => courseId(i));
@@ -97,6 +99,8 @@ export interface NowModel {
    * design spec 12.11): marked In progress.
    */
   upNext: { id: string; title: string; inProgress: boolean }[];
+  /** The optional phase, only once every required entry is complete (M29, design spec 26). */
+  optionalNext?: { label: string; href: string };
   module: { n: number; title: string; sub: string; nextClass: string | null } & Fraction;
 }
 
@@ -168,7 +172,7 @@ export function dashboardModel(
       href: "/roadmap",
     },
     tile("learning", fraction(progress, learningIds(c)), "Technical learning", "/roadmap"),
-    tile("resources", fraction(progress, [...resourceIds(c), ...addedResourceIds(added)]), "Learning resources studied", "/roadmap"),
+    tile("resources", fraction(progress, [...resourceIds(c), ...addedResourceIds({ ...added, resources: Object.fromEntries(countedResources(c, added.resources)) })]), "Learning resources studied", "/roadmap"),
     tile("scaler", fraction(progress, scalerIds(c)), `Scaler classes · now Module ${mod.n}`, "/scaler"),
     tile("certs", certsPassed(c, progress), "Certifications passed", "/certs"),
     coursesTile(progress),
@@ -178,6 +182,7 @@ export function dashboardModel(
   const done = (id: string) => isDone(progress, id);
   const entries = roadmapTimeline(c, timeline.stages, timeline.courses, { certs: timeline.certs });
   const phase = pickCurrentPhase(entries, todayIso, (e) => entryComplete(e, done));
+  const optional = nextOptional(entries, done);
   const ids = phase.counted;
   const completion = savedCompletionText(phase, progress, zone, todayIso);
   const phaseDone = fraction(progress, ids);
@@ -202,6 +207,7 @@ export function dashboardModel(
         ...phaseDone,
       },
       upNext,
+      ...(optional ? { optionalNext: { label: optional.label, href: `/roadmap#item-${optional.counted[0]}` } } : {}),
       module: {
         n: mod.n,
         title: mod.title,

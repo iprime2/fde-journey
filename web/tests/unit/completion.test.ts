@@ -6,6 +6,7 @@ import { LABS } from "@/content/labs";
 import { STAGES } from "@/content/stages";
 import { trackerContent as c } from "@/content/tracker-data";
 import type { ProgressMap, ProgressRecord } from "@/lib/progress";
+import { required } from "@/lib/status";
 import { dashboardModel } from "@/lib/summary";
 import type { TimeZone } from "@/lib/time-zone";
 import { type TimelineEntry, completionText, entryCompletion, roadmapTimeline } from "@/lib/timeline";
@@ -156,9 +157,9 @@ describe("the Roadmap's cards and Home's panel", () => {
     expect(onRoadmap(new Map([...progress, ["l3-7", rec(noon("2027-08-01"))]]), "phase-3")).toMatch(/ · on time$/);
   });
 
-  it("Home and the Roadmap give the same text for every entry, in the person's zone", () => {
+  it("Home and the Roadmap give the same text for every required entry (Home never shows an optional one, M29), in the person's zone", () => {
     // 20:00 UTC on the last planned day: on time in New York, a day late in India.
-    for (const e of timeline) {
+    for (const e of required(timeline)) {
       const progress = doneOn(e.counted, `${e.end}T20:00:00Z`);
       const texts = (["Asia/Kolkata", "America/New_York"] as const).map((zone) => {
         const home = dashboardModel(c, progress, e.end, zone, undefined, ALL).now.phase;

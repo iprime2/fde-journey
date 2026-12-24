@@ -3,6 +3,7 @@ import { useId } from "react";
 import Link from "next/link";
 import { type CardModel, type CertRoadmapLink, type ModuleCardModel, OPTIONAL_HEADING, type StageModel } from "@/lib/views";
 import { CARD_STYLES, CardDescription, CardHead } from "./Card";
+import { cn } from "./cn";
 import { CollapsibleCard, PhaseCard } from "./CollapsibleCard";
 import { FilterSection } from "./filter/Filtered";
 import { ItemList, ItemRow } from "./ItemRow";
@@ -25,15 +26,22 @@ export function SectionCard({ card, readOnly }: { card: CardModel & { roadmap?: 
         {card.desc && <CardDescription>{card.desc}</CardDescription>}
         {/* A certification with a certification phase links to it (M23, design spec 23.9): same tab; the deep link opens the phase. */}
         {card.roadmap && (
-          <p className="type-small px-4 pb-3">
-            <Link href={card.roadmap.href} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2">
-              {card.roadmap.text}
-            </Link>
-          </p>
+          <CardLink {...card.roadmap} className="pb-3" />
         )}
         <ItemList rows={card.rows} readOnly={readOnly} />
       </section>
     </FilterSection>
+  );
+}
+
+/** A line in a card that is one same-tab link to where related rows are. */
+function CardLink({ href, text, className }: { href: string; text: string; className: string }) {
+  return (
+    <p className={cn("type-small px-4", className)}>
+      <Link href={href} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2">
+        {text}
+      </Link>
+    </p>
   );
 }
 
@@ -68,6 +76,8 @@ export function PhaseSectionCard({ card, readOnly, today }: { card: CardModel; r
         <PhaseCard member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} completion={card.completion} chip={card.chip} done={card.done} total={card.rows.length}>
           {card.desc && <CardDescription>{card.desc}</CardDescription>}
           <ItemList rows={card.rows} readOnly={readOnly} />
+          {/* An optional phase's exam (M29, design spec 26): a pointer, never a row to tick here. */}
+          {card.exam && <CardLink {...card.exam} className="border-t border-line py-1" />}
         </PhaseCard>
       )}
     </FilterSection>

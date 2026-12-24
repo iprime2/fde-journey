@@ -54,6 +54,13 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
 const LATER_DESCRIBED: Record<string, string> = {
   "l3-2": "Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026",
   "l6-5": "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers",
+  // M29 (design spec 26).
+  "l7-7":
+    "Needs the NexusRAG eval set (l2-7) first: rebuild one step in DSPy (a library that tunes prompts from examples and a score), optimize it on part of the set, then compare it with the hand-written prompt on the rest. If the phase runs late, move this one first",
+  "l7-8": "Turn questions into SQL with read-only database access, and score it by comparing query results with the expected ones",
+  "l10-1": "Clean a dataset, train a simple model and write a basic PyTorch training loop",
+  "l10-2": "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set",
+  "l10-3": "Prepare documents with Spark, answer questions over them and track the runs in MLflow",
 };
 
 describe("roadmap task titles (M15)", () => {
@@ -62,9 +69,9 @@ describe("roadmap task titles (M15)", () => {
     expect(long).toEqual([]);
   });
 
-  it("keep every task id and the count per phase (65 tasks, Phase 9 appended in M21)", () => {
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 6, 5, 6]);
-    expect(tasks).toHaveLength(65);
+  it("keep every task id and the count per phase (70 tasks, Phase 9 appended in M21, Phase 10 in M29)", () => {
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 8, 5, 6, 3]);
+    expect(tasks).toHaveLength(70);
     expect(tasks.map((t) => t.id)).toEqual(c.phases.flatMap((p) => p.tasks.map((_, j) => `l${p.n}-${j + 1}`)));
   });
 

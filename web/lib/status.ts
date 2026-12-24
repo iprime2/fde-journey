@@ -11,6 +11,9 @@ export interface ChipState {
   variant: ChipVariant;
 }
 
+/** Listed but never counted: a badge phase's optional badges (M23) and an optional phase (M29). */
+export const OPTIONAL_CHIP: ChipState = { label: "Optional", variant: "tag" };
+
 interface DateRange {
   start: string;
   end: string;
@@ -48,10 +51,17 @@ export function projectChip(done: number, total: number): ChipState {
 }
 
 /**
- * The phase whose dates include today. Before the journey starts: the first phase. After a gap
- * or the end: the first phase not yet complete, else the last one.
+ * The entries that count (M29, design spec 26): every one but an optional phase. The one filter
+ * behind the current phase, the journey's dates (lib/timeline.ts journeySpan) and Home's "Optional next".
  */
-export function pickCurrentPhase<P extends DateRange>(phases: readonly P[], todayIso: string, isComplete: (p: P) => boolean): P {
+export const required = <P extends { isOptional?: boolean }>(entries: readonly P[]): P[] => entries.filter((e) => !e.isOptional);
+
+/**
+ * The phase whose dates include today. Before the journey starts: the first phase. After a gap
+ * or the end: the first phase not yet complete, else the last one. Never an optional one (M29).
+ */
+export function pickCurrentPhase<P extends DateRange & { isOptional?: boolean }>(entries: readonly P[], todayIso: string, isComplete: (p: P) => boolean): P {
+  const phases = required(entries);
   return (
     phases.find((p) => todayIso >= p.start && todayIso <= p.end) ??
     (todayIso < phases[0].start ? phases[0] : (phases.find((p) => !isComplete(p)) ?? phases[phases.length - 1]))

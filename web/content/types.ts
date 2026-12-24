@@ -15,6 +15,11 @@ export interface Phase {
   start: string;
   /** ISO date, inclusive. */
   end: string;
+  /**
+   * Optional (M29, design spec 26): shown last and tickable, never counted in a total or a date, and
+   * never the current phase. Absent on a required phase.
+   */
+  optional?: boolean;
   tasks: PhaseTask[];
 }
 

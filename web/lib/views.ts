@@ -2,6 +2,7 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
+import { OPTIONAL_PHASE_NOTE, PHASE_EXAM } from "@/content/page-copy";
 import { TASK_RESOURCES_FROM } from "@/content/resources-from";
 import { type BadgeStage, type CertStage, type Stage, stageLabel } from "@/content/stages";
 import type { Book, Cert, Course, Labs, Paper, Phase, Resource, TrackerContent } from "@/content/types";
@@ -25,7 +26,7 @@ import {
 } from "@/lib/ids";
 import { isHttpsUrl } from "@/lib/notes";
 import { type ProgressMap, isInProgress, isStarred } from "@/lib/progress";
-import { type ChipState, certChip, moduleChip, phaseChip, pickCurrentModule, pickCurrentPhase, projectChip } from "@/lib/status";
+import { type ChipState, OPTIONAL_CHIP, certChip, moduleChip, pickCurrentModule, pickCurrentPhase, projectChip } from "@/lib/status";
 import { badgeStageOf, beforeApplyingIds, certStepIds, entryComplete, isRetired, roadmapTimeline, savedCompletionText, timelineChip } from "@/lib/timeline";
 
 export interface RowModel {
@@ -100,6 +101,8 @@ export interface CardModel {
   /** A finished Roadmap card's second line (M28, design spec 25): "Completed 10 Dec 2026 · 5 days early". */
   completion?: string;
   desc?: string;
+  /** The Roadmap card's last line (M29, design spec 26): the exam a phase leads to, a link to its steps on Certifications. */
+  exam?: { text: string; href: string };
   chip?: ChipState;
   done: number;
   rows: RowModel[];
@@ -280,8 +283,7 @@ export const certSub = (cert: Pick<Cert, "date" | "status">) => `${cert.date} ·
 
 // ---- Certification and badge phases on the Roadmap (M23, design spec 23.5)
 
-/** A badge phase's optional badges: an attribute, so an outlined tag. Only on the Roadmap. */
-export const OPTIONAL_CHIP: ChipState = { label: "Optional", variant: "tag" };
+export { OPTIONAL_CHIP };
 /** The optional block's heading in a badge phase. */
 export const OPTIONAL_HEADING = "Optional, not counted";
 /** The line under a stage's note, saying where else its rows show. */
@@ -505,6 +507,13 @@ function badgeStageCard(stage: BadgeStage, courses: readonly Course[], progress:
   };
 }
 
+/** The exam a numbered phase leads to (content/page-copy.ts PHASE_EXAM), linked to its first step on Certifications. */
+function phaseExam(c: TrackerContent, n: number): CardModel["exam"] {
+  const index = PHASE_EXAM[n];
+  if (index === undefined) return undefined;
+  return { text: `Exam: ${c.certs[index].name}. Its steps are on Certifications.`, href: `/certs#item-${certStepIds(c.certs[index], index, c.retired)[0]}` };
+}
+
 /**
  * The roadmap's cards. `added` (M6a: published admin items, lib/content.ts getPublishedContent) puts
  * admin resources under their task after the code resources, numbered on from them; they count in
@@ -526,12 +535,16 @@ export function roadmapView(
   const phaseCards = c.phases.map((phase): CardModel => {
     const rows = taskRows(c, phase, progress, todayIso, labs, added, zone);
     const done = doneIn(rows);
+    const range = formatRange(phase.start, phase.end);
+    const exam = stages?.certs ? phaseExam(c, phase.n) : undefined;
     return {
       key: `phase-${phase.n}`,
       title: `Phase ${phase.n} · ${phase.title}`,
-      sub: formatRange(phase.start, phase.end),
+      sub: phase.optional ? `Suggested: ${range}` : range,
       subIsDate: true,
-      chip: phaseChip(phase, todayIso, done, rows.length),
+      ...(phase.optional ? { desc: OPTIONAL_PHASE_NOTE } : {}),
+      ...(exam ? { exam } : {}),
+      chip: timelineChip({ kind: "phase", start: phase.start, end: phase.end, isOptional: phase.optional }, todayIso, done, rows.length, false),
       done,
       rows,
     };
