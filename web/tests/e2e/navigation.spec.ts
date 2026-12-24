@@ -29,7 +29,7 @@ test.describe("desktop sidebar", () => {
     const nav = page.getByRole("navigation", { name: "Sections" });
     await expect(nav.getByRole("link", { name: /^Roadmap 0 of \d+ done$/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Certifications 0 of 13 done" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Projects 0 of 3 done" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Projects 0 of 4 done" })).toBeVisible();
   });
 
   test("offers a skip link first", async ({ page }) => {

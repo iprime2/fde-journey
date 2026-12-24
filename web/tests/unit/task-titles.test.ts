@@ -54,13 +54,26 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
 const LATER_DESCRIBED: Record<string, string> = {
   "l3-2": "Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026",
   "l6-5": "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers",
-  // M29 (design spec 26).
+  // M30 (design spec 27).
+  "l10-1":
+    "Pick an open-source app with a SQL database, an open licence and one module that calculates something, such as prices or fees. Use an LLM to draft its business rules in plain English, then check each rule against the code",
+  "l10-2":
+    "Save the old module's output for 500 generated transactions, rewrite the module, replay them all in CI and fail the build on any difference, rounding included. Finish with a design doc, a handover doc and a 5-minute demo script",
+  "l10-3":
+    "Give each document the roles allowed to read it and filter on them before the vector search, on the server. Test with 30+ questions that include deliberate leak attempts",
+  "l10-4":
+    "Send easy questions to a cheaper model and hard ones to a stronger one, reuse answers to near-identical questions within the same tenant and role only, and hide personal data in prompts and logs. Report before-and-after numbers from the eval set",
+  "l10-5":
+    "Offer narrow, typed tools through an MCP server: reads run on their own, every write waits for human approval, each call is logged and the run stops at a fixed number of steps",
+  "l10-6":
+    "Grow the eval set to 50+ cases, including prompt injection, and block the merge when quality drops or answers slow down past a set limit. Write one page on a regression it caught: what broke, why, and the fix",
+  // M29 (design spec 26; l11-* were l10-* until M30).
   "l7-7":
     "Needs the NexusRAG eval set (l2-7) first: rebuild one step in DSPy (a library that tunes prompts from examples and a score), optimize it on part of the set, then compare it with the hand-written prompt on the rest. If the phase runs late, move this one first",
   "l7-8": "Turn questions into SQL with read-only database access, and score it by comparing query results with the expected ones",
-  "l10-1": "Clean a dataset, train a simple model and write a basic PyTorch training loop",
-  "l10-2": "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set",
-  "l10-3": "Prepare documents with Spark, answer questions over them and track the runs in MLflow",
+  "l11-1": "Clean a dataset, train a simple model and write a basic PyTorch training loop",
+  "l11-2": "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set",
+  "l11-3": "Prepare documents with Spark, answer questions over them and track the runs in MLflow",
 };
 
 describe("roadmap task titles (M15)", () => {
@@ -69,9 +82,9 @@ describe("roadmap task titles (M15)", () => {
     expect(long).toEqual([]);
   });
 
-  it("keep every task id and the count per phase (70 tasks, Phase 9 appended in M21, Phase 10 in M29)", () => {
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 8, 5, 6, 3]);
-    expect(tasks).toHaveLength(70);
+  it("keep every task id and the count per phase (76 tasks, Phase 9 appended in M21, Phase 10 in M30, before the optional phase)", () => {
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 8, 5, 6, 6, 3]);
+    expect(tasks).toHaveLength(76);
     expect(tasks.map((t) => t.id)).toEqual(c.phases.flatMap((p) => p.tasks.map((_, j) => `l${p.n}-${j + 1}`)));
   });
 

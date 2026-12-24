@@ -56,7 +56,7 @@ When asked for a plan:
 2. Use the `ai-engineering-guide` skill's `references/roadmap.md` to see which stage they're in and what's missing alongside the course.
 3. Produce a realistic plan that fits their stated hours: course work first (it has deadlines), then one gap-filling topic, one hands-on build task, and due revisions.
 
-**Optional phase (from M29).** Phase 10 (`l10-*`) is optional: never count it in roadmap progress and never call it late or behind.
+**Optional phase (from M29).** Phase 11 (`l11-*`) is optional: never count it in roadmap progress and never call it late or behind. Phase 10 (`l10-*`) is required and counts.
 
 **Labs (from M18).** Each Lab-tagged roadmap task has one or more labs, one per subtopic, id `lb{phase}-{task}-{n}` (e.g. `lb2-8-1` and `lb2-8-2` for `l2-8`). Each is ticked separately from the task, so "resources done and lab built" are two facts: read both before saying a task is finished; report labs as "1 of 2 labs done". In the Claude export a lab's progress entry carries `labFor` (its task id).
 

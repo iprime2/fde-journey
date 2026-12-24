@@ -113,7 +113,7 @@ footer{color:var(--muted);font-size:.8rem}
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 26 Jun 2027</div>
+    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 24 Jul 2027</div>
     <h1>FDE Journey Tracker</h1>
     <dl class="facts">
       <div><dt>Scaler classes</dt><dd>Mon · Wed · Fri, 09:00–11:30 IST</dd></div>
@@ -130,7 +130,7 @@ footer{color:var(--muted);font-size:.8rem}
     <div class="tile"><span class="num" id="stRes">0/0</span><span class="label">Learning resources studied</span><div class="bar"><span id="barRes"></span></div></div>
     <div class="tile"><span class="num" id="stScaler">0/0</span><span class="label" id="stScalerLbl">Scaler classes</span><div class="bar"><span id="barScaler"></span></div></div>
     <div class="tile"><span class="num" id="stCerts">0/7</span><span class="label">Certifications passed</span><div class="bar"><span id="barCerts"></span></div></div>
-    <div class="tile"><span class="num" id="stProjects">0/3</span><span class="label">Portfolio projects complete</span><div class="bar"><span id="barProjects"></span></div></div>
+    <div class="tile"><span class="num" id="stProjects">0/0</span><span class="label">Portfolio projects complete</span><div class="bar"><span id="barProjects"></span></div></div>
   </section>
 
   <section class="now" id="now" aria-label="Current phase"></section>
@@ -238,7 +238,14 @@ const PHASES = [
   ["Wave 1 applications: a short targeted list","Job search","A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-May)"],
   ["Add each new certification and badge to your CV, LinkedIn and portfolio","Career"],
   ["Wave 2: the full application push","Job search","The full push once AIP-C01 is passed (late June)"]]},
- {n:10,title:"Data and ML depth",start:"2027-06-27",end:"2027-07-24",optional:true,tasks:[
+ {n:10,title:"FDE portfolio projects",start:"2027-06-27",end:"2027-07-24",tasks:[
+  ["Project 4: map a legacy app and its hidden business rules","Legacy migration","Pick an open-source app with a SQL database, an open licence and one module that calculates something, such as prices or fees. Use an LLM to draft its business rules in plain English, then check each rule against the code"],
+  ["Project 4: rewrite one module and block the release on any replay difference","Legacy migration · Testing","Save the old module's output for 500 generated transactions, rewrite the module, replay them all in CI and fail the build on any difference, rounding included. Finish with a design doc, a handover doc and a 5-minute demo script"],
+  ["NexusRAG: document access by role, tested with leak attempts","Security · RAG","Give each document the roles allowed to read it and filter on them before the vector search, on the server. Test with 30+ questions that include deliberate leak attempts"],
+  ["NexusRAG: cost router with measured cost, speed and quality","Cost · Reliability","Send easy questions to a cheaper model and hard ones to a stronger one, reuse answers to near-identical questions within the same tenant and role only, and hide personal data in prompts and logs. Report before-and-after numbers from the eval set"],
+  ["SRE agent: put its tools behind an MCP server with a step limit","MCP · Safety","Offer narrow, typed tools through an MCP server: reads run on their own, every write waits for human approval, each call is logged and the run stops at a fixed number of steps"],
+  ["Evals: 50+ cases with prompt injection, and a failure write-up","Evaluation · Security","Grow the eval set to 50+ cases, including prompt injection, and block the merge when quality drops or answers slow down past a set limit. Write one page on a regression it caught: what broke, why, and the fix"]]},
+ {n:11,title:"Data and ML depth",start:"2027-07-25",end:"2027-08-21",optional:true,tasks:[
   ["Data and ML basics: pandas, scikit-learn and PyTorch","ML foundations","Clean a dataset, train a simple model and write a basic PyTorch training loop"],
   ["LoRA fine-tune of a small open model, compared with prompting","Fine-tuning","Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set"],
   ["Small RAG app on Databricks Free Edition with Spark and MLflow","Databricks","Prepare documents with Spark, answer questions over them and track the runs in MLflow"]]}
@@ -261,9 +268,10 @@ const CERTS = [
 ];
 
 const PROJECTS = [
- {name:"Project 1 — NexusRAG",subtitle:"Distributed Enterprise RAG Platform",desc:"A scalable document ingestion and retrieval system using FastAPI, Celery, Redis, PostgreSQL and Qdrant.",tasks:["Complete system requirements and architecture","Implement document ingestion and asynchronous processing","Implement embeddings, indexing and hybrid retrieval","Add multi-tenancy, authorization and deletion handling","Add evaluation, observability and load testing","Deploy and publish a reproducible demo"],phases:[[2],[3],[3,7],[3,7],[3,5,7],[3,6]]},
- {name:"Project 2 — AI SRE / Incident Management Agent",subtitle:"Agentic incident investigation and response",desc:"An agent that investigates alerts, retrieves logs, recommends remediation and verifies recovery with human approval.",tasks:["Integrate Prometheus metrics and application logs","Build incident investigation workflow","Add tool permissions and human approval","Implement audit logs and recovery verification","Test failure scenarios and document results","Integrate a ticketing or Slack connector with human approval","Trace every agent run in Langfuse: tool calls, approvals and cost"],phases:[[5],[5],[5],[5],[5,7],[5],[5]]},
- {name:"Project 3 — AI Research Agent",subtitle:"Multi-tool research and report generation",desc:"An agent that plans research, retrieves sources, evaluates evidence and produces structured reports.",tasks:["Build research planning and tool registry","Integrate search and source retrieval","Implement context management and memory","Generate structured reports with citations","Evaluate quality, test and publish demonstration","Trace research runs in Langfuse and score reports on a small eval set"],phases:[[7],[7],[7],[7],[7],[7]]}
+ {name:"Project 1 — NexusRAG",subtitle:"Distributed Enterprise RAG Platform",desc:"A scalable document ingestion and retrieval system using FastAPI, Celery, Redis, PostgreSQL and Qdrant.",tasks:["Complete system requirements and architecture","Implement document ingestion and asynchronous processing","Implement embeddings, indexing and hybrid retrieval","Add multi-tenancy, authorization and deletion handling","Add evaluation, observability and load testing","Deploy and publish a reproducible demo","Add document access by role with leak tests","Add a cost router and publish before-and-after numbers"],phases:[[2],[3],[3,7],[3,7],[3,5,7],[3,6],[10],[10]]},
+ {name:"Project 2 — AI SRE / Incident Management Agent",subtitle:"Agentic incident investigation and response",desc:"An agent that investigates alerts, retrieves logs, recommends remediation and verifies recovery with human approval.",tasks:["Integrate Prometheus metrics and application logs","Build incident investigation workflow","Add tool permissions and human approval","Implement audit logs and recovery verification","Test failure scenarios and document results","Integrate a ticketing or Slack connector with human approval","Trace every agent run in Langfuse: tool calls, approvals and cost","Serve the agent's tools through an MCP server with a step limit"],phases:[[5],[5],[5],[5],[5,7],[5],[5],[10]]},
+ {name:"Project 3 — AI Research Agent",subtitle:"Multi-tool research and report generation",desc:"An agent that plans research, retrieves sources, evaluates evidence and produces structured reports.",tasks:["Build research planning and tool registry","Integrate search and source retrieval","Implement context management and memory","Generate structured reports with citations","Evaluate quality, test and publish demonstration","Trace research runs in Langfuse and score reports on a small eval set"],phases:[[7],[7],[7],[7],[7],[7]]},
+ {name:"Project 4 — AI Legacy Migration",subtitle:"Safe rewrite of an unfamiliar codebase",desc:"Take an open-source legacy app with a SQL database, write down its hidden business rules, rewrite one module and prove with replayed transactions that nothing changed.",tasks:["Choose the legacy app and set up its database","Document the module's business rules and check them against the code","Record the old module's results for 500 transactions","Rewrite the module and replay every transaction in CI","Block the release on any difference, rounding included","Publish the design doc, handover doc and 5-minute demo"],phases:[[10],[10],[10],[10],[10],[10]]}
 ];
 
 const CAREER = [
@@ -574,15 +582,42 @@ const RESOURCES = {
   {"core": true, "title": "Agent for text-to-SQL with automatic error correction", "url": "https://huggingface.co/learn/cookbook/agent_text_to_sql", "by": "Hugging Face Open-Source AI Cookbook", "type": "docs", "length": "", "level": "intermediate", "why": "Shows the risk to test for: a query can be wrong without raising an error, so check the results, not just that it ran."},
   {"title": "Why A Frontier Data Agent Outperforms General Coding Agents in Quality and Cost", "url": "https://www.databricks.com/blog/why-frontier-data-agent-outperforms-general-coding-agents-quality-and-cost", "by": "Databricks (2026)", "type": "article", "length": "", "level": "intermediate", "why": "Optional. Why finding the right table and its business meaning matters more than writing the SQL. Vendor research: the comparison is of their own product."},
   {"title": "Can LLM Already Serve as A Database Interface? (BIRD benchmark)", "url": "https://arxiv.org/abs/2305.03111", "by": "Li et al. (2023)", "type": "article", "length": "", "level": "intermediate", "why": "Optional. Where execution accuracy comes from: compare query results, not query text."}]},
- "l10-1": {"start":"Do the three in order: pandas to clean data, scikit-learn for a baseline, then PyTorch. Always compare the network with the simple baseline.","items":[
+ "l10-1": {"start":"Choose the app before you read any code: small, with a licence that allows changes and a module whose results you can compare. Then read the GenAI article for how to get from code to rules.","items":[
+  {"core": true, "title": "Legacy Modernization meets GenAI", "url": "https://martinfowler.com/articles/legacy-modernization-gen-ai.html", "by": "Thoughtworks, martinfowler.com", "type": "article", "length": "", "level": "intermediate", "why": "How a team uses LLMs to understand an old system before changing it, rather than only to translate its code."},
+  {"title": "Patterns of Legacy Displacement", "url": "https://martinfowler.com/articles/patterns-legacy-displacement/", "by": "Thoughtworks, martinfowler.com", "type": "article", "length": "", "level": "intermediate", "why": "Optional. Ways to replace an old system in parts instead of all at once."}
+ ]},
+ "l10-2": {"start":"Record the old behaviour before you change anything. A replay shows that something changed, not that the old result was right, so list any old bug you find instead of fixing it silently.","items":[
+  {"core": true, "title": "Surviving Legacy Code with Golden Master and Sampling", "url": "https://blog.thecodewhisperer.com/permalink/surviving-legacy-code-with-golden-master-and-sampling", "by": "J. B. Rainsberger, The Code Whisperer", "type": "article", "length": "", "level": "intermediate", "why": "The replay technique: save the old output for many inputs, then compare after every change."},
+  {"core": true, "title": "Strangler Fig", "url": "https://martinfowler.com/bliki/StranglerFigApplication.html", "by": "Martin Fowler", "type": "article", "length": "", "level": "beginner", "why": "Why old systems are safer to replace piece by piece, with old and new running side by side."}
+ ]},
+ "l10-3": {"start":"Write the leak attempts first, then the filter. The filter must come from the signed-in user on the server, never from the question or the prompt.","items":[
+  {"core": true, "title": "Multitenancy", "url": "https://qdrant.tech/documentation/manage-data/multitenancy/", "by": "Qdrant (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "How to keep each group's data apart in one collection. Your code still has to add the filter to every query."},
+  {"core": true, "title": "Filtering in Vector Search: When to Use What", "url": "https://qdrant.tech/documentation/search-design/vector-search-filtering/", "by": "Qdrant (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Which fields to index and how a filter runs together with the search."},
+  {"title": "Role-Based Access Control (RBAC) Plugin", "url": "https://www.promptfoo.dev/docs/red-team/plugins/rbac/", "by": "Promptfoo (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Optional. Example prompts that try to talk a system out of its role limits."}
+ ]},
+ "l10-4": {"start":"Measure today's cost, speed and quality on the eval set before you add routing, or you can't show what it changed.","items":[
+  {"core": true, "title": "Auto Routing", "url": "https://docs.litellm.ai/docs/proxy/auto_routing", "by": "LiteLLM (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Sending each request to a cheaper or stronger model by how hard it looks."},
+  {"core": true, "title": "Fallbacks (Provider Failover)", "url": "https://docs.litellm.ai/docs/proxy/reliability", "by": "LiteLLM (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Retries first, then another model when a provider keeps failing."},
+  {"title": "Caching", "url": "https://docs.litellm.ai/docs/proxy/caching", "by": "LiteLLM (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Optional. Exact and semantic caching. A cached answer must never cross tenants or roles."}
+ ]},
+ "l10-5": {"start":"Reuse the server you built in Phase 4 as the starting point. List every tool, mark it read or write, and cut any the agent doesn't need.","items":[
+  {"core": true, "title": "LLM06:2025 Excessive Agency", "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/", "by": "OWASP GenAI Security Project", "type": "article", "length": "", "level": "intermediate", "why": "What goes wrong when an agent has too many tools, permissions or freedom, and how to limit each."},
+  {"core": true, "title": "Security Best Practices", "url": "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices", "by": "Model Context Protocol (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "The attacks specific to MCP servers and the checks your server needs."}
+ ]},
+ "l10-6": {"start":"Take your real failures first, then add injection cases. Set the pass limits before you look at the results.","items":[
+  {"core": true, "title": "CI/CD Integration for LLM Eval and Security", "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/", "by": "Promptfoo (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "A pull-request check that runs evals and fails the build. Use the pattern even if you keep your own eval runner."},
+  {"core": true, "title": "Blameless Postmortem for System Resilience", "url": "https://sre.google/sre-book/postmortem-culture/", "by": "Google SRE book", "type": "article", "length": "", "level": "beginner", "why": "What a good failure write-up holds: impact, causes, the fix and how to stop it happening again."},
+  {"title": "How to red team RAG applications", "url": "https://www.promptfoo.dev/docs/red-team/rag/", "by": "Promptfoo (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Optional. Attack types for RAG and how to test each one."}
+ ]},
+ "l11-1": {"start":"Do the three in order: pandas to clean data, scikit-learn for a baseline, then PyTorch. Always compare the network with the simple baseline.","items":[
   {"core": true, "title": "10 minutes to pandas", "url": "https://pandas.pydata.org/docs/user_guide/10min.html", "by": "pandas (docs)", "type": "docs", "length": "", "level": "beginner", "why": "The official short introduction for new users: loading, selecting, grouping and joining tables."},
   {"core": true, "title": "Getting Started", "url": "https://scikit-learn.org/stable/getting_started.html", "by": "scikit-learn (docs)", "type": "docs", "length": "", "level": "beginner", "why": "Fit, predict, pipelines and cross-validation, including why test data must stay out of training."},
   {"core": true, "title": "Learn the Basics", "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html", "by": "PyTorch (docs)", "type": "docs", "length": "", "level": "beginner", "why": "A complete workflow in PyTorch: data, model, training loop, saving and loading."}]},
- "l10-2": {"start":"Read the supervised fine-tuning page first; it asks whether you need fine-tuning at all. You will need a GPU, such as a hosted notebook's.","items":[
+ "l11-2": {"start":"Read the supervised fine-tuning page first; it asks whether you need fine-tuning at all. You will need a GPU, such as a hosted notebook's.","items":[
   {"core": true, "title": "Supervised Fine-Tuning", "url": "https://huggingface.co/learn/llm-course/en/chapter11/3", "by": "Hugging Face LLM Course", "type": "course", "length": "", "level": "intermediate", "why": "When fine-tuning is the right choice, then a step-by-step run with SFTTrainer."},
   {"core": true, "title": "LoRA (Low-Rank Adaptation)", "url": "https://huggingface.co/learn/llm-course/en/chapter11/4", "by": "Hugging Face LLM Course", "type": "course", "length": "", "level": "intermediate", "why": "How LoRA trains small added matrices while the original weights stay frozen."},
   {"title": "Evaluation", "url": "https://huggingface.co/learn/llm-course/en/chapter11/5", "by": "Hugging Face LLM Course", "type": "course", "length": "", "level": "intermediate", "why": "Optional. Standard benchmarks, and how to build your own test set for one task."}]},
- "l10-3": {"start":"Sign up for Free Edition and read its limits before you plan the app: it is serverless only, has daily quotas and isn't for commercial use.","items":[
+ "l11-3": {"start":"Sign up for Free Edition and read its limits before you plan the app: it is serverless only, has daily quotas and isn't for commercial use.","items":[
   {"core": true, "title": "Databricks Free Edition", "url": "https://www.databricks.com/learn/free-edition", "by": "Databricks", "type": "docs", "length": "", "level": "beginner", "why": "The free workspace to practise in."},
   {"core": true, "title": "Databricks Free Edition limitations", "url": "https://docs.databricks.com/aws/en/getting-started/free-edition-limitations", "by": "Databricks (docs)", "type": "docs", "length": "", "level": "beginner", "why": "The quotas and missing features to design around: serverless compute only, one small search endpoint and restricted internet access."},
   {"core": true, "title": "Tutorial: Load and transform data using Apache Spark DataFrames", "url": "https://docs.databricks.com/aws/en/getting-started/dataframes", "by": "Databricks (docs)", "type": "docs", "length": "", "level": "beginner", "why": "Load a file, inspect its schema, then select, filter and combine DataFrames."},
@@ -593,7 +628,7 @@ const resId = (taskId, j) => `r${taskId.slice(1)}-${j+1}`;
 
 /* ---------- Labs: roadmap tasks whose result is something that runs (code, an experiment, an eval run, a deployment).
    They show a "Lab" chip. When adding a roadmap task whose result runs, add its id here. ---------- */
-const LAB_TASKS = ["l1-5","l1-6","l1-7","l2-5","l2-7","l2-8","l3-1","l3-2","l3-3","l3-4","l3-5","l3-6","l3-7","l4-6","l4-7","l4-9","l4-10","l4-11","l4-12","l5-1","l5-2","l5-3","l5-4","l5-6","l6-5","l7-3","l7-4","l7-7","l7-8","l8-3","l10-1","l10-2","l10-3"];
+const LAB_TASKS = ["l1-5","l1-6","l1-7","l2-5","l2-7","l2-8","l3-1","l3-2","l3-3","l3-4","l3-5","l3-6","l3-7","l4-6","l4-7","l4-9","l4-10","l4-11","l4-12","l5-1","l5-2","l5-3","l5-4","l5-6","l6-5","l7-3","l7-4","l7-7","l7-8","l8-3","l10-1","l10-2","l10-3","l10-4","l10-5","l10-6","l11-1","l11-2","l11-3"];
 /* Retired ids (M23): kept in ITEMS so saved progress keeps its id, but never shown or counted. Append only. */
 const RETIRED_IDS = ["l7-5","l9-6","c3-2","c3-4","c7-2","l3-7"];
 
@@ -867,7 +902,7 @@ function updateSummary(){
   const days = Math.ceil((new Date("2027-04-10T00:00:00") - new Date(todayISO+"T00:00:00"))/86400e3);
   $("#countdown").textContent = days > 0 ? `10 Apr 2027 · ${days} days left` : days === 0 ? "Today" : "10 Apr 2027 (passed)";
   $("#nextClass").textContent = nextClassIST();
-  const counts = {roadmap:`${ld}/${LEARNING_IDS.length}`, reading:`${countDone(READING_IDS)}/${READING_IDS.length}`, scaler:`${sd}/${SCALER_IDS.length}`, certs:`${passed}/${CERTS.length}`, projects:`${pdone}/3`, career:`${countDone(CAREER_IDS)}/${CAREER_IDS.length}`};
+  const counts = {roadmap:`${ld}/${LEARNING_IDS.length}`, reading:`${countDone(READING_IDS)}/${READING_IDS.length}`, scaler:`${sd}/${SCALER_IDS.length}`, certs:`${passed}/${CERTS.length}`, projects:`${pdone}/${PROJECTS.length}`, career:`${countDone(CAREER_IDS)}/${CAREER_IDS.length}`};
   TABS.forEach(t => { const b = $("#tab-"+t); const label = b.dataset.label || (b.dataset.label = b.textContent); b.innerHTML = `${esc(label)}<span class="mono">${counts[t]}</span>`; });
 }
 
