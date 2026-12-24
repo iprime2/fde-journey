@@ -14,7 +14,7 @@ import type { TimeZone } from "./time-zone";
 import { SECTION_LABELS } from "./nav";
 import type { ProgressMap } from "./progress";
 import type { SectionSettings } from "./sections";
-import { ALL_DONE_LINE, roadmapTimeline } from "./timeline";
+import { ALL_DONE_LINE, journeySpan, roadmapTimeline } from "./timeline";
 import type { WeeklyGoal } from "./weekly-goal";
 
 // ---- Words
@@ -534,15 +534,13 @@ export function hiddenSectionsLine(settings: SectionSettings): { text: string; l
 
 // ---- Current phase (spec 10.2 D)
 
-/** The whole timeline (M23): numbered phases and the certification and badge phases. */
-const TIMELINE = roadmapTimeline(trackerContent, STAGES, COURSES);
+/** The whole timeline's first and last days (M23): numbered phases and the certification and badge phases, an optional phase left out (M29). */
+const JOURNEY = journeySpan(roadmapTimeline(trackerContent, STAGES, COURSES));
 
 /** Where today sits when no phase includes it: before the roadmap, after it, or null (in a phase or a gap). */
 export function outsideRoadmap(today: string): { text: string } | null {
-  const first = TIMELINE[0];
-  const last = TIMELINE[TIMELINE.length - 1];
-  if (today < first.start) return { text: `The roadmap starts on ${formatDate(first.start)}.` };
-  if (today > last.end) return { text: `The roadmap's last phase ended on ${formatDate(last.end)}.` };
+  if (today < JOURNEY.start) return { text: `The roadmap starts on ${formatDate(JOURNEY.start)}.` };
+  if (today > JOURNEY.end) return { text: `The roadmap's last phase ended on ${formatDate(JOURNEY.end)}.` };
   return null;
 }
 

@@ -15,7 +15,7 @@ import type { ProgressMap, ProgressRecord } from "@/lib/progress";
 import { withDescription } from "@/lib/settings";
 import { pickCurrentPhase } from "@/lib/status";
 import { certsPassed, dashboardModel, learningIds, milestoneIds } from "@/lib/summary";
-import { ALL_DONE_LINE, COUNT_NOUN, beforeApplyingIds, certExamId, certStepIds, entryComplete, roadmapTimeline, visibleTaskIds } from "@/lib/timeline";
+import { ALL_DONE_LINE, COUNT_NOUN, beforeApplyingIds, certExamId, certStepIds, entryComplete, journeySpan, roadmapTimeline, visibleTaskIds } from "@/lib/timeline";
 import { OPTIONAL_CHIP, certsView, defaultOpenPhases, roadmapView } from "@/lib/views";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
@@ -84,14 +84,15 @@ describe("stages (23.4)", () => {
     });
   });
 
-  it("merge with the numbered phases into one timeline from 24 Nov 2026 to 26 Jun 2027 (M24), each start the day after the last end", () => {
+  it("merge with the numbered phases into one timeline from 24 Nov 2026 to 26 Jun 2027 (M24), then the optional Phase 10 (M29), each start the day after the last end", () => {
     expect(timeline.map((e) => e.key)).toEqual([
       "phase-1", "phase-2", "phase-3", "phase-4", "phase-5", "phase-6",
       "exam-aif-c01", "badges-claude", "phase-7", "badges-openai", "phase-8",
-      "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01",
+      "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01", "phase-10",
     ]);
     expect(timeline[0].start).toBe("2026-11-24");
-    expect(timeline.at(-1)!.end).toBe("2027-06-26");
+    expect(timeline.at(-2)!.end).toBe("2027-06-26");
+    expect(journeySpan(timeline).end).toBe("2027-06-26");
     for (let i = 1; i < timeline.length; i++) expect(timeline[i].start, timeline[i].key).toBe(dayAfter(timeline[i - 1].end));
     for (const e of timeline) expect(e.start <= e.end, e.key).toBe(true);
   });
@@ -107,6 +108,7 @@ describe("stages (23.4)", () => {
       [7, "2027-03-11", "2027-03-31"],
       [8, "2027-04-05", "2027-04-10"],
       [9, "2027-05-16", "2027-05-29"],
+      [10, "2027-06-27", "2027-07-24"],
     ]);
     expect(c.phases[8].title).toBe("System design and applications");
     // The readiness review (decision 23.16.1) sits at Phase 8's end: 10 Apr 2027 since M24.
@@ -215,10 +217,10 @@ describe("retired ids (23.2)", () => {
     expect(certsPassed(c, done(...RETIRED)).done).toBe(0);
   });
 
-  it("leave 62 visible tasks of the 65 stored ones (M24: l3-7 retired; M25: Phase 3 shows 8)", () => {
-    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 12, 6, 6, 5, 5, 5]);
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 6, 5, 6]);
-    expect(learningIds(c)).toHaveLength(62);
+  it("leave 67 visible tasks of the 70 stored ones, 64 of them counted (M24: l3-7 retired; M25: Phase 3 shows 8; M29: Phase 10 optional)", () => {
+    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 12, 6, 6, 7, 5, 5, 3]);
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 8, 5, 6, 3]);
+    expect(learningIds(c)).toHaveLength(64);
   });
 
   it("carry retired: true in the Claude export, on those ids only", () => {
@@ -233,7 +235,7 @@ describe("retired ids (23.2)", () => {
 describe("the Roadmap (roadmapView with stages, 23.5)", () => {
   const cards = roadmapView(c, empty, TODAY, LABS, undefined, undefined, ALL);
 
-  it("has 15 cards in timeline order with the stage labels as titles", () => {
+  it("has 16 cards in timeline order with the stage labels as titles", () => {
     expect(cards.map((card) => card.key)).toEqual(timeline.map((e) => e.key));
     for (const s of STAGES) expect(cards.find((card) => card.key === s.key)?.title, s.key).toBe(stageLabel(s));
   });

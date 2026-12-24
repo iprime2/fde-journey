@@ -2,10 +2,10 @@
 // "fde-open-phases"; on a first visit only the current phase is open. "Collapse all" / "Expand all"
 // changes the phases only, the search and filter toolbar is sticky, a search opens the phases with
 // a match without storing anything, and deep links open their phase first, landing under the bar.
-// M23: the same holds for all 15 cards of the timeline (nine numbered phases, three certification
-// and three badge phases), keyed by their card key ("phase-3", "exam-aif-c01").
+// M23: the same holds for all 16 cards of the timeline (nine numbered phases, three certification
+// and three badge phases, and the optional Phase 10, M29), keyed by their card key ("phase-3", "exam-aif-c01").
 //
-// These tests start with nothing stored (the shared fixture seeds all 15 cards open for every
+// These tests start with nothing stored (the shared fixture seeds all 16 cards open for every
 // other spec). As the owner only the tick test saves: desktop l9-2, phone l9-5, which no other test
 // ticks. The completion line's test (M28) finishes whole phases, so it runs as the spare "suggest"
 // user, whose other tests (suggestions.spec.ts) save no ticks.
@@ -13,6 +13,7 @@ import type { Locator, Page, TestInfo } from "@playwright/test";
 import { trackerContent } from "../../content/tracker-data";
 import { dateIn } from "../../lib/dates";
 import { DEFAULT_TIME_ZONE } from "../../lib/time-zone";
+import { journeySpan } from "../../lib/timeline";
 import { ALL_PHASES, TIMELINE, expect, test } from "./fixtures";
 import { COMPLETION_LINE, expectNoSidewaysScroll, forProject, gotoReady, isPhone } from "./helpers";
 
@@ -70,17 +71,17 @@ async function expectLandedUnderBar(page: Page, id: string) {
 }
 
 test.describe("collapsible phases", () => {
-  test("first visit: only the current phase is open; all 15 heads show their title, dates, chip and count in timeline order", async ({ page }) => {
+  test("first visit: only the current phase is open; all 16 heads show their title, dates, chip and count in timeline order", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const current = await currentPhase(page);
     await expectOpen(page, [current]);
-    await expect(page.locator("section[data-phase]")).toHaveCount(15);
+    await expect(page.locator("section[data-phase]")).toHaveCount(16);
     expect(await page.locator("section[data-phase]").evaluateAll((els) => els.map((el) => el.getAttribute("data-phase")))).toEqual(ALL_PHASES);
     for (const e of TIMELINE) {
       const c = card(page, e.key);
       await expect(c.getByRole("heading", { level: 2 })).toHaveAccessibleName(e.label);
       await expect(c.locator(".type-num").first()).toBeVisible();
-      await expect(c.getByText(/^(Complete|This phase|Behind|Upcoming|Passed)$/).first()).toBeVisible();
+      await expect(c.getByText(e.isOptional ? /^(Complete|Optional)$/ : /^(Complete|This phase|Behind|Upcoming|Passed)$/).first()).toBeVisible();
       await expect(c.locator(".sr-only", { hasText: new RegExp(`^\\d+ of ${e.counted.length} done$`) }).first()).toBeAttached();
       await expect(page.locator(`#item-${e.counted[0]}`)).toBeVisible({ visible: e.key === current });
     }
@@ -431,7 +432,7 @@ test.describe("the completion line (M28)", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await gotoReady(page, "/");
     const heading = panel.getByRole("heading", { level: 2 });
-    if (dateIn(Date.now(), DEFAULT_TIME_ZONE) <= TIMELINE[TIMELINE.length - 1].end) {
+    if (dateIn(Date.now(), DEFAULT_TIME_ZONE) <= journeySpan(TIMELINE).end) {
       await expect(heading).toHaveText(label);
       await expect(panel.getByText(COMPLETION_LINE)).toHaveText(text);
     } else {
@@ -440,6 +441,43 @@ test.describe("the completion line (M28)", () => {
       await expect(panel.getByText(COMPLETION_LINE)).toHaveCount(0);
     }
     await expectNoSidewaysScroll(page);
+  });
+});
+
+test.describe("the optional Phase 10 (M29, design spec 26)", () => {
+  test("is last, closed and says Optional; its card has suggested dates, the note, three tasks and the exam line", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    const c = card(page, 10);
+    await expect(page.locator("section[data-phase]").last()).toHaveAttribute("data-phase", "phase-10");
+    await expect(head(page, 10)).toHaveAttribute("aria-expanded", "false");
+    await expect(head(page, 10)).toHaveAccessibleDescription(/^Suggested: 27 Jun – 24 Jul 2027 Optional 0 of 3 done$/);
+
+    await head(page, 10).focus();
+    await page.keyboard.press("Enter");
+    await expect(c.getByText("Optional, not counted in your roadmap progress. Applications and exams come first; do any part, any time, or skip it.")).toBeVisible();
+    for (const id of entryOf("phase-10").counted) await expect(c.locator(`#item-${id} > .tick-cell`).getByRole("checkbox")).toBeEnabled();
+    const exam = c.getByRole("link", { name: "Exam: Databricks Certified Generative AI Engineer Associate. Its steps are on Certifications." });
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(exam).toBeVisible();
+      expect((await exam.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expectNoSidewaysScroll(page);
+    }
+    await exam.click();
+    await expect(page).toHaveURL("/certs#item-c8-1");
+    await expect(page.locator("#item-c8-1").filter({ visible: true })).toBeInViewport();
+  });
+
+  test("opens from a link to its task, and Home says nothing about it while required work is open", async ({ page }) => {
+    await gotoReady(page, "/roadmap#item-l10-1");
+    await expect(head(page, 10)).toHaveAttribute("aria-expanded", "true");
+    const row = page.locator("#item-l10-1").filter({ visible: true });
+    await expect(row).toBeInViewport();
+    // Below the bar; the exact 8 px gap is the phases' own test (here it rounds to 8 or 9).
+    await expect.poll(async () => (await top(row)) >= (await barBottom(page))).toBe(true);
+    await gotoReady(page, "/");
+    await expect(page.getByRole("region", { name: HOME_PANEL })).toBeVisible();
+    await expect(page.getByText("Optional next:")).toHaveCount(0);
   });
 });
 

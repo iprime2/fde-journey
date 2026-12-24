@@ -18,7 +18,7 @@ import { isReadOnly } from "@/lib/mode";
 import { getPublishedContent } from "@/lib/content";
 import { listMarkableItems, starredCard } from "@/lib/marks";
 import { dashboardModel } from "@/lib/summary";
-import { roadmapTimeline } from "@/lib/timeline";
+import { journeySpan, roadmapTimeline } from "@/lib/timeline";
 import { offSectionsPrompt } from "@/lib/nav";
 import { weekGlance } from "@/lib/insights-view";
 import { getMyRevisionDue } from "@/lib/my-log";
@@ -30,8 +30,8 @@ import { planResourceTicks } from "@/components/plan/softLock";
 import { getMyPlanToday } from "@/lib/my-plan";
 
 // The whole timeline (M23, design spec 23.9): the numbered phases and the certification and badge phases.
-const timeline = roadmapTimeline(trackerContent, STAGES, COURSES);
-const JOURNEY = `${formatDate(timeline[0].start)} – ${formatDate(timeline[timeline.length - 1].end)}`;
+const span = journeySpan(roadmapTimeline(trackerContent, STAGES, COURSES));
+const JOURNEY = `${formatDate(span.start)} – ${formatDate(span.end)}`;
 
 export default function HomePage() {
   return (

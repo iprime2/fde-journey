@@ -53,5 +53,10 @@ export const LABS: Labs = {
   ],
   "l7-3": [{ title: "Load-test the query API with k6 and record p50 and p95" }, { title: "Fail a dependency and check the system degrades gracefully" }],
   "l7-4": [{ title: "Research agent with search and fetch tools" }, { title: "Multi-agent research agent, compared with the single-agent version" }],
+  "l7-7": [{ title: "Rebuild one NexusRAG prompt step in DSPy and optimize it" }, { title: "Compare the DSPy and hand-written prompts on held-out questions" }],
+  "l7-8": [{ title: "Read-only SQL tool that refuses any write" }, { title: "Score text-to-SQL by comparing query results on 20 questions" }],
   "l8-3": [{ title: "Benchmark script anyone can rerun with one command" }, { title: "Report the benchmark results with confidence intervals" }],
+  "l10-1": [{ title: "Clean a dataset with pandas and train a scikit-learn baseline" }, { title: "Train a small PyTorch classifier and compare it with the baseline" }],
+  "l10-2": [{ title: "Fine-tune a small open model with LoRA" }, { title: "Compare the LoRA model with prompting on the same test set" }],
+  "l10-3": [{ title: "Load and chunk documents with Spark on Databricks Free Edition" }, { title: "Track the Databricks RAG runs in MLflow" }],
 };

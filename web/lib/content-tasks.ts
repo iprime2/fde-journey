@@ -8,7 +8,7 @@ import { trackerContent } from "@/content/tracker-data";
 import type { TrackerContent } from "@/content/types";
 import { type ContentItem, type PickerData, type PublishedContent, roadmapTasks } from "./content-items";
 import { type TaskRef, type WeekOption, taskContextLine, taskNumber, weekOptions } from "./content-view";
-import { roadmapTimeline } from "./timeline";
+import { journeySpan, roadmapTimeline } from "./timeline";
 
 /** Every roadmap task, in order, with its phase and number ("Phase 2, task 3"). */
 export const adminTaskRefs = (): TaskRef[] =>
@@ -45,11 +45,11 @@ export function taskGroups(picker: PickerData): TaskGroup[] {
 
 /**
  * The roadmap's first and last days, over the whole timeline (M23: the certification and badge
- * phases included, so it ends 26 Jun 2027 since M24): the paper weeks run from the first one's Monday.
+ * phases included, an optional phase not, so it ends 26 Jun 2027 since M24): the paper weeks run from the first one's Monday.
  */
 export function roadmapSpan(): { firstDay: string; lastDay: string } {
-  const timeline = roadmapTimeline(trackerContent, STAGES, COURSES);
-  return { firstDay: timeline[0].start, lastDay: timeline[timeline.length - 1].end };
+  const { start, end } = journeySpan(roadmapTimeline(trackerContent, STAGES, COURSES));
+  return { firstDay: start, lastDay: end };
 }
 
 /** One task by id, as the admin pages name it; null when the roadmap has no such task. */

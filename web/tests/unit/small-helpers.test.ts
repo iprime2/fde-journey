@@ -17,7 +17,8 @@ import {
   pickBanners,
 } from "@/lib/banners";
 import { formatDate } from "@/lib/dates";
-import { roadmapTimeline } from "@/lib/timeline";
+import { required } from "@/lib/status";
+import { journeySpan, roadmapTimeline } from "@/lib/timeline";
 import { STAGES } from "@/content/stages";
 import { COURSES } from "@/content/courses";
 import { CAREER_SUB } from "@/lib/views";
@@ -111,18 +112,19 @@ describe("remembered open state", () => {
 });
 
 describe("page copy still matches the content", () => {
-  it("roadmap: nine numbered phases plus the stages, over the whole timeline (M21, M23)", () => {
-    expect(c.phases).toHaveLength(9);
+  it("roadmap: nine numbered phases plus the stages, over the required timeline, then the optional Phase 10 (M21, M23, M29)", () => {
+    expect(c.phases).toHaveLength(10);
+    expect(required(roadmapTimeline(c, STAGES, COURSES)).filter((e) => e.kind === "phase")).toHaveLength(9);
     expect(ROADMAP_DESCRIPTION).toMatch(/^Nine numbered phases, three certification phases and three badge phases, /);
-    const timeline = roadmapTimeline(c, STAGES, COURSES);
-    expect(ROADMAP_DESCRIPTION).toContain(`from ${formatDate(timeline[0].start)} to ${formatDate(timeline[timeline.length - 1].end)}`);
+    const span = journeySpan(roadmapTimeline(c, STAGES, COURSES));
+    expect(ROADMAP_DESCRIPTION).toContain(`from ${formatDate(span.start)} to ${formatDate(span.end)}`);
     expect(ROADMAP_DESCRIPTION).toBe(
-      "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 26 Jun 2027. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.",
+      "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 26 Jun 2027, then an optional Phase 10. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.",
     );
     // The readiness review is a checkpoint at Phase 8's end (10 Apr 2027 since M24; decision 23.16), not the roadmap's end.
     expect(READINESS_REVIEW).toBe("2027-04-10");
     expect(c.phases[7].end).toBe(READINESS_REVIEW);
-    expect(timeline[timeline.length - 1].end).not.toBe(READINESS_REVIEW);
+    expect(span.end).not.toBe(READINESS_REVIEW);
   });
 
   it("career: the sub line names the two waves (M21)", () => {

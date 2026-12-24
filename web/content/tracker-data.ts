@@ -289,6 +289,16 @@ export const trackerContent = {
      "AI Research Agent: design and handover docs",
      "FDE craft",
      "Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent"
+    ],
+    [
+     "DSPy: rebuild one NexusRAG prompt step and compare it on the eval set",
+     "Prompts · Evaluation",
+     "Needs the NexusRAG eval set (l2-7) first: rebuild one step in DSPy (a library that tunes prompts from examples and a score), optimize it on part of the set, then compare it with the hand-written prompt on the rest. If the phase runs late, move this one first"
+    ],
+    [
+     "Text-to-SQL: a read-only SQL tool for the AI Research Agent",
+     "Agents · SQL",
+     "Turn questions into SQL with read-only database access, and score it by comparing query results with the expected ones"
     ]
    ]
   },
@@ -352,6 +362,30 @@ export const trackerContent = {
      "Wave 2: the full application push",
      "Job search",
      "The full push once AIP-C01 is passed (late June)"
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "title": "Data and ML depth",
+   "start": "2027-06-27",
+   "end": "2027-07-24",
+   "optional": true,
+   "tasks": [
+    [
+     "Data and ML basics: pandas, scikit-learn and PyTorch",
+     "ML foundations",
+     "Clean a dataset, train a simple model and write a basic PyTorch training loop"
+    ],
+    [
+     "LoRA fine-tune of a small open model, compared with prompting",
+     "Fine-tuning",
+     "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set"
+    ],
+    [
+     "Small RAG app on Databricks Free Edition with Spark and MLflow",
+     "Databricks",
+     "Prepare documents with Spark, answer questions over them and track the runs in MLflow"
     ]
    ]
   }
@@ -1987,6 +2021,15 @@ export const trackerContent = {
      "length": "2 lectures",
      "level": "intermediate",
      "why": "How long-running agents stay inside the context window, and how memory and skills carry knowledge across runs. Pairs with the compaction and memory docs above."
+    },
+    {
+     "title": "MemCurrent: Designing Persistent Memory for Production Agents",
+     "url": "https://www.databricks.com/blog/memcurrent-designing-persistent-memory-production-agents",
+     "by": "Databricks (2026)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. What an agent should remember, how to keep it fresh, and how to test that memory helps. Vendor research."
     }
    ]
   },
@@ -2127,6 +2170,15 @@ export const trackerContent = {
      "length": "~8 min",
      "level": "beginner",
      "why": "A complete sample postmortem (a write-up of what went wrong and why) with Summary, Impact, Root Causes, Trigger, Resolution, Detection, Action Items, Lessons Learned and a Timeline. Use these headings as the structured output schema for your agent's incident report."
+    },
+    {
+     "title": "Scaling Security Alert Triage With Specialized Agents on Databricks",
+     "url": "https://www.databricks.com/blog/scaling-security-alert-triage-specialized-agents-databricks",
+     "by": "Databricks (2026)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Why one big prompt escalated half the alerts, and how filtering first plus one agent per alert source did better. Vendor research."
     }
    ]
   },
@@ -2420,6 +2472,15 @@ export const trackerContent = {
      "length": "3 lectures",
      "level": "intermediate",
      "why": "How to judge a model beyond one accuracy number: behavioral tests and checks on live traffic. Gives you the vocabulary before you pick metrics for NexusRAG."
+    },
+    {
+     "title": "One attempt isn't enough: Letting coding agents try again changes the leaderboard",
+     "url": "https://www.databricks.com/blog/one-attempt-isnt-enough-letting-coding-agents-try-again-changes-leaderboard",
+     "by": "Databricks (2026)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. A cheap test of whether an agent recovers after a failed first attempt. Vendor research."
     }
    ]
   },
@@ -2495,6 +2556,15 @@ export const trackerContent = {
      "length": "~15 min",
      "level": "intermediate",
      "why": "Practical guidance on designing agent tools and MCP servers: prototype tools and evaluate them with an agent, choose which tools to build, namespace them, return meaningful and token-efficient results, and write clear tool descriptions."
+    },
+    {
+     "title": "Enhancing Agent Retrieval with Structured Chart Extraction",
+     "url": "https://www.databricks.com/blog/enhancing-agent-retrieval-structured-chart-extraction",
+     "by": "Databricks (2026)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Why captions miss the numbers inside charts, and what turning charts into data does for retrieval. Vendor research."
     }
    ]
   },
@@ -3313,6 +3383,215 @@ export const trackerContent = {
      "why": "Optional, for open-model and fine-tuning experiments without a GPU of your own. Google's open-source MCP server lets an agent such as Claude Code run code on a Colab runtime. The free T4 GPU (16 GB) holds roughly an 8B model in 4-bit; bigger GPUs spend Colab compute units, which some Google AI plans include."
     }
    ]
+  },
+  "l7-7": {
+   "start": "Follow the DSPy tutorial first to learn signatures and modules, then read the GEPA tutorial. Keep part of the eval set out of the optimizer, or the comparison isn't fair.",
+   "items": [
+    {
+     "core": true,
+     "title": "Program, don't prompt",
+     "url": "https://dspy.ai/current/getting-started/program-dont-prompt/",
+     "by": "DSPy docs",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "The official starting tutorial: signatures (typed inputs and outputs), modules, metrics and optimizers, built up from a four-line program."
+    },
+    {
+     "core": true,
+     "title": "Prompt Optimization for Language Models with DSPy GEPA",
+     "url": "https://huggingface.co/learn/cookbook/dspy_gepa",
+     "by": "Hugging Face Open-Source AI Cookbook",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "A worked notebook: a cheap model does the many answers, a stronger one studies the errors and rewrites the prompt. Watch the cost of the optimizer's calls."
+    },
+    {
+     "title": "DSPy: Build and Optimize Agentic Apps",
+     "url": "https://www.deeplearning.ai/short-courses/dspy-build-optimize-agentic-apps/",
+     "by": "DeepLearning.AI with Databricks",
+     "type": "course",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. A short video course on DSPy with MLflow tracing and an optimizer. Check the current price on the page."
+    },
+    {
+     "title": "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines",
+     "url": "https://arxiv.org/abs/2310.03714",
+     "by": "Khattab et al. (2023)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. The paper behind the library. Read the introduction for the \"program, not prompt\" argument."
+    },
+    {
+     "title": "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning",
+     "url": "https://arxiv.org/abs/2507.19457",
+     "by": "arXiv (2025)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. How the GEPA optimizer uses written feedback on failures to improve a prompt."
+    }
+   ]
+  },
+  "l7-8": {
+   "start": "Build the LangChain tutorial's agent on its sample database first. Then give it a read-only database user: a prompt that says 'only SELECT' is not a security control.",
+   "items": [
+    {
+     "core": true,
+     "title": "Build a SQL agent",
+     "url": "https://docs.langchain.com/oss/python/langchain/sql-agent",
+     "by": "LangChain (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "An agent that lists tables, reads the schema, writes a query and fixes it when the database returns an error. The page says its tools are for demonstration, not production."
+    },
+    {
+     "core": true,
+     "title": "Agent for text-to-SQL with automatic error correction",
+     "url": "https://huggingface.co/learn/cookbook/agent_text_to_sql",
+     "by": "Hugging Face Open-Source AI Cookbook",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Shows the risk to test for: a query can be wrong without raising an error, so check the results, not just that it ran."
+    },
+    {
+     "title": "Why A Frontier Data Agent Outperforms General Coding Agents in Quality and Cost",
+     "url": "https://www.databricks.com/blog/why-frontier-data-agent-outperforms-general-coding-agents-quality-and-cost",
+     "by": "Databricks (2026)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Why finding the right table and its business meaning matters more than writing the SQL. Vendor research: the comparison is of their own product."
+    },
+    {
+     "title": "Can LLM Already Serve as A Database Interface? (BIRD benchmark)",
+     "url": "https://arxiv.org/abs/2305.03111",
+     "by": "Li et al. (2023)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Where execution accuracy comes from: compare query results, not query text."
+    }
+   ]
+  },
+  "l10-1": {
+   "start": "Do the three in order: pandas to clean data, scikit-learn for a baseline, then PyTorch. Always compare the network with the simple baseline.",
+   "items": [
+    {
+     "core": true,
+     "title": "10 minutes to pandas",
+     "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+     "by": "pandas (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "The official short introduction for new users: loading, selecting, grouping and joining tables."
+    },
+    {
+     "core": true,
+     "title": "Getting Started",
+     "url": "https://scikit-learn.org/stable/getting_started.html",
+     "by": "scikit-learn (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Fit, predict, pipelines and cross-validation, including why test data must stay out of training."
+    },
+    {
+     "core": true,
+     "title": "Learn the Basics",
+     "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+     "by": "PyTorch (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "A complete workflow in PyTorch: data, model, training loop, saving and loading."
+    }
+   ]
+  },
+  "l10-2": {
+   "start": "Read the supervised fine-tuning page first; it asks whether you need fine-tuning at all. You will need a GPU, such as a hosted notebook's.",
+   "items": [
+    {
+     "core": true,
+     "title": "Supervised Fine-Tuning",
+     "url": "https://huggingface.co/learn/llm-course/en/chapter11/3",
+     "by": "Hugging Face LLM Course",
+     "type": "course",
+     "length": "",
+     "level": "intermediate",
+     "why": "When fine-tuning is the right choice, then a step-by-step run with SFTTrainer."
+    },
+    {
+     "core": true,
+     "title": "LoRA (Low-Rank Adaptation)",
+     "url": "https://huggingface.co/learn/llm-course/en/chapter11/4",
+     "by": "Hugging Face LLM Course",
+     "type": "course",
+     "length": "",
+     "level": "intermediate",
+     "why": "How LoRA trains small added matrices while the original weights stay frozen."
+    },
+    {
+     "title": "Evaluation",
+     "url": "https://huggingface.co/learn/llm-course/en/chapter11/5",
+     "by": "Hugging Face LLM Course",
+     "type": "course",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Standard benchmarks, and how to build your own test set for one task."
+    }
+   ]
+  },
+  "l10-3": {
+   "start": "Sign up for Free Edition and read its limits before you plan the app: it is serverless only, has daily quotas and isn't for commercial use.",
+   "items": [
+    {
+     "core": true,
+     "title": "Databricks Free Edition",
+     "url": "https://www.databricks.com/learn/free-edition",
+     "by": "Databricks",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "The free workspace to practise in."
+    },
+    {
+     "core": true,
+     "title": "Databricks Free Edition limitations",
+     "url": "https://docs.databricks.com/aws/en/getting-started/free-edition-limitations",
+     "by": "Databricks (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "The quotas and missing features to design around: serverless compute only, one small search endpoint and restricted internet access."
+    },
+    {
+     "core": true,
+     "title": "Tutorial: Load and transform data using Apache Spark DataFrames",
+     "url": "https://docs.databricks.com/aws/en/getting-started/dataframes",
+     "by": "Databricks (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Load a file, inspect its schema, then select, filter and combine DataFrames."
+    },
+    {
+     "core": true,
+     "title": "Tutorial: Evaluate and improve an agent",
+     "url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app",
+     "by": "Databricks (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Trace an app, build an evaluation dataset, score it and compare versions with MLflow."
+    }
+   ]
   }
  },
  "papers": [
@@ -3531,7 +3810,12 @@ export const trackerContent = {
   "l6-5",
   "l7-3",
   "l7-4",
-  "l8-3"
+  "l7-7",
+  "l7-8",
+  "l8-3",
+  "l10-1",
+  "l10-2",
+  "l10-3"
  ],
  "retired": [
   "l7-5",

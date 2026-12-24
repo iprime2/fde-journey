@@ -2,7 +2,7 @@
 // `fde-open-phases`; on a first visit only the current phase is open. A search or filter opens the
 // phases with a match without storing anything ("Not done" alone opens none), deep links open their
 // phase first, and "Collapse all" / "Expand all" changes the phases only. Counts don't change.
-// M23 (design spec 23.8): the certification and badge phases are cards like any phase: 15 keys.
+// M23 (design spec 23.8): the certification and badge phases are cards like any phase: 16 keys with the optional Phase 10 (M29).
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
@@ -32,7 +32,7 @@ import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 const TODAY = "2026-12-17";
 const ON = { stages: STAGES, courses: COURSES, certs: true };
-/** Every card on the Roadmap, in timeline order (M23: 15). */
+/** Every card on the Roadmap, in timeline order (M23; M29: 16). */
 const MEMBERS = roadmapTimeline(c, STAGES, COURSES).map((e) => e.key);
 /** Every timeline entry complete: every visible task, every step, every core badge. */
 const everythingDone = () => done(...roadmapTimeline(c, STAGES, COURSES).flatMap((e) => e.counted));
@@ -238,12 +238,12 @@ describe("one phase's open state and the master button (phaseOpen, phaseMaster)"
     expect(phaseMaster([])).toEqual({ action: "expand", label: "Expand all", disabled: true });
   });
 
-  it("Collapse all stores [], Expand all stores the 15 keys in timeline order (M23)", () => {
+  it("Collapse all stores [], Expand all stores the 16 keys in timeline order (M23, M29)", () => {
     expect(allPhasesStored(MEMBERS, false)).toEqual([]);
     expect(allPhasesStored(MEMBERS, true)).toEqual([
       "phase-1", "phase-2", "phase-3", "phase-4", "phase-5", "phase-6",
       "exam-aif-c01", "badges-claude", "phase-7", "badges-openai", "phase-8",
-      "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01",
+      "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01", "phase-10",
     ]);
   });
 });

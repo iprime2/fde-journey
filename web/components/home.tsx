@@ -80,7 +80,7 @@ const KICKER = "type-label text-muted";
 
 /** `showScaler`: the Scaler part shows only while that section is on (design spec 5). */
 export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler?: boolean }) {
-  const { phase, module, upNext } = now;
+  const { phase, module, upNext, optionalNext } = now;
   const titleId = useId();
   return (
     <section
@@ -140,6 +140,15 @@ export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler
           </ul>
         ) : (
           <p className="type-num mt-2 text-muted">{ALL_DONE_LINE[phase.kind]}</p>
+        )}
+        {/* Only once everything required is complete (M29, design spec 26). */}
+        {optionalNext && (
+          <Link href={optionalNext.href} className="mt-1 flex min-h-11 items-start gap-2 rounded-sm py-2.5 hover:text-accent">
+            <span aria-hidden="true" className="font-mono text-accent">
+              →
+            </span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">Optional next: {optionalNext.label}</span>
+          </Link>
         )}
       </div>
     </section>
