@@ -17,6 +17,8 @@ interface HeadProps {
   title: string;
   sub?: string;
   subIsDate?: boolean;
+  /** A finished Roadmap card's second line (M28, design spec 25). */
+  completion?: string;
   chip?: ChipState;
   done: number;
   total: number;
@@ -32,6 +34,7 @@ function DisclosureCard({
   title,
   sub,
   subIsDate,
+  completion,
   chip,
   done,
   total,
@@ -74,6 +77,7 @@ function DisclosureCard({
         }
         sub={sub}
         subIsDate={subIsDate}
+        completion={completion}
         chip={chip}
         done={done}
         total={total}

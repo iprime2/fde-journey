@@ -1,4 +1,4 @@
-import { type Locator, type Page, type TestInfo, expect } from "@playwright/test";
+import { type Locator, type Page, type Route, type TestInfo, expect } from "@playwright/test";
 import { SESSION_COOKIE } from "./auth";
 
 /** Open a page and wait until it is interactive (hydrated), so typing and toggles are not lost. */
@@ -53,6 +53,32 @@ export async function failSaves(page: Page, path: string): Promise<() => Promise
   });
   return () => page.unroute(pattern);
 }
+
+/**
+ * Hold every Server Action request on `path` until it is let go, so a test can look at the page
+ * while a save is on its way. `release("continue")` sends them; `release("fail")` drops them, as a
+ * lost connection would. Nothing is held after a release.
+ */
+export async function holdSaves(page: Page, path: string): Promise<(how: "continue" | "fail") => Promise<void>> {
+  const pattern = `**${path}`;
+  const held: Route[] = [];
+  let released = false;
+  await page.route(pattern, async (route) => {
+    const request = route.request();
+    if (request.method() === "POST" && request.headers()["next-action"] && !released) held.push(route);
+    else await route.continue();
+  });
+  return async (how) => {
+    await expect.poll(() => held.length, "a save is held").toBeGreaterThan(0);
+    // A save that arrives from here on (a second one waits for the first) goes straight through.
+    released = true;
+    await Promise.all(held.map((route) => (how === "fail" ? route.abort("failed") : route.continue())));
+    await page.unroute(pattern);
+  };
+}
+
+/** A finished Roadmap card's second line, and Home's (M28, design spec 25), whatever today is. */
+export const COMPLETION_LINE = /^(Completed|Exam ticked) \d{1,2} [A-Z][a-z]{2} \d{4} · (on time|1 day (early|late)|\d+ days (early|late))$/;
 
 /**
  * Swap the browser's sign-in cookie for one the server won't accept. The shared test session stays

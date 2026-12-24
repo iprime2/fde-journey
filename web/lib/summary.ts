@@ -8,7 +8,8 @@ import { formatRange } from "@/lib/dates";
 import { bookId, careerId, courseId, paperId, projectTaskId, resourceId, scalerClassId } from "@/lib/ids";
 import { type ProgressMap, countDone, isDone, isInProgress } from "@/lib/progress";
 import { type ChipState, pickCurrentPhase } from "@/lib/status";
-import { type TimelineKind, certStepIds, entryComplete, entryPassed, roadmapTimeline, timelineChip, visibleTaskIds } from "@/lib/timeline";
+import { type TimelineKind, certStepIds, entryComplete, entryPassed, roadmapTimeline, savedCompletionText, timelineChip, visibleTaskIds } from "@/lib/timeline";
+import type { TimeZone } from "@/lib/time-zone";
 import { courseFacts, currentModuleNumber } from "@/lib/views";
 
 export interface Fraction {
@@ -87,9 +88,10 @@ export interface TileModel {
 export interface NowModel {
   /**
    * The current timeline entry (M23, design spec 23.9): a numbered phase, a certification phase or
-   * a badge phase. `label` is its Roadmap title; `kind` names what its count counts.
+   * a badge phase. `label` is its Roadmap title; `kind` names what its count counts; `completion`
+   * is its Roadmap card's completion line, only when finished (M28, section 25).
    */
-  phase: { key: string; kind: TimelineKind; label: string; range: string; chip: ChipState } & Fraction;
+  phase: { key: string; kind: TimelineKind; label: string; range: string; chip: ChipState; completion?: string } & Fraction;
   /**
    * First three tasks, steps (in order) or core badges of the entry not yet done. `inProgress` (M9,
    * design spec 12.11): marked In progress.
@@ -143,11 +145,13 @@ function titleOf(c: TrackerContent, courses: readonly Course[], id: string): str
 /**
  * Home's tiles and panel. Published admin resources (M6a, `added`) count in the resources tile.
  * The panel shows the current timeline entry (M23): certification phases only while `timeline.certs`.
+ * `zone` is the person's, for the day a finished entry was completed (M28).
  */
 export function dashboardModel(
   c: TrackerContent,
   progress: ProgressMap,
   todayIso: string,
+  zone: TimeZone,
   added: PublishedContent = EMPTY_PUBLISHED,
   timeline: TimelineInput = ALL_STAGES,
 ): DashboardModel {
@@ -175,6 +179,7 @@ export function dashboardModel(
   const entries = roadmapTimeline(c, timeline.stages, timeline.courses, { certs: timeline.certs });
   const phase = pickCurrentPhase(entries, todayIso, (e) => entryComplete(e, done));
   const ids = phase.counted;
+  const completion = savedCompletionText(phase, progress, zone, todayIso);
   const phaseDone = fraction(progress, ids);
   const upNext = ids
     .filter((id) => !done(id))
@@ -193,6 +198,7 @@ export function dashboardModel(
         label: phase.label,
         range: formatRange(phase.start, phase.end),
         chip: timelineChip(phase, todayIso, phaseDone.done, phaseDone.total, entryPassed(phase, done)),
+        ...(completion ? { completion } : {}),
         ...phaseDone,
       },
       upNext,

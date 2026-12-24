@@ -7,10 +7,12 @@
 //
 // Saves use ids no other test ticks, different on desktop and phone (they share one database and run
 // at the same time): desktop c1-4 and c1-3 (AIF-C01), cr17 and cr19 (Claude Academy); phone c7-5 and
-// c7-4 (SAA-C03), cr6 and cr33 (OpenAI). The failed-save test saves nothing (cr27, cr8).
+// c7-4 (SAA-C03), cr6 and cr33 (OpenAI). The failed-save test saves nothing (cr27, cr8). The
+// completion line's test (M28) finishes whole phases, so it runs as the spare "pushfull" user, whose
+// other test (push.spec.ts) reads only its devices on Settings.
 import type { Locator, Page } from "@playwright/test";
 import { ALL_PHASES, TIMELINE, expect, test } from "./fixtures";
-import { expectNoSidewaysScroll, failSaves, forProject, gotoReady } from "./helpers";
+import { COMPLETION_LINE, expectNoSidewaysScroll, failSaves, forProject, gotoReady, holdSaves } from "./helpers";
 
 const KEY = "fde-open-phases";
 
@@ -217,6 +219,94 @@ test.describe("certification and badge phases on the Roadmap", () => {
       await expect(b).not.toBeChecked();
       await expect(headCount(page, t.key)).toHaveText(before);
       await restore();
+    });
+  });
+
+  test.describe("the completion line (M28)", () => {
+    test.use({ as: "pushfull", allowedConsoleErrors: [/Failed to load resource: net::ERR_FAILED/] });
+
+    const line = (page: Page, key: string) => card(page, key).locator(".card-head").getByText(COMPLETION_LINE);
+
+    test("a finished badge phase shows it once saved; an untick hides it at once; a failed save brings it back", async ({ page }) => {
+      const key = "badges-openai";
+      const { counted, optional } = TIMELINE.find((e) => e.key === key)!;
+      await gotoReady(page, "/roadmap");
+      await open(page, key);
+      const c = card(page, key);
+      for (const id of counted.slice(1)) await setTick(page, box(c, id), true);
+      await setTick(page, box(c, counted[0]), false);
+      await expect(line(page, key)).toHaveCount(0);
+
+      // The finishing tick: the chip moves at once, the date only with the saved answer.
+      let release = await holdSaves(page, "/roadmap");
+      await box(c, counted[0]).click();
+      await expect(headChip(page, key)).toHaveText("Complete");
+      await expect(line(page, key)).toHaveCount(0);
+      await release("continue");
+      await expect(line(page, key)).toHaveText(/^Completed /);
+      await page.waitForLoadState("networkidle");
+      const text = await line(page, key).innerText();
+
+      // An optional badge doesn't touch it.
+      await setTick(page, box(c, optional![0]), true);
+      await expect(line(page, key)).toHaveText(text);
+      await page.waitForLoadState("networkidle");
+
+      // An untick hides it at once; the save fails, and the whole head is as it was.
+      const before = await c.locator(".card-head").innerText();
+      release = await holdSaves(page, "/roadmap");
+      await box(c, counted[0]).click();
+      await expect(line(page, key)).toHaveCount(0);
+      await expect(headChip(page, key)).not.toHaveText("Complete");
+      await release("fail");
+      await expect(page.locator(`#item-${counted[0]}`).getByText("Couldn't save this tick.")).toBeVisible();
+      await expect(box(c, counted[0])).toBeChecked();
+      await expect(line(page, key)).toHaveText(text);
+      expect(await c.locator(".card-head").innerText()).toBe(before);
+
+      // Unticked and ticked again before the first save answers: complete again, but the old date
+      // stays away until the new one is saved.
+      release = await holdSaves(page, "/roadmap");
+      await box(c, counted[0]).click();
+      await expect(box(c, counted[0])).not.toBeChecked();
+      await box(c, counted[0]).click();
+      await expect(headChip(page, key)).toHaveText("Complete");
+      await expect(line(page, key)).toHaveCount(0);
+      await release("continue");
+      await expect(line(page, key)).toHaveText(/^Completed /);
+      await page.waitForLoadState("networkidle");
+      await expect(box(c, counted[0])).toBeChecked();
+
+      // An untick that saves: gone, and still gone after a reload.
+      await setTick(page, box(c, counted[0]), false);
+      await expect(line(page, key)).toHaveCount(0);
+      await page.waitForLoadState("networkidle");
+      await page.reload();
+      await expect(headCount(page, key)).toHaveText(`${counted.length - 1}/${counted.length}`);
+      await expect(line(page, key)).toHaveCount(0);
+    });
+
+    test("a certification phase says Exam ticked from the exam step alone, and fits at 320 px", async ({ page }) => {
+      const key = "exam-aip-c01";
+      const steps = TIMELINE.find((e) => e.key === key)!.counted;
+      const exam = steps[steps.length - 1];
+      await page.setViewportSize({ width: 320, height: 800 });
+      await gotoReady(page, "/roadmap");
+      await open(page, key);
+      const c = card(page, key);
+      await setTick(page, box(c, exam), false);
+      await setTick(page, box(c, exam), true);
+      await expect(headChip(page, key)).toHaveText("Passed");
+      await expect(line(page, key)).toHaveText(/^Exam ticked /);
+      await expect(head(page, key)).toHaveAccessibleDescription(new RegExp(` \\d{4}\\s?\\. Exam ticked .+ (on time|early|late) Passed 1 of ${steps.length} done$`));
+      await expectNoSidewaysScroll(page);
+      // A prep step ticked after the exam leaves it alone.
+      const text = await line(page, key).innerText();
+      await setTick(page, box(c, steps[1]), true);
+      await expect(line(page, key)).toHaveText(text);
+      await setTick(page, box(c, exam), false);
+      await expect(line(page, key)).toHaveCount(0);
+      await setTick(page, box(c, steps[1]), false);
     });
   });
 

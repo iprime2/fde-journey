@@ -28,6 +28,7 @@ import { EMPTY_RECORD, type ProgressMap } from "@/lib/progress";
 import { dashboardModel } from "@/lib/summary";
 import { roadmapTimeline, visibleTaskIds } from "@/lib/timeline";
 import { defaultOpenPhases, filterEntries, roadmapView, stageRowIndex } from "@/lib/views";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 const TODAY = "2026-12-17";
 const ON = { stages: STAGES, courses: COURSES, certs: true };
@@ -85,7 +86,7 @@ describe("the phase open on a first visit (defaultOpenPhases)", () => {
       ["2027-06-01", everythingDone()],
     ];
     for (const [day, progress] of cases) {
-      expect(defaultOpenPhases(c, progress, day, ON), day).toEqual([dashboardModel(c, progress, day).now.phase.key]);
+      expect(defaultOpenPhases(c, progress, day, ON), day).toEqual([dashboardModel(c, progress, day, DEFAULT_TIME_ZONE).now.phase.key]);
     }
   });
 });

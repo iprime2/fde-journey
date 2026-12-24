@@ -99,7 +99,7 @@ async function HomeContent() {
   const today = dateIn(nowMs, settings.timeZone);
   const { sections } = settings;
   // The phase panel shows the current timeline entry; certification phases only while Certifications is on.
-  const model = dashboardModel(trackerContent, progress, today, added, { stages: STAGES, courses: COURSES, certs: sections.certs });
+  const model = dashboardModel(trackerContent, progress, today, settings.timeZone, added, { stages: STAGES, courses: COURSES, certs: sections.certs });
   // This week's line: the Insights page's numbers, from the same progress rows and hidden-section rule.
   const week = weekGlance(progress, settings, nowMs, added.ids);
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);

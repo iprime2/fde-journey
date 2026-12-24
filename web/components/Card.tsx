@@ -15,6 +15,7 @@ export function CardHead({
   titleId,
   sub,
   subIsDate,
+  completion,
   chip,
   done,
   total,
@@ -30,6 +31,11 @@ export function CardHead({
   titleId?: string;
   sub?: string;
   subIsDate?: boolean;
+  /**
+   * A finished Roadmap card's second line (M28, design spec 25), inside the sub line's element, so
+   * whatever is described by `subId` is described by it too.
+   */
+  completion?: string;
   chip?: ChipState;
   done?: number;
   total?: number;
@@ -58,6 +64,13 @@ export function CardHead({
         {sub && (
           <p id={subId} className={cn("max-w-[34em] text-muted", subIsDate ? "type-num" : "type-small")}>
             {sub}
+            {completion && (
+              <>
+                {/* Read as two sentences, not one run of dates. */}
+                <span className="sr-only">. </span>
+                <span className="block">{completion}</span>
+              </>
+            )}
           </p>
         )}
       </div>

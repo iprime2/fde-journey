@@ -15,6 +15,7 @@ import { EMPTY_RECORD, type ProgressMap } from "@/lib/progress";
 import { dashboardModel, navCounts } from "@/lib/summary";
 import { ITEM_IDS, noteIdSchema, tickableIdSchema } from "@/lib/validation";
 import { LAB_TAG, NOTE_PLACEHOLDERS, filterEntries, resourceProgress, resourceTicks, roadmapView } from "@/lib/views";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 const TODAY = "2026-11-25";
 const AT = "2026-11-25T03:30:00.000Z";
@@ -226,7 +227,7 @@ describe("existing counts are unchanged by ticking every lab", () => {
     expect(ALL_LAB_IDS.length).toBeGreaterThan(c.labTasks.length);
     expect(navCounts(c, labsDone)).toEqual(navCounts(c, empty));
     // Tiles and the panel; `hasProgress` turns true, as it does after any save (it hides the first-visit banner).
-    expect({ ...dashboardModel(c, labsDone, TODAY), hasProgress: false }).toEqual(dashboardModel(c, empty, TODAY));
+    expect({ ...dashboardModel(c, labsDone, TODAY, DEFAULT_TIME_ZONE), hasProgress: false }).toEqual(dashboardModel(c, empty, TODAY, DEFAULT_TIME_ZONE));
     const cards = (p: ProgressMap) => roadmapView(c, p, TODAY, LABS).map((card) => [card.key, card.done, card.rows.length]);
     expect(cards(labsDone)).toEqual(cards(empty));
   });

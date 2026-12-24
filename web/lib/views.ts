@@ -26,7 +26,7 @@ import {
 import { isHttpsUrl } from "@/lib/notes";
 import { type ProgressMap, isInProgress, isStarred } from "@/lib/progress";
 import { type ChipState, certChip, moduleChip, phaseChip, pickCurrentModule, pickCurrentPhase, projectChip } from "@/lib/status";
-import { badgeStageOf, beforeApplyingIds, certStepIds, entryComplete, isRetired, roadmapTimeline, timelineChip } from "@/lib/timeline";
+import { badgeStageOf, beforeApplyingIds, certStepIds, entryComplete, isRetired, roadmapTimeline, savedCompletionText, timelineChip } from "@/lib/timeline";
 
 export interface RowModel {
   id: string;
@@ -97,6 +97,8 @@ export interface CardModel {
   sub?: string;
   /** The sub line is a date range: set in the number face. */
   subIsDate?: boolean;
+  /** A finished Roadmap card's second line (M28, design spec 25): "Completed 10 Dec 2026 · 5 days early". */
+  completion?: string;
   desc?: string;
   chip?: ChipState;
   done: number;
@@ -509,7 +511,8 @@ function badgeStageCard(stage: BadgeStage, courses: readonly Course[], progress:
  * the task's bar and core count like the code ones, so the soft lock includes them. `labs` (the
  * Roadmap passes content/labs.ts LABS, M19) gives each Lab task its Labs group; `{}` gives none.
  * `stages` (M23, design spec 23.4) adds the certification and badge phases in date order; null
- * gives the numbered phases only. Retired tasks are never shown (23.2).
+ * gives the numbered phases only. Retired tasks are never shown (23.2). A finished card carries its
+ * completion line (M28, section 25), its days in `zone`.
  */
 export function roadmapView(
   c: TrackerContent,
@@ -533,14 +536,18 @@ export function roadmapView(
       rows,
     };
   });
-  if (!stages) return phaseCards;
   const byKey = new Map(phaseCards.map((card) => [card.key, card]));
-  for (const stage of stages.stages) {
-    if (stage.kind === "cert" && !stages.certs) continue;
-    byKey.set(stage.key, stage.kind === "cert" ? certStageCard(c, stage, progress, todayIso, added, zone) : badgeStageCard(stage, stages.courses, progress, todayIso));
+  for (const stage of stages?.stages ?? []) {
+    if (stage.kind === "cert" && !stages?.certs) continue;
+    byKey.set(stage.key, stage.kind === "cert" ? certStageCard(c, stage, progress, todayIso, added, zone) : badgeStageCard(stage, stages?.courses ?? [], progress, todayIso));
   }
   // In timeline order: the same order Home and Insights pick the current phase from.
-  return roadmapTimeline(c, stages.stages, stages.courses, { certs: stages.certs }).flatMap((entry) => byKey.get(entry.key) ?? []);
+  return roadmapTimeline(c, stages?.stages ?? [], stages?.courses ?? [], { certs: stages?.certs ?? false }).flatMap((entry) => {
+    const card = byKey.get(entry.key);
+    if (!card) return [];
+    const completion = savedCompletionText(entry, progress, zone, todayIso);
+    return [completion ? { ...card, completion } : card];
+  });
 }
 
 /**

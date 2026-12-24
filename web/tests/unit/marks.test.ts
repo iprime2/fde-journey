@@ -24,6 +24,7 @@ import {
 import { type ProgressMap, type ProgressRecord, isInProgress, isStarred } from "@/lib/progress";
 import { dashboardModel } from "@/lib/summary";
 import { certsView, filterEntries, journalEntry, roadmapView } from "@/lib/views";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 const rec = (patch: Partial<ProgressRecord>): ProgressRecord => ({ done: false, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null, ...patch });
 const map = (entries: Record<string, Partial<ProgressRecord>>): ProgressMap => new Map(Object.entries(entries).map(([id, p]) => [id, rec(p)]));
@@ -91,7 +92,7 @@ describe("certification chip (12.6)", () => {
 
 describe("Home's Up next (12.11)", () => {
   it("flags a task that is In progress, without changing the order", () => {
-    const m = dashboardModel(c, map({ [phaseTaskId(2, 1)]: { startedAt: at("2026-12-01") } }), "2026-12-05");
+    const m = dashboardModel(c, map({ [phaseTaskId(2, 1)]: { startedAt: at("2026-12-01") } }), "2026-12-05", DEFAULT_TIME_ZONE);
     expect(m.now.upNext.map((t) => [t.id, t.inProgress])).toEqual([
       ["l2-1", false],
       ["l2-2", true],
