@@ -84,6 +84,8 @@ test.describe("phase tags on project tasks", () => {
     await expect(meta("p1-5").getByText("Phases 3, 5 and 7", { exact: true })).toBeVisible();
     await expect(meta("p2-5").getByText("Phases 5 and 7", { exact: true })).toBeVisible();
     await expect(meta("p3-1").getByText("Phase 7", { exact: true })).toBeVisible();
+    // M30 (design spec 27): Project 4, and the steps Phase 10 adds to Projects 1 and 2.
+    for (const id of ["p1-7", "p1-8", "p2-8", "p4-1", "p4-6"]) await expect(meta(id).getByText("Phase 10", { exact: true }), id).toBeVisible();
 
     await page.getByRole("searchbox", { name: "Search this page" }).fill("Phases 3, 5 and 7");
     await expect(page.locator("li[id^='item-p']").filter({ visible: true })).toHaveCount(1);

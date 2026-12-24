@@ -356,11 +356,11 @@ describe("current phase (spec 10.2 D)", () => {
     expect(paceLine(phase({ kind: "badges", projection: { status: "complete" } }))).toBe("All core badges are done.");
   });
 
-  it("says when today is before or after the roadmap, the whole timeline (M23; M24 dates: 24 Nov 2026 to 26 Jun 2027)", () => {
+  it("says when today is before or after the roadmap, the whole timeline (M23; M30 dates: 24 Nov 2026 to 24 Jul 2027)", () => {
     const phases = trackerContent.phases;
     expect(outsideRoadmap(addDays(phases[0].start, -1))?.text).toBe("The roadmap starts on 24 Nov 2026.");
-    expect(outsideRoadmap("2027-06-27")?.text).toBe("The roadmap's last phase ended on 26 Jun 2027.");
-    expect(outsideRoadmap("2027-06-26")).toBeNull();
+    expect(outsideRoadmap("2027-07-25")?.text).toBe("The roadmap's last phase ended on 24 Jul 2027.");
+    expect(outsideRoadmap("2027-07-24")).toBeNull();
     expect(outsideRoadmap(phases[0].start)).toBeNull();
   });
 });

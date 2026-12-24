@@ -112,14 +112,14 @@ describe("remembered open state", () => {
 });
 
 describe("page copy still matches the content", () => {
-  it("roadmap: nine numbered phases plus the stages, over the required timeline, then the optional Phase 10 (M21, M23, M29)", () => {
-    expect(c.phases).toHaveLength(10);
-    expect(required(roadmapTimeline(c, STAGES, COURSES)).filter((e) => e.kind === "phase")).toHaveLength(9);
-    expect(ROADMAP_DESCRIPTION).toMatch(/^Nine numbered phases, three certification phases and three badge phases, /);
+  it("roadmap: ten numbered phases plus the stages, over the required timeline, then the optional Phase 11 (M21, M23, M29, M30)", () => {
+    expect(c.phases).toHaveLength(11);
+    expect(required(roadmapTimeline(c, STAGES, COURSES)).filter((e) => e.kind === "phase")).toHaveLength(10);
+    expect(ROADMAP_DESCRIPTION).toMatch(/^Ten numbered phases, three certification phases and three badge phases, /);
     const span = journeySpan(roadmapTimeline(c, STAGES, COURSES));
     expect(ROADMAP_DESCRIPTION).toContain(`from ${formatDate(span.start)} to ${formatDate(span.end)}`);
     expect(ROADMAP_DESCRIPTION).toBe(
-      "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 26 Jun 2027, then an optional Phase 10. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.",
+      "Ten numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 24 Jul 2027, then an optional Phase 11. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.",
     );
     // The readiness review is a checkpoint at Phase 8's end (10 Apr 2027 since M24; decision 23.16), not the roadmap's end.
     expect(READINESS_REVIEW).toBe("2027-04-10");
@@ -140,7 +140,7 @@ describe("page copy still matches the content", () => {
   it("certifications and projects", () => {
     expect(c.certs).toHaveLength(13);
     expect(CERTS_DESCRIPTION).toContain("last step");
-    expect(c.projects).toHaveLength(3);
-    expect(PROJECTS_DESCRIPTION).toMatch(/^Three portfolio projects/);
+    expect(c.projects).toHaveLength(4);
+    expect(PROJECTS_DESCRIPTION).toMatch(/^Four portfolio projects/);
   });
 });

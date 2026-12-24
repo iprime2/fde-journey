@@ -71,7 +71,7 @@ test.describe("settings", () => {
 
     const projects = page.getByRole("switch", { name: "Projects" });
     await expect(projects).not.toBeChecked();
-    await expect(projects).toHaveAccessibleDescription("Three portfolio projects, step by step.");
+    await expect(projects).toHaveAccessibleDescription("Four portfolio projects, step by step.");
     await expect(navLinks(page, "/projects")).toHaveCount(0);
     // Space toggles it, like any checkbox.
     await projects.focus();

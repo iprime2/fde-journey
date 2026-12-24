@@ -2,14 +2,14 @@
 // counts they mention still match the content.
 
 export const ROADMAP_DESCRIPTION =
-  "Nine numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 26 Jun 2027, then an optional Phase 10. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.";
+  "Ten numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 24 Jul 2027, then an optional Phase 11. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.";
 
 /** The note on an optional phase's card (M29, design spec 26). The tracker page has the same words. */
 export const OPTIONAL_PHASE_NOTE =
   "Optional, not counted in your roadmap progress. Applications and exams come first; do any part, any time, or skip it.";
 
 /** The certification a numbered phase leads to: phase number → its CERTS index (M29, design spec 26). */
-export const PHASE_EXAM: Readonly<Record<number, number>> = { 10: 7 };
+export const PHASE_EXAM: Readonly<Record<number, number>> = { 11: 7 };
 
 export const READING_DESCRIPTION = "One core paper a week, plus books. Tracked separately from roadmap progress.";
 
@@ -21,7 +21,7 @@ export const CERTS_DESCRIPTION =
 export const COURSES_DESCRIPTION =
   "44 courses from OpenAI, Anthropic, Microsoft, Google, MongoDB, NVIDIA, AWS and Databricks. A course in a badge phase shows it; the rest show the roadmap phase where they fit. Tracked on their own, apart from task progress.";
 
-export const PROJECTS_DESCRIPTION = "Three portfolio projects. A project is complete when every step is ticked.";
+export const PROJECTS_DESCRIPTION = "Four portfolio projects. A project is complete when every step is ticked.";
 
 /** Short, so they fit beside the status filter at 390 px. Search still matches titles, meta,
  * why lines, resource titles, notes and links. */

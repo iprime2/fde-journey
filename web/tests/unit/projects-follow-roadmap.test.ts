@@ -170,14 +170,14 @@ describe("l3-7 retired into l6-5 (24.2)", () => {
 });
 
 describe("phase tags on project tasks (24.3)", () => {
-  it("give every project task a non-empty list of phase numbers from 1 to 9, one list per task", () => {
+  it("give every project task a non-empty list of phase numbers from 1 to 10, one list per task", () => {
     for (const p of c.projects) {
       expect(p.phases, p.name).toHaveLength(p.tasks.length);
       for (const list of p.phases) {
         expect(list.length, p.name).toBeGreaterThan(0);
         for (const n of list) {
           expect(Number.isInteger(n), p.name).toBe(true);
-          expect(n >= 1 && n <= 9, `${p.name}: ${n}`).toBe(true);
+          expect(n >= 1 && n <= 10, `${p.name}: ${n}`).toBe(true);
         }
         expect([...list].sort((a, b) => a - b), p.name).toEqual(list);
         expect(new Set(list).size, p.name).toBe(list.length);
@@ -187,9 +187,10 @@ describe("phase tags on project tasks (24.3)", () => {
 
   it("are exactly 24.3's, in the tracker and the app", () => {
     const expected = [
-      [[2], [3], [3, 7], [3, 7], [3, 5, 7], [3, 6]],
-      [[5], [5], [5], [5], [5, 7], [5], [5]],
+      [[2], [3], [3, 7], [3, 7], [3, 5, 7], [3, 6], [10], [10]],
+      [[5], [5], [5], [5], [5, 7], [5], [5], [10]],
       [[7], [7], [7], [7], [7], [7]],
+      [[10], [10], [10], [10], [10], [10]],
     ];
     expect(c.projects.map((p) => p.phases)).toEqual(expected);
     expect(extractContent(html).projects.map((p: { phases: number[][] }) => p.phases)).toEqual(expected);
@@ -207,7 +208,7 @@ describe("phase tags on project tasks (24.3)", () => {
   it("show in each project task row's meta line, and search finds them", () => {
     const cards = projectsView(c, empty);
     const meta = Object.fromEntries(cards.flatMap((card) => card.rows.map((r) => [r.id, r.meta])));
-    expect(meta).toMatchObject({ "p1-1": "Phase 2", "p1-2": "Phase 3", "p1-3": "Phases 3 and 7", "p1-5": "Phases 3, 5 and 7", "p1-6": "Phases 3 and 6", "p2-5": "Phases 5 and 7", "p2-7": "Phase 5", "p3-1": "Phase 7" });
+    expect(meta).toMatchObject({ "p1-1": "Phase 2", "p1-2": "Phase 3", "p1-3": "Phases 3 and 7", "p1-5": "Phases 3, 5 and 7", "p1-6": "Phases 3 and 6", "p2-5": "Phases 5 and 7", "p2-7": "Phase 5", "p3-1": "Phase 7", "p1-7": "Phase 10", "p2-8": "Phase 10", "p4-1": "Phase 10" });
     for (const card of cards) for (const r of card.rows) expect(r.meta, r.id).toMatch(/^Phases? \d/);
     const found = (q: string) => [...computeVisibility(filterEntries(cards), { ...EMPTY_FILTER, q }).items].sort();
     expect(found("phases 3, 5 and 7")).toEqual(["p1-5"]);

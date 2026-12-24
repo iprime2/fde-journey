@@ -28,7 +28,7 @@ const DESCRIPTIONS: Record<keyof SectionChoices, string> = {
   reading: "Research papers and books.",
   scaler: "Classes for the Scaler course. Turn on if you're taking it.",
   certs: "Certifications in a suggested order.",
-  projects: "Three portfolio projects, step by step.",
+  projects: "Four portfolio projects, step by step.",
   career: "Career milestones and your Weekly notes.",
   jobs: "Job applications: where each one stands and the next step.",
   log: "Topics you've learned, when each one is due for revision, and your weak areas.",

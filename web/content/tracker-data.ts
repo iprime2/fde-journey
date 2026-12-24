@@ -367,9 +367,47 @@ export const trackerContent = {
   },
   {
    "n": 10,
-   "title": "Data and ML depth",
+   "title": "FDE portfolio projects",
    "start": "2027-06-27",
    "end": "2027-07-24",
+   "tasks": [
+    [
+     "Project 4: map a legacy app and its hidden business rules",
+     "Legacy migration",
+     "Pick an open-source app with a SQL database, an open licence and one module that calculates something, such as prices or fees. Use an LLM to draft its business rules in plain English, then check each rule against the code"
+    ],
+    [
+     "Project 4: rewrite one module and block the release on any replay difference",
+     "Legacy migration · Testing",
+     "Save the old module's output for 500 generated transactions, rewrite the module, replay them all in CI and fail the build on any difference, rounding included. Finish with a design doc, a handover doc and a 5-minute demo script"
+    ],
+    [
+     "NexusRAG: document access by role, tested with leak attempts",
+     "Security · RAG",
+     "Give each document the roles allowed to read it and filter on them before the vector search, on the server. Test with 30+ questions that include deliberate leak attempts"
+    ],
+    [
+     "NexusRAG: cost router with measured cost, speed and quality",
+     "Cost · Reliability",
+     "Send easy questions to a cheaper model and hard ones to a stronger one, reuse answers to near-identical questions within the same tenant and role only, and hide personal data in prompts and logs. Report before-and-after numbers from the eval set"
+    ],
+    [
+     "SRE agent: put its tools behind an MCP server with a step limit",
+     "MCP · Safety",
+     "Offer narrow, typed tools through an MCP server: reads run on their own, every write waits for human approval, each call is logged and the run stops at a fixed number of steps"
+    ],
+    [
+     "Evals: 50+ cases with prompt injection, and a failure write-up",
+     "Evaluation · Security",
+     "Grow the eval set to 50+ cases, including prompt injection, and block the merge when quality drops or answers slow down past a set limit. Write one page on a regression it caught: what broke, why, and the fix"
+    ]
+   ]
+  },
+  {
+   "n": 11,
+   "title": "Data and ML depth",
+   "start": "2027-07-25",
+   "end": "2027-08-21",
    "optional": true,
    "tasks": [
     [
@@ -624,7 +662,9 @@ export const trackerContent = {
     "Implement embeddings, indexing and hybrid retrieval",
     "Add multi-tenancy, authorization and deletion handling",
     "Add evaluation, observability and load testing",
-    "Deploy and publish a reproducible demo"
+    "Deploy and publish a reproducible demo",
+    "Add document access by role with leak tests",
+    "Add a cost router and publish before-and-after numbers"
    ],
    "phases": [
     [
@@ -649,6 +689,12 @@ export const trackerContent = {
     [
      3,
      6
+    ],
+    [
+     10
+    ],
+    [
+     10
     ]
    ]
   },
@@ -663,7 +709,8 @@ export const trackerContent = {
     "Implement audit logs and recovery verification",
     "Test failure scenarios and document results",
     "Integrate a ticketing or Slack connector with human approval",
-    "Trace every agent run in Langfuse: tool calls, approvals and cost"
+    "Trace every agent run in Langfuse: tool calls, approvals and cost",
+    "Serve the agent's tools through an MCP server with a step limit"
    ],
    "phases": [
     [
@@ -687,6 +734,9 @@ export const trackerContent = {
     ],
     [
      5
+    ],
+    [
+     10
     ]
    ]
   },
@@ -720,6 +770,39 @@ export const trackerContent = {
     ],
     [
      7
+    ]
+   ]
+  },
+  {
+   "name": "Project 4 — AI Legacy Migration",
+   "subtitle": "Safe rewrite of an unfamiliar codebase",
+   "desc": "Take an open-source legacy app with a SQL database, write down its hidden business rules, rewrite one module and prove with replayed transactions that nothing changed.",
+   "tasks": [
+    "Choose the legacy app and set up its database",
+    "Document the module's business rules and check them against the code",
+    "Record the old module's results for 500 transactions",
+    "Rewrite the module and replay every transaction in CI",
+    "Block the release on any difference, rounding included",
+    "Publish the design doc, handover doc and 5-minute demo"
+   ],
+   "phases": [
+    [
+     10
+    ],
+    [
+     10
+    ],
+    [
+     10
+    ],
+    [
+     10
+    ],
+    [
+     10
+    ],
+    [
+     10
     ]
    ]
   }
@@ -3480,6 +3563,182 @@ export const trackerContent = {
    ]
   },
   "l10-1": {
+   "start": "Choose the app before you read any code: small, with a licence that allows changes and a module whose results you can compare. Then read the GenAI article for how to get from code to rules.",
+   "items": [
+    {
+     "core": true,
+     "title": "Legacy Modernization meets GenAI",
+     "url": "https://martinfowler.com/articles/legacy-modernization-gen-ai.html",
+     "by": "Thoughtworks, martinfowler.com",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "How a team uses LLMs to understand an old system before changing it, rather than only to translate its code."
+    },
+    {
+     "title": "Patterns of Legacy Displacement",
+     "url": "https://martinfowler.com/articles/patterns-legacy-displacement/",
+     "by": "Thoughtworks, martinfowler.com",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Ways to replace an old system in parts instead of all at once."
+    }
+   ]
+  },
+  "l10-2": {
+   "start": "Record the old behaviour before you change anything. A replay shows that something changed, not that the old result was right, so list any old bug you find instead of fixing it silently.",
+   "items": [
+    {
+     "core": true,
+     "title": "Surviving Legacy Code with Golden Master and Sampling",
+     "url": "https://blog.thecodewhisperer.com/permalink/surviving-legacy-code-with-golden-master-and-sampling",
+     "by": "J. B. Rainsberger, The Code Whisperer",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "The replay technique: save the old output for many inputs, then compare after every change."
+    },
+    {
+     "core": true,
+     "title": "Strangler Fig",
+     "url": "https://martinfowler.com/bliki/StranglerFigApplication.html",
+     "by": "Martin Fowler",
+     "type": "article",
+     "length": "",
+     "level": "beginner",
+     "why": "Why old systems are safer to replace piece by piece, with old and new running side by side."
+    }
+   ]
+  },
+  "l10-3": {
+   "start": "Write the leak attempts first, then the filter. The filter must come from the signed-in user on the server, never from the question or the prompt.",
+   "items": [
+    {
+     "core": true,
+     "title": "Multitenancy",
+     "url": "https://qdrant.tech/documentation/manage-data/multitenancy/",
+     "by": "Qdrant (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "How to keep each group's data apart in one collection. Your code still has to add the filter to every query."
+    },
+    {
+     "core": true,
+     "title": "Filtering in Vector Search: When to Use What",
+     "url": "https://qdrant.tech/documentation/search-design/vector-search-filtering/",
+     "by": "Qdrant (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Which fields to index and how a filter runs together with the search."
+    },
+    {
+     "title": "Role-Based Access Control (RBAC) Plugin",
+     "url": "https://www.promptfoo.dev/docs/red-team/plugins/rbac/",
+     "by": "Promptfoo (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Example prompts that try to talk a system out of its role limits."
+    }
+   ]
+  },
+  "l10-4": {
+   "start": "Measure today's cost, speed and quality on the eval set before you add routing, or you can't show what it changed.",
+   "items": [
+    {
+     "core": true,
+     "title": "Auto Routing",
+     "url": "https://docs.litellm.ai/docs/proxy/auto_routing",
+     "by": "LiteLLM (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Sending each request to a cheaper or stronger model by how hard it looks."
+    },
+    {
+     "core": true,
+     "title": "Fallbacks (Provider Failover)",
+     "url": "https://docs.litellm.ai/docs/proxy/reliability",
+     "by": "LiteLLM (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Retries first, then another model when a provider keeps failing."
+    },
+    {
+     "title": "Caching",
+     "url": "https://docs.litellm.ai/docs/proxy/caching",
+     "by": "LiteLLM (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Exact and semantic caching. A cached answer must never cross tenants or roles."
+    }
+   ]
+  },
+  "l10-5": {
+   "start": "Reuse the server you built in Phase 4 as the starting point. List every tool, mark it read or write, and cut any the agent doesn't need.",
+   "items": [
+    {
+     "core": true,
+     "title": "LLM06:2025 Excessive Agency",
+     "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+     "by": "OWASP GenAI Security Project",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "What goes wrong when an agent has too many tools, permissions or freedom, and how to limit each."
+    },
+    {
+     "core": true,
+     "title": "Security Best Practices",
+     "url": "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices",
+     "by": "Model Context Protocol (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "The attacks specific to MCP servers and the checks your server needs."
+    }
+   ]
+  },
+  "l10-6": {
+   "start": "Take your real failures first, then add injection cases. Set the pass limits before you look at the results.",
+   "items": [
+    {
+     "core": true,
+     "title": "CI/CD Integration for LLM Eval and Security",
+     "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+     "by": "Promptfoo (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "A pull-request check that runs evals and fails the build. Use the pattern even if you keep your own eval runner."
+    },
+    {
+     "core": true,
+     "title": "Blameless Postmortem for System Resilience",
+     "url": "https://sre.google/sre-book/postmortem-culture/",
+     "by": "Google SRE book",
+     "type": "article",
+     "length": "",
+     "level": "beginner",
+     "why": "What a good failure write-up holds: impact, causes, the fix and how to stop it happening again."
+    },
+    {
+     "title": "How to red team RAG applications",
+     "url": "https://www.promptfoo.dev/docs/red-team/rag/",
+     "by": "Promptfoo (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. Attack types for RAG and how to test each one."
+    }
+   ]
+  },
+  "l11-1": {
    "start": "Do the three in order: pandas to clean data, scikit-learn for a baseline, then PyTorch. Always compare the network with the simple baseline.",
    "items": [
     {
@@ -3514,7 +3773,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l10-2": {
+  "l11-2": {
    "start": "Read the supervised fine-tuning page first; it asks whether you need fine-tuning at all. You will need a GPU, such as a hosted notebook's.",
    "items": [
     {
@@ -3548,7 +3807,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l10-3": {
+  "l11-3": {
    "start": "Sign up for Free Edition and read its limits before you plan the app: it is serverless only, has daily quotas and isn't for commercial use.",
    "items": [
     {
@@ -3815,7 +4074,13 @@ export const trackerContent = {
   "l8-3",
   "l10-1",
   "l10-2",
-  "l10-3"
+  "l10-3",
+  "l10-4",
+  "l10-5",
+  "l10-6",
+  "l11-1",
+  "l11-2",
+  "l11-3"
  ],
  "retired": [
   "l7-5",

@@ -45,7 +45,7 @@ export function taskGroups(picker: PickerData): TaskGroup[] {
 
 /**
  * The roadmap's first and last days, over the whole timeline (M23: the certification and badge
- * phases included, an optional phase not, so it ends 26 Jun 2027 since M24): the paper weeks run from the first one's Monday.
+ * phases included, an optional phase not, so it ends 24 Jul 2027 since M30): the paper weeks run from the first one's Monday.
  */
 export function roadmapSpan(): { firstDay: string; lastDay: string } {
   const { start, end } = journeySpan(roadmapTimeline(trackerContent, STAGES, COURSES));

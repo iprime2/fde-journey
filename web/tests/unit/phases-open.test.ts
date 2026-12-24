@@ -2,7 +2,7 @@
 // `fde-open-phases`; on a first visit only the current phase is open. A search or filter opens the
 // phases with a match without storing anything ("Not done" alone opens none), deep links open their
 // phase first, and "Collapse all" / "Expand all" changes the phases only. Counts don't change.
-// M23 (design spec 23.8): the certification and badge phases are cards like any phase: 16 keys with the optional Phase 10 (M29).
+// M23 (design spec 23.8): the certification and badge phases are cards like any phase: 17 keys with the optional Phase 11 (M30).
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
@@ -32,7 +32,7 @@ import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 const TODAY = "2026-12-17";
 const ON = { stages: STAGES, courses: COURSES, certs: true };
-/** Every card on the Roadmap, in timeline order (M23; M29: 16). */
+/** Every card on the Roadmap, in timeline order (M23; M30: 17). */
 const MEMBERS = roadmapTimeline(c, STAGES, COURSES).map((e) => e.key);
 /** Every timeline entry complete: every visible task, every step, every core badge. */
 const everythingDone = () => done(...roadmapTimeline(c, STAGES, COURSES).flatMap((e) => e.counted));
@@ -68,11 +68,11 @@ describe("the phase open on a first visit (defaultOpenPhases)", () => {
     expect(defaultOpenPhases(c, new Map(), "2026-11-23", ON)).toEqual(["phase-1"]);
   });
 
-  it("after the roadmap ends (26 Jun 2027 since M24), is the first entry not complete, else AIP-C01's phase (M23)", () => {
-    expect(defaultOpenPhases(c, new Map(), "2027-06-27", ON)).toEqual(["phase-1"]);
-    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-06-27", ON)).toEqual(["phase-3"]);
-    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-06-27", ON)).toEqual(["exam-aif-c01"]);
-    expect(defaultOpenPhases(c, everythingDone(), "2027-06-27", ON)).toEqual(["exam-aip-c01"]);
+  it("after the roadmap ends (24 Jul 2027 since M30), is the first entry not complete, else Phase 10", () => {
+    expect(defaultOpenPhases(c, new Map(), "2027-07-25", ON)).toEqual(["phase-1"]);
+    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-07-25", ON)).toEqual(["phase-3"]);
+    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-07-25", ON)).toEqual(["exam-aif-c01"]);
+    expect(defaultOpenPhases(c, everythingDone(), "2027-07-25", ON)).toEqual(["phase-10"]);
   });
 
   it("is the phase Home's phase panel shows on the same day", () => {
@@ -238,12 +238,12 @@ describe("one phase's open state and the master button (phaseOpen, phaseMaster)"
     expect(phaseMaster([])).toEqual({ action: "expand", label: "Expand all", disabled: true });
   });
 
-  it("Collapse all stores [], Expand all stores the 16 keys in timeline order (M23, M29)", () => {
+  it("Collapse all stores [], Expand all stores the 17 keys in timeline order (M23, M29, M30)", () => {
     expect(allPhasesStored(MEMBERS, false)).toEqual([]);
     expect(allPhasesStored(MEMBERS, true)).toEqual([
       "phase-1", "phase-2", "phase-3", "phase-4", "phase-5", "phase-6",
       "exam-aif-c01", "badges-claude", "phase-7", "badges-openai", "phase-8",
-      "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01", "phase-10",
+      "exam-saa-c03", "badges-msft-google-mongodb", "phase-9", "exam-aip-c01", "phase-10", "phase-11",
     ]);
   });
 });

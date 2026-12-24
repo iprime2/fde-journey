@@ -1,7 +1,9 @@
-# FDE Journey web app: design spec (v0.32)
+# FDE Journey web app: design spec (v0.34)
 
 Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17). v0.30 written 2026-12-17 for M23 (certification and badge phases on the Roadmap, section 23), against the lead's M23 brief (order and dates approved by the owner 2026-12-17). v0.31 written 2026-12-19 for M24 (projects follow the roadmap: new dates, `l3-7` retired into `l6-5`, phase tags on project tasks, section 24), against the M24 row of `PLAN.md` (owner chose "Option B" on 2026-12-19). v0.32 written 2026-12-23 for M28 (the completion date on finished phases, section 25), at the owner's request.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan. For M22, the M22 row of `PLAN.md` is the plan.
+
+**Changes in v0.34** (M30, 2026-12-24; no new tokens, icons, routes, id prefixes or migration): new section 27. A required **Phase 10 "FDE portfolio projects"** (27 Jun – 24 Jul 2027) ends the journey, now on 24 Jul 2027; the optional phase becomes **Phase 11** (25 Jul – 21 Aug 2027, ids `l11-*`), a one-time exception to append-only ids. Project 4 joins Projects, and Projects 1 and 2 gain steps.
 
 **Changes in v0.33** (M29, 2026-12-24; no new tokens, icons, routes, id prefixes or migration): new section 26. An optional **Phase 10 "Data and ML depth"** is the last Roadmap card: tickable, with its own count, never in a total, a date or the current phase. Two tasks join Phase 7 (`l7-7`, `l7-8`). The Roadmap page's description (23.10) now ends its first sentence "…to 26 Jun 2027, then an optional Phase 10."
 
@@ -888,7 +890,7 @@ Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home)
 **`/` Home**
 1. PageHeader: eyebrow "AI Engineering & FDE · 24 Nov 2026 – 30 Apr 2027"; `h1` "FDE Journey"; facts "Scaler classes: Mon · Wed · Fri, 09:00–11:30 IST", "Next class: {value}", "Readiness review: 15 Feb 2027 · N days left". At 1280 px the facts sit on one line.
 2. Banners. v0.17: the first-visit banner ends with "Not sure where to start? Take the tour." (14.5); existing users see the one-time "New: a short tour of the app." banner (14.6). On a person's first visit to Home the welcome tour opens over the page once (section 14).
-3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/3). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/32" from v0.19, label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
+3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/4 since M30). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/32" from v0.19, label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
 3a. v0.8: the **Insights link** line, "This week: 5 done · 3-week streak  Insights →", between the tiles and the NowPanel (section 10.7). v0.11: with a weekly goal, "This week: 5 of 8 done · 3-week streak" (10.10.5).
 4. NowPanel. Stacked at 390 px, side by side at 1280 px.
 4a. v0.16: the **Revision due** card, only when the learning log is on and something is due (13.11), then
@@ -942,9 +944,9 @@ Next class (Mon, Wed and Fri, 09:00 to 11:30 IST): "In class now (until 11:30 IS
 - States: loading (ListSkeleton: toolbar and three cards, as built; v0.19 with the path card's block first, 16.7), offline and signed out as on every section page. First visit: zeros, nothing special (the path card shows "0/11", "0/9" and "0/2" with empty bars).
 
 **`/projects`**
-1. PageHeader: `h1` "Projects"; description "Three portfolio projects. A project is complete when every step is ticked."
+1. PageHeader: `h1` "Projects"; description "Four portfolio projects. A project is complete when every step is ticked."
 2. Banners. 3. Toolbar.
-4. Three Cards: `h2` name, sub line subtitle, StatusChip, Count, description, step rows.
+4. Four Cards: `h2` name, sub line subtitle, StatusChip, Count, description, step rows.
 
 **`/career`**
 1. PageHeader: `h1` "Career".
@@ -1377,7 +1379,7 @@ Checked against `web/lib/login.ts` on 2026-11-26: `AccessMode` is `"owner-only" 
 | Hidden section opened directly (info banner, v0.6) | "You've hidden Career from your menu." Link: "Turn it back on in Settings" (to `/settings`). Only for sections the person switched off; a locked Scaler section is not-found |
 | Settings: header | `h1` "Settings"; description "Choose your sections, download your data or delete your account." (v0.12, current: "Choose your sections, weekly goal, time zone and notifications, download your data or delete your account.", 10.11.7) |
 | Settings: Sections card | `h2` "Sections"; sub "Choose what shows in your menu and on Home. Hidden sections keep their progress, so you can turn them back on any time." |
-| Settings: section descriptions | Roadmap "Phases, tasks and learning resources." + "Always on"; Reading "Research papers and books."; Scaler course "Classes for the Scaler course. Turn on if you're taking it."; Certifications "Certifications in a suggested order."; Projects "Three portfolio projects, step by step."; Career "Career milestones and your Weekly notes." |
+| Settings: section descriptions | Roadmap "Phases, tasks and learning resources." + "Always on"; Reading "Research papers and books."; Scaler course "Classes for the Scaler course. Turn on if you're taking it."; Certifications "Certifications in a suggested order."; Projects "Four portfolio projects, step by step."; Career "Career milestones and your Weekly notes." |
 | Settings: switch failed | "Couldn't save this change." + "Try again" |
 | Settings: Scaler row while locked (v0.6) | Right column "Locked" (lock icon); line under the description "Enter your access code below to unlock it." The build's "Needs the Scaler access code first (below)." is rewritten: it starts with what to do, and drops the bracket |
 | Settings: Unlock Scaler course card (v0.6) | `h2` "Unlock Scaler course" (build: "Scaler course"); text "The Scaler course section is for people taking the Scaler course. If you were given an access code, enter it here. You only need to do it once." (build: "The Scaler section is for people taking the Scaler course. Enter the access code you were given to unlock it. You only need to do this once."; rewritten so it doesn't assume everyone reading has a code); label "Access code"; button "Unlock", loading "Checking…" (approved) |
@@ -7059,22 +7061,24 @@ A certification never says "Passed on": the date is when the exam step was ticke
 
 ## 26. An optional phase (M29, v0.33)
 
-Phase 10 "Data and ML depth" (27 Jun – 24 Jul 2027) is for after the exams and applications. The rule behind every choice here: **an optional phase never makes the learner look behind or incomplete, and no exam or application date moves.** No migration, no new token, chip style or setting.
+**Since M30 (section 27) this is Phase 11, 25 Jul – 21 Aug 2027, with ids `l11-*`; the text below uses the new number and dates.** It was Phase 10, 27 Jun – 24 Jul 2027.
+
+Phase 11 "Data and ML depth" (25 Jul – 21 Aug 2027) is for after the exams and applications. The rule behind every choice here: **an optional phase never makes the learner look behind or incomplete, and no exam or application date moves.** No migration, no new token, chip style or setting.
 
 ### 26.1 The Roadmap card
 - Last card, a disclosure like any phase, closed until opened. Its rows, labs, search and `#item-…` links work as on any phase.
 - **Chip:** the outlined "Optional" (as on optional badges) before, during and after its dates; "Complete" at 3/3. Never Upcoming, This phase or Behind.
-- **Dates:** "Suggested: 27 Jun – 24 Jul 2027".
-- **Completion line (section 25):** "Completed 10 Jul 2027", with no early, on time or late.
+- **Dates:** "Suggested: 25 Jul – 21 Aug 2027".
+- **Completion line (section 25):** "Completed 10 Aug 2027", with no early, on time or late.
 - **Note,** at the top of the open card: "Optional, not counted in your roadmap progress. Applications and exams come first; do any part, any time, or skip it."
 - **Exam line,** at the end: a link, never a row to tick: "Exam: Databricks Certified Generative AI Engineer Associate. Its steps are on Certifications." It goes to `/certs#item-c8-1`, and hides while the Certifications section is off, as certification phases do.
 
 ### 26.2 Everywhere else
 - **Never counted:** its tasks and learning resources (code or admin-added) are in no total: milestones, Technical learning, Learning resources studied, the Roadmap's navigation count.
 - **Never current:** Home's panel, Insights' current phase and the phase opened on a first visit skip it, even inside its dates.
-- **Never the end:** the journey still ends on 26 Jun 2027 on Home, in Insights ("The roadmap's last phase ended on…") and in the admin form's paper weeks.
-- **Home:** once every required phase, certification phase and badge phase is complete, "Optional next: Phase 10 · Data and ML depth" shows under Up next and links to the card. Before that, and once Phase 10 is done, Home doesn't mention it.
-- **Unchanged:** optional certifications still count in "Certifications passed". A tick in Phase 10 counts in the weekly numbers and streak, like any tick.
+- **Never the end:** the journey ends with the last required phase (24 Jul 2027 since M30) on Home, in Insights ("The roadmap's last phase ended on…") and in the admin form's paper weeks.
+- **Home:** once every required phase, certification phase and badge phase is complete, "Optional next: Phase 11 · Data and ML depth" shows under Up next and links to the card. Before that, and once Phase 11 is done, Home doesn't mention it.
+- **Unchanged:** optional certifications still count in "Certifications passed". A tick in Phase 11 counts in the weekly numbers and streak, like any tick.
 - **The tracker artifact** follows the same rules for its chip, current phase and totals, and shows the note and "Suggested:". It has no exam line and no "Optional next".
 
 ### 26.3 Data and code
@@ -7083,8 +7087,33 @@ Phase 10 "Data and ML depth" (27 Jun – 24 Jul 2027) is for after the exams and
 - The note and the phase's certification (`PHASE_EXAM`) are in `content/page-copy.ts`.
 
 ### 26.4 Tests
-- Unit (`tests/unit/optional-phase.test.ts`): 26 and 27 Jun, 10, 24 and 25 Jul and 1 Aug 2027, with required work open and complete; totals, dates, wording, Home's link, and the tracker's own code.
+- Unit (`tests/unit/optional-phase.test.ts`): 24 and 25 Jul, 10, 21, 22 and 28 Aug 2027, with required work open and complete; totals, dates, wording, Home's link, and the tracker's own code.
 - End to end (`phases.spec.ts`): the card at phone and desktop width, its exam link, a deep link.
+
+## 27. FDE portfolio projects, and the optional phase becomes Phase 11 (M30, v0.34)
+
+Owner's request, 2026-12-24 ("Add as Phase 10"). Content only: no migration, no new token, component, route or id prefix.
+
+### 27.1 The new Phase 10
+- **"FDE portfolio projects", 27 Jun – 24 Jul 2027, required.** It starts the day after AIP-C01's certification phase and behaves like any required phase: counted, current inside its dates, Behind after them while a task is open.
+- Six tasks (`l10-1` to `l10-6`), all Lab tasks with two labs each: two for Project 4, two for NexusRAG, one for the SRE agent, one for evals.
+- **The journey ends on 24 Jul 2027** (was 26 Jun) on Home, in Insights, in the admin form's paper weeks, in the Roadmap page's description and in the tracker's heading. No exam, badge, career or other phase date moves.
+- **Description:** "Ten numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 24 Jul 2027, then an optional Phase 11. …" (replaces the first sentence in 23.10).
+
+### 27.2 The optional phase
+"Data and ML depth" keeps its content, its rules (section 26) and its exam line to `/certs#item-c8-1`. It is now Phase 11, "Suggested: 25 Jul – 21 Aug 2027". Home's line is "Optional next: Phase 11 · Data and ML depth".
+
+### 27.3 The one-time id exception
+Ids come from positions and are append-only, because saved progress is stored under them. M30 moved `l10-1` to `l10-3`, and their `r10-*` resources and `lb10-*` labs, to `l11-*`, `r11-*` and `lb11-*`, and gave the old ids to new content. That was safe only because the PM checked production on 2026-12-24, the day M29 shipped, and found no saved row for any `l10`, `r10`, `lb10` or `xr10` id (tables `progress`, `progress_event`, `plan_entry`, `learning_topic`, `content_suggestion` and `content_item`, and the tracker artifact's own `progress` collection). **Ids are frozen again from M30:** append only. `baseline-ids.json` pins the new ids.
+
+### 27.4 Projects
+- **Project 4 — AI Legacy Migration** (`p4-1` to `p4-6`), every step in Phase 10. The Projects page, Settings, Home's tile and the navigation count four projects.
+- Appended: `p1-7` and `p1-8` (NexusRAG), `p2-8` (SRE agent), all Phase 10. A project whose earlier steps are all ticked is no longer complete until these are.
+- The tracker's project totals come from `PROJECTS.length`.
+
+### 27.5 Tests
+- Unit: `portfolio-phase.test.ts` (required, counted, current from 27 Jun, Behind after 24 Jul, no duplicate links, no hardcoded project total); `optional-phase.test.ts` moved to Phase 11 and its dates.
+- End to end: `phases.spec.ts` (17 cards, Phase 11's card), `lab-tag.spec.ts`, `projects-follow-roadmap.spec.ts`.
 
 ## Later (not M1 to M3)
 
