@@ -18,6 +18,11 @@ const HIDDEN = "You've hidden the learning log from your menu.";
 const today = () => istDate(Date.now());
 const daysAgo = (n: number) => addDays(today(), -n);
 const inDays = (n: number) => formatWeekdayDate(addDays(today(), n));
+/** The topic page's "Next revision" fact also shows the year when it isn't this year (TopicEditor). */
+const inDaysFact = (n: number) => {
+  const year = addDays(today(), n).slice(0, 4);
+  return year === today().slice(0, 4) ? inDays(n) : `${inDays(n)} ${year}`;
+};
 
 const addButton = (page: Page) => page.getByRole("button", { name: "Add topic", exact: true });
 const addForm = (page: Page) => page.getByRole("region", { name: "New topic" });
@@ -231,7 +236,7 @@ test.describe("the learning log", () => {
     await expect(page).toHaveTitle("Learning topic · FDE Journey");
     await expect(pageHeading(page)).toHaveText("Reranking");
     await expect(fact(page, "Stage")).toHaveText("7-day");
-    await expect(fact(page, "Next revision")).toHaveText(inDays(7));
+    await expect(fact(page, "Next revision")).toHaveText(inDaysFact(7));
     const history = page.getByRole("region", { name: "Revision history" }).getByRole("listitem");
     await expect(history).toHaveCount(1);
     await expect(history.first()).toContainText("Good · 2 of 3");

@@ -53,6 +53,8 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
 /** Descriptions added after M15 to tasks outside Phase 9, word for word (M24, design spec 24.2: l6-5 takes l3-7's work). */
 const LATER_DESCRIBED: Record<string, string> = {
   "l3-2": "Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026",
+  // M31 (design spec 28): the task's three parts are in content/parts.ts.
+  "l3-5": "Three required parts, in order: measure, fix what you found, check the score.",
   "l6-5": "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers",
   // M30 (design spec 27).
   "l10-1":

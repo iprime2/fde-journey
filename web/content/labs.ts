@@ -31,7 +31,12 @@ export const LABS: Labs = {
   "l3-2": [{ title: "Embed chunks in batches within the provider's input limits" }, { title: "Retry rate-limited calls with backoff and jitter, tested with a fake provider" }],
   "l3-3": [{ title: "Documents in PostgreSQL, chunks in Qdrant with a tenant payload" }, { title: "Filtered search that never returns another tenant's chunks" }],
   "l3-4": [{ title: "Cited answers: each claim points to a retrieved chunk" }, { title: "Stream NexusRAG's cited answer to the client" }],
-  "l3-5": [{ title: "Run the eval set from one command with a pass threshold" }, { title: "Run the NexusRAG eval set in GitHub Actions on every pull request" }],
+  "l3-5": [
+    { title: "Run the eval set from one command with a pass threshold" },
+    { title: "Run the NexusRAG eval set in GitHub Actions on every pull request" },
+    { title: "Cancel an outdated document, run the evaluation again and compare it with the baseline" },
+    { title: "Score the same search results by page and by sentence, and explain every question where they differ" },
+  ],
   "l3-6": [{ title: "Move ingestion to a Celery worker with Redis" }, { title: "Make a failed Celery ingestion task retry and succeed" }],
   "l3-7": [{ title: "Public HTTPS URL for NexusRAG (the AWS deploy of l6-5)" }, { title: "README with a 2-minute demo and real eval numbers" }],
   "l4-6": [{ title: "Call a model from Python with the Foundry SDK" }, { title: "Build and run an Azure AI agent with one tool" }],

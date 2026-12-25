@@ -146,6 +146,22 @@ export interface Lab {
  */
 export type Labs = Readonly<Record<string, readonly Lab[]>>;
 
+/**
+ * One ordered part of a large roadmap task (M31, design spec 28, content/parts.ts). Text only: a
+ * part has no id, tick or count.
+ */
+export interface TaskPart {
+  title: string;
+  /** One or two sentences: the problem the part solves. */
+  why?: string;
+  /** What to learn, one short line each. */
+  learn?: string[];
+  /** The task's labs in this part, by number (the last part of their ids: 3 is "lb3-5-3"). */
+  labs: number[];
+  /** The task's learning resources in this part, by number (3 is "r3-5-3"). */
+  resources: number[];
+}
+
 /** Who runs a course (web/docs/COURSES.md). */
 export type CourseProvider = "OpenAI" | "OpenAI Academy" | "Anthropic" | "Microsoft" | "Google" | "MongoDB" | "NVIDIA" | "AWS" | "Databricks";
 

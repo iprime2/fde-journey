@@ -108,7 +108,8 @@ export const trackerContent = {
     ],
     [
      "Run the evaluation set automatically on every change (small CI check)",
-     "Evaluation"
+     "Evaluation",
+     "Three required parts, in order: measure, fix what you found, check the score."
     ],
     [
      "Celery, Redis and asynchronous workers",
@@ -1900,6 +1901,46 @@ export const trackerContent = {
      "length": "",
      "level": "beginner",
      "why": "The how-to for GitHub Actions, GitHub's built-in CI (continuous integration: checks that run on every push). It covers choosing a Python version, installing and caching dependencies, running pytest, and saving workflow data as artifacts. Use it to run a small eval script on every push and keep the report."
+    },
+    {
+     "core": true,
+     "title": "Filtering",
+     "url": "https://qdrant.tech/documentation/search/filtering/",
+     "by": "Qdrant (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "For part 2: shows how to set conditions on a point's payload (the data stored with each vector) when you search, and how to combine them with must, should and must_not. It also advises creating payload indexes for the fields you filter on, ideally before you load any data."
+    },
+    {
+     "core": true,
+     "title": "The Missing WHERE Clause in Vector Search",
+     "url": "https://www.pinecone.io/learn/vector-search-filtering/",
+     "by": "James Briggs (Pinecone)",
+     "type": "article",
+     "length": "",
+     "level": "intermediate",
+     "why": "For part 2: compares filtering before the search with filtering after it, and shows why \"after\" can leave you with four results instead of ten, or none at all. The rest covers Pinecone's own single-stage filtering; the code is for an older SDK version, so read it for the ideas."
+    },
+    {
+     "core": true,
+     "title": "Context Recall",
+     "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/",
+     "by": "Ragas (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "For part 3: recall measures how many of the relevant documents or pieces of information were retrieved, so it always needs a reference to compare against. The page shows three ways to score it: with an LLM, by comparing text without one, and by comparing ids."
+    },
+    {
+     "core": true,
+     "title": "Context Precision",
+     "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/",
+     "by": "Ragas (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "For part 3: precision here checks whether the relevant chunks are ranked above the irrelevant ones. The page gives the precision@k formula and an example where the score drops because an irrelevant chunk comes first."
     }
    ]
   },
