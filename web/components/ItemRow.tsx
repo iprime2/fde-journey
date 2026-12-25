@@ -4,7 +4,8 @@
 // the title's done style follows the tick box in CSS (.item-row in globals.css), so an optimistic
 // tick restyles the title at once. The meta line starts with the item's id, a copy button (M17,
 // design spec 19). A Lab-tagged task shows its Labs group under its learning resources (M19,
-// design spec 20): one nested row per lab, each with its own tick, note, In progress and star.
+// design spec 20): one nested row per lab, each with its own tick, note, In progress and star. A
+// large task shows its ordered parts, text only, above its learning resources (M31, spec 28).
 import Link from "next/link";
 import { suggestTaskHref } from "@/lib/suggest-view";
 import { type RowModel, resourceTicks } from "@/lib/views";
@@ -13,6 +14,7 @@ import { PlusIcon } from "./icons";
 import { NoteArea } from "./notes/NoteArea";
 import { ResourceList } from "./ResourceList";
 import { LabList } from "./LabList";
+import { TaskParts } from "./TaskParts";
 import { CopyId } from "./row/CopyId";
 import { RowShell } from "./row/RowShell";
 import { RowChips } from "./row/RowChips";
@@ -99,6 +101,7 @@ export function ItemRow({
           </>
         }
       />
+      {row.parts && <TaskParts taskTitle={row.title} parts={row.parts} />}
       {row.resources && (
         // Its list is the task's (`resources.taskId`): a certification step can carry a retired
         // task's resources (AIP-C01 step 1, `l7-5`, M23), remembered open under that task.

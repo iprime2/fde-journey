@@ -3,6 +3,7 @@
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
 import { OPTIONAL_PHASE_NOTE, PHASE_EXAM } from "@/content/page-copy";
+import { PARTS } from "@/content/parts";
 import { TASK_RESOURCES_FROM } from "@/content/resources-from";
 import { type BadgeStage, type CertStage, type Stage, stageLabel } from "@/content/stages";
 import type { Book, Cert, Course, Labs, Paper, Phase, Resource, TrackerContent } from "@/content/types";
@@ -28,6 +29,15 @@ import { isHttpsUrl } from "@/lib/notes";
 import { type ProgressMap, isInProgress, isStarred } from "@/lib/progress";
 import { type ChipState, OPTIONAL_CHIP, certChip, moduleChip, pickCurrentModule, pickCurrentPhase, projectChip } from "@/lib/status";
 import { badgeStageOf, beforeApplyingIds, certStepIds, entryComplete, isRetired, roadmapTimeline, savedCompletionText, timelineChip } from "@/lib/timeline";
+
+/** One of a task's ordered parts (M31, design spec 28), its lab and resource numbers resolved. Plain text: never a row. */
+export interface PartModel {
+  title: string;
+  why?: string;
+  learn?: readonly string[];
+  labs: { id: string; title: string }[];
+  resources: { id: string; title: string }[];
+}
 
 export interface RowModel {
   id: string;
@@ -61,6 +71,8 @@ export interface RowModel {
   resources?: ResourceGroupModel;
   /** A Lab-tagged task's labs (M19, design spec 20), shown as the Labs group under its learning resources. */
   labs?: RowModel[];
+  /** A large task's ordered parts (M31, content/parts.ts), shown above its learning resources. */
+  parts?: PartModel[];
   /** A learning resource marked core in the content (it shows CORE_CHIP). */
   core?: boolean;
   /** Chips after the meta and why lines (Courses & badges: Badge, then the phase; resources: Core). */
@@ -367,8 +379,16 @@ function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayI
     const labTags = lab ? { tags: [LAB_TAG] } : {};
     // A retired task's resources can follow the task's own (M24, design spec 24.2: l3-7's under l6-5).
     const { rows: resourceRows, searchExtra: resourceSearch, start } = resourceGroup(c, id, progress, todayIso, added, zone, labTags, TASK_RESOURCES_FROM[id]);
-    // The Lab chip is searchable, as Core is on resources: searching "lab" lists every lab.
-    const searchExtra = [...resourceSearch, ...(lab ? [LAB_CHIP.label] : [])].join(" ");
+    const parts = taskParts(c, id, labs);
+    // The Lab chip is searchable, as Core is on resources: searching "lab" lists every lab. So are
+    // the parts' own words; their labs and resources are found through their own rows.
+    const searchExtra = [
+      ...resourceSearch,
+      ...(lab ? [LAB_CHIP.label] : []),
+      ...(parts?.flatMap((p) => [p.title, p.why ?? "", ...(p.learn ?? [])]) ?? []),
+    ]
+      .filter(Boolean)
+      .join(" ");
     return [
       row(progress, id, {
         title,
@@ -381,9 +401,26 @@ function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayI
         resources: resourceRows.length > 0 ? { taskId: id, start, rows: resourceRows, done: doneIn(resourceRows) } : undefined,
         // Not counted in the card's done count: only tasks are (M18).
         ...(lab && labs[id]?.length ? { labs: labRows(progress, id, title, labs) } : {}),
+        ...(parts ? { parts } : {}),
       }),
     ];
   });
+}
+
+/** A task's parts (content/parts.ts), each lab and resource number resolved to its id and title. */
+function taskParts(c: TrackerContent, taskId: string, labs: Labs): PartModel[] | undefined {
+  const pick = (numbers: readonly number[], list: readonly { title: string }[] | undefined, idOf: (taskId: string, k: number) => string) =>
+    numbers.flatMap((n) => {
+      const item = list?.[n - 1];
+      return item ? [{ id: idOf(taskId, n - 1), title: item.title }] : [];
+    });
+  return PARTS[taskId]?.map((p) => ({
+    title: p.title,
+    ...(p.why ? { why: p.why } : {}),
+    ...(p.learn?.length ? { learn: p.learn } : {}),
+    labs: pick(p.labs, labs[taskId], labId),
+    resources: pick(p.resources, c.resources[taskId]?.items, resourceId),
+  }));
 }
 
 /**
