@@ -116,11 +116,6 @@ export const trackerContent = {
      "Distributed processing"
     ],
     [
-     "Portfolio v1: public deploy",
-     "Portfolio v1",
-     "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers"
-    ],
-    [
      "Architecture diagrams, tests and documentation",
      "Portfolio"
     ],
@@ -128,6 +123,11 @@ export const trackerContent = {
      "NexusRAG handover doc and demo script",
      "FDE craft",
      "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG"
+    ],
+    [
+     "Portfolio v1: public deploy",
+     "Portfolio v1",
+     "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers"
     ]
    ]
   },
@@ -1854,7 +1854,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l3-8": {
+  "l3-7": {
    "start": "Write the tests first with FastAPI's TestClient, then draw one C4 container diagram of NexusRAG for the README.",
    "items": [
     {
@@ -1944,7 +1944,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l3-7": {
+  "l3-9": {
    "start": "Read Render's free-tier page before you choose a layout, because a separate free background worker is not offered. Then create the free Qdrant Cloud cluster for your vectors.",
    "items": [
     {
@@ -1969,7 +1969,7 @@ export const trackerContent = {
     }
    ]
   },
-  "l3-9": {
+  "l3-8": {
    "start": "Read Diátaxis in five minutes to split the handover into how-to, reference and explanation parts. Then borrow the context, goals and alternatives sections from Design Docs at Google.",
    "items": [
     {
@@ -4095,7 +4095,7 @@ export const trackerContent = {
   "l3-4",
   "l3-5",
   "l3-6",
-  "l3-7",
+  "l3-9",
   "l4-6",
   "l4-7",
   "l4-9",
@@ -4129,6 +4129,6 @@ export const trackerContent = {
   "c3-2",
   "c3-4",
   "c7-2",
-  "l3-7"
+  "l3-9"
  ]
 } satisfies TrackerContent;

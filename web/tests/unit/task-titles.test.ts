@@ -18,11 +18,11 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
     description:
       "Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call",
   },
-  "l3-7": { title: "Portfolio v1: public deploy", description: "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers" },
-  "l3-9": {
+  "l3-8": {
     title: "NexusRAG handover doc and demo script",
     description: "Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG",
   },
+  "l3-9": { title: "Portfolio v1: public deploy", description: "Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers" },
   "l4-7": {
     title: "Prompt-injection and permission basics",
     description: "Prompt-injection and permission basics: scope each tool, validate inputs and outputs, test with attack prompts",
@@ -50,7 +50,7 @@ const DESCRIBED: Record<string, { title: string; description: string }> = {
   },
 };
 
-/** Descriptions added after M15 to tasks outside Phase 9, word for word (M24, design spec 24.2: l6-5 takes l3-7's work). */
+/** Descriptions added after M15 to tasks outside Phase 9, word for word (M24, design spec 24.2: l6-5 takes l3-9's work). */
 const LATER_DESCRIBED: Record<string, string> = {
   "l3-2": "Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026",
   // M31 (design spec 28): the task's three parts are in content/parts.ts.

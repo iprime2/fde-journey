@@ -13,7 +13,7 @@ import { extractContent, readTrackerHtml } from "../../scripts/tracker-source.mj
 const PLAN_LABS = [
   "l1-5", "l1-6", "l1-7",
   "l2-5", "l2-7", "l2-8",
-  "l3-1", "l3-2", "l3-3", "l3-4", "l3-5", "l3-6", "l3-7",
+  "l3-1", "l3-2", "l3-3", "l3-4", "l3-5", "l3-6", "l3-9",
   "l4-6", "l4-7", "l4-9", "l4-10", "l4-11", "l4-12",
   "l5-1", "l5-2", "l5-3", "l5-4", "l5-6",
   "l6-5",
@@ -27,9 +27,9 @@ const html = readTrackerHtml();
 const TODAY = "2026-11-25";
 /** Every stored roadmap task, retired ones included. */
 const storedTaskIds = listTrackerItems(c).filter((i) => /^l\d+-\d+$/.test(i.id)).map((i) => i.id);
-/** The roadmap tasks on the page: retired ones (l7-5, l9-6; M23; l3-7, M24) are kept but never shown. */
+/** The roadmap tasks on the page: retired ones (l7-5, l9-6; M23; l3-9, M24) are kept but never shown. */
 const taskIds = storedTaskIds.filter((id) => !c.retired.includes(id));
-/** The lab tasks on the page: l3-7, a lab, is retired into l6-5 (M24, design spec 24.2). */
+/** The lab tasks on the page: l3-9, a lab, is retired into l6-5 (M24, design spec 24.2). */
 const SHOWN_LABS = PLAN_LABS.filter((id) => !c.retired.includes(id));
 const cards = roadmapView(c, new Map(), TODAY, LABS);
 const tasks = cards.flatMap((card) => card.rows);
@@ -50,7 +50,7 @@ describe("the lab list", () => {
     for (const id of c.labTasks) expect(storedTaskIds, id).toContain(id);
     // Roadmap order: the same order the tasks have in the content.
     expect(storedTaskIds.filter((id) => c.labTasks.includes(id))).toEqual(c.labTasks);
-    // A retired lab task (l3-7, M24) stays in the list but isn't on the page.
+    // A retired lab task (l3-9, M24) stays in the list but isn't on the page.
     expect(taskIds.filter((id) => c.labTasks.includes(id))).toEqual(SHOWN_LABS);
   });
 });

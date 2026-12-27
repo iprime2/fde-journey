@@ -50,8 +50,8 @@ const STEP_TITLES = [
 ];
 const EXAM_NOTE =
   "Only Mock 1 is official: AWS has one Official Practice Exam per certification, it needs a Skill Builder subscription ($29 a month), and a retake shows the same questions in a new order. Take Mocks 2 and 3 from another source you choose. A pass earns a 50% voucher for your next AWS exam.";
-// M24 (design spec 24.2) appends l3-7, retired into l6-5.
-const RETIRED = ["l7-5", "l9-6", "c3-2", "c3-4", "c7-2", "l3-7"];
+// M24 (design spec 24.2) appends l3-9, retired into l6-5.
+const RETIRED = ["l7-5", "l9-6", "c3-2", "c3-4", "c7-2", "l3-9"];
 
 describe("stages (23.4)", () => {
   it("have unique keys that never start with phase- or cert-", () => {
@@ -198,7 +198,7 @@ describe("badge stages (23.4, 23.6)", () => {
 });
 
 describe("retired ids (23.2)", () => {
-  it("are exactly the six (five from M23, l3-7 from M24), and every one is still a tracker item", () => {
+  it("are exactly the six (five from M23, l3-9 from M24), and every one is still a tracker item", () => {
     expect(c.retired).toEqual(RETIRED);
     const items = new Set(listTrackerItems(c).map((i) => i.id));
     for (const id of RETIRED) expect(items.has(id), id).toBe(true);
@@ -218,7 +218,7 @@ describe("retired ids (23.2)", () => {
     expect(certsPassed(c, done(...RETIRED)).done).toBe(0);
   });
 
-  it("leave 73 visible tasks of the 76 stored ones, 70 of them counted (M24: l3-7 retired; M25: Phase 3 shows 8; M30: Phase 11 optional)", () => {
+  it("leave 73 visible tasks of the 76 stored ones, 70 of them counted (M24: l3-9 retired; M25: Phase 3 shows 8; M30: Phase 11 optional)", () => {
     expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 12, 6, 6, 7, 5, 5, 6, 3]);
     expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 8, 5, 6, 6, 3]);
     expect(learningIds(c)).toHaveLength(70);
@@ -227,8 +227,8 @@ describe("retired ids (23.2)", () => {
   it("carry retired: true in the Claude export, on those ids only", () => {
     const item = (itemId: string) => withDescription({ itemId, done: true, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null });
     for (const id of RETIRED) expect(item(id).retired, id).toBe(true);
-    // The labs of a retired task (l3-7, M24) are hidden with it: flagged, and still tied to their task.
-    for (const id of ["lb3-7-1", "lb3-7-2"]) expect(item(id), id).toMatchObject({ labFor: "l3-7", retired: true });
+    // The labs of a retired task (l3-9, M24) are hidden with it: flagged, and still tied to their task.
+    for (const id of ["lb3-9-1", "lb3-9-2"]) expect(item(id), id).toMatchObject({ labFor: "l3-9", retired: true });
     for (const id of ["l7-4", "l9-5", "c3-1", "c3-5", "c7-1", "r7-5-1", "cr33", "k4", "lb6-5-1", "lb6-5-3"]) expect(item(id), id).not.toHaveProperty("retired");
   });
 });
@@ -316,7 +316,7 @@ describe("the current phase over the whole timeline (pickCurrentPhase, 23.8)", (
 describe("Home's phase panel for each kind (23.9)", () => {
   it("a numbered phase: its label, tasks and the first three open ones", () => {
     const m = dashboardModel(c, done("l3-1"), TODAY, DEFAULT_TIME_ZONE);
-    // l3-7 is retired (M24): Phase 3 counts 8 tasks.
+    // l3-9 is retired (M24): Phase 3 counts 8 tasks.
     expect(m.now.phase).toMatchObject({ key: "phase-3", kind: "phase", label: `Phase 3 · ${c.phases[2].title}`, done: 1, total: 8 });
     expect(m.now.upNext.map((t) => t.id)).toEqual(["l3-2", "l3-3", "l3-4"]);
     expect(COUNT_NOUN.phase.many).toBe("tasks");

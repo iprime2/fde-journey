@@ -158,7 +158,7 @@ export function listMarkableItems(
                 ? ([`Roadmap · ${stageLabel(stage)} · learning resource`, stageLabel(stage)] as const)
                 : ([`Roadmap · Phase ${n} · learning resource`, `Phase ${n} · ${title}`] as const);
             // A task's own resources, then a retired task's that its list shows (M24, design spec
-            // 24.2: l3-7's under l6-5), all placed where the list is.
+            // 24.2: l3-9's under l6-5), all placed where the list is.
             const from = retired ? undefined : resourcesFrom[taskId];
             for (const listId of from ? [taskId, from] : [taskId]) {
               c.resources[listId]?.items.forEach((r, k) => out.push(item(resourceId(listId, k), r.title, "resources", ...resourcePlace(phase.n))));
