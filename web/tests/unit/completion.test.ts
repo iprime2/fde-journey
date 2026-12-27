@@ -151,10 +151,10 @@ describe("the Roadmap's cards and Home's panel", () => {
 
   it("a retired task neither holds the line back nor moves its date", () => {
     const p3 = entryOf("phase-3");
-    expect(p3.counted).not.toContain("l3-7");
+    expect(p3.counted).not.toContain("l3-9");
     const progress = doneOn(p3.counted, noon(p3.end));
     expect(onRoadmap(progress, "phase-3")).toMatch(/ · on time$/);
-    expect(onRoadmap(new Map([...progress, ["l3-7", rec(noon("2027-08-01"))]]), "phase-3")).toMatch(/ · on time$/);
+    expect(onRoadmap(new Map([...progress, ["l3-9", rec(noon("2027-08-01"))]]), "phase-3")).toMatch(/ · on time$/);
   });
 
   it("Home and the Roadmap give the same text for every required entry (Home never shows an optional one, M29), in the person's zone", () => {

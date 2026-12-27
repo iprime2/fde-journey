@@ -38,7 +38,7 @@ export const LABS: Labs = {
     { title: "Score the same search results by page and by sentence, and explain every question where they differ" },
   ],
   "l3-6": [{ title: "Move ingestion to a Celery worker with Redis" }, { title: "Make a failed Celery ingestion task retry and succeed" }],
-  "l3-7": [{ title: "Public HTTPS URL for NexusRAG (the AWS deploy of l6-5)" }, { title: "README with a 2-minute demo and real eval numbers" }],
+  "l3-9": [{ title: "Public HTTPS URL for NexusRAG (the AWS deploy of l6-5)" }, { title: "README with a 2-minute demo and real eval numbers" }],
   "l4-6": [{ title: "Call a model from Python with the Foundry SDK" }, { title: "Build and run an Azure AI agent with one tool" }],
   "l4-7": [{ title: "Scope each tool's permissions and validate its inputs and outputs" }, { title: "Attack the agent with 10 injection prompts and log what got through" }],
   "l4-9": [{ title: "Write 10 agent tasks with expected outcomes" }, { title: "Run the 10 agent tasks and save a tool-call log per task" }],
@@ -53,7 +53,7 @@ export const LABS: Labs = {
   "l6-5": [
     { title: "Push the NexusRAG image to Amazon ECR" },
     { title: "Run the NexusRAG image on Amazon ECS behind HTTPS" },
-    // M24 (design spec 24.2): l3-7 is retired into l6-5; its labs (lb3-7-1, lb3-7-2) stay, hidden with it.
+    // M24 (design spec 24.2): l3-9 is retired into l6-5; its labs (lb3-9-1, lb3-9-2) stay, hidden with it.
     { title: "NexusRAG README with a 2-minute demo and real eval numbers" },
   ],
   "l7-3": [{ title: "Load-test the query API with k6 and record p50 and p95" }, { title: "Fail a dependency and check the system degrades gracefully" }],

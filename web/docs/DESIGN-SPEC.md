@@ -7009,6 +7009,8 @@ Phases 1 and 2 keep their dates. Every phase and stage stays contiguous with the
 - Weekly reading weeks (`"week"` on papers and books) don't change.
 
 ### 24.2 `l3-7` retired into `l6-5`
+> Since M32 (2026-12-27) this retired task is `l3-9` (`r3-9-…`, `lb3-9-…`); `l3-7` and `l3-8` are the old `l3-8` and `l3-9`. The text below keeps the ids of its time.
+
 - `l3-7` "Portfolio v1: public deploy" is Phase 6 work (a public AWS deploy), so it joins `RETIRED_IDS` (section 23.2 rules: kept in every id list, never shown, counted or offered). It is not done in production.
 - `l6-5` gets a description (third tuple field): "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers". Its title stays.
 - `l3-7`'s learning resources (`r3-7-…`) show under `l6-5`, after `l6-5`'s own, as optional (not core: the deploy is on AWS, not Render), the way `l7-5`'s moved to AIP-C01 step 1 in M23; their ids don't change.

@@ -29,9 +29,9 @@ export function resourceTaskOf(elementId: string): string | null {
 }
 
 /**
- * The task whose learning-resource list shows the row `item-r3-7-1`, for a deep link: the task the
+ * The task whose learning-resource list shows the row `item-r3-9-1`, for a deep link: the task the
  * `moved` index names (lib/views.ts movedResourceIndex; M24, design spec 24.2: "l6-5"), else its own
- * task ("l3-7"). Null for an element id that isn't a learning resource.
+ * task ("l3-9"). Null for an element id that isn't a learning resource.
  */
 export function resourceListOf(elementId: string, moved: Readonly<Record<string, string>> = {}): string | null {
   const own = resourceTaskOf(elementId);
@@ -57,7 +57,7 @@ const ROADMAP_ROW = /^item-(?:(l)([1-9][0-9]*)-[1-9][0-9]*|x?r([1-9][0-9]*)-[1-9
  * "exam-aif-c01", `cr17` → "badges-claude", `r7-5-1` → "exam-aip-c01"). Then `item-l6-1`,
  * `item-r1-1-3`, `item-xr2-3-1` and `item-lb2-8-1` by their own phase number ("phase-6"). Null for
  * a retired id (`item-l7-5`), for a learning resource of a retired task the index doesn't place
- * (`item-r7-5-1` with Certifications off), for a lab of a retired task (`item-lb3-7-1`) and for anything else (`item-cr1`, `item-c5-1`): the link only scrolls.
+ * (`item-r7-5-1` with Certifications off), for a lab of a retired task (`item-lb3-9-1`) and for anything else (`item-cr1`, `item-c5-1`): the link only scrolls.
  */
 export function roadmapPhaseOf(elementId: string, index: Readonly<Record<string, string>>, retired: readonly string[] = []): string | null {
   if (!elementId.startsWith("item-")) return null;
@@ -68,7 +68,7 @@ export function roadmapPhaseOf(elementId: string, index: Readonly<Record<string,
   // A learning resource of a retired task shows only under the certification step that took it,
   // which the index holds; anywhere else (Certifications off) it has no card.
   const parent = resourceTaskOf(elementId) ?? labTaskOf(elementId);
-  // A retired task's labs hide with it (M24: lb3-7-1), so they have no card either.
+  // A retired task's labs hide with it (M24: lb3-9-1), so they have no card either.
   if (parent && retired.includes(parent)) return null;
   const own = ROADMAP_ROW.exec(elementId);
   return own ? `phase-${own[2] ?? own[3] ?? own[4]}` : null;

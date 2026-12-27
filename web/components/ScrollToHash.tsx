@@ -60,7 +60,7 @@ export function ScrollToHash({
   path: string;
   /** Item id → the Roadmap card that holds its row, for certification and badge phases ("c1-4" → "exam-aif-c01", M23). */
   stageRows?: Readonly<Record<string, string>>;
-  /** Resource id → the task whose list shows it, when that isn't its own (M24: "r3-7-1" → "l6-5"). */
+  /** Resource id → the task whose list shows it, when that isn't its own (M24: "r3-9-1" → "l6-5"). */
   movedResources?: Readonly<Record<string, string>>;
   /** Retired ids (M23): a link to one opens nothing. */
   retired?: readonly string[];

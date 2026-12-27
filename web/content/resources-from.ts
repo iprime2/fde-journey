@@ -4,7 +4,7 @@
 //
 // Keyed by the task that shows them (never retired); the value is the retired task whose resources
 // (code ones, then published admin ones) follow the task's own in its list, numbered on. Their ids
-// (`r3-7-1`) never change, so saved ticks and notes stay with them. Append only.
+// (`r3-9-1`) stay their own, so saved ticks and notes stay with them. Append only.
 export const TASK_RESOURCES_FROM: Readonly<Record<string, string>> = {
-  "l6-5": "l3-7",
+  "l6-5": "l3-9",
 };

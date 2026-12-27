@@ -335,7 +335,7 @@ export const badgeMeta = (course: Course) =>
   [course.provider, course.length || course.lengthNote, course.price || course.costNote].filter(Boolean).join(" · ");
 
 /**
- * A learning resource listed under a task other than its own (M24: `r3-7-1` under `l6-5`), by its
+ * A learning resource listed under a task other than its own (M24: `r3-9-1` under `l6-5`), by its
  * id: the task whose list holds it. A step's list keeps its retired task's id (`l7-5`, M23), so
  * its resources are left out. ScrollToHash opens this list for a deep link (design spec 24.2).
  */
@@ -354,7 +354,7 @@ export function movedResourceIndex(cards: readonly CardModel[]): Record<string, 
  * Item id → the Roadmap card that holds its row, for the rows a numbered phase doesn't place by its
  * own id: certification steps, badges and the learning resources under a step ("c1-4" →
  * "exam-aif-c01", "r7-5-1" → "exam-aip-c01"), and a retired task's resources under another task
- * (M24: "r3-7-1" → "phase-6"). ScrollToHash reads it first (design spec 23.8).
+ * (M24: "r3-9-1" → "phase-6"). ScrollToHash reads it first (design spec 23.8).
  */
 export function stageRowIndex(cards: readonly CardModel[]): Record<string, string> {
   const moved = movedResourceIndex(cards);
@@ -377,7 +377,7 @@ function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayI
     // A lab's resources carry its tag too, so a search under "Labs only" still finds the task
     // through one of them (computeVisibility shows the parent of a matching resource).
     const labTags = lab ? { tags: [LAB_TAG] } : {};
-    // A retired task's resources can follow the task's own (M24, design spec 24.2: l3-7's under l6-5).
+    // A retired task's resources can follow the task's own (M24, design spec 24.2: l3-9's under l6-5).
     const { rows: resourceRows, searchExtra: resourceSearch, start } = resourceGroup(c, id, progress, todayIso, added, zone, labTags, TASK_RESOURCES_FROM[id]);
     const parts = taskParts(c, id, labs);
     // The Lab chip is searchable, as Core is on resources: searching "lab" lists every lab. So are
