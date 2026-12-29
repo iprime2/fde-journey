@@ -43,7 +43,7 @@ import {
   stageFailedText,
   stageSavedText,
 } from "@/lib/jobs-view";
-import { CARD_STYLES, CardHead, Caret } from "../Card";
+import { CARD_STYLES, CardHead, DISCLOSURE_HEAD, DisclosureButton, cardTone } from "../Card";
 import { cn } from "../cn";
 import { SearchIcon } from "../icons";
 import { useNotices } from "../notices";
@@ -144,12 +144,12 @@ export function JobsView({ overview, initialFilter }: { overview: JobsOverview; 
 
       {total > 0 && (
         <section aria-labelledby={`${filter.searchId}-open`} hidden={active && openShown.length === 0} className={CARD_STYLES}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5">
+          <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5", cardTone())}>
             <div className="min-w-0 flex-[1_1_220px]">
               <h2 ref={openHeading} id={`${filter.searchId}-open`} tabIndex={-1} className="type-title w-fit">
                 {JOBS_COPY.openTitle}
               </h2>
-              <p className="type-small max-w-[34em] text-muted">{JOBS_COPY.openSub}</p>
+              <p className="type-small max-w-[44em] text-muted">{JOBS_COPY.openSub}</p>
             </div>
             <span className="type-num self-start whitespace-nowrap text-muted">
               <span aria-hidden="true">{openShown.length}</span>
@@ -229,13 +229,12 @@ function ClosedFold({ count, hidden, forceOpen, children }: { count: number; hid
   return (
     <section aria-labelledby={titleId} hidden={hidden} className={CARD_STYLES}>
       <CardHead
-        className="card-head min-h-14 rounded-lg"
+        className={cn(DISCLOSURE_HEAD, cardTone(!open))}
         titleId={titleId}
         title={
-          <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setChosen(!open)} className="flex gap-2 text-left">
-            <Caret open={open} className="text-muted" />
-            <span>{closedTitle(count)}</span>
-          </button>
+          <DisclosureButton open={open} controls={bodyId} onClick={() => setChosen(!open)}>
+            {closedTitle(count)}
+          </DisclosureButton>
         }
         sub={JOBS_COPY.closedSub}
       />

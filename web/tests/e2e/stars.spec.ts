@@ -17,7 +17,7 @@ const statusFilter = (page: Page) => page.getByRole("combobox", { name: "Show" }
 const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const cardNamed = (page: Page, name: string) => page.locator("section", { has: page.getByRole("heading", { level: 2, name, exact: true }) });
 /** A card head's status chip (the rows' In progress toggles say "In progress" too). */
-const headChip = (card: Locator) => card.locator(":scope > div:first-child span.rounded-full");
+const headChip = (card: Locator) => card.locator(":scope > div:first-child span.type-label");
 
 const STARRED_EMPTY = "Nothing starred yet. Use the star on any item.";
 const IN_PROGRESS_EMPTY = "Nothing in progress on this page. Use In progress on an item you've started.";

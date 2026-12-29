@@ -1,4 +1,5 @@
 // Loading placeholders (design spec 4, Skeleton): sunk blocks shaped like the content.
+import { cardTone } from "./Card";
 import { cn } from "./cn";
 import { tileGridClass, tileSpanClass } from "./home";
 import { StillLoading } from "./StillLoading";
@@ -19,10 +20,11 @@ function Wrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-function CardSkeleton() {
+/** `tone`: the card has a coloured head (design spec 29.5); Home's current-phase panel has none. */
+function CardSkeleton({ tone = true }: { tone?: boolean }) {
   return (
     <div className="rounded-lg border border-line bg-surface">
-      <div className="grid gap-2 px-4 py-3.5">
+      <div className={cn("grid gap-2 px-4 py-3.5", tone && cardTone())}>
         <Block className="h-5 w-1/2" />
         <Block className="h-3.5 w-1/4" />
       </div>
@@ -38,8 +40,8 @@ function CardSkeleton() {
 
 /**
  * Toolbar block and three cards of four rows. `leadCard` (Courses & badges, M14) draws the Claude
- * FDE path card first: its head, two part bars and a button. `toolbar="two-rows"` (the Roadmap, M22,
- * design spec 22.4) draws its toolbar as it renders: two 44 px rows below 768 px, one from 768 px,
+ * FDE path card first, closed as on a first visit (M34). `toolbar="two-rows"` (the pages whose cards
+ * open, M22 and M34, design spec 22.4 and 29.5) draws their toolbar as it renders: two 44 px rows below 768 px, one from 768 px,
  * in the same padded band with its divider, so the first phase head doesn't jump when the content
  * streams in. The skeleton isn't sticky.
  */
@@ -48,14 +50,8 @@ export function ListSkeleton({ leadCard = false, toolbar = "one-row" }: { leadCa
     <Wrapper>
       {leadCard && (
         <div className="rounded-lg border border-line bg-surface">
-          <HeadBlocks />
-          <div className="grid gap-3 px-4 pb-4">
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              <Block className="h-9 w-full" />
-              <Block className="h-9 w-full" />
-            </div>
-            <Block className="h-3.5 w-4/5" />
-            <Block className="h-11 w-48" />
+          <div className={cn("flex min-h-14 items-center px-4", cardTone(true))}>
+            <Block className="h-5 w-1/3" />
           </div>
         </div>
       )}
@@ -99,7 +95,7 @@ export function HomeSkeleton() {
       <div className="flex h-11 items-center">
         <Block className="h-3.5 w-2/5" />
       </div>
-      <CardSkeleton />
+      <CardSkeleton tone={false} />
     </Wrapper>
   );
 }

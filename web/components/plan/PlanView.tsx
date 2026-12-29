@@ -39,7 +39,7 @@ import {
   weekAnnouncement,
 } from "@/lib/plan-view";
 import type { ResourceTick } from "@/lib/views";
-import { CARD_STYLES, Caret } from "../Card";
+import { CARD_STYLES, DISCLOSURE_HEAD, DisclosureButton, cardTone } from "../Card";
 import { cn } from "../cn";
 import { PlusIcon } from "../icons";
 import { WithNames } from "../log/parts";
@@ -494,20 +494,18 @@ function DayCard({
   const bodyId = useId();
   const hasRows = day.auto.length + day.entries.length > 0;
   return (
-    <section aria-labelledby={headId} className={cn(CARD_STYLES, day.isToday && "border-accent")}>
-      <div className="card-head flex min-h-14 flex-wrap items-start gap-x-3 gap-y-1 rounded-lg px-4 py-3.5">
+    <section aria-labelledby={headId} className={cn(CARD_STYLES, day.isToday && "border-accent!")}>
+      {/* Below md a closed day's head is alone in its card; from md its rows always show. */}
+      <div className={cn(DISCLOSURE_HEAD, "flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-3.5", cardTone(!hasRows), hasRows && !open && "max-md:rounded-[11px]")}>
         <div className="min-w-0 flex-[1_1_200px]">
           <h3 ref={headingRef} id={headId} tabIndex={-1} aria-current={day.isToday ? "date" : undefined} className="type-title w-fit">
             {hasRows ? (
               <>
                 {/* Below md a disclosure; from md a plain heading (one DOM, 15.4). */}
-                <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={onToggle} className="flex gap-2 text-left md:hidden">
-                  <Caret open={open} className="text-muted" />
-                  <span>
-                    {day.heading}
-                    {day.isToday && <span className="sr-only">{PLAN_COPY.todaySuffix}</span>}
-                  </span>
-                </button>
+                <DisclosureButton open={open} controls={bodyId} onClick={onToggle} className="md:hidden">
+                  {day.heading}
+                  {day.isToday && <span className="sr-only">{PLAN_COPY.todaySuffix}</span>}
+                </DisclosureButton>
                 <span className="hidden md:inline">{day.heading}</span>
               </>
             ) : (
@@ -516,7 +514,7 @@ function DayCard({
               day.heading
             )}
           </h3>
-          <p className="type-small max-w-[34em] text-muted">{daySummary(day)}</p>
+          <p className="type-small max-w-[44em] text-muted">{daySummary(day)}</p>
         </div>
         {day.isToday && (
           <span className="self-start whitespace-nowrap">
@@ -548,7 +546,7 @@ function AnyDayCard({
   const rows = Array.isArray(children) ? children.length > 0 : !!children;
   return (
     <section aria-labelledby={headId} className={CARD_STYLES}>
-      <div className="min-h-14 px-4 py-3.5">
+      <div className={cn("min-h-14 px-4 py-3.5", cardTone(!rows))}>
         <h3 ref={headingRef} id={headId} tabIndex={-1} className="type-title w-fit">
           {title}
         </h3>

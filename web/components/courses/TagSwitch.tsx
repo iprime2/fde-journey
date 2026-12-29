@@ -1,7 +1,7 @@
 "use client";
 
 // Shows `on` while the page's applied tag filter is `tag`, `off` otherwise (Courses & badges, M14:
-// the head of the card that holds the Claude FDE path's rows). Only for content without state of
+// the description of the card that holds the Claude FDE path's rows). Only for content without state of
 // its own, since the other one unmounts.
 import { useFilter } from "../filter/FilterProvider";
 

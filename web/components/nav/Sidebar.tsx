@@ -21,7 +21,7 @@ import { UnreadBadge, UnreadLabel } from "./Unread";
 function SectionLinks({ hrefs }: { hrefs: readonly string[] }) {
   const insightsAfter = hrefs.includes("/plan") ? "/plan" : "/";
   return (
-    <ul className="grid gap-1">
+    <ul className="grid gap-0.5">
       {hrefs.map((href) => {
         const section = sectionFor(href);
         const countKey = section?.countKey;
@@ -88,7 +88,7 @@ async function UserLinks() {
   return (
     <>
       <SectionLinks hrefs={visibleHrefs(sections)} />
-      <ul className="mt-2 grid gap-1 border-t border-line pt-2">
+      <ul className="mt-2 grid gap-0.5 border-t border-line pt-2">
         <li>
           {/* Design spec 11.6: the badge sits where section counts sit; the name is "Notifications, 3 new". */}
           <NavLink
@@ -127,7 +127,7 @@ async function UnreadPart({ part }: { part: "label" | "badge" }) {
 
 export function Sidebar() {
   return (
-    <div className="fixed inset-y-0 left-0 z-20 hidden w-[248px] flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
+    <div className="fixed inset-y-0 left-0 z-20 hidden w-[248px] flex-col border-r border-line bg-surface px-4 pt-6 pb-3 lg:flex">
       <BrandLockup size="sm" className="px-3" />
       {/* On short windows the links scroll, while the lockup and the foot stay put. The padding
           keeps focus rings inside the scrolling box. */}

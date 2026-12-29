@@ -144,7 +144,7 @@ export function NoteArea({
 
   return (
     <>
-      <div className="action-cell col-start-2 -mt-1 mb-1 flex flex-wrap items-center gap-2 md:col-start-3 md:row-start-1 md:mt-1.5 md:mb-0 md:self-start">
+      <div className="action-cell col-start-2 -mt-1 mb-1 flex flex-wrap items-center gap-2 md:col-start-3 md:row-start-1 md:mt-1.5 md:mb-0 md:self-start md:pl-4">
         <button
           ref={button}
           type="button"
@@ -192,7 +192,7 @@ export function NoteArea({
             className={cn(FIELD_STYLES, "min-h-24 resize-y", noteField.error ? "border-danger" : "border-line-strong")}
           />
           {noteField.error && (
-            <p id={noteErrorId} className="type-small text-danger">
+            <p id={noteErrorId} data-save-problem="" className="type-small text-danger">
               {noteField.error}
             </p>
           )}
@@ -215,7 +215,7 @@ export function NoteArea({
             className={cn(FIELD_STYLES, "h-11", linkField.error ? "border-danger" : "border-line-strong")}
           />
           {linkField.error && (
-            <p id={linkErrorId} className="type-small text-danger">
+            <p id={linkErrorId} data-save-problem="" className="type-small text-danger">
               {linkField.error}
             </p>
           )}

@@ -41,7 +41,7 @@ import type { InProgressGroup } from "@/lib/marks";
 import type { SectionSettings } from "@/lib/sections";
 import { timelineChip } from "@/lib/timeline";
 import { WEEKLY_GOAL_HREF } from "@/lib/weekly-goal-card";
-import { CARD_STYLES, CardHead } from "../Card";
+import { CARD_STYLES, CardHead, cardTone } from "../Card";
 import { cn } from "../cn";
 import { CheckIcon } from "../icons";
 import { MarkEntry } from "../MarkEntry";
@@ -69,8 +69,8 @@ function InsightCard({
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={cn(CARD_STYLES, className)}>
-      <CardHead titleId={titleId} title={title} sub={sub} {...head} />
-      <div className="px-4 pb-4">{children}</div>
+      <CardHead className={cardTone()} titleId={titleId} title={title} sub={sub} {...head} />
+      <div className="border-t border-line p-4">{children}</div>
     </section>
   );
 }
@@ -365,7 +365,7 @@ export function CertsCard({ certs }: { certs: readonly CertInsight[] }) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={CARD_STYLES}>
-      <CardHead titleId={titleId} title="Certifications" sub="Prep steps done, in the order to take them." done={passedCount(certs)} total={certs.length} countWord="passed" />
+      <CardHead className={cardTone()} titleId={titleId} title="Certifications" sub="Prep steps done, in the order to take them." done={passedCount(certs)} total={certs.length} countWord="passed" />
       {/* From xl two columns, filled row by row in rank order. The top border of each row is the divider. */}
       <ul className="grid xl:grid-cols-2 xl:gap-x-6">
         {certs.map((c) => (

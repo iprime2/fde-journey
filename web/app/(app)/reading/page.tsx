@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CardMasterButton } from "@/components/CardMasterButton";
+import { CardOpenProvider } from "@/components/CardOpenProvider";
 import { FilterEmpty } from "@/components/filter/Filtered";
 import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
@@ -12,11 +14,12 @@ import { ListSkeleton } from "@/components/Skeleton";
 import { READING_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
+import { PHASE_LIST_ATTR } from "@/lib/open-state";
 import { getPublishedContent } from "@/lib/content";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyToday } from "@/lib/today";
-import { filterEntries, readingView } from "@/lib/views";
+import { cardRowIndex, defaultOpenReading, filterEntries, readingView } from "@/lib/views";
 import { Banner } from "@/components/Banner";
 import { hiddenSectionBanner } from "@/components/nav/navData";
 
@@ -39,7 +42,7 @@ export default function ReadingPage({ searchParams }: PageProps<"/reading">) {
         }
       />
       <PageBanners />
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<ListSkeleton toolbar="two-rows" />}>
         <ReadingContent searchParams={searchParams} />
       </Suspense>
     </>
@@ -60,15 +63,17 @@ async function ReadingContent({ searchParams }: Pick<PageProps<"/reading">, "sea
           {hidden.text}
         </Banner>
       )}
-      <Toolbar placeholder={SEARCH_PLACEHOLDERS.reading} />
-      <div className="grid gap-3">
-        {cards.map((card) => (
-          <SectionCard key={card.key} card={card} readOnly={readOnly} />
-        ))}
-        <FilterEmpty />
-      </div>
-      {/* Notifications link to /reading#item-…: scroll there once the cards are in (design spec 11.5). */}
-      <ScrollToHash path="/reading" />
+      <CardOpenProvider page="reading" members={cards.map((card) => card.key)} defaults={defaultOpenReading(cards)}>
+        <Toolbar placeholder={SEARCH_PLACEHOLDERS.reading} sticky action={<CardMasterButton />} />
+        <div className="grid gap-3" {...{ [PHASE_LIST_ATTR]: "" }}>
+          {cards.map((card) => (
+            <SectionCard key={card.key} card={card} readOnly={readOnly} />
+          ))}
+          <FilterEmpty />
+        </div>
+        {/* Notifications link to /reading#item-…: open the card and scroll there once the cards are in (design spec 11.5). */}
+        <ScrollToHash path="/reading" cards="reading" cardRows={cardRowIndex(cards)} />
+      </CardOpenProvider>
     </FilterProvider>
   );
 }

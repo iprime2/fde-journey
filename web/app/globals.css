@@ -8,6 +8,7 @@
   --surface: #ffffff;
   --sunk: #eaefed;
   --hover: #eef3f1;
+  --head: #dfebe6; /* v0.36: the head of a card that lists rows, only through .card-tone */
   --ink: #14201c;
   --muted: #5a6a64;
   --line: #d9e1de;
@@ -58,6 +59,7 @@
     --surface: #151d1a;
     --sunk: #1b2521;
     --hover: #1f2a26;
+    --head: #1d372f;
     --ink: #e4ece9;
     --muted: #93a39d;
     --line: #27332f;
@@ -269,30 +271,31 @@
       scroll-padding-bottom: calc(48px + env(safe-area-inset-bottom) + 16px);
     }
   }
-  /* The Roadmap's toolbar sticks to the top while the phases scroll (M22, design spec 22.4): from
+  /* The toolbar of the six pages whose cards open sticks to the top while they scroll (M22, design spec 22.4 and 29.5): from
      360 px wide, and never on short screens (below 1024 px and at most 500 px tall), where it would
      cover too much of the list. Above the rows (the Switch sets z-index 1), below the sidebar (20).
      While it sticks, nothing focused or linked hides under it: html gets scroll-padding-top of its
      height plus 8 px. Two rows (113 px) below 768 px, one row (61 px) from 768 px and 69 px from
-     1024 px. Plain media queries, not a Tailwind variant: a variant drops the second query of a list. */
+     1024 px. Plain media queries, not a Tailwind variant: a variant drops the second query of a list. Pages Next keeps mounted but hidden (an inline
+     "display: none !important") don't count, or their bar would leave its room on a page without one. */
   @media (width >= 22.5rem) and (height > 500px), (width >= 64rem) {
     [data-sticky-toolbar] {
       position: sticky;
       top: 0;
       z-index: 10;
     }
-    html:has([data-sticky-toolbar]) {
+    html:has([data-sticky-toolbar]:not([style*="display: none"], [style*="display: none"] *)) {
       --sticky-toolbar-room: 121px;
       scroll-padding-top: var(--sticky-toolbar-room);
     }
   }
   @media (width >= 48rem) and (height > 500px) {
-    html:has([data-sticky-toolbar]) {
+    html:has([data-sticky-toolbar]:not([style*="display: none"], [style*="display: none"] *)) {
       --sticky-toolbar-room: 69px;
     }
   }
   @media (width >= 64rem) {
-    html:has([data-sticky-toolbar]) {
+    html:has([data-sticky-toolbar]:not([style*="display: none"], [style*="display: none"] *)) {
       --sticky-toolbar-room: 77px;
     }
   }
@@ -403,6 +406,27 @@
   }
   .item-row:has(> .tick-cell > .tick:checked) > .item-text > a.item-title {
     text-decoration-line: underline line-through;
+  }
+
+  /* The coloured head of a card that lists rows (design spec 29.2). It re-points the tokens that
+     chips and bars use, so inside it they are `surface` pills and a `surface` track with no variants
+     of their own. Never `accent` text on it (4.29 in light) and no darker hover. */
+  .card-tone {
+    background: var(--head);
+    --sunk: var(--surface); /* neutral chip */
+    --accent-soft: var(--surface); /* ok chip */
+    --warn-soft: var(--surface);
+    --danger-soft: var(--surface);
+    --line: var(--surface); /* progress track */
+  }
+
+  /* A closed card with a failed, refused or waiting save inside says so in its head (design spec
+     29.10). Not displayed otherwise, so screen readers never meet it. */
+  .unsaved-inside {
+    display: none;
+  }
+  .open-card:has(> [hidden] [data-save-problem]) .unsaved-inside {
+    display: block;
   }
 
   /* Collapsible card head: the h2's button stretches over the whole head (the tap target), and

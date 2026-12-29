@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CardMasterButton } from "@/components/CardMasterButton";
+import { CardOpenProvider } from "@/components/CardOpenProvider";
 import { FilterEmpty } from "@/components/filter/Filtered";
 import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
@@ -12,9 +14,10 @@ import { CERTS_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
+import { PHASE_LIST_ATTR } from "@/lib/open-state";
 import { getProgress } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
-import { certsView, filterEntries } from "@/lib/views";
+import { cardRowIndex, certFinished, certsView, defaultOpenCard, filterEntries } from "@/lib/views";
 import { Banner } from "@/components/Banner";
 import { hiddenSectionBanner } from "@/components/nav/navData";
 
@@ -25,7 +28,7 @@ export default function CertsPage({ searchParams }: PageProps<"/certs">) {
     <>
       <PageHeader title="Certifications" description={CERTS_DESCRIPTION} />
       <PageBanners />
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<ListSkeleton toolbar="two-rows" />}>
         <CertsContent searchParams={searchParams} />
       </Suspense>
     </>
@@ -45,18 +48,18 @@ async function CertsContent({ searchParams }: Pick<PageProps<"/certs">, "searchP
           {hidden.text}
         </Banner>
       )}
-      <Toolbar placeholder={SEARCH_PLACEHOLDERS.certs} />
-      {/* Two columns only from 1280 px: at 768 and 1024 two columns gave cramped 350 px cards (design spec 3.4). */}
-      <div className="grid gap-3 xl:grid-cols-2">
-        {cards.map((card) => (
-          <SectionCard key={card.key} card={card} readOnly={readOnly} />
-        ))}
-        <div className="xl:col-span-2 empty:hidden">
+      <CardOpenProvider page="certs" members={cards.map((card) => card.key)} defaults={defaultOpenCard(cards, certFinished)}>
+        <Toolbar placeholder={SEARCH_PLACEHOLDERS.certs} sticky action={<CardMasterButton />} />
+        {/* One column at every width, in the order to take them (design spec 29.4). */}
+        <div className="grid gap-3" {...{ [PHASE_LIST_ATTR]: "" }}>
+          {cards.map((card) => (
+            <SectionCard key={card.key} card={card} readOnly={readOnly} />
+          ))}
           <FilterEmpty />
         </div>
-      </div>
-      {/* Home's Starred card and Insights' In progress card link to /certs#item-…: scroll there once the cards are in (design spec 12.11). */}
-      <ScrollToHash path="/certs" />
+        {/* Home's Starred card and Insights' In progress card link to /certs#item-…: open the card and scroll there once the cards are in (design spec 12.11). */}
+        <ScrollToHash path="/certs" cards="certs" cardRows={cardRowIndex(cards)} />
+      </CardOpenProvider>
     </FilterProvider>
   );
 }

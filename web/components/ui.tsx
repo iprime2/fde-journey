@@ -75,7 +75,7 @@ export function ProgressBar({
   state?: string;
 }) {
   return (
-    <span aria-hidden="true" data-state={state} className={cn("block h-1.5 overflow-hidden rounded-full bg-sunk", className)}>
+    <span aria-hidden="true" data-state={state} className={cn("block h-1.5 overflow-hidden rounded-full bg-line", className)}>
       <span
         className={cn("block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300", fillClassName)}
         style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}

@@ -38,6 +38,12 @@ const PATH_TITLES = [
 ];
 const TOP_PICK_LEAD = "Top pick for the FDE role:";
 
+// These tests read inside the Claude FDE path card, which is closed on a first visit (M34).
+test.use({ seedOpenPath: true });
+
+/** A card's h2 text: since M34 the title follows the caret of its disclosure button. */
+const cardHeadings = (...titles: string[]) => titles.map((t) => `›${t}`);
+
 /** The value beside a header fact ("Done", "Badges earned"). */
 const fact = (page: Page, label: string) => page.locator("header dl > div").filter({ has: page.locator("dt", { hasText: label }) }).locator("dd");
 
@@ -53,7 +59,7 @@ test.describe("courses and badges", () => {
     await gotoReady(page, "/courses");
     await expect(pageHeading(page)).toHaveText("Courses & badges");
     await expect(page).toHaveTitle("Courses & badges · FDE Journey");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(cardHeadings(PATH_CARD, ...PROVIDER_CARDS));
     await expect(ticks(page)).toHaveCount(44);
     await expect(ticks(card(page, "OpenAI developer tracks"))).toHaveCount(3);
     await expect(ticks(card(page, "OpenAI Academy"))).toHaveCount(8);
@@ -219,7 +225,7 @@ test.describe("courses and badges", () => {
     await expect(ticks(page).filter({ visible: true })).toHaveCount(1);
     await expect(page.locator("#item-cr3")).toBeVisible();
     // Only the OpenAI developer tracks card has a match; the path card above the toolbar always shows.
-    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, "OpenAI developer tracks"]);
+    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText(cardHeadings(PATH_CARD, "OpenAI developer tracks"));
 
     await filter.selectOption({ label: "Top picks" });
     await expect(ticks(page).filter({ visible: true })).toHaveCount(6);
@@ -243,18 +249,27 @@ test.describe("courses and badges", () => {
       const heights = await page.locator('[id^="item-cr"] .item-text > span.flex-wrap > span').evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().height)))]);
       expect(heights, `${width} px chip heights`).toHaveLength(1);
 
-      // The page filter: its own full-width row below 768 px; from 768 px in the one row.
+      // The toolbar (M34, design spec 29.5): the page filter shares a row with Show at 320 px and with
+      // the master button at 390 px, below search; from 768 px everything is in the one row.
       const search = await boxOf(page.getByRole("searchbox", { name: "Search this page" }));
       const status = await boxOf(page.getByRole("combobox", { name: "Show" }));
       const filter = await boxOf(page.getByRole("combobox", { name: FILTER_LABEL }));
-      if (width < 768) {
-        expect(filter.y, `${width} px`).toBeGreaterThan(Math.max(search.y, status.y));
-        expect(Math.round(filter.x), `${width} px`).toBe(Math.round(search.x));
-        const rowEnd = Math.max(search.x + search.width, status.x + status.width);
-        expect(Math.round(filter.x + filter.width), `${width} px`).toBe(Math.round(rowEnd));
-      } else {
-        expect(filter.y, `${width} px`).toBe(search.y);
+      const master = await boxOf(page.getByRole("button", { name: "Collapse all course groups" }));
+      const rowEnd = search.x + (width === 390 ? status.x + status.width - search.x : search.width);
+      if (width === 320) {
+        expect(filter.y, `${width} px`).toBeGreaterThan(search.y);
         expect(filter.y, `${width} px`).toBe(status.y);
+        expect(master.y, `${width} px`).toBeGreaterThan(filter.y);
+        expect(Math.round(filter.x + filter.width), `${width} px`).toBe(Math.round(rowEnd));
+      } else if (width === 390) {
+        expect(status.y, `${width} px`).toBe(search.y);
+        expect(filter.y, `${width} px`).toBeGreaterThan(search.y);
+        expect(Math.round(filter.x), `${width} px`).toBe(Math.round(search.x));
+        expect(master.y, `${width} px`).toBe(filter.y);
+        expect(Math.round(master.x + master.width), `${width} px`).toBe(Math.round(rowEnd));
+      } else {
+        for (const [name, box] of Object.entries({ status, filter, master })) expect(box.y, `${width} px, ${name}`).toBe(search.y);
+        expect(Math.round(filter.width), `${width} px`).toBe(width === 768 ? 220 : 260);
       }
     }
   });
@@ -265,7 +280,7 @@ const shownTickNames = (page: Page) => ticks(page).filter({ visible: true }).eva
 
 /** The path card's count for one part ("Build", "Deliver") or, with no part, the whole path: "2 of 9 done" -> 2. */
 async function pathCount(page: Page, part?: string): Promise<number> {
-  const region = page.getByRole("region", { name: PATH_CARD });
+  const region = page.getByRole("region", { name: PATH_CARD, exact: true });
   // The card head (its first child) holds the whole path's count.
   const scope = part ? region.getByRole("listitem").filter({ has: page.getByText(part, { exact: true }) }) : region.locator(":scope > div").first();
   const text = await scope.locator(".sr-only").first().textContent();
@@ -282,7 +297,7 @@ test.describe("Claude FDE path (M14)", () => {
       { id: "cr30", title: "Claude Platform and Model Foundations", part: "Build", total: 9 },
     );
     await gotoReady(page, "/courses");
-    const region = page.getByRole("region", { name: PATH_CARD });
+    const region = page.getByRole("region", { name: PATH_CARD, exact: true });
     await expect(region).toBeVisible();
     await expect(region.getByText("Anthropic's learning path for Forward Deployed Engineers: 11 courses, about 9.5 h in all. A learning path, not a certification.", { exact: true })).toBeVisible();
     await expect(region.getByText("Deliver covers qualifying use cases, pilots, baselines and adoption.", { exact: true })).toBeVisible();
@@ -355,9 +370,9 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(ticks(page).filter({ visible: true })).toHaveCount(11);
     await expect.poll(() => shownTickNames(page)).toEqual(PATH_TITLES.map((t) => `Mark done: ${t}`));
     // Said politely, besides the toolbar's count.
-    await expect(page.getByRole("region", { name: PATH_CARD }).getByRole("status")).toHaveText("Showing the Claude FDE path in order.");
+    await expect(page.getByRole("region", { name: PATH_CARD, exact: true }).getByRole("status")).toHaveText("Showing the Claude FDE path in order.");
     // The provider cards give way to one card in path order, under Build and Deliver.
-    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, "Claude FDE path, in order"]);
+    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText(cardHeadings(PATH_CARD, "Claude FDE path, in order"));
     await expect(page.getByRole("heading", { level: 3 }).filter({ visible: true })).toHaveText(["Build · steps 1 to 9", "Deliver · steps 10 and 11"]);
     await expect(page.getByText("Build first, then Deliver. Use Show all courses to see every course by provider.", { exact: true })).toBeVisible();
     // The list counts its 11 courses: the Build and Deliver labels aren't list items.
@@ -381,7 +396,7 @@ test.describe("Claude FDE path (M14)", () => {
     await search.fill("");
 
     // The card's button turns it off and on again; focus stays on the button.
-    const region = page.getByRole("region", { name: PATH_CARD });
+    const region = page.getByRole("region", { name: PATH_CARD, exact: true });
     await region.getByRole("button", { name: "Show all courses" }).click();
     await expect(page).toHaveURL("/courses");
     await expect(filter).toHaveValue("");
@@ -523,7 +538,7 @@ test.describe("Claude FDE path (M14)", () => {
     await page.getByRole("button", { name: "Clear search and filter" }).click();
     await expect(search).toBeFocused();
     await expect(page).toHaveURL("/courses");
-    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText([PATH_CARD, ...PROVIDER_CARDS]);
+    await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText(cardHeadings(PATH_CARD, ...PROVIDER_CARDS));
     await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
   });
 
@@ -572,7 +587,7 @@ test.describe("Claude FDE path (M14)", () => {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, "/courses");
       await expectNoSidewaysScroll(page);
-      const region = page.getByRole("region", { name: PATH_CARD });
+      const region = page.getByRole("region", { name: PATH_CARD, exact: true });
       const [cardBox, buttonBox] = [await boxOf(region), await boxOf(region.getByRole("button", { name: "Show the path in order" }))];
       expect(buttonBox.height, `${width} px`).toBeGreaterThanOrEqual(44);
       expect(buttonBox.x + buttonBox.width, `${width} px`).toBeLessThanOrEqual(cardBox.x + cardBox.width);
@@ -631,7 +646,7 @@ test.describe("navigation to Courses", () => {
     for (const b of boxes) rows.set(Math.round(b.y), [...(rows.get(Math.round(b.y)) ?? []), Math.round(b.x + b.width)]);
     for (const ends of rows.values()) expect(Math.max(...ends)).toBe(right);
     // The bars of the tiles in one row share a line, even when a label wraps.
-    const bars = await Promise.all(Array.from({ length: 7 }, (_, i) => boxOf(tiles.nth(i).locator(".bg-sunk"))));
+    const bars = await Promise.all(Array.from({ length: 7 }, (_, i) => boxOf(tiles.nth(i).locator(".bg-line"))));
     const barRows = new Map<number, Set<number>>();
     boxes.forEach((b, i) => barRows.set(Math.round(b.y), (barRows.get(Math.round(b.y)) ?? new Set()).add(Math.round(bars[i].y))));
     for (const ys of barRows.values()) expect(ys.size).toBe(1);

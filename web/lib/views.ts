@@ -367,6 +367,41 @@ export function stageRowIndex(cards: readonly CardModel[]): Record<string, strin
   );
 }
 
+/**
+ * Item id → the card that holds its row, on a page whose cards open and close (M34, design spec
+ * 29.10): every row, published admin items (`xp1`, `xb1`) included. ScrollToHash opens the card
+ * before it scrolls. The Roadmap uses stageRowIndex: most of its rows name their phase in their id.
+ */
+export const cardRowIndex = (cards: readonly CardModel[]): Record<string, string> =>
+  Object.fromEntries(cards.flatMap((card) => card.rows.map((r) => [r.id, card.key])));
+
+/** Every row ticked. */
+const allTicked = (card: CardModel) => card.done >= card.rows.length;
+
+/** A certification is finished once passed (its last step, the exam), even with other steps unticked. */
+export const certFinished = (card: CardModel) => allTicked(card) || card.rows[card.rows.length - 1].done;
+
+/**
+ * The card open on a first visit: where to continue (M34, design spec 29.10). The first unfinished
+ * card with a row marked In progress, else the first partly done, else the first unfinished; none
+ * once every card is finished. For Certifications, Courses & badges and Projects.
+ */
+export function defaultOpenCard(cards: readonly CardModel[], finished: (card: CardModel) => boolean = allTicked): string[] {
+  const open = cards.filter((card) => !finished(card));
+  const pick = open.find((card) => card.rows.some((r) => r.inProgress)) ?? open.find((card) => card.done > 0) ?? open[0];
+  return pick ? [pick.key] : [];
+}
+
+/** Reading's (M34): Research papers, then Books once the papers are finished, whatever is started in Books. */
+export function defaultOpenReading(cards: readonly CardModel[]): string[] {
+  const next = cards.find((card) => !allTicked(card));
+  return next ? [next.key] : [];
+}
+
+/** Scaler's (M34): the current module, or none once every class is done. */
+export const defaultOpenModule = (cards: readonly ModuleCardModel[]): string[] =>
+  cards.filter((card) => card.isCurrent && !allTicked(card)).map((card) => card.key);
+
 /** One numbered phase's task rows (retired tasks left out), with their resources and labs. */
 function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayIso: string, labs: Labs, added: PublishedContent, zone: TimeZone): RowModel[] {
   const labTasks = new Set(c.labTasks);
@@ -668,8 +703,8 @@ export function readingView(c: TrackerContent, progress: ProgressMap, todayIso: 
   );
   const books = [...c.books.map((b, i) => bookRow(bookId(i), b)), ...added.books.map((b) => bookRow(b.id, b))];
   return [
-    { key: "papers", title: "Research papers", sub: PAPERS_SUB, done: doneIn(papers), rows: papers },
-    { key: "books", title: "Books", sub: BOOKS_SUB, done: doneIn(books), rows: books },
+    { key: "papers", title: "Research papers", desc: PAPERS_SUB, done: doneIn(papers), rows: papers },
+    { key: "books", title: "Books", desc: BOOKS_SUB, done: doneIn(books), rows: books },
   ];
 }
 
@@ -891,7 +926,7 @@ export function coursesView(
   const before = new Set(beforeApplyingIds(stages));
   return groups.map((g) => {
     const rows = courses.flatMap((course, i) => (course.provider === g.provider ? [courseRow(course, i, phaseNames, progress, path, steps, stages, before)] : []));
-    return { key: g.key, title: g.title, sub: g.sub, done: doneIn(rows), rows };
+    return { key: g.key, title: g.title, desc: g.sub, done: doneIn(rows), rows };
   });
 }
 

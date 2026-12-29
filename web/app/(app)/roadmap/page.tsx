@@ -5,8 +5,8 @@ import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { PageHeader } from "@/components/PageHeader";
-import { PhaseOpenProvider } from "@/components/PhaseOpenProvider";
-import { PhaseMasterButton } from "@/components/PhaseMasterButton";
+import { CardOpenProvider } from "@/components/CardOpenProvider";
+import { CardMasterButton } from "@/components/CardMasterButton";
 import { ScrollToHash } from "@/components/ScrollToHash";
 import { PhaseSectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
@@ -62,8 +62,8 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
   // so the server and the first browser render agree.
   return (
     <FilterProvider path="/roadmap" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
-      <PhaseOpenProvider members={cards.map((card) => card.key)} defaults={defaultOpenPhases(trackerContent, progress, today, stages)}>
-        <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} sticky action={<PhaseMasterButton />} />
+      <CardOpenProvider page="roadmap" members={cards.map((card) => card.key)} defaults={defaultOpenPhases(trackerContent, progress, today, stages)}>
+        <Toolbar placeholder={SEARCH_PLACEHOLDERS.roadmap} tagFilter={TAG_FILTER} sticky action={<CardMasterButton />} />
         <div className="grid gap-3" {...{ [PHASE_LIST_ATTR]: "" }}>
           {cards.map((card) => (
             <PhaseSectionCard key={card.key} card={card} readOnly={readOnly} today={today} />
@@ -73,8 +73,8 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
         {/* "Up next" on Home links to /roadmap#item-…: scroll there once the cards are in. Every row */}
         {/* is in a card, which opens first (M22); a certification step or badge (#item-c1-4, #item-cr17) */}
         {/* is placed by the stage index (M23). A link to a retired id opens nothing. */}
-        <ScrollToHash path="/roadmap" stageRows={stageRowIndex(cards)} movedResources={movedResourceIndex(cards)} retired={trackerContent.retired} phases />
-      </PhaseOpenProvider>
+        <ScrollToHash path="/roadmap" cards="roadmap" cardRows={stageRowIndex(cards)} movedResources={movedResourceIndex(cards)} retired={trackerContent.retired} />
+      </CardOpenProvider>
     </FilterProvider>
   );
 }

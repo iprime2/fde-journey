@@ -84,15 +84,6 @@ export function offeredTaskId(taskId: string | null | undefined, groups: readonl
   return groups.some((g) => g.tasks.some((t) => t.id === taskId)) ? taskId : "";
 }
 
-/**
- * The Scaler module whose card holds the class row `item-s3-2` (3); null for any other element id.
- * Home's Starred card and Insights' In progress card link to class rows (M9, design spec 12.11).
- */
-export function scalerModuleOf(elementId: string): number | null {
-  const m = /^item-s([1-9][0-9]*)-[1-9][0-9]*$/.exec(elementId);
-  return m ? Number(m[1]) : null;
-}
-
 // =====================================================================================
 // Notifications (11.6)
 

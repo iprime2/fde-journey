@@ -14,7 +14,7 @@ import { addWeakArea, reopenWeakArea, resolveWeakArea } from "@/app/actions/log"
 import { LOG_LIMITS, type LogTopicRow, type WeakAreaRow, checkWeakAreaText } from "@/lib/log";
 import { focusAfter } from "@/lib/log-form";
 import { LOG_COPY, resolvedTitle, weakAreaMeta, weakToggledText } from "@/lib/log-view";
-import { CARD_STYLES, Caret } from "../Card";
+import { CARD_STYLES, Caret, cardTone } from "../Card";
 import { cn } from "../cn";
 import { INPUT_STYLES, SELECT_STYLES, fieldBorder } from "../form/fields";
 import { PlusIcon } from "../icons";
@@ -168,12 +168,12 @@ export function WeakAreasCard({
 
   return (
     <section ref={root} aria-labelledby={titleId} hidden={hidden} className={CARD_STYLES}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5">
+      <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5", cardTone())}>
         <div className="min-w-0 flex-[1_1_220px]">
           <h2 id={titleId} className="type-title">
             {LOG_COPY.weakTitle}
           </h2>
-          <p className="type-small max-w-[34em] text-muted">{LOG_COPY.weakSub}</p>
+          <p className="type-small max-w-[44em] text-muted">{LOG_COPY.weakSub}</p>
         </div>
         <span className="type-num self-start whitespace-nowrap text-muted">
           <span aria-hidden="true">{openVisible.length}</span>

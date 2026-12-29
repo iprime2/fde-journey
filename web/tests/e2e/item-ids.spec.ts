@@ -155,10 +155,22 @@ test.describe("item ids on rows", () => {
 
   test("the id's target is at least 24 by 24 px and keeps the meta line's height", async ({ page }) => {
     await gotoReady(page, "/career");
-    // "k1" is the shortest kind of id.
-    const button = await boxOf(copyButton(page, "k1"));
-    expect(button.width).toBeGreaterThanOrEqual(24);
-    expect(button.height).toBeGreaterThanOrEqual(24);
+    // "k1" is the shortest kind of id. Its box hugs its text, so the text after it is spaced as after
+    // any id; a layer over it widens the target (M34, design spec 29.6). So this asks what a pointer
+    // hits at the corners of a 24 by 24 px square from the button's top left.
+    const k1 = copyButton(page, "k1");
+    await k1.scrollIntoViewIfNeeded();
+    expect((await boxOf(k1)).height).toBeGreaterThanOrEqual(24);
+    const hits = await k1.evaluate((el) => {
+      const { left, top } = el.getBoundingClientRect();
+      return [
+        [0.5, 0.5],
+        [23.5, 0.5],
+        [0.5, 23.5],
+        [23.5, 23.5],
+      ].map(([x, y]) => document.elementFromPoint(left + x, top + y) === el);
+    });
+    expect(hits).toEqual([true, true, true, true]);
     // A one-line meta line is as tall as one line of small text (13 px at 1.45).
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoReady(page, "/roadmap");

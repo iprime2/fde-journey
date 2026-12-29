@@ -132,7 +132,7 @@ function YourSuggestions({ items, timeZone, onChange }: { items: MySuggestion[];
         <h2 ref={heading} id={titleId} tabIndex={-1} className="type-title w-fit">
           {SUGGEST_COPY.listTitle}
         </h2>
-        <p className="type-small max-w-[34em] text-muted">{SUGGEST_COPY.listSub}</p>
+        <p className="type-small max-w-[44em] text-muted">{SUGGEST_COPY.listSub}</p>
       </div>
       <div className="grid gap-1 px-4 pb-4">
         {items.length === 0 ? (

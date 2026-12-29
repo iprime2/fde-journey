@@ -1,7 +1,9 @@
-# FDE Journey web app: design spec (v0.35)
+# FDE Journey web app: design spec (v0.36)
 
-Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17). v0.30 written 2026-12-17 for M23 (certification and badge phases on the Roadmap, section 23), against the lead's M23 brief (order and dates approved by the owner 2026-12-17). v0.31 written 2026-12-19 for M24 (projects follow the roadmap: new dates, `l3-7` retired into `l6-5`, phase tags on project tasks, section 24), against the M24 row of `PLAN.md` (owner chose "Option B" on 2026-12-19). v0.32 written 2026-12-23 for M28 (the completion date on finished phases, section 25), at the owner's request.
+Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17). v0.30 written 2026-12-17 for M23 (certification and badge phases on the Roadmap, section 23), against the lead's M23 brief (order and dates approved by the owner 2026-12-17). v0.31 written 2026-12-19 for M24 (projects follow the roadmap: new dates, `l3-7` retired into `l6-5`, phase tags on project tasks, section 24), against the M24 row of `PLAN.md` (owner chose "Option B" on 2026-12-19). v0.32 written 2026-12-23 for M28 (the completion date on finished phases, section 25), at the owner's request. v0.36 written 2026-12-29 for M34 (collapsible cards on every section page, and header tone, section 29), at the owner's request.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan. For M22, the M22 row of `PLAN.md` is the plan.
+
+**Changes in v0.36** (M34, 2026-12-29; one new colour token, `head`; no new icons, routes, ids or migration): new section 29. Cards on Certifications, Courses & badges, Projects, Reading and Career open and close, with the sticky toolbar and "Collapse all" on every list page. Heads of cards with rows get their own colour. Certifications goes to one column. Page descriptions and card sub lines widen to 44em, and empty progress bars become visible.
 
 **Changes in v0.35** (M31, 2026-12-25; no new tokens, icons, routes, id prefixes or migration): new section 28. A large roadmap task can show its ordered **parts** in its row, closed by default; `l3-5` is the first, with three.
 
@@ -497,7 +499,7 @@ Load fonts from npm in the root layout, one import per weight (`import "@fontsou
 | `title-lg` (v0.4) | Display | 24 px / 1.25, tracking -0.01em | 600 | Sign-in card `h1` |
 | `wordmark` (v0.4) | Display | 18 px (below 1024 px and in the sidebar) or 20 px (brand panel) / 1, tracking -0.01em | 600 | "FDE Journey" in the lockup (section 9) |
 
-Nothing smaller than 12 px. Body text lines stay under about 75 characters. **v0.4: cap line length in `em`, not `ch`.** Inter's "0" (what `ch` measures) is much wider than an average letter, so on 2026-11-26 `65ch` measured 86 characters per line and `75ch` measured 101. Use `max-w-[34em]` (about 73 characters at any font size) for page descriptions, card sub lines and descriptions, row meta and why lines, note previews, the "Start here" line and the Home footer note. Titles may use the full width.
+Nothing smaller than 12 px. Body text lines stay under about 75 characters. **v0.4: cap line length in `em`, not `ch`.** Inter's "0" (what `ch` measures) is much wider than an average letter, so on 2026-11-26 `65ch` measured 86 characters per line and `75ch` measured 101. Use `max-w-[34em]` (about 73 characters at any font size) for page descriptions, card sub lines and descriptions, row meta and why lines, note previews, the "Start here" line and the Home footer note. Titles may use the full width. **v0.36:** page descriptions, card sub lines and card descriptions use 44em (29.6).
 
 ### 2.5 Spacing, radius, shadow, motion, breakpoints
 - **Spacing**: Tailwind's default 4 px scale. Use 4, 8, 12, 16, 20, 24, 32, 40, 64 px only. Card padding 16 px; gap between cards 12 px; gap between page sections 20 px (phone) and 24 px (desktop).
@@ -568,7 +570,7 @@ Checked on 2026-11-26 with screenshots of the current app at 320, 390, 844×390,
 
 - **Where the bar becomes the sidebar:** at 1024 px (`lg`), as today. Nothing changes at 768 except gutters and grids.
 - **Content width:** one 960 px cap for every signed-in page, including on very wide screens, because rows are text and a wider column only spreads the title and its note button further apart. Text inside the column is capped at `34em` (section 2.4), so a row's title can be wide but its meta lines stay readable.
-- **Cards:** always one column of cards, except tiles (2, then 3 or 4; v0.7 rule by count in section 5, Home) and certification cards (2 from `xl`). The Home NowPanel goes to 2 columns from `md`. Card heads keep the rule from section 4 (Card): the chip and count group never splits.
+- **Cards:** always one column of cards, except tiles (2, then 3 or 4; v0.7 rule by count in section 5, Home) and, until v0.36, certification cards (2 from `xl`; one column since, 29.4). The Home NowPanel goes to 2 columns from `md`. Card heads keep the rule from section 4 (Card): the chip and count group never splits.
 - **Tables:** the admin pages (v0.5) are the first. They show as a table from 1280 px (`xl`) and as one card per row below it (DataTable and CardList, section 4). Not from `lg`: at 1024 px the content column is 712 px, and the Users table needs about 900 px. Later tables (for example job applications) follow the same rule unless they fit 712 px.
 - **Phone landscape (short screens):** when `(max-height: 500px)` and below `lg`, the bottom bar is 48 px tall plus the safe area, with the icon (20 px) beside the label instead of above it. It keeps the five cells and the current-page pill (on the left of the icon). `scroll-padding-bottom` follows the shorter bar. `/login` hides its tagline at this size (section 5).
 - **Safe areas (notched phones):** keep `viewport-fit=cover`. Page and sheet padding already use `max(16px, env(safe-area-inset-*))`. **New:** the bottom bar's list gets `padding-left: env(safe-area-inset-left)` and `padding-right: env(safe-area-inset-right)`, so in landscape the first and last cells stay clear of the notch and the rounded corners; its background still runs to the edges. The More sheet and the account panel stay above the bar, so they inherit its inset.
@@ -7142,6 +7144,168 @@ The Roadmap search finds the task by its parts' titles, reasons and learning poi
 ### 28.4 Tests
 - Unit: `parts.test.ts`. End to end: `task-parts.spec.ts` (phone and desktop).
 
+## 29. Collapsible cards on every section page, and header tone (M34, v0.36)
+
+The owner asked on 2026-12-29 for collapsible cards with "Collapse all / Expand all" beside the search on every section page, card headers in a different colour from their rows, and a design pass over the site. Written from the code and that day's screens (390 and 1280 px, light and dark). One new token (`head`); no new icon, route, id, migration or dependency. The Roadmap keeps every behaviour of section 22; only its head colour, chips and bar track change.
+
+The PM's decisions on state, defaults and wording are in 29.10. Where 29.10 differs from the text above it, 29.10 wins.
+
+### 29.1 Decisions at a glance
+- A new `head` token colours the head of every card that lists rows, open or closed (29.2).
+- Every card on Certifications, Courses & badges, Projects and Reading opens and closes like a Roadmap phase (29.3).
+- A closed head holds facts only. Descriptions and links move to the body.
+- **Certifications becomes one column at every width** (29.4). This removes the squeezed rows and the open-beside-closed problem.
+- The sticky toolbar and master button are on six list pages (29.5).
+
+### 29.2 Header tone
+| Token | Light | Dark |
+|---|---|---|
+| `head` | `#dfebe6` | `#1d372f` |
+
+No existing token works. In dark, `sunk` against `surface` is 1.09 and `hover` is 1.16, too close to see. `line` would make the card border and dividers vanish into the head in both schemes and takes `muted` to 4.29 in light. `accent-soft` means "current" in the sidebar and "done" in chips.
+
+In dark, lightness (L*) goes from 9.9 for the rows to 20.8 for the head, plus a teal tint: about the step between the sidebar and its selected item. Checked in a static mock-up in both schemes.
+
+**One scoped rule does the rest.** Put `card-tone` on the head element. It re-points the tokens that chips and bars already use, so StatusChip and ProgressBar need no new variants:
+```css
+.card-tone {
+  background: var(--head);
+  --sunk: var(--surface);        /* neutral chip */
+  --accent-soft: var(--surface); /* ok chip */
+  --warn-soft: var(--surface);
+  --danger-soft: var(--surface);
+  --line: var(--surface);        /* progress track, 29.6 item 3 */
+}
+```
+Inside a head, chips are `surface` pills and keep their text colour. "Now" chips stay solid `accent`.
+
+| Pair in the head | Light | Dark | Need |
+|---|---|---|---|
+| `head` against `surface` (rows) | 1.22 | 1.34 | visible step |
+| `head` against `page` (closed card) | 1.13 | 1.45 | visible step |
+| `ink` on `head` (title) | 13.70 | 10.66 | 4.5 |
+| `muted` on `head` (sub line, Count, caret) | 4.66 | 4.86 | 4.5 |
+| Neutral chip, `muted` on `surface` | 5.71 | 6.52 | 4.5 |
+| OK chip, `accent` on `surface` | 5.25 | 8.82 | 4.5 |
+| Warn chip, `warn` on `surface` | 5.67 | 9.24 | 4.5 |
+| Danger chip, `danger` on `surface` | 6.57 | 8.11 | 4.5 |
+| Now chip, `accent-ink` on `accent` | 5.25 | 8.69 | 4.5 |
+| Now chip, `accent` pill against `head` | 4.29 | 6.58 | 3 |
+| Bar fill, `accent` on `surface` track | 5.25 | 8.82 | 3 |
+| Chip pill and bar track against `head` | 1.22 | 1.34 | decorative: the words and Count say it |
+| Focus ring, `accent` on `page` / `surface` / `head` | 4.83 / 5.25 / 4.29 | 9.57 / 8.82 / 6.58 | 3 |
+| Card border, `line` on `page` | 1.22 | 1.42 | decorative |
+
+Don't put `accent` text on `head` (4.29 in light), and don't darken `head` on hover (`muted` falls under 4.5 in light).
+
+- **Shape:** closed, all corners `rounded-[11px]` (12 px card radius less its 1 px border); open, `rounded-t-[11px]`, square below. Never `overflow: hidden` on the card: it would clip the focus ring.
+- **Hover** (collapsible heads, inside `@media (hover: hover)`): the title is underlined, 2 px offset, `ink`, and the caret goes from `muted` to `ink`. The background doesn't change. A head that doesn't open has no hover.
+- **Focus:** the section 22.2 ring, unchanged. **Pressed, loading, disabled:** none; opening is instant and local.
+- **Forced colours:** backgrounds are dropped, so the first thing in the body always has a 1 px top border.
+
+| Gets `card-tone` | Stays plain |
+|---|---|
+| Roadmap phase and stage cards, Scaler modules, all cards in 29.3 | Home's NowPanel and all tiles (no head) |
+| Weekly plan day cards and "Any day this week", with or without rows | Settings, admin, and add and edit forms: the head and its fields are one block |
+| Log and Jobs list cards, including "Learned (N)" and closed jobs | Dialogs, banners, empty states |
+| Home's Starred, This week and Revision due; Notifications "Latest" | Labels inside a body ("Optional badges", "Build · steps 1 to 9") |
+| Every Insights card with a head: they share `InsightCard`, and a mix on one page would look like a mistake. Its body goes from `px-4 pb-4` to `p-4` | |
+
+### 29.3 The section card
+```
+closed  | › AWS Example (EX-A1)                  [FIRST] 2/7 [==    ] |  head
+        |   sub line (facts only)                                     |
+open    | ⌄ AWS Example (EX-A1)                  [FIRST] 2/7 [==    ] |  head
+        |   sub line                                                  |
+        |-------------------------------------------------------------|
+        | Description.                                                |  surface
+        | See it on the Roadmap (8 Feb – 21 Feb 2027)                 |
+        |-------------------------------------------------------------|
+        | [ ] 1. Step                      [Add note][In progress][☆] |
+```
+- **Build:** reuse `DisclosureCard` with `describe` and the 64 px bar, exactly as `PhaseCard`. Name = title; described by the sub line (when there is one) and the chip-and-count group. Scaler modules gain the bar and the description too.
+- **Head:** caret, title, optional sub line, then chip, Count, bar. At least 56 px tall, the whole head is the target, and nothing else in it is interactive.
+- **When there is no chip and no sub line**, the title block's basis is 160 px, not 220, so title, Count and bar share one line at 390.
+- **Body, in order:** description (`small`, `muted`, `px-4 py-3`, `border-t border-line`), Roadmap link (44 px target, no extra padding above), rows.
+
+| Page | Sub line in the head | In the body | Chip |
+|---|---|---|---|
+| Certifications | Date and target, as today | Description, Roadmap link | As today |
+| Projects | Subtitle, as today | Description | As today |
+| Reading, Courses & badges | None | Today's sub line | None |
+| Scaler | As today | Classes | As today |
+
+- **Claude FDE path card:** the same disclosure. Head: title, Count, bar. Body: everything else, unchanged. It sits above the toolbar, so the master button leaves it alone. Closed by default. That takes about 270 px off the top of the page at 1280.
+- **Anthropic card with "Claude FDE path, in order" on:** one card and one open state. Title, Count, bar and description switch together, and the filter opens it as any filter does.
+
+### 29.4 Certifications in one column
+- `grid gap-3` at every width; remove `xl:grid-cols-2` and the `xl:col-span-2` wrapper. This replaces the two-column rule in sections 3.4 and 5.
+- **Why:** in two columns a 474 px card leaves about 165 px for a step's title. An open card beside a closed one leaves a hole of up to 700 px, and letting the open card span both columns moves heads under the pointer. The order to take them also reads better straight down.
+- **Cost:** 13 closed cards take about 1,090 px, against about 875 px in two columns, where heads wrap to two lines. Today the page is 5,190 px.
+- **No container query is needed.** With one column no card is narrower than 718 px from the 768 px breakpoint, so rows keep the `md` rule. If a narrow card ever returns, use `items-start` on the grid and switch rows to three columns at a **640 px container width**, not at `md`.
+
+### 29.5 Toolbar and master button
+Sticky on the six pages with a master button (not Career) through the existing `[data-sticky-toolbar]` CSS. The bar has the same height on every page, so the scroll room (121, 69, 77 px) stays.
+
+| Width | Certifications, Projects, Reading, Scaler | Courses & badges | Sticky |
+|---|---|---|---|
+| 320 | Search / Show + button | Search / Show + course filter / button | No (section 22.4: below 360) |
+| 390 | Search / Show + button | Search + Show / course filter + button, as the Roadmap | Yes, 113 px |
+| 768 | One row | One row, course filter 220 px | Yes, 61 px |
+| 1280 | One row | One row, course filter 260 px | Yes, 69 px |
+| 1900 | As 1280: the column stays 960 px | As 1280 | Yes, 69 px |
+
+- **Two-control pages below `md`:** search `basis-full`; Show `flex-[1_1_120px]` with its select `w-full`; button `flex-none`. From `md`: search `flex-[1_1_180px]`, Show and button natural width.
+- **Courses filter:** below `md`, `flex-[1_1_120px]`; then `md:w-[220px] xl:w-[260px]`. Its natural 328 px would push the button to a second row at 768 (780 of 720 px); at 220 px the row needs 672. A long choice is cut in the closed select and shown whole in its list.
+- **Button:** look, both-labels-in-one-cell width, disabled state, status line and scroll anchor from section 22.5. Placed last. On Scaler it acts on core and elective modules together.
+- **Skeleton:** `toolbar="two-rows"` on the six pages. The card skeleton's head gets `card-tone`.
+- **Hidden noun:** "Collapse all" plus certifications, course groups, projects, reading lists, modules or phases. Status: "All {noun} collapsed." and "All {noun} expanded."
+
+### 29.6 Other improvements in this change
+1. **Space before row buttons:** the action cell gets `md:pl-4`, so a title never comes within 16 px of "Add note".
+2. **Sidebar:** link lists `gap-1` to `gap-0.5` (saves 26 px) and the panel `py-6` to `pt-6 pb-3` (saves 12 px). Admin needs 25 px, so all 15 links fit at 900 px tall. Shorter windows scroll, as today. Links stay 44 px.
+3. **Empty progress bars:** the ProgressBar track goes from `sunk` to `line` everywhere, 1.09 to 1.31 against the card in dark (1.16 to 1.33 in light). Fills on it: `accent` 3.95 light, 6.74 dark; `muted` 4.29, 4.98; `kind-resources` 3.11, 3.67.
+4. **Wider helper text:** page descriptions, card sub lines and card descriptions go from 34em to **44em** (about 90 characters). They are one to three short lines, and most lose a line. Sub lines in a list card's head go to **48em** with `text-wrap: pretty`: at 44em the longest (AIP-C01) left one word alone on a second line at 1280 px, and `pretty` keeps two or more words there on narrower screens. Row text, notes and forms stay at 34em. This amends section 2.4.
+5. **Gap after short ids:** CopyId loses `min-w-6`. A `before:` layer (`absolute left-0 inset-y-0 w-full min-w-6`, the button `relative`) keeps the 24 px target, so "k1 · January" is spaced like "l3-1 · Backend".
+
+**Rejected as decoration or risk:** a colour per provider or page, icons in heads, shadows, zebra rows, open and close animation, a head hover fill, sticky card heads (two sticky layers on a phone).
+
+### 29.7 Accessibility
+- **Keyboard:** Enter and Space toggle a head. Tab order is search, Show, filter, button, then cards; closed bodies are skipped. Focus stays put on every toggle.
+- **Headings:** every card stays an `h2`, open or closed. SectionCard's `section` gains `aria-labelledby`.
+- **Targets:** heads at least 56 px, toolbar controls 44 px, item ids 24 px.
+- **Not by colour alone:** the caret, `aria-expanded`, the border and the type size also mark a head.
+- **Focus not hidden:** the scroll room from section 22.4 now applies on the six pages.
+- **Motion:** only the caret turn and bar width, both `motion-safe`.
+
+### 29.8 Browser tests (Playwright, 390 and 1280, made-up data)
+1. On each of the six pages: a head toggles by click, Enter and Space, `aria-expanded` follows, and the state survives a reload.
+2. The master button closes and opens every card below the toolbar, its label flips, the status line speaks once, and the path card doesn't change.
+3. Light and dark: a toned head's computed background is the `head` token and differs from its body's, open and closed. A neutral chip and the bar track in it compute to `surface`.
+4. Closed cards show no description or Roadmap link. Open Certifications cards show both, and the link still opens its Roadmap phase.
+5. Certifications at 1280 and 1900: every card has the same left edge, and each title ends at least 16 px before its buttons.
+6. Toolbar: row counts as in 29.5 at 320, 390, 768, 1280 and 1900. Its top is 0 after scrolling from 390 up, and it scrolls away at 320. No sideways scroll.
+7. Shift+Tab up a long open card at both widths: the focused element is never under the bar.
+8. A note draft in a row: type, collapse the card, expand; the text is still there. With a failed or unsaved note the closed head shows the line in 29.10.
+9. A search opens the matching card without storing it; a `#item-…` link to a closed card opens it and lands below the bar, once per page.
+10. Path order on and off while the Anthropic card is closed, then open: one card, right title and count, no duplicate ids.
+11. Sidebar at 1280×900 with every section and Admin on: the nav doesn't scroll and Admin is fully visible.
+12. axe on each page, all open and all closed, light and dark: a manual check, run once for this change with axe-core installed outside the repo, not a test in the suite. Section 22's specs pass unchanged apart from colours.
+
+### 29.9 For the owner, not in this change
+- Widen the 960 px column on large windows (for example 1,120 px from 1,536 px). At 1,900 px about 345 px is empty on each side, but section 3.4 chose 960 on purpose.
+- Tone Settings, admin tables and forms as well, after a week with the lists.
+
+### 29.10 Decided by the PM (2026-12-29)
+- **Pages:** Certifications, Courses & badges, Projects and Reading become collapsible; Scaler joins the same provider. **Career doesn't collapse** (one list and the notes editor): its heads get the tone, its toolbar stays as it is.
+- **First visit, nothing stored: one card open, where to continue.** Certifications, Projects and Courses: the first unfinished card with a step marked In progress; else the first partly done; else the first unfinished. A passed certification is finished even with steps unticked. Reading: Research papers, or Books once the papers are finished. Scaler: the current module. Everything finished: all closed. The server works it out and it is fixed for the page view, so a tick never closes a card.
+- **State:** `PhaseOpenProvider` becomes one provider for all six pages, configured per page name in `lib/open-state.ts` (storage key, noun, auto-open key for the Roadmap only, codec for Scaler). `fde-open-phases` and `fde-open-modules` keep their names and stored values (Scaler's stay numbers); new keys `fde-open-certs`, `fde-open-courses`, `fde-open-projects`, `fde-open-reading`, and `fde-open-path` for the path card.
+- **Filters:** a search or tag opens matching cards without storing. "Not done" alone opens nothing extra on the four new pages; Scaler and the Roadmap keep today's behaviour.
+- **Deep links:** the server passes an item id to card key index to `ScrollToHash`; the card opens, then the row scrolls below the bar. Following the same link again after closing the card opens it again, on every page.
+- **Unsaved work:** bodies are hidden, never unmounted. A failed save, a refused note and "Not saved yet" lines carry `data-save-problem`; a closed card holding one shows "Something here isn't saved. Open to see it." in its head (`warn` on `head`: check 4.5:1), Roadmap and Scaler included.
+- **Path order on Courses:** the Anthropic card stays one mounted disclosure whose head follows the filter, so drafts and focus survive the switch.
+- **Not in this change:** a "Next: …" line in closed heads, new status chips on Reading and Courses, collapsing Career, syncing open state between devices.
+
 ## Later (not M1 to M3)
 
 **M8 Job applications:** v0.14, specified in 11.15 (M8a); the earlier sketch here (route `/applications`, seven statuses, a desktop table) is replaced by it.
@@ -7258,8 +7422,7 @@ The Roadmap search finds the task by its parts' titles, reasons and learning poi
 **From M22 (v0.29), not in M22:**
 - "Jump to phase" in the Roadmap's sticky bar (proposed in 22.13; the owner decides after a week of use).
 - Browser find-in-page reaching closed phases and modules (`hidden="until-found"`), once React renders that value.
-- The sticky toolbar on other long pages (Reading, Scaler, Courses & badges), and a "Collapse all" on Scaler.
 - Keeping the save-failed and offline banners in view (in or under the sticky bar) while scrolling a long list.
 - Sticky phase heads under the bar, so a long open phase can be closed without scrolling back up.
 
-**Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap` (v0.29: see 22.13); a sticky toolbar on other long pages (v0.29: planned for `/roadmap`, section 22); search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.
+**Other ideas, not planned:** a light, dark or system theme switch; a "Jump to current phase" link on `/roadmap` (v0.29: see 22.13); search across all sections; the installable phone app from the plan's list; a browser "leave page?" warning while a note change is unsaved, or keeping unsaved note text in the browser until it saves (text typed offline is lost if the page closes first); a "Go to it" action on the save-failed banner that scrolls to the first failed item.

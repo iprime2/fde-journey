@@ -1,4 +1,4 @@
-// Responsive rules from design spec 3.4: gutters, the certification grid and the text measure.
+// Responsive rules from design spec 3.4: gutters, the certification column and the text measure.
 import { expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, gotoReady, isPhone, pageHeading } from "./helpers";
 
@@ -19,28 +19,24 @@ test.describe("responsive rules", () => {
     }
   });
 
-  test("certification cards are one column below 1280 px and two from 1280 px", async ({ page }) => {
+  test("certification cards are one column at every width", async ({ page }) => {
     const headings = page.getByRole("heading", { level: 2 });
-    for (const [width, columns] of [
-      [768, 1],
-      [1024, 1],
-      [1280, 2],
-      [1440, 2],
-    ] as const) {
+    // One column since M34 (design spec 29.4), two from 1280 px before.
+    for (const width of [768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, "/certs");
       const [first, second] = [await headings.nth(0).boundingBox(), await headings.nth(1).boundingBox()];
-      const sideBySide = Math.abs(first!.y - second!.y) < 2;
-      expect(sideBySide ? 2 : 1, `${width} px`).toBe(columns);
+      expect(second!.y, `${width} px`).toBeGreaterThan(first!.y + first!.height);
+      expect(second!.x, `${width} px`).toBe(first!.x);
       await expectNoSidewaysScroll(page);
     }
   });
 
-  test("descriptions are capped at 34em, not ch", async ({ page }) => {
+  test("descriptions are capped at 44em, not ch", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoReady(page, "/roadmap");
     const description = pageHeading(page).locator("xpath=following-sibling::p").first();
-    // 13 px text: 34em = 442 px (about 73 characters).
-    await expect(description).toHaveCSS("max-width", "442px");
+    // 13 px text: 44em = 572 px (about 90 characters; design spec 29.6).
+    await expect(description).toHaveCSS("max-width", "572px");
   });
 });
