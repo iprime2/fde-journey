@@ -1,25 +1,27 @@
 "use client";
 
 // Phone and tablet navigation, below 1024 px (design spec 3.1 and 3.5): Home and the first three
-// visible sections at the bottom of the screen, then More, which opens a sheet with the weekly plan
-// when shown (its first row, design spec 15.2), Insights (always there, design spec 10.7), the other
-// visible sections, Notifications (design spec 11.6), Settings, Admin (admins only) and the account
-// row. When a notification is unread, the More icon
-// carries the badge; the bar's cells never change for it. On short screens (phone landscape) the
+// visible sections at the bottom of the screen, then More, which opens a sheet with the rest of the
+// menu's groups (design spec 30.6; Insights is always there), then Notifications (11.6), Settings,
+// Admin (admins only) and the account row. When a notification is unread, the More icon carries the
+// badge; the bar's cells never change for it. On short screens (phone landscape) the
 // bar is 48 px with icons beside the labels.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { INSIGHTS_HREF, type MenuHref, type NavGroup } from "@/lib/nav";
 import { cn } from "../cn";
 import { EllipsisIcon } from "../icons";
 import { LogNavText } from "./LogNavText";
-import { EXTRA_ITEMS, INSIGHTS_HREF, INSIGHTS_ITEM, NOTIFICATIONS_HREF, type ExtraItem, isCurrentExtra, isCurrentSection, sectionFor } from "./sections";
+import { NavGroupList } from "./NavGroupList";
+import { EXTRA_ITEMS, INSIGHTS_ITEM, NOTIFICATIONS_HREF, type ExtraItem, isCurrentExtra, isCurrentSection, sectionFor } from "./sections";
 import { NO_UNREAD, UnreadBadge, UnreadLabel, type UnreadState } from "./Unread";
 
 /** What the bar shows. Null while the user's sections stream in: Home and Roadmap, two empty cells and More. */
 export interface PhoneNav {
   bar: readonly string[];
-  more: readonly string[];
+  /** The menu's groups without what is in the bar (lib/nav.ts phoneSplit). */
+  more: readonly NavGroup[];
   adminHref: string | null;
   /** The unread notifications badge (design spec 11.6). */
   unread: UnreadState;
@@ -27,7 +29,7 @@ export interface PhoneNav {
   logDue?: number | null;
 }
 
-const LOADING: PhoneNav = { bar: ["/", "/roadmap", "", ""], more: [], adminHref: null, unread: NO_UNREAD, logDue: null };
+const LOADING: PhoneNav = { bar: ["/", "/roadmap", "", ""], more: [{ name: "Daily", labelled: false, hrefs: [INSIGHTS_HREF] }], adminHref: null, unread: NO_UNREAD, logDue: null };
 
 /** The current-page pill: above the icon, or on its left in the compact bar. */
 function Pill() {
@@ -65,8 +67,8 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
     { item: "settings", href: "/settings" },
     ...(adminHref ? [{ item: "admin" as const, href: adminHref }] : []),
   ];
-  const moreIsCurrent =
-    isCurrentExtra(pathname, "insights") || more.some((href) => isCurrentSection(pathname, href)) || extras.some((e) => isCurrentExtra(pathname, e.item));
+  const isCurrent = (href: MenuHref) => (href === INSIGHTS_HREF ? isCurrentExtra(pathname, "insights") : isCurrentSection(pathname, href));
+  const moreIsCurrent = more.some((g) => g.hrefs.some(isCurrent)) || extras.some((e) => isCurrentExtra(pathname, e.item));
 
   const row = (
     key: string,
@@ -83,7 +85,7 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
         aria-current={current ? "page" : undefined}
         onClick={() => close(current)}
         className={cn(
-          "flex min-h-[52px] items-center gap-3 rounded-md px-3 type-body-strong",
+          "flex min-h-12 items-center gap-3 rounded-md px-3 type-body-strong",
           current ? "bg-accent-soft text-ink" : "text-ink hover:bg-hover",
         )}
       >
@@ -149,16 +151,19 @@ export function BottomBar({ nav, account }: { nav: PhoneNav | null; account?: Re
       >
         {/* On wider screens (tablets, phone landscape) the rows keep a readable width. */}
         <div className="md:mx-auto md:max-w-[560px]">
-          <ul className="mb-2 border-b border-line pb-2">
-            {/* The weekly plan, when shown, is the first row, above Insights (design spec 15.2). */}
-            {[...more.filter((href) => href === "/plan"), INSIGHTS_HREF, ...more.filter((href) => href !== "/plan")].map((href) => {
-              if (href === INSIGHTS_HREF) return row("insights", INSIGHTS_HREF, INSIGHTS_ITEM.label, INSIGHTS_ITEM.Icon, isCurrentExtra(pathname, "insights"));
-              const section = sectionFor(href);
-              if (!section) return null;
-              return row(href, href, section.label, section.Icon, isCurrentSection(pathname, href), undefined, section.countKey === "log" ? logDue : undefined);
-            })}
-          </ul>
-          <ul>
+          <div className="mb-2 border-b border-line pb-2">
+            {more.map((g) => (
+              <NavGroupList key={g.name} name={g.name} labelled={g.labelled}>
+                {g.hrefs.map((href) => {
+                  if (href === INSIGHTS_HREF) return row(href, href, INSIGHTS_ITEM.label, INSIGHTS_ITEM.Icon, isCurrent(href));
+                  const section = sectionFor(href);
+                  if (!section) return null;
+                  return row(href, href, section.label, section.Icon, isCurrent(href), undefined, section.countKey === "log" ? logDue : undefined);
+                })}
+              </NavGroupList>
+            ))}
+          </div>
+          <ul aria-label="App">
             {extras.map(({ item, href }) => {
               const entry = EXTRA_ITEMS[item];
               return row(item, href, entry.label, entry.Icon, isCurrentExtra(pathname, item), item === "notifications" ? unread : undefined);

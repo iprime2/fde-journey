@@ -4,7 +4,7 @@
 // page's <title> never names the topic: tab titles show while sharing a screen, and browser history
 // syncs them.
 //
-// The column is 640 px, left in the 960 px column, as /jobs/{id}. `[id]` is read on the server and
+// The column is 640 px, left in the page's column, as /jobs/{id}. `[id]` is read on the server and
 // the editor is keyed by it, so going from one topic to another while Next keeps the page mounted
 // starts a fresh form.
 import type { Metadata } from "next";

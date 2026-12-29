@@ -70,10 +70,10 @@ test.describe("before anything is starred or started", () => {
     await gotoReady(page, "/");
     await expect(region(page, "Starred")).toHaveCount(0);
 
-    // Insights: the In progress card is the second card, after Done per week, with its one line.
+    // Insights: the In progress card comes after the two charts (design spec 30.5), with its one line.
     await gotoReady(page, "/insights");
     const headings = await page.getByRole("heading", { level: 2 }).allInnerTexts();
-    expect(headings.indexOf("In progress")).toBe(headings.indexOf("Done per week") + 1);
+    expect(headings.indexOf("In progress")).toBe(headings.indexOf("Active days") + 1);
     await expect(region(page, "In progress")).toContainText(INSIGHTS_EMPTY);
   });
 });
@@ -199,7 +199,7 @@ test.describe("starring and In progress", () => {
 
   test("Home's Up next says which task is In progress", async ({ page }) => {
     await gotoReady(page, "/");
-    const upNext = page.getByRole("heading", { level: 3, name: "Up next this phase" }).locator("xpath=..").getByRole("link").first();
+    const upNext = page.getByRole("list", { name: "Up next this phase" }).getByRole("link").first();
     const href = (await upNext.getAttribute("href"))!;
     // The title is the link's second span (the first is the "→").
     const title = (await upNext.locator(":scope > span").nth(1).innerText()).trim();

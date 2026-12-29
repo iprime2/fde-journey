@@ -74,9 +74,12 @@ async function InsightsContent() {
   return (
     <div className="grid gap-3">
       <AtAGlance thisWeek={data.thisWeek} settings={data.settings} />
-      <WeeklyCard data={data} />
+      {/* Side by side from 1536 px (design spec 30.5). */}
+      <div className="grid gap-3 2xl:grid-cols-2">
+        <WeeklyCard data={data} />
+        <ActivityCard data={data} />
+      </div>
       <InProgressCard groups={inProgress} />
-      <ActivityCard data={data} />
       <div className="grid gap-3 xl:grid-cols-2">
         <PhaseCard data={data} />
         <MonthCard data={data} />

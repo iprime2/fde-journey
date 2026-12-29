@@ -279,7 +279,7 @@ function NameLine({ topic }: { topic: LogTopicRow }) {
 function DueRow({ topic, today, onRecord }: { topic: LogTopicRow; today: string; onRecord(): void }) {
   const canWrite = useCanWrite(false);
   return (
-    <li className="grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-4">
+    <li className="hover-row grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-4">
       <NameLine topic={topic} />
       <DueText topic={topic} today={today} className="type-small md:col-start-1" />
       <button
@@ -299,7 +299,7 @@ function DueRow({ topic, today, onRecord }: { topic: LogTopicRow; today: string;
 function TopicRow({ topic, today }: { topic: LogTopicRow; today: string }) {
   const confidence = confidenceLine(topic.confidence);
   return (
-    <li className="grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1fr)_12rem] md:gap-x-4">
+    <li className="hover-row grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1fr)_12rem] md:gap-x-4">
       <NameLine topic={topic} />
       <div className="grid content-start gap-0.5">
         <DueText topic={topic} today={today} className="type-small" />

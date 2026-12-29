@@ -254,6 +254,15 @@
   font-weight: 600;
 }
 
+/* A row's secondary lines (meta, why, description, note preview): 34em, and 44em from 1536 px, where
+   the page is 1200 px wide (design spec 30.5). */
+@utility row-measure {
+  max-width: 34em;
+  @media (width >= 96rem) {
+    max-width: 44em;
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -406,6 +415,22 @@
   }
   .item-row:has(> .tick-cell > .tick:checked) > .item-text > a.item-title {
     text-decoration-line: underline line-through;
+  }
+
+  /* Pointing at a row with controls tints it, so the eye can follow it across a wide page (design
+     spec 30.5): only the innermost row, never the task around a resource. `.hover-row` is the same
+     for rows that aren't item rows (Log, Jobs). A guide only, so no transition. */
+  @media (hover: hover) {
+    .item-row:hover:not(:has(.item-row:hover)),
+    .hover-row:hover {
+      background: var(--hover);
+    }
+  }
+  /* The last row of a card keeps the tint inside the card's round corners (12 px less its border). */
+  .item-row:last-child,
+  .hover-row:last-child {
+    border-bottom-left-radius: 11px;
+    border-bottom-right-radius: 11px;
   }
 
   /* The coloured head of a card that lists rows (design spec 29.2). It re-points the tokens that

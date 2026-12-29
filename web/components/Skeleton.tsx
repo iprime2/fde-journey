@@ -20,11 +20,10 @@ function Wrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** `tone`: the card has a coloured head (design spec 29.5); Home's current-phase panel has none. */
-function CardSkeleton({ tone = true }: { tone?: boolean }) {
+function CardSkeleton() {
   return (
     <div className="rounded-lg border border-line bg-surface">
-      <div className={cn("grid gap-2 px-4 py-3.5", tone && cardTone())}>
+      <div className={cn("grid gap-2 px-4 py-3.5", cardTone())}>
         <Block className="h-5 w-1/2" />
         <Block className="h-3.5 w-1/4" />
       </div>
@@ -73,15 +72,31 @@ export function ListSkeleton({ leadCard = false, toolbar = "one-row" }: { leadCa
 }
 
 /**
- * Seven tiles in the 7-tile layout (the owner's Home; design spec 4, Skeleton, v0.7) and the
- * current-phase panel. The tile count depends on the person's sections, which load with the
- * tiles, so the skeleton draws the most common case, from the same grid helpers as StatTiles.
+ * Today with one group of three rows (design spec 30.4), seven tiles in the 7-tile layout (the owner's
+ * Home; design spec 4, Skeleton, v0.7), the Insights line and the current-phase panel. The tile count
+ * depends on the person's sections, which load with the tiles, so the skeleton draws the most common
+ * case, from the same grid helpers as StatTiles.
  */
 const SKELETON_TILES = 7;
 
 export function HomeSkeleton() {
   return (
     <Wrapper>
+      <div className={SKELETON_CARD}>
+        <div className={cn("flex h-[52px] items-center justify-between px-4", cardTone())}>
+          <Block className="h-5 w-16" />
+          <Block className="h-3.5 w-20" />
+        </div>
+        <div className="flex h-9 items-center px-4">
+          <Block className="h-3 w-40" />
+        </div>
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex h-[53px] items-center gap-4 border-t border-line px-4">
+            <Block className="size-5 shrink-0" />
+            <Block className="h-4 w-3/5" />
+          </div>
+        ))}
+      </div>
       <div className={cn("grid gap-3", tileGridClass(SKELETON_TILES))}>
         {Array.from({ length: SKELETON_TILES }, (_, i) => (
           <div key={i} className={cn("grid gap-2 rounded-lg border border-line bg-surface px-4 py-3.5", tileSpanClass(SKELETON_TILES, i))}>
@@ -95,7 +110,16 @@ export function HomeSkeleton() {
       <div className="flex h-11 items-center">
         <Block className="h-3.5 w-2/5" />
       </div>
-      <CardSkeleton tone={false} />
+      <div className={cn(SKELETON_CARD, "grid gap-5 p-4 md:grid-cols-2")}>
+        {[0, 1].map((i) => (
+          <div key={i} className="grid content-start gap-2">
+            <Block className="h-3 w-2/5" />
+            <Block className="h-5 w-3/4" />
+            <Block className="h-3.5 w-1/4" />
+            <Block className={cn("w-full", i === 0 ? "h-1.5" : "h-3.5")} />
+          </div>
+        ))}
+      </div>
     </Wrapper>
   );
 }
@@ -138,7 +162,7 @@ const SKELETON_BARS = [35, 55, 45, 70, 60, 85, 50, 65, 90, 60, 75, 40];
 
 /**
  * Insights (design spec 10.6): the blocks of 10.2 in page order at their real sizes, with Current
- * phase and This month side by side from xl, and the Certifications card (on for most people).
+ * phase and This month side by side from xl, the two charts from 2xl, and the Certifications card (on for most people).
  */
 export function InsightsSkeleton() {
   return (
@@ -154,17 +178,27 @@ export function InsightsSkeleton() {
         ))}
       </div>
       <Block className="h-3.5 w-4/5" />
-      <div className={SKELETON_CARD}>
-        <HeadBlocks />
-        <div className="grid gap-3 px-4 pb-4">
-          <div className="grid h-40 grid-cols-12 items-end md:h-50">
-            {SKELETON_BARS.map((h, i) => (
-              <div key={i} className="flex h-full items-end justify-center">
-                <Block className="w-3/5" style={{ height: `${h}%` }} />
-              </div>
-            ))}
+      <div className="grid gap-3 2xl:grid-cols-2">
+        <div className={SKELETON_CARD}>
+          <HeadBlocks />
+          <div className="grid gap-3 px-4 pb-4">
+            <div className="grid h-40 grid-cols-12 items-end md:h-50">
+              {SKELETON_BARS.map((h, i) => (
+                <div key={i} className="flex h-full items-end justify-center">
+                  <Block className="w-3/5" style={{ height: `${h}%` }} />
+                </div>
+              ))}
+            </div>
+            <Block className="h-3.5 w-1/2" />
           </div>
-          <Block className="h-3.5 w-1/2" />
+        </div>
+        <div className={SKELETON_CARD}>
+          <HeadBlocks />
+          <div className="grid gap-3 px-4 pb-4">
+            <Block className="h-3.5 w-3/5" />
+            <Block className="ml-8 aspect-[26/7] w-full max-w-[488px]" />
+            <Block className="h-3.5 w-2/5" />
+          </div>
         </div>
       </div>
       {/* In progress (M9, design spec 12.8): head blocks at 25% and 60%, then three lines. */}
@@ -177,14 +211,6 @@ export function InsightsSkeleton() {
           <Block className="h-3.5 w-[70%]" />
           <Block className="h-3.5 w-[55%]" />
           <Block className="h-3.5 w-[65%]" />
-        </div>
-      </div>
-      <div className={SKELETON_CARD}>
-        <HeadBlocks />
-        <div className="grid gap-3 px-4 pb-4">
-          <Block className="h-3.5 w-3/5" />
-          <Block className="ml-8 aspect-[26/7] w-full max-w-[488px]" />
-          <Block className="h-3.5 w-2/5" />
         </div>
       </div>
       <div className="grid gap-3 xl:grid-cols-2">

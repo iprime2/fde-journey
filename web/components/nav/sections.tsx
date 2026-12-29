@@ -1,4 +1,5 @@
-// The app's sections, in today's tab order (design spec 3.2).
+// The app's sections (design spec 3.2): label, icon and count of each. Which show, and in what order
+// and groups, is lib/nav.ts.
 import type { SectionKey } from "@/lib/summary";
 import {
   AwardIcon,
@@ -18,7 +19,7 @@ import {
   ShieldIcon,
 } from "../icons";
 import { isAdminPath } from "@/lib/admin-tabs";
-import type { NavHref } from "@/lib/nav";
+import { INSIGHTS_HREF, type NavHref } from "@/lib/nav";
 
 export type SectionHref = NavHref;
 
@@ -38,10 +39,9 @@ export interface Section {
 
 export const SECTIONS: readonly Section[] = [
   { href: "/", label: "Home", Icon: HouseIcon },
-  // M12 (design spec 15.2): right after Home, before Insights in the sidebar; no count; never a
-  // phone bar cell, and the More sheet's first row (lib/nav.ts phoneSplit).
+  // M12 (design spec 15.2): right after Home; no count; never a phone bar cell (lib/nav.ts phoneSplit).
   { href: "/plan", label: "Plan", Icon: CalendarCheckIcon },
-  // M10 (design spec 13.2): after Insights in the sidebar; never a phone bar cell (lib/nav.ts phoneSplit).
+  // M10 (design spec 13.2): never a phone bar cell either.
   { href: "/log", label: "Log", countKey: "log", Icon: NotebookPenIcon },
   { href: "/roadmap", label: "Roadmap", countKey: "roadmap", Icon: MapIcon },
   { href: "/reading", label: "Reading", countKey: "reading", Icon: BookOpenIcon },
@@ -59,14 +59,12 @@ export const isCurrentSection = (pathname: string, href: string) =>
 
 /**
  * Insights (design spec 10.7): always shown, no count, and not a section, so it never takes a
- * bottom-bar cell. Right after Home in the sidebar (after Plan when the weekly plan shows, design
- * spec 15.2); the first row of the More sheet on phones (the second, after Plan, when it shows).
+ * bottom-bar cell. Its place in the menu is lib/nav.ts navGroups.
  */
-export const INSIGHTS_HREF = "/insights";
 export const INSIGHTS_ITEM = { label: "Insights", Icon: ChartColumnIcon } as const;
 
 /**
- * The second group (design spec 3.5 and 11.6): Notifications (with the unread badge) and Settings
+ * The last group (design spec 3.5, 11.6 and 30.6): Notifications (with the unread badge) and Settings
  * for everyone, Admin for admins only.
  */
 export const NOTIFICATIONS_HREF = "/notifications";

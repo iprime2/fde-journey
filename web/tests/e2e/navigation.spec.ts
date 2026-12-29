@@ -115,7 +115,7 @@ test.describe("phone bottom bar", () => {
     const more = bar.getByRole("button", { name: /^More(, |$)/ });
     await more.click();
     const sheet = page.locator(`[id="${await more.getAttribute("aria-controls")}"]`);
-    // Plan is the first row (design spec 15.2), then Insights (10.7) and the sections not in the bar.
+    // Plan is the first row, then Insights, Log and the groups of sections not in the bar (design spec 30.6).
     await expect(bar.getByRole("link", { name: "Plan", exact: true })).toBeFocused();
     const certs = bar.getByRole("link", { name: "Certifications", exact: true });
 

@@ -54,7 +54,7 @@ describe("Home", () => {
       "0/4",
     ]);
     expect(m.tiles[0].label).toBe(`0 of ${milestoneIds(c).length} roadmap milestones`);
-    expect(m.tiles[3].label).toBe("Scaler classes · now Module 1");
+    expect(m.tiles[3].label).toBe("Scaler classes");
     expect(m.tiles.map((t) => t.href)).toEqual(["/roadmap", "/roadmap", "/roadmap", "/scaler", "/certs", "/courses", "/projects"]);
     expect(m.tiles[5].label).toBe("Courses done · 0 badges earned");
     expect(m.hasProgress).toBe(false);
@@ -65,7 +65,7 @@ describe("Home", () => {
     expect(m.now.phase.key).toBe("phase-2");
     expect(m.now.phase.kind).toBe("phase");
     expect(m.now.phase.chip.label).toBe("This phase");
-    expect(m.now.upNext.map((t) => t.id)).toEqual(["l2-1", "l2-3", "l2-4"]);
+    expect(m.now.open.slice(0, 3).map((t) => t.id)).toEqual(["l2-1", "l2-3", "l2-4"]);
     expect(m.now.phase.done).toBe(1);
     expect(m.hasProgress).toBe(true);
   });
@@ -73,14 +73,14 @@ describe("Home", () => {
   it("says when a phase has nothing left", () => {
     const ids = c.phases[0].tasks.map((_, j) => phaseTaskId(1, j));
     const m = dashboardModel(c, done(...ids), "2026-11-26", DEFAULT_TIME_ZONE);
-    expect(m.now.upNext).toEqual([]);
+    expect(m.now.open).toEqual([]);
     expect(m.now.phase.chip.label).toBe("Complete");
   });
 
   it("names the next Scaler class", () => {
     const m = dashboardModel(c, done(scalerClassId(1, 0)), "2026-11-25", DEFAULT_TIME_ZONE);
     expect(m.now.module.n).toBe(1);
-    expect(m.now.module.nextClass).toBe(c.scaler[0].classes[1]);
+    expect(m.now.module.nextClass).toEqual({ id: scalerClassId(1, 1), title: c.scaler[0].classes[1] });
   });
 
   it("computes percentages safely", () => {

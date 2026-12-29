@@ -120,7 +120,7 @@ export const getMyDueTopicCount = cache(async (): Promise<number | null> => {
   }
 });
 
-/** Home's "Revision due" card (design spec 13.11): the first three due topics in the /log order, and how many are due. */
+/** Home's Revise group in Today (design spec 30.3): the first three due topics in the /log order, and how many are due. */
 export interface RevisionDue {
   today: string;
   /** Up to three, most overdue first. */
@@ -128,12 +128,12 @@ export interface RevisionDue {
   total: number;
 }
 
-/** Topics Home's card shows. */
+/** Topics the group shows. */
 export const REVISION_DUE_CAP = 3;
 
 /**
- * Home's "Revision due" card, or null when the section is off or nothing is due (then Home shows
- * nothing at all). Redirects as requireUser() does. Memoised per request.
+ * Home's Revise group, or null when the section is off or nothing is due (then Today leaves the
+ * group out). Redirects as requireUser() does. Memoised per request.
  */
 export const getMyRevisionDue = cache(async (): Promise<RevisionDue | null> => {
   await requireUser();

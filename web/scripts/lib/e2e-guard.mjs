@@ -10,7 +10,8 @@ const TOKEN = /^[A-Za-z0-9_-]{32,128}$/;
 const MAX_SPARE_TOKENS = 64;
 // Raised from 128 for M8a's "jobs" spare user (tests/e2e/auth.ts counts 132), and from 160 for M11's
 // three welcome tour users (162); M12's three weekly plan users bring it to 180.
-export const MAX_USER_TOKENS = 192;
+// Raised from 192 for M35's "today" spare user (198).
+export const MAX_USER_TOKENS = 200;
 
 /**
  * @param {Record<string, string | undefined>} env

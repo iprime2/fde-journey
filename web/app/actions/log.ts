@@ -45,7 +45,7 @@ import { userSettingsFor } from "@/lib/settings";
 import { ensureOwnerSettings } from "@/lib/settings-db";
 import { guarded } from "./guard";
 
-/** Every page: the log, each topic's page, Home's "Revision due" card and the menu's due count (in the layout). */
+/** Every page: the log, each topic's page, Home's Today card and the menu's due count (in the layout). */
 function refresh() {
   revalidatePath("/", "layout");
 }

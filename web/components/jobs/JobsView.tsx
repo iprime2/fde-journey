@@ -295,7 +295,7 @@ function JobRow({
   return (
     <li
       hidden={!shown}
-      className="grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_10rem] md:gap-x-4"
+      className="hover-row grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_10rem] md:gap-x-4"
     >
       {/* 1. Who: one link holding the company and the role. */}
       <Link
@@ -313,7 +313,7 @@ function JobRow({
       ) : (
         <div className="grid content-start gap-0.5">
           {job.nextStep ? (
-            <p className="type-small max-w-[34em] [overflow-wrap:anywhere]">
+            <p className="type-small row-measure [overflow-wrap:anywhere]">
               <span className="text-muted">{JOBS_COPY.next}</span> <span className="text-ink">{job.nextStep}</span>
             </p>
           ) : (

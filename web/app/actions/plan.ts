@@ -57,7 +57,7 @@ import { requireUser } from "@/lib/session";
 import { userSettingsFor } from "@/lib/settings";
 import { guarded } from "./guard";
 
-/** /plan, Home's card, and the item pages whose ticks the plan shows: the whole layout. */
+/** /plan, Home's Today card, and the item pages whose ticks the plan shows: the whole layout. */
 function refresh() {
   revalidatePath("/plan");
   revalidatePath("/", "layout");

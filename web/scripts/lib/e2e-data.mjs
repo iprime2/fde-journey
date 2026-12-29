@@ -82,6 +82,10 @@ const SPARE_USER_BASES = {
   // in two browsers at once: one ticks and changes Settings, the other shows it on return. Starts
   // with nothing saved and the new-user sections.
   refresh: { status: "active", desktop: ["Rhea Refreshing", "rhea-refreshing"], phone: ["Ross Refreshing", "ross-refreshing"] },
+  // M35: Home's Today card (tests/e2e/today.spec.ts), last for the same reason. Every section on, three
+  // entries planned for today and three topics due (E2E_TODAY_*), in a time zone where today has a
+  // class whenever there is one (e2eTodayZones).
+  today: { status: "active", desktop: ["Uma Todaying", "uma-todaying"], phone: ["Udo Todaying", "udo-todaying"] },
 };
 export const E2E_SPARE_ROLES = Object.keys(SPARE_USER_BASES);
 
@@ -342,3 +346,64 @@ export const E2E_PLAN_LAST_WEEK = [
   { title: "Read the reranking notes", itemId: null, day: null, note: null, done: false },
   { title: "Sketch the chunking demo", itemId: null, day: 1, note: null, done: true },
 ];
+
+/** M35: today's planned tasks for the "today" users, in the plan's order, and one for any day. */
+export const E2E_TODAY_TASKS = ["Rewatch lecture 3", "Write up the chunking notes", "Try the made-up quiz"];
+export const E2E_TODAY_ANY_DAY = "Tidy the made-up notes";
+/** M35: their topics, by days overdue. */
+export const E2E_TODAY_TOPICS = [
+  { name: "Reranking", overdue: 2 },
+  { name: "Embedding models", overdue: 1 },
+  { name: "Prompt caching", overdue: 0 },
+];
+
+/** The date ("YYYY-MM-DD") in a time zone, from the runtime's own zone data. */
+export const e2eDateIn = (zone, ms) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+
+/** India first, then zones all round the world. */
+const TODAY_ZONES = [
+  "Asia/Kolkata",
+  "Pacific/Pago_Pago",
+  "Pacific/Honolulu",
+  "America/Los_Angeles",
+  "America/Chicago",
+  "America/New_York",
+  "America/Sao_Paulo",
+  "Atlantic/Azores",
+  "Europe/Paris",
+  "Asia/Dubai",
+  "Asia/Bangkok",
+  "Asia/Tokyo",
+  "Pacific/Noumea",
+  "Pacific/Auckland",
+  "Pacific/Kiritimati",
+];
+
+/**
+ * M35: the server's clock is real, so the tests can't choose the day; they choose the zone. A Scaler
+ * class starts at 03:30 UTC on Monday, Wednesday and Friday. `classZone`: a zone where today has one,
+ * with its start, or null: about a fifth of the week, 27 hours from Saturday 02:00 UTC and 3 hours
+ * from 02:00 UTC on Tuesday and Thursday (no zone's day has one, or that day is about to end).
+ * `freeZone`: a zone where today has none and none from yesterday runs on. Both at least an hour from
+ * their midnight, so "today" doesn't change under the tests.
+ */
+export function e2eTodayZones(nowMs) {
+  const classes = [];
+  const utcMidnight = Math.floor(nowMs / DAY_MS) * DAY_MS;
+  for (let d = -3; d <= 3; d++) {
+    const day = utcMidnight + d * DAY_MS;
+    if ([1, 3, 5].includes(new Date(day).getUTCDay())) classes.push(day + 3.5 * 60 * 60_000);
+  }
+  const settled = TODAY_ZONES.filter((z) => e2eDateIn(z, nowMs) === e2eDateIn(z, nowMs + 60 * 60_000));
+  const classIn = (zone) => classes.find((start) => e2eDateIn(zone, start) === e2eDateIn(zone, nowMs));
+  const running = classes.some((start) => start <= nowMs + 60 * 60_000 && nowMs < start + 2.5 * 60 * 60_000);
+  const classZone = settled.find((z) => classIn(z) !== undefined) ?? null;
+  return {
+    classZone,
+    classStartMs: classZone && classIn(classZone),
+    freeZone: running ? null : (settled.find((z) => classIn(z) === undefined) ?? null),
+  };
+}
+
+/** The file where the seed records what e2eTodayZones gave, as e2eInsightsSeedFile does its clock. */
+export const e2eTodaySeedFile = (dataDir) => `${dataDir}-today.json`;

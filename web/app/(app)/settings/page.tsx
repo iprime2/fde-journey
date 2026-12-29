@@ -1,7 +1,7 @@
 // /settings (design spec 5): sections, the Scaler access code, the weekly goal (M5b, 10.10.2), the
 // time zone (M5c, 10.11.2), notifications on this device (M6b, 11.13), your data (download and Claude export keys), help (the
 // welcome tour, M11, 14.7) and deleting the account. Every active user. The content column is 640 px, left
-// in the 960 px column: switch rows across 960 px would put each label far from its switch.
+// in the page's column: switch rows across the full width would put each label far from its switch.
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";

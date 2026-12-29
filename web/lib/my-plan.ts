@@ -165,7 +165,7 @@ export const getMyPlanPicker = cache(async (weekParam: string | string[] | undef
   return { week, ...picker };
 });
 
-/** Home's "This week" card for one user at `nowMs`. */
+/** Home's Planned group for one user at `nowMs`. */
 export async function buildPlanToday(db: Db, userId: string, settings: PlanSettings, nowMs: number): Promise<PlanTodayCard> {
   const today = dateIn(nowMs, settings.timeZone);
   const week = planWeekOf(today);
@@ -174,9 +174,9 @@ export async function buildPlanToday(db: Db, userId: string, settings: PlanSetti
 }
 
 /**
- * Home's "This week's plan" card (M12-DESIGN 8, design spec 15.10), or null while the Plan section is off (the card is
- * hidden). Whether to hold it back on the person's first visit is the page's call (the first-visit
- * banner and the tour come first). Redirects as requireUser() does. Memoised per request.
+ * What Home's Today card shows of the weekly plan (design spec 30.3), or null while the Plan section
+ * is off. Whether to hold "Plan your week" back on the person's first visit is the page's call (the
+ * first-visit banner and the tour come first). Redirects as requireUser() does. Memoised per request.
  */
 export const getMyPlanToday = cache(async (): Promise<PlanTodayCard | null> => {
   const me = await requireUser();

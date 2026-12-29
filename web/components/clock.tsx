@@ -6,7 +6,7 @@
 // the person's zone has arrived.
 import { useSyncExternalStore } from "react";
 import { CLASS_SCHEDULE, READINESS_REVIEW } from "@/content/schedule";
-import { countdownLabel, dateIn, daysLeftLabel, nextClassLabel } from "@/lib/dates";
+import { classStateText, countdownLabel, dateIn, daysLeftLabel, nextClassLabel } from "@/lib/dates";
 import { useUserTimeZone } from "./UserTimeZone";
 
 const listeners = new Set<() => void>();
@@ -54,9 +54,16 @@ function Pending() {
   );
 }
 
-export function NextClass() {
+/** `dated`: always "Wed 30 Dec, 09:00 IST", never "Today", which is India's day (Home's phase panel). */
+export function NextClass({ dated = false }: { dated?: boolean }) {
   const now = useCurrentMinute();
-  return now === null ? <Pending /> : <>{nextClassLabel(now, CLASS_SCHEDULE)}</>;
+  return now === null ? <Pending /> : <>{nextClassLabel(now, CLASS_SCHEDULE, { dated })}</>;
+}
+
+/** " · on now" or " · ended" after today's class (design spec 30.3); nothing before it, or before the browser has rendered. */
+export function ClassState({ startMs, endMs }: { startMs: number; endMs: number }) {
+  const now = useCurrentMinute();
+  return now === null ? null : classStateText(now, { startMs, endMs });
 }
 
 export function Countdown() {

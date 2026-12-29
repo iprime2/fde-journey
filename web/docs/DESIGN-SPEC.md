@@ -1,7 +1,9 @@
-# FDE Journey web app: design spec (v0.36)
+# FDE Journey web app: design spec (v0.37)
 
 Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17). v0.30 written 2026-12-17 for M23 (certification and badge phases on the Roadmap, section 23), against the lead's M23 brief (order and dates approved by the owner 2026-12-17). v0.31 written 2026-12-19 for M24 (projects follow the roadmap: new dates, `l3-7` retired into `l6-5`, phase tags on project tasks, section 24), against the M24 row of `PLAN.md` (owner chose "Option B" on 2026-12-19). v0.32 written 2026-12-23 for M28 (the completion date on finished phases, section 25), at the owner's request. v0.36 written 2026-12-29 for M34 (collapsible cards on every section page, and header tone, section 29), at the owner's request.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan. For M22, the M22 row of `PLAN.md` is the plan.
+
+**Changes in v0.37** (M35, 2026-12-29; no new tokens, icons, routes, ids or migration): new section 30. A Today card is first on Home; pages widen to 1,200 px from 1,536 px; the menu is grouped, with 40 px links for a mouse.
 
 **Changes in v0.36** (M34, 2026-12-29; one new colour token, `head`; no new icons, routes, ids or migration): new section 29. Cards on Certifications, Courses & badges, Projects, Reading and Career open and close, with the sticky toolbar and "Collapse all" on every list page. Heads of cards with rows get their own colour. Certifications goes to one column. Page descriptions and card sub lines widen to 44em, and empty progress bars become visible.
 
@@ -520,6 +522,8 @@ Nothing smaller than 12 px. Body text lines stay under about 75 characters. **v0
 - Set `scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom) + 16px)` on `html` below `lg`, so a control reached with Tab (or scrolled to with `#item-…`) is never hidden under the bar. Without it, the M2 review found 8 of 40 Tab stops on `/roadmap` at 390 px hidden behind the bar (WCAG 2.4.11).
 
 ### 3.2 Desktop (1024 px and wider)
+
+**v0.37:** the content column is 1,200 px from 1,536 px (30.5). Links are grouped, and 40 px tall with a mouse or trackpad (30.6).
 - **Sidebar**, fixed on the left, 248 px wide, full height, `surface` with a 1 px `line` right border, padding 24 px by 16 px.
   - Top: the lockup (v0.4, section 9): the 24 px mark in `accent` and "FDE Journey" (`wordmark`, 18 px, `ink`), padding 0 12 px so it lines up with the nav labels. It replaces the eyebrow and app name; the Home page header keeps its eyebrow.
   - Nav: Home, Roadmap, Reading, Scaler course, Certifications, Projects, Career (today's tab order). v0.5: only the visible sections, then a second group with Settings and Admin (section 3.5). v0.8: **Insights** sits right after Home, always shown, with no count (section 10.7). v0.7: **Courses** (label "Courses", the page `h1` is "Courses & badges") sits between Certifications and Projects and is always shown, like Home and Roadmap. Each link is 44 px tall, `md` radius, 20 px icon, label (`body-strong`) and a right-aligned count (`num`, `muted`) as on today's tabs. Hover: `hover` background. Current: `accent-soft` background, `ink` label, `accent` icon, `aria-current="page"`.
@@ -555,6 +559,8 @@ Every page: page header, banner area, then content. Content is a single column o
 ```
 
 ### 3.4 Responsive rules (v0.4)
+
+**v0.37:** the single 960 px cap holds below 1,536 px; from there it is 1,200 px (30.5).
 Checked on 2026-11-26 with screenshots of the current app at 320, 390, 844×390, 768, 1024, 1280, 1440 and 1920 px. There was no sideways scrolling at any size; the problems were line length, cramped two-column cards on tablets, and empty space on wide screens.
 
 | Width (example device) | Navigation | Content column | Side gutters | Grids and reflow | Toolbar |
@@ -577,6 +583,8 @@ Checked on 2026-11-26 with screenshots of the current app at 320, 390, 844×390,
 - **Zoom:** at 200% text zoom on a 1280 px laptop the layout behaves like 640 px (bottom bar), which is supported.
 
 ### 3.5 Navigation with chosen sections, Settings and Admin (v0.5)
+
+**v0.37:** the sidebar and the More sheet show group labels, and sheet rows are 48 px (30.6). The order is unchanged.
 Every user chooses which sections they see (`M4-DESIGN.md` section 5). New users start with Roadmap, Reading and Certifications; the owner keeps all six. Hidden sections leave the navigation and Home; their pages still open from a direct link (section 5, "Hidden section opened directly").
 
 **Where Settings and Admin live: the sidebar and the More sheet, not the account panel.** A new user must find Settings to turn on Scaler, Projects or Career, so it sits in plain sight with the other destinations, on both phone and desktop, in the same place relative to the sections. The account panel stays a one-action disclosure (Sign out), which keeps its simple, tested pattern (section 4, AccountMenu). The Home first-visit banner also links to Settings (section 8).
@@ -891,7 +899,7 @@ Shared rules:
 ## 5. Pages
 Each page has its own `<title>`: "{Page} · FDE Journey" ("FDE Journey" on Home). Order is the same at 390 px and 1280 px unless stated; at 390 px everything is one column.
 
-**`/` Home**
+**`/` Home** (v0.37: the order and the blocks are now those in 30.2)
 1. PageHeader: eyebrow "AI Engineering & FDE · 24 Nov 2026 – 30 Apr 2027"; `h1` "FDE Journey"; facts "Scaler classes: Mon · Wed · Fri, 09:00–11:30 IST", "Next class: {value}", "Readiness review: 15 Feb 2027 · N days left". At 1280 px the facts sit on one line.
 2. Banners. v0.17: the first-visit banner ends with "Not sure where to start? Take the tour." (14.5); existing users see the one-time "New: a short tour of the app." banner (14.6). On a person's first visit to Home the welcome tour opens over the page once (section 14).
 3. Six StatTiles, in today's order: Roadmap milestones (percent; label "x of y roadmap milestones"), Technical learning, Learning resources studied, Scaler classes (label "Scaler classes · now Module n"), Certifications passed (x/7), Portfolio projects complete (x/4 since M30). Links: the first three go to `/roadmap`, then `/scaler`, `/certs`, `/projects`. 2 by 3 at 390 px, 3 by 2 at 1280 px. v0.7: a seventh tile, **Courses done** ("0/32" from v0.19, label "Courses done · 2 badges earned", "1 badge earned" for one), between Certifications and Projects, linking to `/courses`; always shown. Grid in the tile-count rule below.
@@ -1526,6 +1534,8 @@ Route `/insights`, `<title>` "Insights · FDE Journey". Behind the same gate as 
 | 7 | Projects and career | `p`, `k` | "Projects and career"; "Projects" or "Career" when only that one is on | Projects or Career on |
 
 ### 10.1 Page layout
+
+**v0.37:** In progress moves after Active days at every width, and the two charts sit side by side from 1,536 px (30.5).
 
 Order is the same at every width (and in the DOM):
 
@@ -4083,6 +4093,8 @@ Today a certification card's head shows one chip: "Passed" (`ok`) when its last 
 
 ### 12.8 Insights: the "In progress" card
 
+**v0.37:** it is now the third card, after Active days (30.5).
+
 **Place: the second card**, after "Done per week" and before "Active days" (10.1, item 4a).
 - **Why there:** the first screen keeps the week at a glance (the tiles, then the weekly chart with its goal line). The list goes before the 26-week calendar, the slowest-changing block, which only moves down by the card's height.
 - At 1280×900 the card's head should show on the first screen (estimated: the tiles end near 330 px and the chart card is about 400 px tall).
@@ -4158,6 +4170,8 @@ Every control pair passes 3:1 (WCAG 1.4.11) and every text pair 4.5:1. The lowes
 - **Reflow:** no text width is taken from rows; the action cell wraps (12.3). At 200% text size the controls wrap onto as many lines as they need, and never off the card.
 
 ### 12.11 Home
+
+**v0.37:** "Up next" is in the Today card, and Starred leaves out items shown there (30.2).
 
 **The "Starred" card.** Place: after the NowPanel, before the footer note (section 5, Home, item 4a). The NowPanel stays first after the tiles (principle 2), and a card that is often absent sits last, so it never pushes anything down or makes the page jump when it streams in. It renders with the rest of `HomeContent` and has no skeleton of its own.
 
@@ -4658,6 +4672,10 @@ One-line fields are cleaned as content titles are (control and direction-overrid
 
 ### 13.11 Home: the "Revision due" card
 
+**v0.37:** replaced by the Revise group in Home's Today card (30.3).
+
+**v0.37:** replaced by the "Revise" group in the Today card (30.3).
+
 **Place:** after the NowPanel, **before** the Starred card (section 5, Home, new item 4a; Starred becomes 4b). It's about today, Starred is about "keep in mind", so the time-bound card goes first. It renders with the rest of `HomeContent`, has no skeleton of its own, and never pushes the tiles or NowPanel down.
 
 **When:** only when the Learning log section is on **and** at least one topic is due today or overdue. Otherwise nothing: no card, no heading, no hint (the scope: Home doesn't get louder for someone not using the log).
@@ -4870,10 +4888,10 @@ Each step: an icon, a heading (`h2`), one paragraph of two or three sentences, a
 | # | Icon (decorative) | Heading | Body | Show me |
 |---|---|---|---|---|
 | 1 | `LogoMark` (the brand mark, `Brand.tsx`) | **Welcome to FDE Journey** | "This is your study plan for becoming an AI engineer and forward deployed engineer, and the place to track it. What you write here is private: admins see only counts and dates. The tour takes about a minute." | — |
-| 2 | `HouseIcon` | **Home shows where you are** | "The current phase and its next tasks, your progress and anything you've starred, all on one page. Start here each time you sit down to study." | — |
+| 2 | `HouseIcon` | **Home shows where you are** | "Today is at the top: your next tasks, then anything you've planned or need to revise. Your progress, the current phase and what you've starred are below. Start here each time you sit down to study." | — |
 | 3 | `CheckIcon` | **Tick, note, star** | "Tick an item when you finish it. Any item can hold a note and a link, such as your write-up or your code. Star what matters most, and mark what you're working on as In progress." | — |
 | 4 | `MapIcon` | **Your sections** | "Each section in your menu is a list to work through: {visible sections}. On a phone, the first few are in the bar at the bottom and the rest are under More." + when any are off: "{Off sections} {is/are} off. You can turn {it/them} on in Settings." | "Show me in Settings" → `/settings#sections`, only when any are off |
-| 5 | `ChartColumnIcon` | **See your progress** | "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's the first row under More." | "Show me Insights" → `/insights` |
+| 5 | `ChartColumnIcon` | **See your progress** | "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's under More." | "Show me Insights" → `/insights` |
 | 6 | `SettingsIcon` | **Notifications and Settings** | "Notifications tell you when new reading or learning resources are added. In Settings you choose your sections, weekly goal and time zone, and can download or delete your data." With an export key or as the owner, the second sentence reads: "In Settings you choose your sections, weekly goal and time zone, manage your Claude export keys, and can download or delete your data." With the learning log on, a third sentence: "Log, in your menu, shows which topics to revise each day." | — |
 
 Why these icons: steps 2, 4, 5 and 6 use the icon of the menu item they talk about, so the person sees the same picture in the menu (`HouseIcon` Home, `MapIcon` Roadmap, the first section, `ChartColumnIcon` Insights, `SettingsIcon` Settings). Step 1 uses the app's mark, as the sidebar lockup does. Step 3 has no menu item; `CheckIcon` is the tick the person will press.
@@ -4923,10 +4941,10 @@ A new **stepped variant** of the shared Dialog (section 4): the same native `<di
 | | ⌂  |                     40 px accent-soft square  |
 | +----+                                               |
 | Home shows where you are                       (h2)  |
-| The current phase and its next tasks, your progress  |
-| and anything you've starred, all on one page. Start  |
-| here each time you sit down to study.                |
-|                                                      |
+| Today is at the top: your next tasks, then anything  |
+| you've planned or need to revise. Your progress, the |
+| current phase and what you've starred are below.     |
+| Start here each time you sit down to study.          |
 |                                                      |
 |                                      [Back] [ Next ] |
 +------------------------------------------------------+
@@ -4935,8 +4953,7 @@ Step 5, with "Show me"
 | See your progress                              (h2)  |
 | Insights shows your week, your streak and how far    |
 | each phase has got, and you can set a weekly goal    |
-| from there. On a phone, it's the first row under     |
-| More.                                                |
+| from there. On a phone, it's under More.             |
 | Show me Insights →                                   |
 |                                      [Back] [ Next ] |
 ```
@@ -5116,10 +5133,10 @@ Lowest text pair: 5.25 (`accent` on `surface`). All UI pairs 3.68:1 or more.
 | Counter | "Step 1 of 6" … "Step 6 of 6" (visually hidden prefix on the heading: "Step 2 of 6: ") |
 | Buttons | "Skip tour", "Back", "Next", "Done" |
 | Step 1 | "Welcome to FDE Journey" / "This is your study plan for becoming an AI engineer and forward deployed engineer, and the place to track it. What you write here is private: admins see only counts and dates. The tour takes about a minute." |
-| Step 2 | "Home shows where you are" / "The current phase and its next tasks, your progress and anything you've starred, all on one page. Start here each time you sit down to study." |
+| Step 2 | "Home shows where you are" / "Today is at the top: your next tasks, then anything you've planned or need to revise. Your progress, the current phase and what you've starred are below. Start here each time you sit down to study." |
 | Step 3 | "Tick, note, star" / "Tick an item when you finish it. Any item can hold a note and a link, such as your write-up or your code. Star what matters most, and mark what you're working on as In progress." |
 | Step 4 | "Your sections" / "Each section in your menu is a list to work through: Roadmap, Reading, Certifications and Courses. On a phone, the first few are in the bar at the bottom and the rest are under More." + "Projects, Career, Jobs and the learning log are off. You can turn them on in Settings." / "The learning log is off. You can turn it on in Settings."; link "Show me in Settings" |
-| Step 5 | "See your progress" / "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's the first row under More."; link "Show me Insights" |
+| Step 5 | "See your progress" / "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's under More."; link "Show me Insights" |
 | Step 6 | "Notifications and Settings" / "Notifications tell you when new reading or learning resources are added. In Settings you choose your sections, weekly goal and time zone, and can download or delete your data." (with a key or as the owner: "… weekly goal and time zone, manage your Claude export keys, and can download or delete your data.") + with the log on: "Log, in your menu, shows which topics to revise each day." |
 | Show me, hidden suffix | ", ends the tour" |
 | First-visit banner | "… Not sure where to start? Take the tour." ("Take the tour" is the button) |
@@ -5547,6 +5564,10 @@ When the week shown has **no planned entries** (automatic rows don't count), an 
 - Offline, read-only, signed out: the Add buttons are disabled; the offline banner explains.
 
 ### 15.10 Home: the "This week's plan" card
+
+**v0.37:** replaced by the Planned group and the foot line in Home's Today card (30.3 and 30.9). The ticks work as described here.
+
+**v0.37:** replaced by the "Planned" group and the foot line in the Today card (30.3). Ticks work as described here.
 
 **Place:** after the NowPanel, **before** "Revision due" (section 5, Home, new item 4a; Revision due becomes 4b and Starred 4c). Today's own plan comes before what the log suggests and what's starred. It renders with the rest of `HomeContent`, has no skeleton of its own, and never pushes the tiles or the NowPanel down.
 
@@ -7263,7 +7284,7 @@ Sticky on the six pages with a master button (not Career) through the existing `
 
 ### 29.6 Other improvements in this change
 1. **Space before row buttons:** the action cell gets `md:pl-4`, so a title never comes within 16 px of "Add note".
-2. **Sidebar:** link lists `gap-1` to `gap-0.5` (saves 26 px) and the panel `py-6` to `pt-6 pb-3` (saves 12 px). Admin needs 25 px, so all 15 links fit at 900 px tall. The countdown under them stays on one line (`whitespace-nowrap`, no right padding), as a second line would take that room back. Shorter windows scroll, as today. Links stay 44 px.
+2. **Sidebar:** link lists `gap-1` to `gap-0.5` (saves 26 px) and the panel `py-6` to `pt-6 pb-3` (saves 12 px). Admin needs 25 px, so all 15 links fit at 900 px tall. The countdown under them stays on one line (`whitespace-nowrap`, no right padding), as a second line would take that room back. Shorter windows scroll, as today. Links stay 44 px. (v0.37: 40 px with a mouse or trackpad, 30.6.)
 3. **Empty progress bars:** the ProgressBar track goes from `sunk` to `line` everywhere, 1.09 to 1.31 against the card in dark (1.16 to 1.33 in light). Fills on it: `accent` 3.95 light, 6.74 dark; `muted` 4.29, 4.98; `kind-resources` 3.11, 3.67.
 4. **Wider helper text:** page descriptions, card sub lines and card descriptions go from 34em to **44em** (about 90 characters). They are one to three short lines, and most lose a line. Sub lines in a list card's head go to **48em** with `text-wrap: pretty`: at 44em the longest (AIP-C01) left one word alone on a second line at 1280 px, and `pretty` keeps two or more words there on narrower screens. Row text, notes and forms stay at 34em. This amends section 2.4.
 5. **Gap after short ids:** CopyId loses `min-w-6`. A `before:` layer (`absolute left-0 inset-y-0 w-full min-w-6`, the button `relative`) keeps the 24 px target, so "k1 · January" is spaced like "l3-1 · Backend".
@@ -7293,7 +7314,7 @@ Sticky on the six pages with a master button (not Career) through the existing `
 12. axe on each page, all open and all closed, light and dark: a manual check, run once for this change with axe-core installed outside the repo, not a test in the suite. Section 22's specs pass unchanged apart from colours.
 
 ### 29.9 For the owner, not in this change
-- Widen the 960 px column on large windows (for example 1,120 px from 1,536 px). At 1,900 px about 345 px is empty on each side, but section 3.4 chose 960 on purpose.
+- (v0.37: done, 30.5.) Widen the 960 px column on large windows (for example 1,120 px from 1,536 px). At 1,900 px about 345 px is empty on each side, but section 3.4 chose 960 on purpose.
 - Tone Settings, admin tables and forms as well, after a week with the lists.
 
 ### 29.10 Decided by the PM (2026-12-29)
@@ -7305,6 +7326,164 @@ Sticky on the six pages with a master button (not Career) through the existing `
 - **Unsaved work:** bodies are hidden, never unmounted. A failed save, a refused note and "Not saved yet" lines carry `data-save-problem`; a closed card holding one shows "Something here isn't saved. Open to see it." in its head (`warn` on `head`: check 4.5:1), Roadmap and Scaler included.
 - **Path order on Courses:** the Anthropic card stays one mounted disclosure whose head follows the filter, so drafts and focus survive the switch.
 - **Not in this change:** a "Next: …" line in closed heads, new status chips on Reading and Courses, collapsing Career, syncing open state between devices.
+
+## 30. Today on Home, wider pages and a grouped menu (M35, v0.37)
+
+The owner asked for four things: the next task on a phone without scrolling, wider pages on big screens, one "Today" view, and a grouped menu. The first and third are one card. Sizes marked "measured" come from the running app, or from a mock-up on top of it, on 2026-12-29 with made-up data. No new route, id, token, icon, dependency or migration.
+
+### 30.1 Decisions at a glance
+- **A Today card is first on Home at every width**, right after any banners. It takes over "Up next", the plan card and the revision card, which stop being cards of their own.
+- **Order: class, up next, planned, revise.** The next task comes before the plan. With a class, three planned tasks and the next task last, it ended 684 px down at 390 px wide. That clears our bar at 780 px (844 px tall), but not at 600 px (664 px tall, a phone browser with its own bars showing). In this order it ends at 426 px.
+- **One page cap: 960 px, then 1,200 px from 1,536 px** (`2xl`). Forms and Settings stay at 640 px.
+- **The menu has four groups, two of them labelled.** The order of the links doesn't change.
+
+### 30.2 Home, top to bottom
+| # | Block | Change |
+|---|---|---|
+| 1 | Page header | The facts keep only "Readiness review". "Scaler classes" is on `/scaler`; "Next class" moves to block 6 |
+| 2 | Banners | None |
+| 3 | **Today** | New (30.3) |
+| 4 | Number tiles | The Scaler tile's label is "Scaler classes": block 6 names the module. With 7 tiles, one row from `2xl` (30.5) |
+| 5 | Insights line | None |
+| 6 | Phase panel (NowPanel) | Loses "Up next". Left: phase, chip, count, completion line, bar. Right from `md`: the Scaler module, or nothing when Scaler is off (then one column). On days **without** a class its last line is "Next class: Wed 30 Dec, 09:00 IST · {class title}"; on class days that line is left out, as Today has it. It is always the date form, never "Today": that would be India's day. The class title is left out when Today or Starred lists that class |
+| 7 | Starred | Leaves out items listed in Today. Its head still counts them, and the existing "5 of 6 shown. All starred: …" line shows. If every starred item is in Today, no card |
+| 8 | Footer note | None |
+
+`PlanTodayCard`, `PlanYourWeekLink` and `RevisionDueCard` go as separate blocks; their content is in Today.
+
+### 30.3 The Today card
+```
+390 px, a full day                     1280 px and 1900 px, a full day
++----------------------------------+   +------------------------------------------------------------+
+| Today                 Wed 30 Dec |   | Today                                           Wed 30 Dec |
++----------------------------------+   +-----------------------------+------------------------------+
+| SCALER CLASS                     |   | SCALER CLASS                | PLANNED      Weekly plan 1/5 |
+| [i] 09:00 to 11:30 IST · on now  |   | [i] 09:00 to 11:30 IST      | [ ] Rewatch lecture 3        |
+|     Next to tick: {class}        |   |     Next to tick: {class}   |     Task                     |
+| UP NEXT THIS PHASE               |   | UP NEXT THIS PHASE          | [ ] Hybrid search            |
+|  →  Ingestion API                |   |  →  Ingestion API           |     Roadmap · Phase 2        |
+| PLANNED          Weekly plan 1/5 |   |  →  Batching and retries    | REVISE        Learning log 3 |
+| [ ] Rewatch lecture 3            |   |  →  Vector store set-up     |  →  Reranking   Overdue by … |
+|     Task                         |   |                             |  →  Prompt caching Due today |
+| REVISE            Learning log 3 |   +-----------------------------+------------------------------+
+|  →  Reranking                    |
+|     Overdue by 2 days            |   Nothing planned or due: one column, and a foot line:
++----------------------------------+   | Nothing planned for today. Weekly plan 1/5                 |
+```
+- **Card:** `<section aria-labelledby>`, `CARD_STYLES`. Head: `card-tone`, `min-h-[52px] px-4`, `h2` "Today" (`title`, `tabindex="-1"`, `w-fit`) and the date on the right (`num`, `muted`).
+- **Two columns from `md`**, only when the right one has something: `md:grid-cols-2`, a 1 px `line` between them. Left holds class and up next; right holds planned and revise. Otherwise one column.
+- **Group head:** `flex items-center justify-between gap-3 px-4`, 1 px `line` above except the first in each column. `h3` in `label`, `muted`; on the right a link (`small` 600, `accent`, underlined, 44 px tall). `min-h-11` with a link, `min-h-9` without.
+- **Rows:** the plan row grid (`ROW_GRID`, 44 px first column), so all text lines up. In link rows the whole row is the target, at least 44 px, with "→" in the first column.
+
+| Group | Shows when | Rows | Link on the right |
+|---|---|---|---|
+| **Scaler class** | Scaler is on, and a class starts today in the person's zone (`classRows`), or one that began before their midnight is still running | One, no tick box. `GraduationCapIcon`; the time as on `/plan` (15.5), or "Since 22:30 yesterday, until 01:00" for one that began the day before, then " · on now" or " · ended", worked out in the browser. Line 2: "Next to tick: {title}", the title linking to `/scaler#item-{id}`. Left out when that class is already in Planned or none is left | None |
+| **Up next this phase** | Always | The first 3 open tasks of the current phase that aren't planned for today, with " · In progress" as now. The same rows at every width. Then "Optional next: …" as now (26), to the first open optional task that isn't planned for today; none left, no line | None |
+| **Planned** | The weekly plan is on, and today has entries | All of today's entries, in the plan's own order, done or not, tickable exactly as now (15.10). A tick never moves or removes a row (30.9) | "Weekly plan 1/5" to `/plan`; name "Weekly plan, 1 of 5 done this week" |
+| **Revise** | The learning log is on, and a topic is due | Up to 3, most overdue first. From `md` the due words sit on the right of the same line | "Learning log 3" to `/log?status=due`; name "Learning log, 3 due" |
+
+**Foot line** (`border-t border-line px-4 min-h-11 small`), only when the weekly plan is on and today has no entries:
+- the week has entries: "Nothing planned for today." then the link "Weekly plan 1/5";
+- the week is empty: the link "Plan your week"; not while the first-visit banner shows (as 15.10).
+
+**A planned task removed elsewhere** (`TodayGone`; a task you wrote, not a planned item, whose tick is the item's own and still saves): the status line now sits in the card outside the groups, and focus goes to the card's `h2`. The old target, the plan link, can disappear with the last entry.
+
+### 30.4 States
+| State | Today shows |
+|---|---|
+| Class day, everything on | All four groups; 934 px tall at 390 and 515 px at 1280 (measured with the end-to-end seed: a class, three tasks, three planned, three to revise) |
+| No class, nothing planned, nothing due | Up next with 3 tasks, and the foot line; 324 px tall at 390 (measured) |
+| Scaler, plan or log switched off | That group, and for the plan the foot line, is absent. No hint to turn it on |
+| All three off, or a new user | Up next only, one column |
+| Every open task of the phase is planned today | Up next reads "The rest of this phase is in today's plan." |
+| Phase finished | Up next reads its existing line ("All tasks in this phase are done."), plus "Optional next" when there is one |
+| All of today's plan ticked | Rows stay, struck through |
+| First visit | Banner, then Up next. No "Plan your week" |
+| Loading | Skeleton: a toned 52 px head, a 36 px group head, three 53 px rows; then the tiles, the Insights line and the panel |
+| The plan or the log can't be read | That group, with "Couldn't load today's plan. Refresh to try again." or "Couldn't load your revision topics. Refresh to try again." (`small`, `muted`) and its link without a count. No foot line for a failed plan. The rest of Home shows (30.9) |
+| Tick fails | "Couldn't save this tick." with Try again in the row, and the page banner (6) |
+| Offline, read-only, signed out | Ticks disabled; links work |
+| Midnight | `MidnightRefresh` loads the new day |
+
+### 30.5 Wider pages
+The frame in `app/(app)/layout.tsx` gets `2xl:max-w-[1200px]`. At 1,536 px, 1,224 px is free beside the sidebar, so it fits. At 1,900 px the empty space goes from about 345 to 225 px on each side. Every page shares the frame, so headings don't jump sideways between pages.
+
+**What the width does to rows (measured, Roadmap).** The gap from the end of a title to its first button grows from a median of 310 px to 550 px, and no fewer titles wrap. So list pages get two things with the width:
+1. **A row tint on hover.** `@media (hover: hover)`: a row with controls gets the `hover` background, so the eye can follow it across. Only the innermost row: `.item-row:hover:not(:has(.item-row:hover))`. The same on Log, Jobs and Weekly plan rows. No transition. Text on `hover`, light / dark: `ink` 14.94 / 12.33, `muted` 5.09 / 5.62, `accent` 4.68 / 7.61, `danger` 5.86 / 7.00, `warn` 5.05 / 7.97; `line-strong` borders 3.50 / 3.17. The tint itself is 1.12 / 1.16: a guide, never the only sign of anything.
+2. **Longer secondary lines.** From `2xl`, row meta, why lines, descriptions and note previews go from 34em to 44em.
+
+| Page | From 1,536 px |
+|---|---|
+| Home | Today's columns are 600 px each. Seven tiles sit in one row (`2xl:grid-cols-7`, the first no longer spans); that saves 112 px of height (measured). Other tile counts keep their grids |
+| Insights | **Done per week and Active days side by side** (`2xl:grid-cols-2`, 594 px each, both 470 px tall, measured). Saves about 385 px. In progress moves after them **at every width**, so the DOM and the screen agree. The rest as at 1280 |
+| Roadmap, Reading, Scaler, Certifications, Courses, Projects, Career, Weekly plan, Log, Jobs | One column of cards, 1,200 px, with the two changes above. The search field takes the toolbar's extra width |
+| Notifications, admin lists and tables | 1,200 px, nothing else |
+| Settings, `/log/{id}`, `/jobs/{id}`, `/suggest`, admin content form | 640 px, left in the frame, as now |
+
+**Rejected:** two columns of collapsible cards (holes beside open cards, 29.4); a week grid for the plan (about 160 px a day is too narrow for a task and its buttons); a side rail (nothing in the plan to put in it).
+
+### 30.6 The grouped menu
+```
+Sidebar, 1024 px and wider            More sheet, below 1024 px
+  Home                                  Plan
+  Plan                                  Insights
+  Insights                              Log                    3
+  Log                    3              LEARN
+  LEARN                                 Certifications
+  Roadmap             4/70              Courses
+  Reading             2/24              GET HIRED
+  Scaler course      9/197              Projects
+  Certifications      0/13              Career
+  Courses             3/44              Jobs
+  GET HIRED                             ----------------------
+  Projects             0/4              Notifications
+  Career               1/6              Settings
+  Jobs                   2              Admin
+  ----------------------                ----------------------
+  Notifications                         (account row)
+  Settings
+  Admin                               Bottom bar: unchanged
+```
+- **Labels:** "Learn" and "Get hired" (`label`, `muted`, `px-3 pt-2 pb-1`, 28 px tall). The first group needs none: it is at the top and holds the daily pages. The last keeps its line.
+- **A group with no visible links has no label.** "Get hired" goes when Projects, Career and Jobs are all off. In the sheet, a group whose links are all in the bottom bar has no label either.
+- **Link height in the sidebar:** 44 px, and **40 px with a mouse or trackpad** (`min-h-11 pointer-fine:min-h-10`). Fifteen 44 px links plus labels need about 770 px; 724 px is free at 1280×900. At 40 px the menu takes about 710 px (measured 714 with labels 2 px taller). 40 px is well over the 24 px WCAG 2.5.8 asks for, and touch screens keep 44.
+- **Sheet rows:** 52 to 48 px. The owner's sheet is then about 693 px tall, against 682 now, and still fits at 390×844. Shorter screens scroll, as now. Opening it still focuses the first row.
+- **Loading:** Home, the "Learn" label and Roadmap.
+
+### 30.7 Accessibility
+- **Headings on Home:** `h1`; `h2` Today, with an `h3` for each group; `h2` for the phase; `h2` Starred. No level is skipped.
+- **Landmarks:** the sidebar is the page's banner (`<header>`), so the wordmark and the countdown are inside a landmark. Today is one named region. Its groups are plain `div`s, each list named by its `h3`, so the landmark list stays short.
+- **DOM order is visual order:** left column then right, and the same order in one column. No CSS `order`.
+- **Tab order in Today:** class link, tasks, weekly plan link, ticks, learning log link, topics, foot link.
+- **Menu:** group labels are `<p>`, not headings, as they come before the `h1`. Each `<ul>` is `aria-labelledby` its label; the unlabelled ones get `aria-label` "Daily" and "App". Ids come from `useId`, as the sidebar and the sheet are both in the page.
+- **Words carry state:** "on now", "ended", "Overdue by 2 days". The minute update isn't announced.
+- **200% zoom** at 1900 px behaves as 950 px wide: bottom bar, Today in two columns.
+
+### 30.8 Browser tests (Playwright, made-up data)
+1. 390×844 and 390×664, a class day with 3 planned entries and 3 topics due: the first "Up next" row ends above the bottom bar with no scrolling. The clock is set to a class day.
+2. Today comes before the tiles in the DOM and on screen at 390, 1280 and 1900.
+3. Each row of the states table that depends on data or sections: the right groups, `h3`s and foot line.
+4. A task that is next, planned today and starred appears once on Home.
+5. Ticking in Today saves; a failed save shows Try again. A planned task removed in another tab: message shown, focus on "Today", also when it was the last one.
+6. Class text before, during and after class, and on a day without one, when "Next class" is in the phase panel instead.
+7. Frame width: 960 at 1280 and 1535, 1200 at 1536 and 1900. Settings 640. No sideways scroll at 320, 390, 768, 1280, 1536 and 1900.
+8. 1900: seven tiles share one top edge; the two Insights charts share one top edge.
+9. Hovering a learning resource tints that row and not its task.
+10. 1280×900 with everything on: 15 links, the menu doesn't scroll, Admin is fully visible, links are at least 40 px. With touch, at least 44 px.
+11. Sections off: no empty group label in the sidebar or the sheet. The links keep their order.
+12. Tests to update: the `region` names "This week's plan" and "Revision due" (`plan`, `log`), "Up next" on Home (`stars`, `states`, `phases`), the 44 px check (`section-cards`), and the Scaler tile label (`summary` unit test).
+
+### 30.9 PM decisions (2026-12-29)
+These win over anything above that says otherwise; the lines they changed are fixed.
+1. **Planned shows every entry of today, in the plan's own order.** No cap, no "open ones first": with either, a tick could move or remove the row just ticked, and the focus with it.
+2. **A failed plan or log read stays in its group.** Only those two reads are caught (`readOrFailed` in `lib/safe-log.ts`): Next's control errors (a redirect, a prerender) pass through, and the log line has error names and codes only. Home never says "Nothing planned for today" for a failure. Failed progress or settings still fail the page.
+3. **The class row uses the Weekly plan's own calculation** (`classRows`). A class that began before local midnight and is still running counts as today's. " · on now" (from the start minute) and " · ended" (from the end minute) come from the browser's minute clock, so nothing differs on hydration and they change without a reload.
+4. **1,200 px for every page from `2xl`**, in the shared frame; no rule by address.
+5. **"Learn" and "Get hired" stand.** Job next steps are not in Today; they stay on Weekly plan and Jobs.
+6. **"Overdue" keeps today's colours** (`danger`; "Due today" in `ink`).
+7. **Up next shows the same rows on phones as on desktop.** Hiding all but the first made a starred task disappear from Home on phones: Starred leaves out what Today lists. The first row still ends above the bar.
+
+**From the build:** the message for a task removed elsewhere sits right under the card's head, beside the focused "Today". When no entry of the week counts (all unavailable), the link reads "Weekly plan" with no "0/0". The account button's name is its own text, with a visually hidden "Account: " first, instead of an `aria-label`.
 
 ## Later (not M1 to M3)
 

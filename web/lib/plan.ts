@@ -2,7 +2,7 @@
 // no session: the week (Monday to Sunday in the person's time zone), its `?week=` parameter, its
 // label, kicker and day list, past, current and future weeks and the 4-weeks-ahead rule, the field
 // checks and the messages the actions answer with, carry-over, the rows the app fills in by itself
-// (Scaler classes, revisions due, job next steps), and the shapes /plan and Home's card get. The
+// (Scaler classes, revisions due, job next steps), and the shapes /plan and Home's Today card get. The
 // database side is lib/plan-db.ts; the page reads are lib/my-plan.ts; the actions are
 // app/actions/plan.ts. Safe to import anywhere, client components included.
 //
@@ -532,6 +532,9 @@ export interface ClassRow extends AutoRowText {
   /** The IST times it is set in ("09:00", "11:30"). */
   istStart: string;
   istEnd: string;
+  /** When it starts and ends (epoch ms), for "on now" and "ended" on Home. */
+  startMs: number;
+  endMs: number;
   /** The person's times are India's (their zone's clock reads the same as IST): show "09:00 to 11:30 IST" alone. */
   sameAsIst: boolean;
 }
@@ -616,6 +619,8 @@ export function classRows(week: string, zone: TimeZone, schedule: { weekdays: re
       endsNextDay: e.date !== s.date,
       istStart: hhmm(schedule.startMinutes),
       istEnd: hhmm(schedule.endMinutes),
+      startMs,
+      endMs,
       sameAsIst,
     });
   }
@@ -908,40 +913,28 @@ export function planWeekView(input: PlanWeekInput): PlanWeekView {
 }
 
 // =====================================================================================
-// Home's card (design spec 15.10)
-
-/** Today's entries Home shows; past this, "and N more today". */
-export const PLAN_TODAY_CAP = 3;
+// Home's Today card, the Planned group (design spec 30.3 and 30.9)
 
 export interface PlanTodayCard {
-  /** Today's date. */
-  date: string;
   week: string;
-  /** "3 of 7 planned done this week": the page's N and M. */
+  /** "Weekly plan 1/5": the page's N and M for the whole week. */
   done: number;
   planned: number;
-  /** Today's entries (not moved), up to three: not done first, then done, each in the order added. */
+  /** All of today's entries (not moved), in the plan's own order: a tick never moves or removes one. */
   today: PlanEntryView[];
-  /** All of today's entries (not moved). */
-  todayTotal: number;
-  /** `todayTotal` minus those shown ("and 2 more today"). */
-  more: number;
-  /** Nothing planned this week (moved entries aside): the one line "Plan your week". */
+  /** Nothing planned this week (moved entries aside): the foot line is "Plan your week". */
   empty: boolean;
 }
 
-/** Home's card from this week's entries. */
-export function planTodayCard(today: string, rows: readonly PlanEntryRow[], ctx: ItemContext, cap = PLAN_TODAY_CAP): PlanTodayCard {
+/** Home's Planned group from this week's entries. */
+export function planTodayCard(today: string, rows: readonly PlanEntryRow[], ctx: ItemContext): PlanTodayCard {
   const week = planWeekOf(today);
   const views = rows
     .filter((r) => r.week === week)
     .sort(byPlanOrder)
     .map((r) => entryView(r, ctx));
   const { done, planned } = entryCounts(views);
-  const todays = views.filter((v) => v.date === today && v.movedToWeek === null);
-  const ordered = [...todays.filter((v) => !v.done), ...todays.filter((v) => v.done)];
-  const shown = ordered.slice(0, Math.max(0, cap));
-  return { date: today, week, done, planned, today: shown, todayTotal: todays.length, more: todays.length - shown.length, empty: views.every((v) => v.movedToWeek !== null) };
+  return { week, done, planned, today: views.filter((v) => v.date === today && v.movedToWeek === null), empty: views.every((v) => v.movedToWeek !== null) };
 }
 
 // =====================================================================================

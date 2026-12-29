@@ -2,7 +2,7 @@
 // Waiting first, oldest first, each with "Use as draft" (the prefilled add form) and "Decline";
 // then the decided ones, newest decision first, 50 at a time. Withdrawn suggestions aren't listed.
 // A static segment, so it wins over /admin/content/[id] (content ids are never "suggestions").
-// The full 960 px column: the cards use it from xl.
+// The full page column: the cards use it from xl.
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminHeader } from "@/components/admin/AdminHeader";

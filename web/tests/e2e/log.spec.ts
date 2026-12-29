@@ -59,6 +59,9 @@ async function record(page: Page, name: string, result: "Good" | "Shaky" | "Miss
   await expect(dialog).toBeHidden();
 }
 
+/** The Revise list in Home's Today card. */
+const revise = (page: Page) => page.getByRole("region", { name: "Today", exact: true }).getByRole("list", { name: "Revise" });
+
 test.describe("the learning log", () => {
   test.use({ as: "log" });
   test.describe.configure({ mode: "serial" });
@@ -114,8 +117,10 @@ test.describe("the learning log", () => {
 
   test("add topics: checks, the result line, the linked item, a duplicate, the due count and Home's card", async ({ page }) => {
     await gotoReady(page, "/");
-    // Nothing due: no card on Home.
-    await expect(page.getByRole("region", { name: "Revision due" })).toHaveCount(0);
+    // Nothing due: no Revise group on Home.
+    await expect(revise(page)).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Today", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Revise" })).toHaveCount(0);
 
     await gotoReady(page, "/log");
     await addButton(page).click();
@@ -174,10 +179,9 @@ test.describe("the learning log", () => {
 
     // Home: most overdue first, the link to the Due filter.
     await gotoReady(page, "/");
-    const card = page.getByRole("region", { name: "Revision due" });
-    await expect(card.getByText("Topics to quiz yourself on today.")).toBeVisible();
-    await expect(card.getByRole("listitem")).toHaveText([/^→Reranking\s*Overdue by 2 days$/, /^→Embedding models\s*Overdue by 1 day$/, /^→Prompt caching\s*Due today$/]);
-    await expect(card.getByRole("link", { name: "Go to Learning log, 3 due" })).toHaveAttribute("href", "/log?status=due");
+    const card = page.getByRole("region", { name: "Today", exact: true });
+    await expect(revise(page).getByRole("listitem")).toHaveText([/^→Reranking\s*Overdue by 2 days$/, /^→Embedding models\s*Overdue by 1 day$/, /^→Prompt caching\s*Due today$/]);
+    await expect(card.getByRole("link", { name: "Learning log, 3 due" })).toHaveAttribute("href", "/log?status=due");
     await expectNoSidewaysScroll(page);
   });
 
@@ -243,9 +247,11 @@ test.describe("the learning log", () => {
     await expect(history.first()).toContainText(formatDate(today()));
     await expect(history.first()).toContainText("Mixed up the two reranker types");
 
-    // Home: nothing due, so no card.
+    // Home: nothing due, so no Revise group.
     await gotoReady(page, "/");
-    await expect(page.getByRole("region", { name: "Revision due" })).toHaveCount(0);
+    await expect(revise(page)).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Today", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Revise" })).toHaveCount(0);
   });
 
   test("resolve and reopen a weak area", async ({ page }) => {
@@ -383,14 +389,14 @@ test.describe("the learning log", () => {
     await gotoReady(page, "/log");
     await addTopic(page, "Eval metrics", daysAgo(3));
     await gotoReady(page, "/");
-    await expect(page.getByRole("region", { name: "Revision due" })).toBeVisible();
+    await expect(revise(page)).toBeVisible();
 
     await gotoReady(page, "/settings");
     await page.getByRole("switch", { name: "Learning log" }).click();
     await expect(page.getByRole("switch", { name: "Learning log" })).not.toBeChecked();
     await expect(sectionLinks(page)).toHaveCount(0);
     await gotoReady(page, "/");
-    await expect(page.getByRole("region", { name: "Revision due" })).toHaveCount(0);
+    await expect(revise(page)).toHaveCount(0);
     await gotoReady(page, "/log");
     await expect(page.getByRole("status").filter({ hasText: HIDDEN })).toBeVisible();
     // The page still works.

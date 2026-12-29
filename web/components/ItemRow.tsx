@@ -44,7 +44,7 @@ export function ItemRow({
       described={Boolean(row.description)}
       className={cn(
         "item-row grid grid-cols-[44px_minmax(0,1fr)] items-start border-t border-line py-1 pr-4 pl-1 md:grid-cols-[44px_minmax(0,1fr)_auto]",
-        inList && "first:border-t-0 pr-3",
+        inList && "first:border-t-0 first:rounded-t-[9px] pr-3",
       )}
     >
       <TickBox title={row.title} />
@@ -59,7 +59,7 @@ export function ItemRow({
           <span className="item-title type-body-strong [overflow-wrap:anywhere]">{row.title}</span>
         )}
         {/* The meta line starts with the item's id, a copy button (M17, design spec 19.2); a row with no meta gets the id alone. */}
-        <span className="type-small block max-w-[34em] text-muted">
+        <span className="type-small block row-measure text-muted">
           <CopyId id={row.id} />
           {row.meta && (
             <>
@@ -72,7 +72,7 @@ export function ItemRow({
           )}
         </span>
         {row.why && (
-          <span className="type-small block max-w-[34em] text-muted">
+          <span className="type-small block row-measure text-muted">
             {row.whyLead && (
               <>
                 <b className="font-semibold text-ink">{row.whyLead}</b>{" "}
@@ -107,7 +107,7 @@ export function ItemRow({
         // task's resources (AIP-C01 step 1, `l7-5`, M23), remembered open under that task.
         <ResourceList taskId={row.resources.taskId} rowId={row.id}>
           {row.resources.start && (
-            <p className="type-small mt-1 mb-2 max-w-[34em] text-muted">
+            <p className="type-small mt-1 mb-2 row-measure text-muted">
               <b className="font-semibold text-ink">Start here:</b> {row.resources.start}
             </p>
           )}
