@@ -27,7 +27,7 @@ const timeline = roadmapTimeline(c, STAGES, COURSES);
 const REQUIRED_IDS = required(timeline).flatMap((e) => e.counted);
 const P11 = ["l11-1", "l11-2", "l11-3"];
 const at = (day: string) => `${day}T06:30:00.000Z`;
-const ticked = (ids: readonly string[], day = "2027-05-01"): ProgressMap => new Map(ids.map((id) => [id, { ...EMPTY_RECORD, done: true, doneAt: at(day) }]));
+const ticked = (ids: readonly string[], day = "2027-04-21"): ProgressMap => new Map(ids.map((id) => [id, { ...EMPTY_RECORD, done: true, doneAt: at(day) }]));
 const none: ProgressMap = new Map();
 const allRequired = ticked(REQUIRED_IDS);
 const home = (p: ProgressMap, day: string, on = ON) => dashboardModel(c, p, day, DEFAULT_TIME_ZONE, undefined, on);
@@ -44,11 +44,11 @@ const insights = (p: ProgressMap, day: string) =>
   });
 
 /** The last required day, the first optional one, mid-phase, its last day, the day after, and later. */
-const DAYS = ["2027-07-24", "2027-07-25", "2027-08-10", "2027-08-21", "2027-08-22", "2027-08-28"];
+const DAYS = ["2027-07-14", "2027-07-15", "2027-07-31", "2027-08-11", "2027-08-12", "2027-08-18"];
 
 describe("the content", () => {
   it("marks Phase 11, the last card, and nothing else as optional", () => {
-    expect(c.phases.filter((p) => p.optional).map((p) => [p.n, p.title, p.start, p.end])).toEqual([[11, "Data and ML depth", "2027-07-25", "2027-08-21"]]);
+    expect(c.phases.filter((p) => p.optional).map((p) => [p.n, p.title, p.start, p.end])).toEqual([[11, "Data and ML depth", "2027-07-15", "2027-08-11"]]);
     expect(timeline.filter((e) => e.isOptional).map((e) => e.key)).toEqual(["phase-11"]);
     expect(timeline.at(-1)!.key).toBe("phase-11");
   });
@@ -57,7 +57,7 @@ describe("the content", () => {
 describe.each(DAYS)("on %s", (day) => {
   it("with required work open: Optional chip, and the current phase is a required one everywhere", () => {
     expect(card(none, day).chip).toEqual(OPTIONAL_CHIP);
-    const key = day === "2027-07-24" ? "phase-10" : "phase-1";
+    const key = day === "2027-07-14" ? "phase-10" : "phase-1";
     const model = home(none, day);
     expect(model.now.phase.key).toBe(key);
     expect(model.now).not.toHaveProperty("optionalNext");
@@ -80,8 +80,8 @@ describe.each(DAYS)("on %s", (day) => {
     expect(card(ticked(P11), day)).toMatchObject({ chip: { label: "Complete", variant: "ok" }, done: 3 });
   });
 
-  it("the roadmap has ended after 24 Jul, whatever Phase 11 says", () => {
-    expect(outsideRoadmap(day)?.text ?? null).toBe(day === "2027-07-24" ? null : "The roadmap's last phase ended on 24 Jul 2027.");
+  it("the roadmap has ended after 14 Jul, whatever Phase 11 says", () => {
+    expect(outsideRoadmap(day)?.text ?? null).toBe(day === "2027-07-14" ? null : "The roadmap's last phase ended on 14 Jul 2027.");
   });
 });
 
@@ -92,7 +92,7 @@ describe("totals and dates", () => {
     expect(ids).toContain("l1-1");
     expect(ids).toContain("r1-1-1");
     const phase11 = ticked([...P11, "r11-1-1", "xr11-1-1"]);
-    const extra = { title: "Example", url: "https://example.com/a", by: "Example", type: "article", length: "", level: "beginner", why: "Made up.", core: false, publishedAt: at("2027-06-01") } as const;
+    const extra = { title: "Example", url: "https://example.com/a", by: "Example", type: "article", length: "", level: "beginner", why: "Made up.", core: false, publishedAt: at("2027-05-22") } as const;
     const added: PublishedContent = {
       papers: [],
       books: [],
@@ -100,14 +100,14 @@ describe("totals and dates", () => {
       resources: { "l1-1": [{ ...extra, id: "xr1-1-1", taskId: "l1-1" }], "l11-1": [{ ...extra, id: "xr11-1-1", taskId: "l11-1" }] },
     };
     expect(navCounts(c, phase11, added).roadmap).toEqual({ done: 0, total: 70 });
-    const tiles = dashboardModel(c, phase11, "2027-08-10", DEFAULT_TIME_ZONE, added).tiles;
+    const tiles = dashboardModel(c, phase11, "2027-07-31", DEFAULT_TIME_ZONE, added).tiles;
     for (const key of ["milestones", "learning", "resources"]) expect(tiles.find((t) => t.key === key)!.percent, key).toBe(0);
     expect(tiles.find((t) => t.key === "resources")!.value).toBe(`0/${resourceIds(c).length + 1}`);
   });
 
-  it("the journey ends on 24 Jul 2027", () => {
-    expect(journeySpan(timeline)).toEqual({ start: "2026-11-24", end: "2027-07-24" });
-    expect(roadmapSpan().lastDay).toBe("2027-07-24");
+  it("the journey ends on 14 Jul 2027", () => {
+    expect(journeySpan(timeline)).toEqual({ start: "2026-11-24", end: "2027-07-14" });
+    expect(roadmapSpan().lastDay).toBe("2027-07-14");
   });
 });
 
@@ -116,7 +116,7 @@ describe("the card", () => {
     const p11 = card(none, "2026-12-24");
     expect(p11).toMatchObject({
       title: "Phase 11 · Data and ML depth",
-      sub: "Suggested: 25 Jul – 21 Aug 2027",
+      sub: "Suggested: 15 Jul – 11 Aug 2027",
       desc: "Optional, not counted in your roadmap progress. Applications and exams come first; do any part, any time, or skip it.",
       exam: { text: "Exam: Databricks Certified Generative AI Engineer Associate. Its steps are on Certifications.", href: "/certs#item-c8-1" },
     });
@@ -151,12 +151,12 @@ describe("the card", () => {
 
 describe("Home's link", () => {
   it("goes once Phase 11 is done too, and waits for every required entry", () => {
-    expect(home(ticked([...REQUIRED_IDS, ...P11]), "2027-08-10").now).not.toHaveProperty("optionalNext");
-    expect(home(ticked(REQUIRED_IDS.filter((id) => id !== "l1-1")), "2027-08-10").now).not.toHaveProperty("optionalNext");
+    expect(home(ticked([...REQUIRED_IDS, ...P11]), "2027-07-31").now).not.toHaveProperty("optionalNext");
+    expect(home(ticked(REQUIRED_IDS.filter((id) => id !== "l1-1")), "2027-07-31").now).not.toHaveProperty("optionalNext");
   });
 
   it("comes early too, if every required entry is done before the roadmap ends", () => {
-    expect(home(allRequired, "2027-06-01").now.optionalNext?.label).toBe("Phase 11 · Data and ML depth");
+    expect(home(allRequired, "2027-05-22").now.optionalNext?.label).toBe("Phase 11 · Data and ML depth");
   });
 });
 
@@ -175,13 +175,13 @@ describe("the tracker artifact follows the same rules", () => {
   };
 
   it.each(DAYS)("on %s: Optional until done, never the current phase", (day) => {
-    expect(run(day, [])).toMatchObject({ chip: "Optional", current: day === "2027-07-24" ? 10 : 1 });
+    expect(run(day, [])).toMatchObject({ chip: "Optional", current: day === "2027-07-14" ? 10 : 1 });
     expect(run(day, learningIds(c))).toMatchObject({ chip: "Optional", current: 10 });
     expect(run(day, P11).chip).toBe("Complete");
   });
 
   it("counts what the app counts, and shows the note and suggested dates", () => {
-    const t = run("2027-08-10", []);
+    const t = run("2027-07-31", []);
     expect(t.learning).toEqual(learningIds(c));
     expect([...t.resources].sort()).toEqual([...resourceIds(c)].sort());
     expect([...t.roadmap].sort()).toEqual([...milestoneIds(c)].sort());

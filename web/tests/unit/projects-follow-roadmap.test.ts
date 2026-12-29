@@ -26,7 +26,7 @@ const empty: ProgressMap = new Map();
 const ALL = { stages: STAGES, courses: COURSES, certs: true };
 const html = readTrackerHtml();
 const L65_DESCRIPTION =
-  "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers";
+  "Portfolio v1 by 31 Jan, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers";
 
 /** Made-up published admin resources: one under l3-9 (made before M24), one under l6-5. */
 const ADDED: PublishedContent = {

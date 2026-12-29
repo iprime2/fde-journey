@@ -450,7 +450,7 @@ test.describe("the optional Phase 11 (M29, design spec 26; renumbered in M30)", 
     const c = card(page, 11);
     await expect(page.locator("section[data-phase]").last()).toHaveAttribute("data-phase", "phase-11");
     await expect(head(page, 11)).toHaveAttribute("aria-expanded", "false");
-    await expect(head(page, 11)).toHaveAccessibleDescription(/^Suggested: 25 Jul – 21 Aug 2027 Optional 0 of 3 done$/);
+    await expect(head(page, 11)).toHaveAccessibleDescription(/^Suggested: 15 Jul – 11 Aug 2027 Optional 0 of 3 done$/);
 
     await head(page, 11).focus();
     await page.keyboard.press("Enter");
