@@ -23,7 +23,6 @@ import {
   logNavCount,
   logNavName,
   logShownLine,
-  moreDueText,
   noRevisionsLine,
   nothingDueLine,
   notesCount,
@@ -158,10 +157,9 @@ describe("the topic page", () => {
     expect(deleteDialog(topic(), 0).body).toBe("This deletes the topic for good. It can't be undone.");
   });
 
-  it("Home's foot line", () => {
-    expect(moreDueText(5, 3)).toBe("and 2 more · ");
-    expect(moreDueText(3, 3)).toBe("");
-    expect(homeLinkName(5)).toBe("Go to Learning log, 5 due");
+  it("Home's Revise link", () => {
+    expect(LOG_COPY.homeLink).toBe("Learning log");
+    expect(homeLinkName(5)).toBe("Learning log, 5 due");
     expect(LOG_COPY.homeHref).toBe("/log?status=due");
   });
 });

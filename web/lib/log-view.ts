@@ -1,5 +1,5 @@
 // What the learning log's screens say and show (M10, design spec 13): /log, the Record revision
-// Dialog, the topic page /log/{id}, Home's "Revision due" card and the menu count. Pure functions,
+// Dialog, the topic page /log/{id}, Home's Revise group and the menu count. Pure functions,
 // safe to import anywhere, client components included. The rules themselves (the schedule, the
 // limits, the messages the server answers with, the page's orders and counts) live in lib/log.ts;
 // this file words and arranges them with the exact copy of spec 13.16, 13.6 to 13.11.
@@ -153,10 +153,9 @@ export const LOG_COPY = {
   deleting: "Deleting…",
   alreadyDeleted: "That topic was already deleted.",
   deleteFailed: "Couldn't delete the topic. Nothing was deleted. Try again.",
-  // Home (13.11)
-  homeTitle: "Revision due",
-  homeSub: "Topics to quiz yourself on today.",
-  homeLink: "Go to Learning log",
+  // Home's Today card (30.3)
+  homeLink: "Learning log",
+  homeFailed: "Couldn't load your revision topics. Refresh to try again.",
   homeHref: "/log?status=due",
   // Settings (13.2, 13.16)
   keyCheckbox: "Can add to my learning log",
@@ -326,12 +325,9 @@ export function deleteDialog(t: Pick<LogTopicRow, "name" | "revisionCount">, tie
 export const deletedText = (name: string) => `Deleted ${name}.`;
 
 // =====================================================================================
-// Home's card
+// Home's Today card (30.3)
 
-/** The foot line before the link: "and 2 more · " with more than shown, else "". */
-export const moreDueText = (total: number, shown: number) => (total > shown ? `and ${n(total - shown)} more · ` : "");
-
-/** The foot link's accessible name: "Go to Learning log, 5 due". */
+/** The Revise group's link name: "Learning log, 5 due". */
 export const homeLinkName = (total: number) => `${LOG_COPY.homeLink}, ${n(total)} due`;
 
 // =====================================================================================

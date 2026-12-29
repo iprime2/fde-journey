@@ -242,13 +242,18 @@ export interface StarredCard {
   done: number;
   /**
    * Starred items per page, in navigation order, pages with none left out. The card shows them
-   * ("All starred: Roadmap 9 · Reading 5") only when `total` > `entries.length`.
+   * ("All starred: Roadmap 9 · Reading 5") only when `total` > `entries.length`: past the cap, or
+   * some are in Today.
    */
   pages: StarredPageCount[];
 }
 
-/** Home's Starred card, or null when nothing in a shown section is starred (the card is hidden). */
-export function starredCard(items: readonly MarkableItem[], progress: ProgressMap, cap = STARRED_CAP): StarredCard | null {
+/**
+ * Home's Starred card, or null when nothing in a shown section is starred (the card is hidden).
+ * `inToday`: ids the Today card already lists (design spec 30.2). They count in `total`, `done` and
+ * `pages` but aren't entries; when that leaves none, the card is hidden too.
+ */
+export function starredCard(items: readonly MarkableItem[], progress: ProgressMap, inToday: ReadonlySet<string> = new Set(), cap = STARRED_CAP): StarredCard | null {
   const starred: StarredEntry[] = [];
   for (const it of items) {
     const record = progress.get(it.id);
@@ -264,7 +269,9 @@ export function starredCard(items: readonly MarkableItem[], progress: ProgressMa
   const pages = MARK_PAGES.map((page) => ({ page, label: PAGE_LABELS[page], count: starred.filter((s) => s.page === page).length, href: `/${page}?status=starred` })).filter(
     (p) => p.count > 0,
   );
-  return { entries: ordered.slice(0, Math.max(0, cap)), total: starred.length, done: starred.filter((s) => s.done).length, pages };
+  const entries = ordered.filter((s) => !inToday.has(s.id)).slice(0, Math.max(0, cap));
+  if (entries.length === 0) return null;
+  return { entries, total: starred.length, done: starred.filter((s) => s.done).length, pages };
 }
 
 // ---- Insights: the In progress card (12.8)

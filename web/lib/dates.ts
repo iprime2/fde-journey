@@ -128,19 +128,25 @@ export interface ClassSchedule {
 /**
  * "In class now (until 11:30 IST)", "Today, 09:00 IST" or "Mon 30 Nov, 09:00 IST".
  * A class has ended at its end minute exactly, so 11:30 already points at the next class.
+ * `dated`: always the last form. "Today" is India's day, which can be the person's tomorrow.
  */
-export function nextClassLabel(nowMs: number, schedule: ClassSchedule): string {
+export function nextClassLabel(nowMs: number, schedule: ClassSchedule, { dated = false }: { dated?: boolean } = {}): string {
   const now = istClock(nowMs);
   for (let ahead = 0; ahead < 8; ahead++) {
     if (!schedule.weekdays.includes((now.weekday + ahead) % 7)) continue;
     if (ahead === 0) {
       if (now.minutes >= schedule.endMinutes) continue;
-      if (now.minutes >= schedule.startMinutes) return `In class now (until ${hhmm(schedule.endMinutes)} IST)`;
-      return `Today, ${hhmm(schedule.startMinutes)} IST`;
+      if (!dated) return now.minutes >= schedule.startMinutes ? `In class now (until ${hhmm(schedule.endMinutes)} IST)` : `Today, ${hhmm(schedule.startMinutes)} IST`;
     }
     return `${formatWeekdayDate(addDays(now.date, ahead))}, ${hhmm(schedule.startMinutes)} IST`;
   }
   return "–";
+}
+
+/** " · on now", " · ended" or "" before it starts. On from the start minute; ended at the end minute exactly. */
+export function classStateText(nowMs: number, c: { startMs: number; endMs: number }): string {
+  if (nowMs < c.startMs) return "";
+  return nowMs < c.endMs ? " · on now" : " · ended";
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

@@ -80,7 +80,7 @@ export function TaskDescription({ text }: { text: string }) {
       <p
         ref={ref}
         id={row.descriptionId ?? undefined}
-        className={`task-description type-small mt-1 max-w-[34em] text-muted${open ? "" : " line-clamp-2"}`}
+        className={`task-description type-small mt-1 row-measure text-muted${open ? "" : " line-clamp-2"}`}
       >
         {text}
       </p>
@@ -104,7 +104,7 @@ export function CoreHint() {
   const row = useRow();
   if (!row.hint) return null;
   return (
-    <span id={row.hintId} aria-hidden="true" className="core-hint type-small mt-1 block max-w-[34em] text-muted">
+    <span id={row.hintId} aria-hidden="true" className="core-hint type-small mt-1 block row-measure text-muted">
       {row.hint}
     </span>
   );

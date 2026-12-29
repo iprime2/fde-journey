@@ -5,11 +5,9 @@ import type { SectionChoices, SwitchableSection } from "./access-types";
 /**
  * The section pages, in today's tab order. Home is always first; Home, Roadmap and Courses have
  * no switch (always shown). Courses sits after Certifications, so the phone bar of the owner and
- * of new users (Home and their first three sections) stays as it was. The learning log (M10,
- * design spec 13.2) comes right after Home, so the sidebar shows it after Insights (which the nav
- * components place after Home); it never takes a phone bar cell (phoneSplit). The weekly plan (M12,
- * design spec 15.2) comes right after Home, before the learning log: the sidebar reads Home, Plan,
- * Insights, Log; it never takes a phone bar cell either, and is the More sheet's first section row.
+ * of new users (Home and their first three sections) stays as it was. The weekly plan (M12, design
+ * spec 15.2) and the learning log (M10, 13.2) come right after Home; neither takes a phone bar cell
+ * (phoneSplit). The menu shows these links in groups, with Insights among them (navGroups).
  */
 export const NAV_HREFS = ["/", "/plan", "/log", "/roadmap", "/reading", "/scaler", "/certs", "/courses", "/projects", "/career", "/jobs"] as const;
 export type NavHref = (typeof NAV_HREFS)[number];
@@ -68,18 +66,51 @@ export function visibleHrefs(choices: SectionChoices): NavHref[] {
   return NAV_HREFS.filter((href) => ALWAYS_SHOWN.has(href) || choices[SECTION_OF[href as keyof typeof SECTION_OF]]);
 }
 
+/** Insights (design spec 10.7): in the menu for everyone, but not a section: no switch and no count. */
+export const INSIGHTS_HREF = "/insights";
+/** A link in the menu's grouped part: a section, or Insights. */
+export type MenuHref = NavHref | typeof INSIGHTS_HREF;
+
+/** One group of the menu (design spec 30.6). */
+export interface NavGroup {
+  /** The group's name, for its list. */
+  name: string;
+  /** False: no visible label, as the group is at the top and holds the daily pages. */
+  labelled: boolean;
+  hrefs: MenuHref[];
+}
+
+/** The groups in order, and the links in each. Read from first to last, this is the menu's order. */
+const NAV_GROUPS: readonly Readonly<NavGroup>[] = [
+  { name: "Daily", labelled: false, hrefs: ["/", "/plan", INSIGHTS_HREF, "/log"] },
+  { name: "Learn", labelled: true, hrefs: ["/roadmap", "/reading", "/scaler", "/certs", "/courses"] },
+  { name: "Get hired", labelled: true, hrefs: ["/projects", "/career", "/jobs"] },
+];
+
+/**
+ * The menu's groups for these sections (design spec 30.6): the sidebar shows them all; the phone's
+ * More sheet leaves out what is `inBar`. A group with no links left isn't there, so it has no label.
+ * Notifications, Settings and Admin come after them, in both menus.
+ */
+export function navGroups(choices: SectionChoices, inBar: readonly NavHref[] = []): NavGroup[] {
+  const shown = new Set<MenuHref>([...visibleHrefs(choices), INSIGHTS_HREF]);
+  for (const href of inBar) shown.delete(href);
+  return NAV_GROUPS.map((g) => ({ ...g, hrefs: g.hrefs.filter((href) => shown.has(href)) })).filter((g) => g.hrefs.length > 0);
+}
+
 /** Shown in the More sheet only, never in the phone bar (design spec 13.2 and 15.2): the weekly plan and the learning log. */
 const NEVER_IN_BAR: ReadonlySet<NavHref> = new Set(["/plan", "/log"]);
 
 /**
- * The phone layout: Home and the first three visible sections in the bar, the rest in the More
- * sheet (design spec 3.5). The weekly plan and the learning log never take a bar cell: when shown,
- * they are the sheet's first section rows, Plan first (design spec 13.2 and 15.2).
+ * The phone layout: Home and the first three visible sections in the bar, the rest of the menu's
+ * groups in the More sheet (design spec 3.5 and 30.6). The weekly plan and the learning log never
+ * take a bar cell.
  */
-export function phoneSplit(choices: SectionChoices): { bar: NavHref[]; more: NavHref[] } {
-  const visible = visibleHrefs(choices);
-  const barable = visible.filter((href) => !NEVER_IN_BAR.has(href));
-  return { bar: barable.slice(0, 4), more: [...visible.filter((href) => NEVER_IN_BAR.has(href)), ...barable.slice(4)] };
+export function phoneSplit(choices: SectionChoices): { bar: NavHref[]; more: NavGroup[] } {
+  const bar = visibleHrefs(choices)
+    .filter((href) => !NEVER_IN_BAR.has(href))
+    .slice(0, 4);
+  return { bar, more: navGroups(choices, bar) };
 }
 
 /** The section (Settings switch) a page belongs to, or null for Home, Courses and other pages. */

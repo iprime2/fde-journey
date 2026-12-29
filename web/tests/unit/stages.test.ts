@@ -318,14 +318,14 @@ describe("Home's phase panel for each kind (23.9)", () => {
     const m = dashboardModel(c, done("l3-1"), TODAY, DEFAULT_TIME_ZONE);
     // l3-9 is retired (M24): Phase 3 counts 8 tasks.
     expect(m.now.phase).toMatchObject({ key: "phase-3", kind: "phase", label: `Phase 3 · ${c.phases[2].title}`, done: 1, total: 8 });
-    expect(m.now.upNext.map((t) => t.id)).toEqual(["l3-2", "l3-3", "l3-4"]);
+    expect(m.now.open.slice(0, 3).map((t) => t.id)).toEqual(["l3-2", "l3-3", "l3-4"]);
     expect(COUNT_NOUN.phase.many).toBe("tasks");
   });
 
   it("a certification phase: its steps in order", () => {
     const m = dashboardModel(c, done("c1-1"), "2027-02-15", DEFAULT_TIME_ZONE);
     expect(m.now.phase).toMatchObject({ key: "exam-aif-c01", kind: "cert", label: "Certification · AWS AI Practitioner (AIF-C01)", done: 1, total: 7 });
-    expect(m.now.upNext.map((t) => [t.id, t.title])).toEqual([
+    expect(m.now.open.slice(0, 3).map((t) => [t.id, t.title])).toEqual([
       ["c1-4", STEP_TITLES[1]],
       ["c1-2", STEP_TITLES[2]],
       ["c1-5", STEP_TITLES[3]],
@@ -337,7 +337,7 @@ describe("Home's phase panel for each kind (23.9)", () => {
   it("a badge phase: its core badges, with course titles", () => {
     const m = dashboardModel(c, empty, "2027-02-24", DEFAULT_TIME_ZONE);
     expect(m.now.phase).toMatchObject({ key: "badges-claude", kind: "badges", label: "Badges · Claude Academy", done: 0, total: 7 });
-    expect(m.now.upNext.map((t) => [t.id, t.title])).toEqual(["cr28", "cr17", "cr18"].map((id) => [id, COURSES[Number(id.slice(2)) - 1].title]));
+    expect(m.now.open.slice(0, 3).map((t) => [t.id, t.title])).toEqual(["cr28", "cr17", "cr18"].map((id) => [id, COURSES[Number(id.slice(2)) - 1].title]));
     expect(COUNT_NOUN.badges.many).toBe("core badges");
     expect(ALL_DONE_LINE.badges).toBe("All core badges are done.");
   });

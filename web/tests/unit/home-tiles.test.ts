@@ -8,7 +8,7 @@ const spans = (count: number) => Array.from({ length: count }, (_, i) => tileSpa
 
 describe("Home tile grid", () => {
   it("uses the spec's columns for 4 to 7 tiles", () => {
-    expect(tileGridClass(7)).toBe("grid-cols-2 md:grid-cols-4");
+    expect(tileGridClass(7)).toBe("grid-cols-2 md:grid-cols-4 2xl:grid-cols-7");
     expect(tileGridClass(6)).toBe("grid-cols-2 md:grid-cols-3");
     expect(tileGridClass(5)).toBe("grid-cols-2 md:grid-cols-3");
     expect(tileGridClass(4)).toBe("grid-cols-2 xl:grid-cols-4");
@@ -20,7 +20,7 @@ describe("Home tile grid", () => {
   });
 
   it("spans the first tile across two columns only with 5 or 7 tiles", () => {
-    expect(spans(7)).toEqual(["col-span-2", ...Array(6).fill(undefined)]);
+    expect(spans(7)).toEqual(["col-span-2 2xl:col-span-1", ...Array(6).fill(undefined)]);
     expect(spans(5)).toEqual(["col-span-2", ...Array(4).fill(undefined)]);
     expect(spans(6).every((s) => s === undefined)).toBe(true);
     expect(spans(4).every((s) => s === undefined)).toBe(true);

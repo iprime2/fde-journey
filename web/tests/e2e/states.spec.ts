@@ -32,18 +32,22 @@ test.describe("signed in as the owner", () => {
 });
 
 test.describe("Home", () => {
-  test("shows tiles, the current phase and the countdown", async ({ page }) => {
+  test("shows tiles, the current phase, the class times and the countdown", async ({ page }) => {
     await gotoReady(page, "/");
     await expect(page.getByRole("link", { name: /roadmap milestones/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Certifications passed/ })).toHaveAttribute("href", "/certs");
     await expect(page.getByText(/^(Phase \d · |Certification · |Badges · )/).first()).toBeVisible();
-    await expect(page.getByText(/^(In class now \(until 11:30 IST\)|Today, 09:00 IST|(Mon|Wed|Fri) \d{1,2} \w{3}, 09:00 IST)$/)).toBeVisible();
-    await expect(page.getByText(/^(31 Mar 2027 · \d+ days? left|Today|31 Mar 2027 \(passed\))$/)).toBeVisible();
+    // Today's class in the Today card, or the next one in the phase panel; never both (design spec 30.2).
+    const today = page.getByRole("region", { name: "Today", exact: true }).getByText(/^09:00 to 11:30 IST( · on now| · ended)?$/);
+    const next = page.getByRole("region", { name: /^(Phase \d+|Certification|Badges) · / }).getByText(/^Next class: (Mon|Wed|Fri) \d{1,2} \w{3}, 09:00 IST · /);
+    await expect(today.or(next)).toHaveCount(1);
+    await expect(today.or(next)).toBeVisible();
+    await expect(page.getByRole("definition").getByText(/^(31 Mar 2027 · \d+ days? left|Today|31 Mar 2027 \(passed\))$/)).toBeVisible();
   });
 
   test("Up next links go to the task on the roadmap", async ({ page }) => {
     await gotoReady(page, "/");
-    const next = page.getByRole("region", { name: /^(Phase \d+|Certification|Badges) · / }).getByRole("link").first();
+    const next = page.getByRole("list", { name: "Up next this phase" }).getByRole("link").first();
     const title = (await next.innerText()).replace(/^→\s*/, "").trim();
     await next.click();
     await expect(page).toHaveURL(/\/roadmap#item-(l\d+-\d+|c\d+-\d+|cr\d+)$/);

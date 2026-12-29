@@ -595,7 +595,8 @@ test.describe("look and layout", () => {
     expect(await countdown.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
     expect(await nav.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
     await expect(nav.getByRole("link", { name: "Admin" })).toBeInViewport({ ratio: 1 });
-    for (const l of await links.all()) expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // 40 px with a mouse (design spec 30.6); a touch screen keeps 44 (tests/e2e/today.spec.ts).
+    for (const l of await links.all()) expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(40);
   });
 
   test("a page without the bar keeps no scroll room for one, also after a visit to a page with it", async ({ page }) => {

@@ -31,7 +31,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           id="main"
           className="pt-[max(24px,env(safe-area-inset-top))] pr-[max(16px,env(safe-area-inset-right))] pb-[calc(24px+64px+env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] short:pb-[calc(24px+48px+env(safe-area-inset-bottom))] md:pr-[max(24px,env(safe-area-inset-right))] md:pl-[max(24px,env(safe-area-inset-left))] lg:ml-[248px] lg:px-8 lg:pt-10 lg:pb-16"
         >
-          <div className="mx-auto grid w-full max-w-[960px] gap-5 lg:gap-6">{children}</div>
+          {/* One width for every page, so headings never jump sideways (design spec 30.5). */}
+          <div className="mx-auto grid w-full max-w-[960px] gap-5 lg:gap-6 2xl:max-w-[1200px]">{children}</div>
         </main>
         {/* The user's sections decide the cells, so the bar streams in (design spec 3.5). */}
         <Suspense fallback={<BottomBar nav={null} account={<SheetAccountSlot />} />}>

@@ -100,9 +100,11 @@ export function PlanSomethingDialog({
       )
     : null;
   const total = result?.total ?? 0;
+  const foundTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (!trimmed) return;
     const timer = window.setTimeout(() => setRegion((r) => ({ text: foundText(total), names: [], n: r.n + 1 })), ANNOUNCE_DELAY_MS);
+    foundTimer.current = timer;
     return () => window.clearTimeout(timer);
   }, [trimmed, total]);
 
@@ -195,6 +197,8 @@ export function PlanSomethingDialog({
       moveFocusFrom(item.id);
       setAdded((a) => new Set([...a, item.id]));
       setAddedCount((c) => c + 1);
+      // A waiting "1 item found" must not replace "Added: …".
+      window.clearTimeout(foundTimer.current);
       setRegion((reg) => ({
         text: addedText(item.title, dayValue),
         names: [item.title],

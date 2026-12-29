@@ -25,7 +25,7 @@ import {
 } from "@/lib/admin-format";
 import { currentAdminTab, firstAdminHref, isAdminPath, visibleAdminTabs } from "@/lib/admin-tabs";
 import { FIRST_VISIT_BANNER, firstVisitBanner } from "@/lib/banners";
-import { offSectionsPrompt, orList, phoneSplit, sectionOfHref, visibleHrefs } from "@/lib/nav";
+import { NAV_HREFS, navGroups, offSectionsPrompt, orList, phoneSplit, sectionOfHref, visibleHrefs } from "@/lib/nav";
 
 describe("navigation with chosen sections (design spec 3.5)", () => {
   it("shows Home and the visible sections in today's order", () => {
@@ -43,17 +43,61 @@ describe("navigation with chosen sections (design spec 3.5)", () => {
     expect(sectionOfHref("/courses")).toBeNull();
   });
 
-  it("puts Home and the first three visible sections in the bar, the rest in More", () => {
+  const FEWEST = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false, plan: false };
+  const named = (groups: ReturnType<typeof navGroups>) => groups.map((g) => [g.name, g.hrefs]);
+
+  it("groups the menu (design spec 30.6): each link once, in the menu's order", () => {
+    const groups = navGroups(OWNER_SECTIONS);
+    expect(named(groups)).toEqual([
+      ["Daily", ["/", "/plan", "/insights", "/log"]],
+      ["Learn", ["/roadmap", "/reading", "/scaler", "/certs", "/courses"]],
+      ["Get hired", ["/projects", "/career", "/jobs"]],
+    ]);
+    expect(groups.map((g) => g.labelled)).toEqual([false, true, true]);
+    const all = groups.flatMap((g) => g.hrefs);
+    expect(new Set(all).size).toBe(all.length);
+    // Every section page is in a group: a new one can't be forgotten.
+    expect([...all].sort()).toEqual([...NAV_HREFS, "/insights"].sort());
+  });
+
+  it("leaves out sections that are off, and a group with no links", () => {
+    expect(named(navGroups(DEFAULT_SECTIONS))).toEqual([
+      ["Daily", ["/", "/insights"]],
+      ["Learn", ["/roadmap", "/reading", "/certs", "/courses"]],
+    ]);
+    expect(named(navGroups(FEWEST))).toEqual([
+      ["Daily", ["/", "/insights"]],
+      ["Learn", ["/roadmap", "/courses"]],
+    ]);
+    expect(named(navGroups({ ...FEWEST, jobs: true })).at(-1)).toEqual(["Get hired", ["/jobs"]]);
+    // Groups filled from the owner's sections keep their order whatever is off.
+    const order = navGroups(OWNER_SECTIONS).flatMap((g) => g.hrefs);
+    for (const off of Object.keys(FEWEST)) {
+      const shown = navGroups({ ...OWNER_SECTIONS, [off]: false }).flatMap((g) => g.hrefs);
+      expect(shown, off).toEqual(order.filter((h) => shown.includes(h)));
+    }
+  });
+
+  it("puts Home and the first three visible sections in the bar, the rest of the groups in More", () => {
     // Courses sits after Certifications, so the owner's and new users' bars are as before.
-    // The learning log never takes a bar cell: it is the first section row of More (design spec 13.2).
-    // Nor does the weekly plan: it comes first in More, before the log (design spec 15.18).
-    expect(phoneSplit(OWNER_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/scaler"], more: ["/plan", "/log", "/certs", "/courses", "/projects", "/career", "/jobs"] });
-    expect(phoneSplit(DEFAULT_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: ["/courses"] });
-    const fewest = { roadmap: true, reading: false, scaler: false, certs: false, projects: false, career: false, jobs: false, log: false, plan: false };
-    expect(phoneSplit(fewest)).toEqual({ bar: ["/", "/roadmap", "/courses"], more: [] });
-    expect(phoneSplit({ ...fewest, log: true })).toEqual({ bar: ["/", "/roadmap", "/courses"], more: ["/log"] });
-    expect(phoneSplit({ ...DEFAULT_SECTIONS, log: true })).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: ["/log", "/courses"] });
-    expect(phoneSplit({ ...fewest, plan: true })).toEqual({ bar: ["/", "/roadmap", "/courses"], more: ["/plan"] });
+    // The weekly plan and the learning log never take a bar cell (design spec 13.2 and 15.18).
+    const split = (sections: typeof OWNER_SECTIONS) => {
+      const { bar, more } = phoneSplit(sections);
+      return { bar, more: named(more) };
+    };
+    expect(split(OWNER_SECTIONS)).toEqual({
+      bar: ["/", "/roadmap", "/reading", "/scaler"],
+      more: [
+        ["Daily", ["/plan", "/insights", "/log"]],
+        ["Learn", ["/certs", "/courses"]],
+        ["Get hired", ["/projects", "/career", "/jobs"]],
+      ],
+    });
+    expect(split(DEFAULT_SECTIONS)).toEqual({ bar: ["/", "/roadmap", "/reading", "/certs"], more: [["Daily", ["/insights"]], ["Learn", ["/courses"]]] });
+    // Every Learn link is in the bar: no Learn group, so no empty label.
+    expect(split(FEWEST)).toEqual({ bar: ["/", "/roadmap", "/courses"], more: [["Daily", ["/insights"]]] });
+    expect(split({ ...FEWEST, log: true })).toEqual({ bar: ["/", "/roadmap", "/courses"], more: [["Daily", ["/insights", "/log"]]] });
+    expect(split({ ...FEWEST, plan: true })).toEqual({ bar: ["/", "/roadmap", "/courses"], more: [["Daily", ["/plan", "/insights"]]] });
   });
 
   it("names a page's section", () => {

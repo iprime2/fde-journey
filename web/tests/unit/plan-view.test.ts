@@ -23,10 +23,8 @@ import {
   entryTitle,
   foundText,
   goalText,
+  homeCount,
   homeLinkName,
-  homeMore,
-  homeSub,
-  homeTodayKicker,
   isWeekTurned,
   matchesPick,
   movedWeekText,
@@ -292,13 +290,14 @@ describe("carry-over", () => {
   });
 });
 
-describe("Home's card", () => {
-  it("words the counts, today and the link", () => {
-    expect(PLAN_COPY.homeTitle).toBe("This week's plan");
-    expect(homeSub(3, 7)).toBe("3 of 7 planned done this week.");
-    expect(homeTodayKicker("2026-12-16")).toBe("Today, Wed 16 Dec");
-    expect(homeMore(2)).toBe("and 2 more today · ");
-    expect(homeMore(0)).toBe("");
-    expect(homeLinkName(3, 7)).toBe("Go to Weekly plan, 3 of 7 done");
+describe("Home's Today card", () => {
+  it("words the plan link, its count and its name", () => {
+    expect(PLAN_COPY.homeLink).toBe("Weekly plan");
+    expect(homeCount(1, 5)).toBe("1/5");
+    expect(homeLinkName(1, 5)).toBe("Weekly plan, 1 of 5 done this week");
+    // Nothing that counts (every entry unavailable), or not known: no "0/0".
+    expect(homeCount(0, 0)).toBe("");
+    expect(homeLinkName(0, 0)).toBe("Weekly plan");
+    expect(PLAN_COPY.homeFailed).toBe("Couldn't load today's plan. Refresh to try again.");
   });
 });

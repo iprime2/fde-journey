@@ -1,16 +1,15 @@
-// Home: summary tiles and the current-phase panel (design spec 4, StatTile and NowPanel).
-// Server Components.
+// Home below its Today card (TodayCard.tsx): the summary tiles, the Insights line, the current-phase
+// panel (design spec 4, StatTile and NowPanel) and Starred. Server Components.
 import Link from "next/link";
 import { Fragment, useId } from "react";
 import { homeWeekLine } from "@/lib/insights-view";
-import { LOG_COPY, homeLinkName, moreDueText, topicDueLine } from "@/lib/log-view";
 import type { StarredCard as StarredCardModel } from "@/lib/marks";
-import type { RevisionDue } from "@/lib/my-log";
 import type { NowModel, TileModel } from "@/lib/summary";
 import { percent } from "@/lib/summary";
-import { ALL_DONE_LINE, COUNT_NOUN } from "@/lib/timeline";
+import { COUNT_NOUN } from "@/lib/timeline";
 import type { WeeklyGoal } from "@/lib/weekly-goal";
 import { CARD_STYLES, CardHead, cardTone } from "./Card";
+import { NextClass } from "./clock";
 import { cn } from "./cn";
 import { ChartColumnIcon } from "./icons";
 import { MarkEntry } from "./MarkEntry";
@@ -39,7 +38,8 @@ export function StatTile({ tile }: { tile: TileModel }) {
  * Grids by tile count (design spec 5, "Tile grid by count", v0.7). Home has 4 to 7 tiles: the three
  * Roadmap tiles and Courses always show. With an odd count the first tile (roadmap milestones)
  * spans two columns, so every row fills; with an even count nothing spans.
- * - 7 (the owner): 2 columns, 4 from 768 px; 1 + 2 + 2 + 2, then 3 + 4.
+ * - 7 (the owner): 2 columns, 4 from 768 px; 1 + 2 + 2 + 2, then 3 + 4. One row of 7 from 1536 px,
+ *   where nothing spans (M35, design spec 30.5).
  * - 6: 2 by 3, then 3 by 2 from 768 px.
  * - 5 (new users): 2 columns, 3 from 768 px; 1 + 2 + 2, then 2 + 3.
  * - 4: 2 by 2, one row from 1280 px.
@@ -49,7 +49,7 @@ const TILE_GRID: Record<number, string> = {
   4: "grid-cols-2 xl:grid-cols-4",
   5: "grid-cols-2 md:grid-cols-3",
   6: "grid-cols-2 md:grid-cols-3",
-  7: "grid-cols-2 md:grid-cols-4",
+  7: "grid-cols-2 md:grid-cols-4 2xl:grid-cols-7",
 };
 
 /** The grid columns for `count` tiles (the `ul`). */
@@ -59,7 +59,8 @@ export function tileGridClass(count: number): string {
 
 /** The span of tile `i` of `count`: the first tile spans two columns when the count is odd. */
 export function tileSpanClass(count: number, i: number): string | undefined {
-  return i === 0 && count % 2 === 1 && count in TILE_GRID ? "col-span-2" : undefined;
+  if (i !== 0 || count % 2 === 0 || !(count in TILE_GRID)) return undefined;
+  return count === 7 ? "col-span-2 2xl:col-span-1" : "col-span-2";
 }
 
 export function StatTiles({ tiles }: { tiles: TileModel[] }) {
@@ -78,15 +79,15 @@ export function StatTiles({ tiles }: { tiles: TileModel[] }) {
 
 const KICKER = "type-label text-muted";
 
-/** `showScaler`: the Scaler part shows only while that section is on (design spec 5). */
-export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler?: boolean }) {
-  const { phase, module, upNext, optionalNext } = now;
+/**
+ * The current phase, and beside it from md the Scaler module while that section is on (design spec
+ * 30.2; one column without it). `nextClass`: the "Next class" line, on days without a class.
+ */
+export function NowPanel({ now, showScaler = true, nextClass }: { now: NowModel; showScaler?: boolean; nextClass: { title: string | null } | null }) {
+  const { phase, module } = now;
   const titleId = useId();
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(CARD_STYLES, "grid gap-5 p-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]")}
-    >
+    <section aria-labelledby={titleId} className={cn(CARD_STYLES, "grid gap-5 p-4", showScaler && "md:grid-cols-2")}>
       <div className="grid min-w-0 content-start gap-2">
         <p className={KICKER}>Roadmap · {phase.range}</p>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -101,56 +102,24 @@ export function NowPanel({ now, showScaler = true }: { now: NowModel; showScaler
         {/* When it was finished (M28, design spec 25): the Roadmap card's own words. */}
         {phase.completion && <p className="type-num text-muted">{phase.completion}</p>}
         <ProgressBar percent={percent(phase)} />
-        {showScaler && (
-          <>
-            <p className={cn(KICKER, "mt-2")}>Scaler · Module {module.n}</p>
-            <p>
-              {module.title}: {module.sub}
-            </p>
+      </div>
+      {showScaler && (
+        <div className="grid min-w-0 content-start gap-2">
+          <p className={KICKER}>Scaler · Module {module.n}</p>
+          <p>
+            {module.title}: {module.sub}
+          </p>
+          <p className="type-num text-muted">
+            {module.done}/{module.total} classes
+          </p>
+          {nextClass && (
             <p className="type-small text-muted">
-              <span className="type-num">
-                {module.done}/{module.total} classes
-              </span>
-              {module.nextClass && ` · next: ${module.nextClass}`}
+              Next class: <NextClass dated />
+              {nextClass.title && ` · ${nextClass.title}`}
             </p>
-          </>
-        )}
-      </div>
-      <div className="min-w-0">
-        <h3 className={KICKER}>Up next this phase</h3>
-        {upNext.length > 0 ? (
-          <ul className="mt-2 grid gap-1">
-            {upNext.map((t) => (
-              <li key={t.id}>
-                <Link
-                  href={`/roadmap#item-${t.id}`}
-                  className="flex min-h-11 items-start gap-2 rounded-sm py-2.5 hover:text-accent"
-                >
-                  <span aria-hidden="true" className="font-mono text-accent">
-                    →
-                  </span>
-                  <span className="min-w-0 [overflow-wrap:anywhere]">
-                    {t.title}
-                    {/* M9 (design spec 12.11): which of the next three are already started. */}
-                    {t.inProgress && <span className="type-small text-muted"> · In progress</span>}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="type-num mt-2 text-muted">{ALL_DONE_LINE[phase.kind]}</p>
-        )}
-        {/* Only once everything required is complete (M29, design spec 26). */}
-        {optionalNext && (
-          <Link href={optionalNext.href} className="mt-1 flex min-h-11 items-start gap-2 rounded-sm py-2.5 hover:text-accent">
-            <span aria-hidden="true" className="font-mono text-accent">
-              →
-            </span>
-            <span className="min-w-0 [overflow-wrap:anywhere]">Optional next: {optionalNext.label}</span>
-          </Link>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -185,8 +154,8 @@ export function InsightsLink({ done, streak, goal }: { done: number; streak: num
 
 /**
  * Home's "Starred" card (design spec 12.11), after the NowPanel; the page leaves it out when
- * nothing in a shown section is starred. Up to 8 entries, open items first, then done ones; past
- * that, one link per section to its Starred filter. Read-only: the item's page acts on it.
+ * nothing in a shown section is starred, or Today lists it all (30.2). Up to 8 entries, open items
+ * first, then done ones; when some aren't shown, one link per section to its Starred filter. Read-only: the item's page acts on it.
  */
 export function StarredCard({ card }: { card: StarredCardModel }) {
   const titleId = useId();
@@ -219,62 +188,6 @@ export function StarredCard({ card }: { card: StarredCardModel }) {
             ))}
           </p>
         )}
-      </div>
-    </section>
-  );
-}
-
-const DUE_TONES = { danger: "font-medium text-danger", strong: "font-medium text-ink", muted: "text-muted" } as const;
-
-/**
- * Home's "Revision due" card (design spec 13.11), after the NowPanel and before Starred; the page
- * leaves it out unless the learning log is on and a topic is due today or overdue. Up to three
- * topics in the /log order (most overdue first), then "and 2 more · Go to Learning log".
- */
-export function RevisionDueCard({ due }: { due: RevisionDue }) {
-  const titleId = useId();
-  return (
-    <section aria-labelledby={titleId} className={CARD_STYLES}>
-      <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5", cardTone())}>
-        <div className="min-w-0 flex-[1_1_220px]">
-          <h2 id={titleId} className="type-title">
-            {LOG_COPY.homeTitle}
-          </h2>
-          <p className="type-small max-w-[44em] text-muted">{LOG_COPY.homeSub}</p>
-        </div>
-        <span className="type-num self-start whitespace-nowrap text-muted">
-          <span aria-hidden="true">{due.total}</span>
-          <span className="sr-only"> due</span>
-        </span>
-      </div>
-      <div className="border-t border-line px-4 pt-3 pb-4">
-        {/* From md two columns, filled row by row. */}
-        <ul className="-mt-1 grid gap-x-6 gap-y-1 md:grid-cols-2">
-          {due.topics.map((t) => {
-            const line = topicDueLine(t, due.today);
-            return (
-              <li key={t.id} className="min-w-0">
-                <Link href={`/log/${t.id}`} className="group flex min-h-11 items-start gap-2 rounded-sm py-2.5">
-                  <span aria-hidden="true" className="grid h-[23px] w-4 flex-none place-items-center font-mono text-accent">
-                    →
-                  </span>
-                  <span className="grid min-w-0">
-                    <span className="type-body font-medium text-ink [overflow-wrap:anywhere] group-hover:text-accent motion-safe:transition-[color] motion-safe:duration-150">
-                      {t.name}
-                    </span>
-                    <span className={cn("type-small", DUE_TONES[line.tone])}>{line.text}</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="type-small mt-1 text-muted">
-          {moreDueText(due.total, due.topics.length)}
-          <Link href={LOG_COPY.homeHref} aria-label={homeLinkName(due.total)} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2">
-            {LOG_COPY.homeLink}
-          </Link>
-        </p>
       </div>
     </section>
   );

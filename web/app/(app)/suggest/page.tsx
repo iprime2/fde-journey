@@ -2,7 +2,7 @@
 // to look at, and see what happened to your own suggestions. Every active user, admins included.
 // Not in the menu: reached from Reading ("Suggest a paper or book") and each task's resource list
 // ("Suggest a resource for this task", which opens it with `?task=` and preselects that task).
-// The column is 640 px, left in the 960 px column, as Settings.
+// The column is 640 px, left in the page's column, as Settings.
 //
 // `?task=` is read here, on the server, and passed down; the form is keyed by it, so arriving from a
 // second task's link starts a fresh form even when Next shows the kept page (never useSearchParams).

@@ -275,7 +275,7 @@ test.describe("deep links open the phase first", () => {
     await expectOpen(page, []);
 
     await gotoReady(page, "/");
-    const next = page.getByRole("region", { name: HOME_PANEL }).getByRole("link").first();
+    const next = page.getByRole("list", { name: "Up next this phase" }).getByRole("link").first();
     const href = (await next.getAttribute("href"))!;
     const target = href.split("#")[1];
     await next.click();
@@ -306,7 +306,7 @@ test.describe("deep links open the phase first", () => {
     expect(await stored(page)).toBe("[]");
     await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Home", exact: true }).filter({ visible: true }).click();
     await expect(page).toHaveURL("/");
-    const next = page.getByRole("region", { name: HOME_PANEL }).getByRole("link").first();
+    const next = page.getByRole("list", { name: "Up next this phase" }).getByRole("link").first();
     const href = (await next.getAttribute("href"))!;
     const target = href.split("#")[1];
     await next.click();

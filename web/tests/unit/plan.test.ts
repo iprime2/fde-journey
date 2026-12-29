@@ -408,6 +408,10 @@ describe("the rows the app fills in (lib/plan.ts)", () => {
       ["2026-12-11", "09:00 to 11:30 IST", null],
     ]);
     expect(india[0]).toMatchObject({ kicker: "Scaler class", href: null, sameAsIst: true });
+    // 09:00 and 11:30 IST are 03:30 and 06:00 UTC, whatever the person's zone.
+    for (const zone of ["Asia/Kolkata", "America/New_York"]) {
+      expect(classRows(THIS_WEEK, zone).find((r) => r.key === "class-2026-12-09")).toMatchObject({ startMs: Date.parse("2026-12-09T03:30:00Z"), endMs: Date.parse("2026-12-09T06:00:00Z") });
+    }
     expect(classRows(THIS_WEEK, "Europe/London").map((r) => [r.date, r.text, r.detail, r.tone])).toEqual([
       ["2026-12-07", "03:30 to 06:00", "09:00 to 11:30 IST", "muted"],
       ["2026-12-09", "03:30 to 06:00", "09:00 to 11:30 IST", "muted"],
@@ -508,7 +512,7 @@ describe("the picker, the goal line and Home's card (lib/plan.ts)", () => {
     expect(goalLineFor(THIS_WEEK, { thisWeek: { weekStart: THIS_WEEK, done: 3, goal: null } })).toBeNull();
   });
 
-  it("puts today's entries on Home, not done first, then done, at most three, with the week's N of M", () => {
+  it("puts all of today's entries on Home in the plan's own order, done or not, with the week's N of M", () => {
     const ctx = ctxOf(["l1-1"], [], [["l1-1", { done: true }]]);
     const at = (n: number) => `2026-12-07T0${n}:00:00.000Z`;
     const rows = [
@@ -521,8 +525,11 @@ describe("the picker, the goal line and Home's card (lib/plan.ts)", () => {
       row({ id: "c0000000-0000-4000-8000-000000000007", week: NEXT_WEEK, title: "Next week" }),
     ];
     const card = planTodayCard(TODAY, rows, ctx);
-    expect(card.today.map((e) => e.title)).toEqual(["Second", "Fourth", "Item l1-1"]);
-    expect(card).toMatchObject({ date: TODAY, week: THIS_WEEK, done: 2, planned: 5, todayTotal: 4, more: 1, empty: false });
+    expect(card.today.map((e) => e.title)).toEqual(["Item l1-1", "Second", "Third", "Fourth"]);
+    // A tick never moves or removes a row (design spec 30.9).
+    const ticked = planTodayCard(TODAY, [{ ...rows[1], doneAt: at(9) }, ...rows.filter((_, i) => i !== 1)], ctx);
+    expect(ticked.today.map((e) => e.id)).toEqual(card.today.map((e) => e.id));
+    expect(card).toMatchObject({ week: THIS_WEEK, done: 2, planned: 5, empty: false });
     expect(planTodayCard(TODAY, [rows[5]], ctx)).toMatchObject({ empty: true, planned: 0, today: [] });
   });
 });
@@ -1088,7 +1095,7 @@ describe("the page reads", () => {
     await plan("alex", task("Today's task", { day: 3 }));
     expect(await getMyPlanToday()).toBeNull();
     await setSectionVisible("plan", true);
-    expect(await getMyPlanToday()).toMatchObject({ date: TODAY, planned: 1, done: 0, todayTotal: 1, more: 0, empty: false, today: [{ title: "Today's task" }] });
+    expect(await getMyPlanToday()).toMatchObject({ planned: 1, done: 0, empty: false, today: [{ title: "Today's task" }] });
   });
 });
 

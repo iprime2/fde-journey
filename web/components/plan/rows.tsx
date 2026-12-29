@@ -1,4 +1,4 @@
-// The weekly plan's rows (design spec 15.5 and 15.6), shared by /plan and Home's card. No hooks, so
+// The weekly plan's rows (design spec 15.5 and 15.6), shared by /plan and Home's Today card. No hooks, so
 // Server and Client Components can both render them; the tick parts are client components.
 //
 // - AutoRow: what the app fills in (a Scaler class, a revision due, a job next step). No tick box:
@@ -70,7 +70,6 @@ export function EntryRow({
   resources,
   domId,
   edit,
-  className,
 }: {
   entry: PlanEntryView;
   readOnly: boolean;
@@ -80,7 +79,6 @@ export function EntryRow({
   domId: string;
   /** The Edit button (/plan only), placed in column 3 from md and under the text below it. */
   edit?: React.ReactNode;
-  className?: string;
 }) {
   const title = entryTitle(entry);
   const moved = entry.movedToWeek !== null;
@@ -93,7 +91,7 @@ export function EntryRow({
       readOnly={readOnly}
       resources={resources}
       domId={domId}
-      className={cn("item-row", ROW_GRID, "md:grid-cols-[44px_minmax(0,1fr)_auto]", className)}
+      className={cn("item-row", ROW_GRID, "md:grid-cols-[44px_minmax(0,1fr)_auto]")}
     >
       {entry.canTick ? <TickBox title={title} /> : <span aria-hidden="true" className="size-11" />}
       <div className="item-text min-w-0 py-2.5">
@@ -118,7 +116,7 @@ export function EntryRow({
             )}
           </span>
         )}
-        <span className="type-small block max-w-[34em] text-muted">{unavailable ?? entryPlace(entry)}</span>
+        <span className="type-small block row-measure text-muted">{unavailable ?? entryPlace(entry)}</span>
         {moved && entry.movedToWeek && (
           <span className="type-small block text-muted">
             Moved to{" "}
@@ -137,7 +135,7 @@ export function EntryRow({
           </span>
         )}
         {entry.note && (
-          <span dir="auto" className="type-small mt-1 block max-w-[34em] text-ink [overflow-wrap:anywhere]">
+          <span dir="auto" className="type-small mt-1 block row-measure text-ink [overflow-wrap:anywhere]">
             {entry.note}
           </span>
         )}

@@ -27,7 +27,7 @@ async function expectHeadingKeepsFocus(page: Page, text: string) {
 
 test("Back and Forward to a roadmap task's address focus the Roadmap heading", async ({ page }) => {
   await gotoReady(page, "/");
-  const next = page.getByRole("region", { name: /^(Phase \d+|Certification|Badges) · / }).getByRole("link").first();
+  const next = page.getByRole("list", { name: "Up next this phase" }).getByRole("link").first();
   const title = (await next.innerText()).replace(/^→\s*/, "").trim();
   const task = page.getByRole("checkbox", { name: `Mark done: ${title}` });
 

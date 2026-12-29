@@ -10,6 +10,7 @@ import {
   describeError,
   errorChain,
   isNextControl,
+  readOrFailed,
   rethrowNextControl,
   safeText,
   withSafeErrors,
@@ -230,6 +231,29 @@ describe("betterAuthLog", () => {
   it("prints nothing for Next's control errors", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     betterAuthLog("error", "INTERNAL_SERVER_ERROR", neonChain(await hangingRejection()));
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("readOrFailed (Home's plan and revision groups, design spec 30.9)", () => {
+  it("gives the value, null included", async () => {
+    expect(await readOrFailed("Reading", async () => 3)).toEqual({ ok: true, value: 3 });
+    expect(await readOrFailed("Reading", async () => null)).toEqual({ ok: true, value: null });
+  });
+
+  it("turns a failure into { ok: false } and logs names and codes only", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await readOrFailed("Home: the weekly plan", () => withSafeErrors("Reading the plan", () => Promise.reject(neonChain(new TypeError(TOKEN)))))).toEqual({ ok: false });
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(String(error.mock.calls[0][0])).toMatch(/^Home: the weekly plan failed \(SafeError/);
+    expect(JSON.stringify(error.mock.calls)).not.toContain(TOKEN);
+  });
+
+  it("lets Next's control errors through, unlogged: a redirect, and a prerender that has completed", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(readOrFailed("Reading", async () => redirect("/login"))).rejects.toThrow("NEXT_REDIRECT");
+    const hanging = await hangingRejection();
+    await expect(readOrFailed("Reading", () => Promise.reject(hanging))).rejects.toBe(hanging);
     expect(error).not.toHaveBeenCalled();
   });
 });

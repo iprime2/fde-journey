@@ -54,7 +54,6 @@ export function AccountMenu({ account }: { account: AccountView }) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`Account: ${account.name}`}
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "flex min-h-[52px] w-full items-center gap-2.5 rounded-md px-2.5 text-left text-ink hover:bg-hover motion-safe:transition-[color,background-color,border-color] motion-safe:duration-150",
@@ -62,7 +61,11 @@ export function AccountMenu({ account }: { account: AccountView }) {
         )}
       >
         <Avatar initials={account.initials} src={account.avatar} />
-        <span className="type-body-strong min-w-0 flex-1 truncate">{account.name}</span>
+        <span className="type-body-strong min-w-0 flex-1 truncate">
+          {/* Hidden words before the visible name, not an aria-label: the button's name always holds what it shows. */}
+          <span className="sr-only">Account: </span>
+          {account.name}
+        </span>
         <ChevronUpIcon size={16} className={cn("flex-none text-muted", open && "rotate-180")} />
       </button>
       {/* After the button in reading order (it shows above it): Tab from Sign out leaves the area.

@@ -47,6 +47,12 @@ import {
   E2E_TARGETS,
   E2E_USERS,
   e2eSuggesterSeed,
+  E2E_TODAY_ANY_DAY,
+  E2E_TODAY_TASKS,
+  E2E_TODAY_TOPICS,
+  e2eDateIn,
+  e2eTodaySeedFile,
+  e2eTodayZones,
 } from "./lib/e2e-data.mjs";
 
 /** Made-up avatar URL for the test owner. u/0 is not a GitHub account; tests route it anyway. */
@@ -60,6 +66,7 @@ if (!check.ok) {
 
 rmSync(check.dataDir, { recursive: true, force: true });
 rmSync(e2eInsightsSeedFile(check.dataDir), { force: true });
+rmSync(e2eTodaySeedFile(check.dataDir), { force: true });
 const db = await openScriptDb({ kind: "pglite", dataDir: check.dataDir });
 try {
   await db.query(
@@ -159,7 +166,7 @@ try {
   // The made-up people now pass migration 0003's default cap of 100 active users (M11 added 18), so
   // the admin tests would find every place taken. The test database's cap is raised to keep free
   // places, as those tests expect; they read the cap from the page, never assume 100.
-  await db.query(`update app_setting set value = '150' where key = 'user_cap'`);
+  await db.query(`update app_setting set value = '160' where key = 'user_cap'`);
   for (const id of tourBannerIds) {
     await db.query(`insert into progress (user_id, item_id, done, done_at, updated_at) values ($1, $2, true, now(), now())`, [id, E2E_TOUR_BANNER_DONE]);
   }
@@ -182,6 +189,32 @@ try {
       );
     }
   }
+
+  // M35: the "today" users (tests/e2e/today.spec.ts): every section on, a zone where today has a class
+  // when there is one, three entries for today and one for any day, three topics due, and one done
+  // item, so Home doesn't show the first-visit banner.
+  const zones = e2eTodayZones(seedNow);
+  const todayZone = zones.classZone ?? "Asia/Kolkata";
+  const day = e2eDateIn(todayZone, seedNow);
+  for (const u of Object.values(E2E_USERS).filter((x) => x.id.startsWith("e2e-today-"))) {
+    await db.query(
+      `insert into user_settings (user_id, show_reading, show_scaler, show_certs, show_projects, show_career, show_jobs, show_log, show_plan, scaler_unlocked_at, time_zone)
+       values ($1, true, true, true, true, true, true, true, true, now(), $2)`,
+      [u.id, todayZone],
+    );
+    await db.query(`insert into progress (user_id, item_id, done, done_at, updated_at) values ($1, 'k1', true, now(), now())`, [u.id]);
+    for (const [i, title] of [...E2E_TODAY_TASKS, E2E_TODAY_ANY_DAY].entries()) {
+      await db.query(
+        `insert into plan_entry (user_id, week_start, title, day, created_at, updated_at)
+         values ($1, date_trunc('week', $2::date)::date, $3, case when $4 then extract(isodow from $2::date)::smallint end, now() - make_interval(mins => $5), now())`,
+        [u.id, day, title, i < E2E_TODAY_TASKS.length, 30 - i],
+      );
+    }
+    for (const t of E2E_TODAY_TOPICS) {
+      await db.query(`insert into learning_topic (user_id, name, first_learned, next_revision) values ($1, $2, $3::date - 10, $3::date - $4::int)`, [u.id, t.name, day, t.overdue]);
+    }
+  }
+  writeFileSync(e2eTodaySeedFile(check.dataDir), JSON.stringify(zones));
 
   // M6b: every spare "pushfull" user starts with the most devices allowed (E2E_PUSH_DEVICE_LABELS).
   // Made-up endpoints and keys in the stored format (p256dh 65 bytes starting 0x04, auth 16 bytes).

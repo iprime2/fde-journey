@@ -69,7 +69,7 @@ describe.each(DAYS)("on %s", (day) => {
     expect(card(allRequired, day).chip).toEqual(OPTIONAL_CHIP);
     const model = home(allRequired, day);
     expect(model.now.phase.key).toBe("phase-10");
-    expect(model.now.optionalNext).toEqual({ label: "Phase 11 · Data and ML depth", href: "/roadmap#item-l11-1" });
+    expect(model.now.optionalNext).toEqual({ label: "Phase 11 · Data and ML depth", open: P11 });
     expect(model.tiles.find((t) => t.key === "learning")).toMatchObject({ value: "70/70", percent: 100 });
     expect(defaultOpenPhases(c, allRequired, day, ON)).toEqual(["phase-10"]);
     expect(insights(allRequired, day).phase.key).toBe("phase-10");

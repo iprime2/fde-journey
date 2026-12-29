@@ -95,13 +95,14 @@ export interface NowModel {
    */
   phase: { key: string; kind: TimelineKind; label: string; range: string; chip: ChipState; completion?: string } & Fraction;
   /**
-   * First three tasks, steps (in order) or core badges of the entry not yet done. `inProgress` (M9,
-   * design spec 12.11): marked In progress.
+   * Every task, step (in order) or core badge of the entry not yet done. Today cuts it to three, once
+   * what is planned for today is out (lib/today-card.ts). `inProgress` (M9, design spec 12.11):
+   * marked In progress.
    */
-  upNext: { id: string; title: string; inProgress: boolean }[];
-  /** The optional phase, only once every required entry is complete (M29, design spec 26). */
-  optionalNext?: { label: string; href: string };
-  module: { n: number; title: string; sub: string; nextClass: string | null } & Fraction;
+  open: { id: string; title: string; inProgress: boolean }[];
+  /** The optional phase and its open tasks, only once every required entry is complete (M29, design spec 26). */
+  optionalNext?: { label: string; open: string[] };
+  module: { n: number; title: string; sub: string; nextClass: { id: string; title: string } | null } & Fraction;
 }
 
 export interface DashboardModel {
@@ -173,7 +174,7 @@ export function dashboardModel(
     },
     tile("learning", fraction(progress, learningIds(c)), "Technical learning", "/roadmap"),
     tile("resources", fraction(progress, [...resourceIds(c), ...addedResourceIds({ ...added, resources: Object.fromEntries(countedResources(c, added.resources)) })]), "Learning resources studied", "/roadmap"),
-    tile("scaler", fraction(progress, scalerIds(c)), `Scaler classes · now Module ${mod.n}`, "/scaler"),
+    tile("scaler", fraction(progress, scalerIds(c)), "Scaler classes", "/scaler"),
     tile("certs", certsPassed(c, progress), "Certifications passed", "/certs"),
     coursesTile(progress),
     tile("projects", projectsComplete(c, progress), "Portfolio projects complete", "/projects"),
@@ -186,11 +187,7 @@ export function dashboardModel(
   const ids = phase.counted;
   const completion = savedCompletionText(phase, progress, zone, todayIso);
   const phaseDone = fraction(progress, ids);
-  const upNext = ids
-    .filter((id) => !done(id))
-    .map((id) => ({ id, title: titleOf(c, timeline.courses, id) }))
-    .slice(0, 3)
-    .map((t) => ({ ...t, inProgress: isInProgress(progress.get(t.id)) }));
+  const open = ids.filter((id) => !done(id)).map((id) => ({ id, title: titleOf(c, timeline.courses, id), inProgress: isInProgress(progress.get(id)) }));
   const mIds = moduleIds(mod);
   const nextClassIndex = mIds.findIndex((id) => !isDone(progress, id));
 
@@ -206,13 +203,13 @@ export function dashboardModel(
         ...(completion ? { completion } : {}),
         ...phaseDone,
       },
-      upNext,
-      ...(optional ? { optionalNext: { label: optional.label, href: `/roadmap#item-${optional.counted[0]}` } } : {}),
+      open,
+      ...(optional ? { optionalNext: { label: optional.label, open: optional.counted.filter((id) => !done(id)) } } : {}),
       module: {
         n: mod.n,
         title: mod.title,
         sub: mod.sub,
-        nextClass: nextClassIndex >= 0 ? mod.classes[nextClassIndex] : null,
+        nextClass: nextClassIndex >= 0 ? { id: mIds[nextClassIndex], title: mod.classes[nextClassIndex] } : null,
         ...fraction(progress, mIds),
       },
     },

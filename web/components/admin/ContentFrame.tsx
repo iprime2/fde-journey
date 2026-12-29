@@ -1,5 +1,5 @@
 // The frame of the admin add and edit pages (design spec 11.4): one column at most 640 px wide,
-// left-aligned in the 960 px column, with the back link above the header: "← All content", or
+// left-aligned in the page's column, with the back link above the header: "← All content", or
 // "← Suggestions" on the add page opened from a suggestion (11.14.5). Server Component.
 import { CONTENT_HEADER_LINE } from "@/lib/admin-tabs";
 import { BackLink } from "../BackLink";

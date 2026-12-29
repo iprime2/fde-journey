@@ -86,6 +86,25 @@ export async function withSafeErrors<T>(what: string, work: () => Promise<T>): P
   }
 }
 
+/** What `readOrFailed` gives: the value, or only that the read failed. */
+export type ReadResult<T> = { ok: true; value: T } | { ok: false };
+
+/**
+ * Runs a read that one part of a page can do without, so a failure shows there and not on the whole
+ * page (Home's plan and revision groups, design spec 30.9). Next's control errors (a redirect, a
+ * prerender that has completed) pass through untouched; any other failure is logged by its names and
+ * codes only and becomes `{ ok: false }`.
+ */
+export async function readOrFailed<T>(what: string, work: () => Promise<T>): Promise<ReadResult<T>> {
+  try {
+    return { ok: true, value: await work() };
+  } catch (error) {
+    rethrowNextControl(error);
+    console.error(`${what} failed (${describeError(error)})`);
+    return { ok: false };
+  }
+}
+
 // Emails, plain or URL-encoded (owner%40example.com).
 const EMAIL = /[^\s@<>"'()]+?(?:@|%40)[^\s@<>"'()%]+\.[A-Za-z]{2,}/gi;
 const IPV4 = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;

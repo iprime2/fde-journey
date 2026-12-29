@@ -87,6 +87,15 @@ describe("next class (Mon, Wed, Fri, 09:00–11:30 IST)", () => {
     expect(label("2026-11-29T18:29:00Z")).toBe("Mon 30 Nov, 09:00 IST");
   });
 
+  it("gives the date form only, for a day that has no class in the person's zone (Home's phase panel)", () => {
+    const dated = (isoUtc: string) => nextClassLabel(at(isoUtc), CLASS_SCHEDULE, { dated: true });
+    // Tuesday 29 Dec, 19:00 in London is already Wednesday 00:30 in India.
+    expect(dated("2026-12-29T19:00:00Z")).toBe("Wed 30 Dec, 09:00 IST");
+    expect(dated("2026-12-29T12:00:00Z")).toBe("Wed 30 Dec, 09:00 IST");
+    expect(dated("2026-12-30T04:00:00Z")).toBe("Wed 30 Dec, 09:00 IST"); // while it runs
+    expect(dated("2026-12-30T06:00:00Z")).toBe("Fri 1 Jan, 09:00 IST"); // 11:30, ended
+  });
+
   it("skips the weekend", () => {
     expect(label("2026-12-04T07:00:00Z")).toBe("Mon 7 Dec, 09:00 IST"); // Fri 12:30
     expect(label("2026-12-05T04:00:00Z")).toBe("Mon 7 Dec, 09:00 IST"); // Sat

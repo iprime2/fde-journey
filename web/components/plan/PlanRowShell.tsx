@@ -7,7 +7,7 @@
 //
 // A task removed in another tab or on another device answers `not-found`: Try again could never
 // succeed, so there is no failure line. The page that holds the row (PlanGoneContext: /plan, and
-// Home's card) says so, moves focus off the row and refreshes, and the row goes.
+// Home's Today card) says so, moves focus off the row and refreshes, and the row goes.
 import { useRouter } from "next/navigation";
 import { createContext, use } from "react";
 import { togglePlanTask } from "@/app/actions/plan";

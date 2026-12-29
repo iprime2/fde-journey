@@ -253,7 +253,7 @@ function WeakRow({
   const topicPart = weak.topicName !== null ? ` · Topic: ${weak.topicName}` : "";
   const base = isOpen && topicPart ? meta.slice(0, meta.length - topicPart.length) : meta;
   return (
-    <li hidden={hidden} className="grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-4">
+    <li hidden={hidden} className="hover-row grid gap-1 border-t border-line px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-4">
       <div className="grid min-w-0 gap-0.5">
         <p className={cn("type-body [overflow-wrap:anywhere]", isOpen ? "text-ink" : "text-muted")}>{weak.text}</p>
         <p className="type-small flex flex-wrap items-center gap-x-1.5 gap-y-1 text-muted">

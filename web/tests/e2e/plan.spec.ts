@@ -48,6 +48,9 @@ const anyDay = (page: Page) => page.getByRole("region", { name: "Any day this we
 const announced = (page: Page, text: string) => page.locator('main [role="status"][aria-live="polite"]').filter({ hasText: text });
 const carryBanner = (page: Page) => page.getByRole("status").filter({ hasText: /from last week (aren't|isn't) done/ });
 const todayCard = (page: Page) => page.locator("section").filter({ has: page.locator('h3[aria-current="date"]') });
+/** Home's Today card, and its Planned list. */
+const homeToday = (page: Page) => page.getByRole("region", { name: "Today", exact: true });
+const homePlanned = (page: Page) => homeToday(page).getByRole("list", { name: "Planned" });
 const sectionLinks = (page: Page) => page.locator('nav[aria-label="Sections"] a[href="/plan"]');
 
 test.describe("the weekly plan", () => {
@@ -99,7 +102,7 @@ test.describe("the weekly plan", () => {
     // Answered for this week: the banner stays away.
     await expect(carryBanner(page)).toHaveCount(0);
     if (isPhone(test.info())) {
-      // Never a bar cell: the More sheet's first row, above Insights, and focused on opening.
+      // Never a bar cell: the More sheet's first row, before Insights, and focused on opening.
       const more = page.getByRole("button", { name: /^More/ });
       await more.click();
       const rows = page
@@ -121,7 +124,7 @@ test.describe("the weekly plan", () => {
     await gotoReady(page, "/");
     await expect(page.getByText(FIRST_VISIT_TEXT)).toBeVisible();
     await expect(page.getByRole("link", { name: "Plan your week" })).toHaveCount(0);
-    await expect(page.getByRole("region", { name: "This week's plan" })).toHaveCount(0);
+    await expect(homePlanned(page)).toHaveCount(0);
     await expectNoSidewaysScroll(page);
   });
 
@@ -200,15 +203,17 @@ test.describe("the weekly plan", () => {
 
     // Home's card: today's two, done; the counts; the link.
     await gotoReady(page, "/");
-    const card = page.getByRole("region", { name: "This week's plan" });
-    await expect(card).toBeVisible();
-    await expect(card.getByText("2 of 3 planned done this week.")).toBeVisible();
-    await expect(card.getByText(new RegExp(`^Today, ${todayName().slice(0, 3)} `))).toBeVisible();
+    const card = homeToday(page);
+    await expect(homePlanned(page)).toBeVisible();
+    await expect(card.getByText(new RegExp(`^${todayName().slice(0, 3)} \\d`))).toBeVisible();
+    // In the plan's own order, not open ones first.
+    await expect(homePlanned(page).getByRole("checkbox")).toHaveCount(2);
+    await expect(homePlanned(page).getByRole("checkbox").nth(0)).toHaveAccessibleName(`Mark done: ${SEARCHED}`);
     await expect(card.getByRole("checkbox", { name: `Mark done: ${TASK}` })).toBeChecked();
-    await expect(card.getByRole("link", { name: "Go to Weekly plan, 2 of 3 done" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Weekly plan, 2 of 3 done this week" })).toBeVisible();
     // Unticking from Home saves as on /plan.
     await card.getByRole("checkbox", { name: `Mark done: ${TASK}` }).uncheck();
-    await expect(card.getByText("1 of 3 planned done this week.")).toBeVisible();
+    await expect(card.getByRole("link", { name: "Weekly plan, 1 of 3 done this week" })).toBeVisible();
     await expectNoSidewaysScroll(page);
   });
 
@@ -310,7 +315,9 @@ test.describe("the weekly plan", () => {
     await page.keyboard.press("Escape");
     await expect(planButton(page)).toBeFocused();
     await gotoReady(page, "/");
-    await expect(page.getByRole("region", { name: "This week's plan" })).toBeVisible();
+    // The day's entry (SEARCHED) is in the Planned group.
+    await expect(homePlanned(page)).toBeVisible();
+    await expect(homeToday(page).getByRole("link", { name: "Weekly plan, 1 of 2 done this week" })).toBeVisible();
     await expectNoSidewaysScroll(page);
   });
 
@@ -324,8 +331,28 @@ test.describe("the weekly plan", () => {
     await expect(sectionLinks(page)).toHaveCount(0);
     await expect(page.getByText("1 of 2 planned done")).toBeVisible();
     await gotoReady(page, "/");
-    await expect(page.getByRole("region", { name: "This week's plan" })).toHaveCount(0);
+    await expect(homePlanned(page)).toHaveCount(0);
+    await expect(page.getByText("Nothing planned for today.")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Plan your week" })).toHaveCount(0);
+  });
+
+  test("on again with nothing left this week: Home offers Plan your week", async ({ page }) => {
+    await gotoReady(page, "/settings");
+    await page.getByRole("switch", { name: "Weekly plan" }).click();
+    await expect(page.getByRole("switch", { name: "Weekly plan" })).toBeChecked();
+    await gotoReady(page, "/plan");
+    for (const title of [STARTED, SEARCHED]) {
+      await page.getByRole("button", { name: `Edit: ${title}` }).click();
+      await page.getByRole("dialog", { name: /^Edit entry/ }).getByRole("button", { name: "Remove from plan" }).click();
+      await expect(announced(page, `Removed ${title} from this week.`)).toHaveCount(1);
+    }
+    // An item is ticked, so the first-visit banner has gone and the line shows.
+    await gotoReady(page, "/");
+    await expect(page.getByText(FIRST_VISIT_TEXT)).toHaveCount(0);
+    await expect(homePlanned(page)).toHaveCount(0);
+    await expect(homeToday(page).getByText("Nothing planned for today.")).toHaveCount(0);
+    await homeToday(page).getByRole("link", { name: "Plan your week" }).click();
+    await expect(page).toHaveURL("/plan");
   });
 });
 
@@ -469,9 +496,10 @@ test.describe("carry-over: an entry planned meanwhile, and a task removed in ano
     await expect(anyDay(page).locator("input[type=checkbox]:focus")).toHaveCount(1);
     await expect(anyDay(page).getByText("0 of 2 done", { exact: true })).toBeVisible();
 
-    // The same on Home's card: the message in the card, focus to "Go to Weekly plan".
+    // The same on Home's Today card: the message in the card, focus to "Today", also with the last entry
+    // of the day, when the Planned group goes with it.
     await gotoReady(page, "/");
-    const card = page.getByRole("region", { name: "This week's plan" });
+    const card = homeToday(page);
     const homeTick = card.getByRole("checkbox", { name: `Mark done: ${TODAY_TASK}` });
     await expect(homeTick).toBeVisible();
     const another = await context.newPage();
@@ -485,7 +513,8 @@ test.describe("carry-over: an entry planned meanwhile, and a task removed in ano
     await expect(homeTick).toHaveCount(0);
     await expect(card.getByText("Nothing planned for today.")).toBeVisible();
     await expect(card.getByText("Couldn't save this tick.")).toHaveCount(0);
-    await expect(card.getByRole("link", { name: /^Go to Weekly plan/ })).toBeFocused();
+    await expect(homePlanned(page)).toHaveCount(0);
+    await expect(card.getByRole("heading", { level: 2, name: "Today" })).toBeFocused();
     await expectNoSidewaysScroll(page);
   });
 });

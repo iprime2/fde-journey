@@ -93,7 +93,7 @@ describe("certification chip (12.6)", () => {
 describe("Home's Up next (12.11)", () => {
   it("flags a task that is In progress, without changing the order", () => {
     const m = dashboardModel(c, map({ [phaseTaskId(2, 1)]: { startedAt: at("2026-12-01") } }), "2026-12-05", DEFAULT_TIME_ZONE);
-    expect(m.now.upNext.map((t) => [t.id, t.inProgress])).toEqual([
+    expect(m.now.open.slice(0, 3).map((t) => [t.id, t.inProgress])).toEqual([
       ["l2-1", false],
       ["l2-2", true],
       ["l2-3", false],
@@ -229,6 +229,21 @@ describe("starredCard (Home, 12.11)", () => {
     ]);
     // The newest stars come first among the open ones.
     expect(card.entries[0].id).toBe(phaseTaskId(2, 3));
+  });
+
+  it("leaves out what Today lists, still counts it, and is null when Today lists them all (30.2)", () => {
+    const starred = map({ "l2-1": { starredAt: at("2026-12-02") }, "l2-2": { starredAt: at("2026-12-01"), done: true } });
+    const card = starredCard(items, starred, new Set(["l2-1", "l9-1"]))!;
+    expect(card.entries.map((e) => e.id)).toEqual(["l2-2"]);
+    expect(card).toMatchObject({ total: 2, done: 1, pages: [{ page: "roadmap", count: 2 }] });
+    expect(starredCard(items, starred, new Set(["l2-1", "l2-2"]))).toBeNull();
+  });
+
+  it("fills the places of what Today lists with the next starred items", () => {
+    const starred = Object.fromEntries(Array.from({ length: 10 }, (_, j) => [paperId(j), { starredAt: at("2026-12-01", `0${j}:00:00`) }]));
+    const card = starredCard(items, map(starred), new Set([paperId(9), paperId(8)]))!;
+    expect(card.entries.map((e) => e.id)).toEqual([7, 6, 5, 4, 3, 2, 1, 0].map(paperId));
+    expect(card.total).toBe(10);
   });
 });
 

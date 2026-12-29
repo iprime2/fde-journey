@@ -2,7 +2,7 @@
 // Pure functions, safe to import anywhere, client components included. The week rules, the entry
 // views and the actions' messages are lib/plan.ts; this file only turns them into what the
 // screens say.
-import { formatDayMonth, formatWeekdayDate } from "./dates";
+import { formatDayMonth } from "./dates";
 import {
   PLAN_LIMITS,
   PLAN_MESSAGES,
@@ -109,10 +109,10 @@ export const PLAN_COPY = {
   emptyWithSuggestions: "Pick what you mean to do this week. Started and starred items are a good place to begin:",
   emptyNoSuggestions: "Use Plan something to pick any item or write a short task.",
   emptyPast: "Nothing was planned this week.",
-  // Home (15.10)
-  homeTitle: "This week's plan",
+  // Home's Today card (30.3)
   homeNothingToday: "Nothing planned for today.",
-  homeLink: "Go to Weekly plan",
+  homeFailed: "Couldn't load today's plan. Refresh to try again.",
+  homeLink: "Weekly plan",
   planYourWeek: "Plan your week",
 } as const;
 
@@ -348,16 +348,10 @@ export const roomError = (room: number, ticked: number) =>
     : `This week has room for ${plural(room, "more entry", "more entries")}. Untick ${n(ticked - room)}, then move them.`;
 
 // =====================================================================================
-// Home (15.10)
+// Home's Today card (30.3)
 
-/** "3 of 7 planned done this week." */
-export const homeSub = (done: number, planned: number) => `${n(done)} of ${n(planned)} planned done this week.`;
+/** The link's count, "1/5", or "" when nothing this week counts (every entry is unavailable). */
+export const homeCount = (done: number, planned: number) => (planned > 0 ? `${n(done)}/${n(planned)}` : "");
 
-/** "Today, Wed 16 Dec". */
-export const homeTodayKicker = (date: string) => `Today, ${formatWeekdayDate(date)}`;
-
-/** "and 2 more today · ", or "" with none more. */
-export const homeMore = (more: number) => (more > 0 ? `and ${n(more)} more today · ` : "");
-
-/** The link's name: "Go to Weekly plan, 3 of 7 done". */
-export const homeLinkName = (done: number, planned: number) => `${PLAN_COPY.homeLink}, ${n(done)} of ${n(planned)} done`;
+/** The link's name: "Weekly plan, 1 of 5 done this week". */
+export const homeLinkName = (done: number, planned: number) => (planned > 0 ? `${PLAN_COPY.homeLink}, ${n(done)} of ${n(planned)} done this week` : PLAN_COPY.homeLink);

@@ -118,7 +118,7 @@ export function tourSteps(content: TourContent): TourStep[] {
       key: "home",
       icon: "house",
       heading: "Home shows where you are",
-      body: "The current phase and its next tasks, your progress and anything you've starred, all on one page. Start here each time you sit down to study.",
+      body: "Today is at the top: your next tasks, then anything you've planned or need to revise. Your progress, the current phase and what you've starred are below. Start here each time you sit down to study.",
       showMe: null,
     },
     {
@@ -145,7 +145,7 @@ export function tourSteps(content: TourContent): TourStep[] {
       key: "progress",
       icon: "chart",
       heading: "See your progress",
-      body: "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's the first row under More.",
+      body: "Insights shows your week, your streak and how far each phase has got, and you can set a weekly goal from there. On a phone, it's under More.",
       showMe: { label: "Show me Insights", href: "/insights" },
     },
     {
