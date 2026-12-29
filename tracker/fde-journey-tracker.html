@@ -113,7 +113,7 @@ footer{color:var(--muted);font-size:.8rem}
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 24 Jul 2027</div>
+    <div class="eyebrow">AI Engineering &amp; FDE · 24 Nov 2026 → 14 Jul 2027</div>
     <h1>FDE Journey Tracker</h1>
     <dl class="facts">
       <div><dt>Scaler classes</dt><dd>Mon · Wed · Fri, 09:00–11:30 IST</dd></div>
@@ -156,7 +156,7 @@ footer{color:var(--muted);font-size:.8rem}
 
   <main id="content"></main>
 
-  <footer>Progress and notes are saved to this artifact, so they follow you across devices and Claude can read them to plan your week. April 10 is a portfolio and job-readiness milestone, not a deadline to pass every certification. Claude Certified Architect access depends on Claude Partner Network eligibility, so verify before planning that exam.</footer>
+  <footer>Progress and notes are saved to this artifact, so they follow you across devices and Claude can read them to plan your week. March 31 is a portfolio and job-readiness milestone, not a deadline to pass every certification. Claude Certified Architect access depends on Claude Partner Network eligibility, so verify before planning that exam.</footer>
 </div>
 
 <script>
@@ -179,7 +179,7 @@ const PHASES = [
   ["NexusRAG one-page design doc","FDE craft","Write the NexusRAG one-page design doc: start with a use-case qualification check (clear user and pain, data available, cost of a wrong answer, measurable success), then the customer scenario, FAA dataset, success metrics, and a short pilot plan (baseline, success criteria, smallest useful deployment, risks and permissions, onboarding). Rehearse it as a mock discovery call"],
   ["Build a 50+ question evaluation set on the FAA dataset before tuning retrieval","Evaluation"],
   ["Add Langfuse tracing and a first RAGAS run to the retrieval prototype","Evaluation · Tracing"]]},
- {n:3,title:"Project 1 — NexusRAG",start:"2026-12-16",end:"2027-01-09",tasks:[
+ {n:3,title:"Project 1 — NexusRAG",start:"2026-12-16",end:"2026-12-30",tasks:[
   ["FastAPI architecture and ingestion API","Backend"],
   ["Embeddings in production: batching, rate limits and retries","Embeddings · Reliability","Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026"],
   ["PostgreSQL and Qdrant integration","Data layer"],
@@ -189,7 +189,7 @@ const PHASES = [
   ["Architecture diagrams, tests and documentation","Portfolio"],
   ["NexusRAG handover doc and demo script","FDE craft","Handover doc with a short adoption plan (who uses it, how they learn it, feedback loop, usage metric) and 5-minute demo script for NexusRAG"],
   ["Portfolio v1: public deploy","Portfolio v1","Portfolio v1 by 17 Jan: public HTTPS deploy (the same AWS deploy as l6-5), README, 2-minute demo and real eval numbers"]]},
- {n:4,title:"Agents and harnesses",start:"2027-01-10",end:"2027-01-20",tasks:[
+ {n:4,title:"Agents and harnesses",start:"2026-12-31",end:"2027-01-10",tasks:[
   ["Agent loops, planning and tool calling","Agents"],
   ["LangGraph, state and orchestration","LangGraph"],
   ["MCP clients, servers and tool integration","MCP"],
@@ -202,21 +202,21 @@ const PHASES = [
   ["Claude SDKs: Messages API and Agent SDK","SDKs · Claude","Claude SDKs: the Python SDK for the Messages API, then the Claude Agent SDK. Build a small agent with tools"],
   ["OpenAI SDKs: Agents SDK and Codex SDK","SDKs · OpenAI","OpenAI SDKs: the Agents SDK and the Codex SDK. Rebuild the same agent and compare the two"],
   ["Run an open-weight model locally","Open models","Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model"]]},
- {n:5,title:"Project 2 — AI SRE Agent",start:"2027-01-21",end:"2027-02-03",tasks:[
+ {n:5,title:"Project 2 — AI SRE Agent",start:"2027-01-11",end:"2027-01-24",tasks:[
   ["Prometheus and log integrations","Observability"],
   ["Incident investigation and root-cause analysis","Agent workflow"],
   ["Human approval and audit logs","Safety"],
   ["Recovery verification and evaluation","Reliability"],
   ["AI SRE agent: design and handover docs","FDE craft","Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI SRE agent"],
   ["Ticketing or Slack connector","Enterprise integration","Integrate a ticketing or Slack connector: file a ticket or post an incident summary after human approval"]]},
- {n:6,title:"AWS cloud and deployment",start:"2027-02-04",end:"2027-02-17",tasks:[
+ {n:6,title:"AWS cloud and deployment",start:"2027-01-25",end:"2027-02-07",tasks:[
   ["Amazon Bedrock and foundation models","AWS"],
   ["Knowledge Bases, agents and Guardrails","AWS GenAI"],
   ["IAM, S3, ECR, ECS and Lambda","Cloud infrastructure"],
   ["CloudWatch, security and cost optimization","Operations"],
-  ["Deploy NexusRAG or major components to AWS","Deployment","Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers"],
+  ["Deploy NexusRAG or major components to AWS","Deployment","Portfolio v1 by 31 Jan, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers"],
   ["Customer security note for AWS","Security · FDE craft","Write the one-page customer security note for the AWS deployment: data flow, IAM scope, logging, PII"]]},
- {n:7,title:"Evaluation and Project 3",start:"2027-03-11",end:"2027-03-31",tasks:[
+ {n:7,title:"Evaluation and Project 3",start:"2027-03-01",end:"2027-03-21",tasks:[
   ["RAG and agent evaluation metrics","Evaluation"],
   ["Prompt injection, tenant isolation and guardrails","Security"],
   ["Load testing, reliability and performance","Production engineering"],
@@ -225,40 +225,40 @@ const PHASES = [
   ["AI Research Agent: design and handover docs","FDE craft","Design doc first, then handover doc with a short adoption plan and 5-minute demo script for the AI Research Agent"],
   ["DSPy: rebuild one NexusRAG prompt step and compare it on the eval set","Prompts · Evaluation","Needs the NexusRAG eval set (l2-7) first: rebuild one step in DSPy (a library that tunes prompts from examples and a score), optimize it on part of the set, then compare it with the hand-written prompt on the rest. If the phase runs late, move this one first"],
   ["Text-to-SQL: a read-only SQL tool for the AI Research Agent","Agents · SQL","Turn questions into SQL with read-only database access, and score it by comparing query results with the expected ones"]]},
- {n:8,title:"Portfolio and career",start:"2027-04-05",end:"2027-04-10",tasks:[
+ {n:8,title:"Portfolio and career",start:"2027-03-26",end:"2027-03-31",tasks:[
   ["Polish GitHub repositories and READMEs","GitHub"],
   ["Prepare project demos and architecture diagrams","Portfolio"],
   ["Publish reproducible benchmark results","Evidence"],
   ["AI system design and interview preparation","Interviews"],
   ["Prepare the application kit: target list, CV, LinkedIn and cover note","Job search"]]},
- {n:9,title:"System design and applications",start:"2027-05-16",end:"2027-05-29",tasks:[
+ {n:9,title:"System design and applications",start:"2027-05-06",end:"2027-05-19",tasks:[
   ["Classic system design: scaling, caching, queues, databases and consistency","System design"],
   ["AI system design: RAG and agents at scale, evals, monitoring, cost and latency","System design","Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets"],
   ["Timed system design mock interviews with written feedback","System design · Interviews"],
-  ["Wave 1 applications: a short targeted list","Job search","A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-May)"],
+  ["Wave 1 applications: a short targeted list","Job search","A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from early May)"],
   ["Add each new certification and badge to your CV, LinkedIn and portfolio","Career"],
-  ["Wave 2: the full application push","Job search","The full push once AIP-C01 is passed (late June)"]]},
- {n:10,title:"FDE portfolio projects",start:"2027-06-27",end:"2027-07-24",tasks:[
+  ["Wave 2: the full application push","Job search","The full push once AIP-C01 is passed (mid-June)"]]},
+ {n:10,title:"FDE portfolio projects",start:"2027-06-17",end:"2027-07-14",tasks:[
   ["Project 4: map a legacy app and its hidden business rules","Legacy migration","Pick an open-source app with a SQL database, an open licence and one module that calculates something, such as prices or fees. Use an LLM to draft its business rules in plain English, then check each rule against the code"],
   ["Project 4: rewrite one module and block the release on any replay difference","Legacy migration · Testing","Save the old module's output for 500 generated transactions, rewrite the module, replay them all in CI and fail the build on any difference, rounding included. Finish with a design doc, a handover doc and a 5-minute demo script"],
   ["NexusRAG: document access by role, tested with leak attempts","Security · RAG","Give each document the roles allowed to read it and filter on them before the vector search, on the server. Test with 30+ questions that include deliberate leak attempts"],
   ["NexusRAG: cost router with measured cost, speed and quality","Cost · Reliability","Send easy questions to a cheaper model and hard ones to a stronger one, reuse answers to near-identical questions within the same tenant and role only, and hide personal data in prompts and logs. Report before-and-after numbers from the eval set"],
   ["SRE agent: put its tools behind an MCP server with a step limit","MCP · Safety","Offer narrow, typed tools through an MCP server: reads run on their own, every write waits for human approval, each call is logged and the run stops at a fixed number of steps"],
   ["Evals: 50+ cases with prompt injection, and a failure write-up","Evaluation · Security","Grow the eval set to 50+ cases, including prompt injection, and block the merge when quality drops or answers slow down past a set limit. Write one page on a regression it caught: what broke, why, and the fix"]]},
- {n:11,title:"Data and ML depth",start:"2027-07-25",end:"2027-08-21",optional:true,tasks:[
+ {n:11,title:"Data and ML depth",start:"2027-07-15",end:"2027-08-11",optional:true,tasks:[
   ["Data and ML basics: pandas, scikit-learn and PyTorch","ML foundations","Clean a dataset, train a simple model and write a basic PyTorch training loop"],
   ["LoRA fine-tune of a small open model, compared with prompting","Fine-tuning","Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set"],
   ["Small RAG app on Databricks Free Edition with Spark and MLflow","Databricks","Prepare documents with Spark, answer questions over them and track the runs in MLflow"]]}
 ];
 
 const CERTS = [
- {name:"AWS Certified AI Practitioner (AIF-C01)",rank:1,priority:"First",date:"By 3 March 2027 (end of its certification phase)",desc:"AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",status:"Target exam",tasks:["Read the exam guide and do the official 20-question practice set (free)","Review the domains where you're weakest","Take the exam and claim the 50% voucher for your next exam","Take the official exam prep course on AWS Skill Builder","Mock 1: the Official Practice Exam on Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[1,4,2,5,6,7,3]},
+ {name:"AWS Certified AI Practitioner (AIF-C01)",rank:1,priority:"First",date:"By 21 February 2027 (end of its certification phase)",desc:"AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",status:"Target exam",tasks:["Read the exam guide and do the official 20-question practice set (free)","Review the domains where you're weakest","Take the exam and claim the 50% voucher for your next exam","Take the official exam prep course on AWS Skill Builder","Mock 1: the Official Practice Exam on Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[1,4,2,5,6,7,3]},
  {name:"Claude Certified Architect – Foundations (CCAR-F)",rank:5,priority:"When eligible",date:"After joining a Claude partner company",desc:"Claude application and agent architecture, tools, MCP, context and reliability. Exams are open only to members of the Claude Partner Network, which organisations join, so plan it once an employer makes you eligible.",status:"Eligibility-dependent",tasks:["Verify organization and exam eligibility","Study official preparation materials","Practice architecture and agent scenarios","Pass exam if eligible"]},
- {name:"AWS Certified Generative AI Developer – Professional (AIP-C01)",rank:3,priority:"Third",date:"By 26 June 2027 (end of its certification phase), then wave 2 of applications",desc:"Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",status:"Advanced target",tasks:["Review the domains where you're weakest","Complete hands-on AWS implementation","Mock 1: the Official Practice Exam on Skill Builder","Book only when ready; apply 50% benefit if valid","Take the exam and claim the 50% voucher for your next exam","Read the exam guide and do the official 20-question practice set (free)","Take the official exam prep course on AWS Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[6,7,1,3,8,9,5]},
+ {name:"AWS Certified Generative AI Developer – Professional (AIP-C01)",rank:3,priority:"Third",date:"By 16 June 2027 (end of its certification phase), then wave 2 of applications",desc:"Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",status:"Advanced target",tasks:["Review the domains where you're weakest","Complete hands-on AWS implementation","Mock 1: the Official Practice Exam on Skill Builder","Book only when ready; apply 50% benefit if valid","Take the exam and claim the 50% voucher for your next exam","Read the exam guide and do the official 20-question practice set (free)","Take the official exam prep course on AWS Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[6,7,1,3,8,9,5]},
  {name:"Microsoft Azure AI Apps and Agents Developer Associate (AI-103)",rank:6,priority:"Parked",date:"After job applications are going",desc:"Microsoft Foundry, AI applications, agents and Azure AI services.",status:"Parked",tasks:["Study official skills outline","Complete Microsoft Learn modules and labs","Build an Azure AI application","Pass exam"]},
  {name:"NVIDIA Certified Associate – Generative AI LLMs (NCA-GENL)",rank:4,priority:"Optional",date:"After AIP-C01, only if time allows",desc:"LLM concepts and generative AI application development in the NVIDIA ecosystem.",status:"Optional",tasks:["Review official exam objectives","Study LLM and GenAI application concepts","Complete practice assessment","Pass exam"]},
  {name:"Google Cloud Generative AI Leader",rank:7,priority:"Parked",date:"After job applications are going",desc:"GenAI fundamentals, Google Cloud AI offerings, Gemini and business adoption.",status:"Parked",tasks:["Study official exam guide","Review Gemini and Google Cloud AI offerings","Complete practice questions","Pass exam"]},
- {name:"AWS Solutions Architect – Associate (SAA-C03)",rank:2,priority:"Second",date:"By 8 May 2027 (end of its certification phase), then wave 1 of applications",desc:"Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",status:"Target",tasks:["Review the domains where you're weakest","Complete architecture labs","Mock 1: the Official Practice Exam on Skill Builder","Take the exam and claim the 50% voucher for your next exam","Read the exam guide and do the official 20-question practice set (free)","Take the official exam prep course on AWS Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[5,6,1,3,7,8,4]},
+ {name:"AWS Solutions Architect – Associate (SAA-C03)",rank:2,priority:"Second",date:"By 28 April 2027 (end of its certification phase), then wave 1 of applications",desc:"Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",status:"Target",tasks:["Review the domains where you're weakest","Complete architecture labs","Mock 1: the Official Practice Exam on Skill Builder","Take the exam and claim the 50% voucher for your next exam","Read the exam guide and do the official 20-question practice set (free)","Take the official exam prep course on AWS Skill Builder","Mock 2, from another practice source","Mock 3; book the exam only once mocks score 80% or more"],order:[5,6,1,3,7,8,4]},
  {name:"Databricks Certified Generative AI Engineer Associate",rank:8,priority:"Optional",date:"After AIP-C01, if time allows",desc:"Design, build and deploy generative AI solutions on Databricks: RAG apps, agents, governance, evaluation and monitoring. $200, 45 questions, 90 minutes.",status:"Optional",tasks:["Study official exam guide","Complete the official preparation course","Complete practice questions","Pass exam"]},
  {name:"Databricks Certified Context Engineering Associate",rank:9,priority:"Optional",date:"After AIP-C01, if time allows",desc:"Design, assemble and govern the context AI agents receive on Databricks. $200, 45 questions, 90 minutes.",status:"Optional",tasks:["Study official exam guide","Complete the official preparation course","Complete practice questions","Pass exam"]},
  {name:"Google Cloud Professional Agentic Architect",rank:10,priority:"Optional",date:"After AIP-C01, if time allows",desc:"Design and build agentic solutions on Google Cloud. $200; part 1 is a 120-minute proctored exam of 50 to 60 questions, part 2 is hands-on labs in Google Skills. Valid one year; Google recommends 3+ years of cloud and 1+ year of agentic work.",status:"Optional",tasks:["Study official exam guide","Complete the official preparation course","Complete practice questions","Pass exam"]},
@@ -275,10 +275,10 @@ const PROJECTS = [
 ];
 
 const CAREER = [
- {title:"Start job applications",date:"Wave 1 from mid-May 2027; wave 2 from late June 2027",desc:"Wave 1: a short targeted list from mid-May, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from late June. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."},
+ {title:"Start job applications",date:"Wave 1 from early May 2027; wave 2 from mid-June 2027",desc:"Wave 1: a short targeted list from early May, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from mid-June. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."},
  {title:"Publish portfolio progress",date:"January 2027",desc:"Share project architecture, demos, tests, decisions and measured results."},
  {title:"Prepare for technical interviews",date:"December 2026 – February 2027",desc:"Start light in December: one timed Python problem and one AI system-design walkthrough a week. Full practice in January–February: Python, backend engineering, AI system design, RAG, agents, cloud and debugging."},
- {title:"Readiness review",date:"April 5–10, 2027",desc:"Review portfolio quality, interview readiness, applications and remaining certification gaps."},
+ {title:"Readiness review",date:"March 26–31, 2027",desc:"Review portfolio quality, interview readiness, applications and remaining certification gaps."},
  {title:"Job-post gap review",date:"December 2026",desc:"Before applying, collect 10 real FDE and Applied AI Engineer job posts. List the skills and experience they ask for, mark what your portfolio already shows, and turn the gaps into roadmap or project tasks."},
  {title:"Real-business pilot",date:"January 2027",desc:"With the owner's permission, pick one real small business or team and one painful workflow. Measure it for a week, build a small Claude fix, measure again, and write a one-page result: the problem, what you built, before and after, and what you would fix next."}
 ];
@@ -903,8 +903,8 @@ function updateSummary(){
     <div style="min-width:0"><span class="kicker">Up next this phase</span>
       ${nexts.length ? `<ul class="nexts" style="margin-top:8px">${nexts.map(id => `<li>${esc(ITEMS[id].title)}</li>`).join("")}</ul>` : `<p class="count" style="margin-top:8px">All tasks in this phase are done.</p>`}
     </div>`;
-  const days = Math.ceil((new Date("2027-04-10T00:00:00") - new Date(todayISO+"T00:00:00"))/86400e3);
-  $("#countdown").textContent = days > 0 ? `10 Apr 2027 · ${days} days left` : days === 0 ? "Today" : "10 Apr 2027 (passed)";
+  const days = Math.ceil((new Date("2027-03-31T00:00:00") - new Date(todayISO+"T00:00:00"))/86400e3);
+  $("#countdown").textContent = days > 0 ? `31 Mar 2027 · ${days} days left` : days === 0 ? "Today" : "31 Mar 2027 (passed)";
   $("#nextClass").textContent = nextClassIST();
   const counts = {roadmap:`${ld}/${LEARNING_IDS.length}`, reading:`${countDone(READING_IDS)}/${READING_IDS.length}`, scaler:`${sd}/${SCALER_IDS.length}`, certs:`${passed}/${CERTS.length}`, projects:`${pdone}/${PROJECTS.length}`, career:`${countDone(CAREER_IDS)}/${CAREER_IDS.length}`};
   TABS.forEach(t => { const b = $("#tab-"+t); const label = b.dataset.label || (b.dataset.label = b.textContent); b.innerHTML = `${esc(label)}<span class="mono">${counts[t]}</span>`; });

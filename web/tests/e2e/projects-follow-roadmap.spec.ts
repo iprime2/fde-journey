@@ -7,7 +7,7 @@ import { ALL_PHASES, expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, gotoReady } from "./helpers";
 
 const L65_DESCRIPTION =
-  "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers";
+  "Portfolio v1 by 31 Jan, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers";
 const card = (page: Page, key: string) => page.locator(`section[data-phase="${key}"]`);
 const head = (page: Page, key: string) => card(page, key).locator(".card-head button[aria-expanded]");
 const headCount = (page: Page, key: string) => card(page, key).locator(".card-head .type-num > [aria-hidden='true']");

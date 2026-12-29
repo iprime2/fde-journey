@@ -87,7 +87,7 @@ export const trackerContent = {
    "n": 3,
    "title": "Project 1 — NexusRAG",
    "start": "2026-12-16",
-   "end": "2027-01-09",
+   "end": "2026-12-30",
    "tasks": [
     [
      "FastAPI architecture and ingestion API",
@@ -134,8 +134,8 @@ export const trackerContent = {
   {
    "n": 4,
    "title": "Agents and harnesses",
-   "start": "2027-01-10",
-   "end": "2027-01-20",
+   "start": "2026-12-31",
+   "end": "2027-01-10",
    "tasks": [
     [
      "Agent loops, planning and tool calling",
@@ -195,8 +195,8 @@ export const trackerContent = {
   {
    "n": 5,
    "title": "Project 2 — AI SRE Agent",
-   "start": "2027-01-21",
-   "end": "2027-02-03",
+   "start": "2027-01-11",
+   "end": "2027-01-24",
    "tasks": [
     [
      "Prometheus and log integrations",
@@ -229,8 +229,8 @@ export const trackerContent = {
   {
    "n": 6,
    "title": "AWS cloud and deployment",
-   "start": "2027-02-04",
-   "end": "2027-02-17",
+   "start": "2027-01-25",
+   "end": "2027-02-07",
    "tasks": [
     [
      "Amazon Bedrock and foundation models",
@@ -251,7 +251,7 @@ export const trackerContent = {
     [
      "Deploy NexusRAG or major components to AWS",
      "Deployment",
-     "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers"
+     "Portfolio v1 by 31 Jan, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers"
     ],
     [
      "Customer security note for AWS",
@@ -263,8 +263,8 @@ export const trackerContent = {
   {
    "n": 7,
    "title": "Evaluation and Project 3",
-   "start": "2027-03-11",
-   "end": "2027-03-31",
+   "start": "2027-03-01",
+   "end": "2027-03-21",
    "tasks": [
     [
      "RAG and agent evaluation metrics",
@@ -306,8 +306,8 @@ export const trackerContent = {
   {
    "n": 8,
    "title": "Portfolio and career",
-   "start": "2027-04-05",
-   "end": "2027-04-10",
+   "start": "2027-03-26",
+   "end": "2027-03-31",
    "tasks": [
     [
      "Polish GitHub repositories and READMEs",
@@ -334,8 +334,8 @@ export const trackerContent = {
   {
    "n": 9,
    "title": "System design and applications",
-   "start": "2027-05-16",
-   "end": "2027-05-29",
+   "start": "2027-05-06",
+   "end": "2027-05-19",
    "tasks": [
     [
      "Classic system design: scaling, caching, queues, databases and consistency",
@@ -353,7 +353,7 @@ export const trackerContent = {
     [
      "Wave 1 applications: a short targeted list",
      "Job search",
-     "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-May)"
+     "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from early May)"
     ],
     [
      "Add each new certification and badge to your CV, LinkedIn and portfolio",
@@ -362,15 +362,15 @@ export const trackerContent = {
     [
      "Wave 2: the full application push",
      "Job search",
-     "The full push once AIP-C01 is passed (late June)"
+     "The full push once AIP-C01 is passed (mid-June)"
     ]
    ]
   },
   {
    "n": 10,
    "title": "FDE portfolio projects",
-   "start": "2027-06-27",
-   "end": "2027-07-24",
+   "start": "2027-06-17",
+   "end": "2027-07-14",
    "tasks": [
     [
      "Project 4: map a legacy app and its hidden business rules",
@@ -407,8 +407,8 @@ export const trackerContent = {
   {
    "n": 11,
    "title": "Data and ML depth",
-   "start": "2027-07-25",
-   "end": "2027-08-21",
+   "start": "2027-07-15",
+   "end": "2027-08-11",
    "optional": true,
    "tasks": [
     [
@@ -434,7 +434,7 @@ export const trackerContent = {
    "name": "AWS Certified AI Practitioner (AIF-C01)",
    "rank": 1,
    "priority": "First",
-   "date": "By 3 March 2027 (end of its certification phase)",
+   "date": "By 21 February 2027 (end of its certification phase)",
    "desc": "AI/ML and GenAI fundamentals, AWS AI services, responsible AI and governance.",
    "status": "Target exam",
    "tasks": [
@@ -474,7 +474,7 @@ export const trackerContent = {
    "name": "AWS Certified Generative AI Developer – Professional (AIP-C01)",
    "rank": 3,
    "priority": "Third",
-   "date": "By 26 June 2027 (end of its certification phase), then wave 2 of applications",
+   "date": "By 16 June 2027 (end of its certification phase), then wave 2 of applications",
    "desc": "Production GenAI, Bedrock, RAG, agents, security, evaluation and optimization.",
    "status": "Advanced target",
    "tasks": [
@@ -544,7 +544,7 @@ export const trackerContent = {
    "name": "AWS Solutions Architect – Associate (SAA-C03)",
    "rank": 2,
    "priority": "Second",
-   "date": "By 8 May 2027 (end of its certification phase), then wave 1 of applications",
+   "date": "By 28 April 2027 (end of its certification phase), then wave 1 of applications",
    "desc": "Cloud architecture, IAM, networking, resilience, storage, compute and cost optimization.",
    "status": "Target",
    "tasks": [
@@ -811,8 +811,8 @@ export const trackerContent = {
  "career": [
   {
    "title": "Start job applications",
-   "date": "Wave 1 from mid-May 2027; wave 2 from late June 2027",
-   "desc": "Wave 1: a short targeted list from mid-May, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from late June. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
+   "date": "Wave 1 from early May 2027; wave 2 from mid-June 2027",
+   "desc": "Wave 1: a short targeted list from early May, once AIF-C01 and SAA-C03 are passed and the core badges are earned, during Phase 9. Wave 2: the full push once AIP-C01 is passed, from mid-June. Target Junior GenAI Engineer, AI Application Engineer, Backend AI Engineer and FDE roles."
   },
   {
    "title": "Publish portfolio progress",
@@ -826,7 +826,7 @@ export const trackerContent = {
   },
   {
    "title": "Readiness review",
-   "date": "April 5–10, 2027",
+   "date": "March 26–31, 2027",
    "desc": "Review portfolio quality, interview readiness, applications and remaining certification gaps."
   },
   {

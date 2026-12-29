@@ -329,23 +329,23 @@ describe("Courses page model", () => {
   it("adds the chips: the award as an outlined tag, Before applying, then the badge phase or the roadmap phase (M23)", () => {
     expect(BADGE_CHIP).toEqual({ label: "Badge", variant: "tag" });
     expect(BEFORE_APPLYING_CHIP).toEqual({ label: "Before applying", variant: "tag" });
-    expect(rowOf("cr4").chips).toEqual([BADGE_CHIP, BEFORE_APPLYING_CHIP, { label: "Badges · 1–4 Apr", variant: "neutral" }]);
-    expect(rowOf("cr25").chips?.map((x) => x.label)).toEqual(["Badge", "Before applying", "Badges · 4–10 Mar"]);
+    expect(rowOf("cr4").chips).toEqual([BADGE_CHIP, BEFORE_APPLYING_CHIP, { label: "Badges · 22–25 Mar", variant: "neutral" }]);
+    expect(rowOf("cr25").chips?.map((x) => x.label)).toEqual(["Badge", "Before applying", "Badges · 22–28 Feb"]);
     // An optional badge has no "Optional" chip on this page: its price or cost note says why.
-    expect(rowOf("cr12").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 4–10 Mar"]);
-    expect(rowOf("cr5").chips?.at(-1)?.label).toBe("Badges · 1–4 Apr");
+    expect(rowOf("cr12").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 22–28 Feb"]);
+    expect(rowOf("cr5").chips?.at(-1)?.label).toBe("Badges · 22–25 Mar");
     // The provider's own word replaces "Badge" (Microsoft "Credential", NVIDIA "Certificate").
-    expect(rowOf("cr33").chips?.map((x) => x.label)).toEqual(["Certificate", "Badges · 1–4 Apr"]);
-    expect(rowOf("cr34").chips?.map((x) => x.label)).toEqual(["Credential", "Before applying", "Badges · 9–15 May"]);
+    expect(rowOf("cr33").chips?.map((x) => x.label)).toEqual(["Certificate", "Badges · 22–25 Mar"]);
+    expect(rowOf("cr34").chips?.map((x) => x.label)).toEqual(["Credential", "Before applying", "Badges · 29 Apr – 5 May"]);
     expect(rowOf("cr35").chips?.[0]).toEqual({ label: "Credential", variant: "tag" });
-    expect(rowOf("cr36").chips?.map((x) => x.label)).toEqual(["Credential", "Badges · 9–15 May"]);
-    expect(rowOf("cr37").chips?.map((x) => x.label)).toEqual(["Badge", "Before applying", "Badges · 9–15 May"]);
+    expect(rowOf("cr36").chips?.map((x) => x.label)).toEqual(["Credential", "Badges · 29 Apr – 5 May"]);
+    expect(rowOf("cr37").chips?.map((x) => x.label)).toEqual(["Badge", "Before applying", "Badges · 29 Apr – 5 May"]);
     // An optional badge of a badge phase shows that phase too (M27: cr9 to cr11, cr14, cr42 to cr44).
-    expect(rowOf("cr9").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 1–4 Apr"]);
-    expect(rowOf("cr14").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 4–10 Mar"]);
-    expect(rowOf("cr42").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 9–15 May"]);
-    expect(rowOf("cr43").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 9–15 May"]);
-    expect(rowOf("cr44").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 9–15 May"]);
+    expect(rowOf("cr9").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 22–25 Mar"]);
+    expect(rowOf("cr14").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 22–28 Feb"]);
+    expect(rowOf("cr42").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 29 Apr – 5 May"]);
+    expect(rowOf("cr43").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 29 Apr – 5 May"]);
+    expect(rowOf("cr44").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 29 Apr – 5 May"]);
     // A course on no badge phase keeps its roadmap phase.
     expect(rowOf("cr23").chips?.map((x) => x.label)).toEqual(["Badge", "Phase 5 · Project 2"]);
     // No chip wraps at 320 px (about 24 characters).

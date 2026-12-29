@@ -6981,6 +6981,8 @@ The owner accepted every recommendation:
 The plan: the M24 row of `PLAN.md`. Owner's decisions of 2026-12-19: finish one phase before the next; each project is built in its own project phase (3, 5, 7) with what earlier phases taught, and later phases add what they teach (deploy in Phase 6, metrics in Phase 5, load testing and deeper evaluation in Phase 7); "Option B" (Phase 5 two weeks, Phase 7 three weeks). No migration, no new id, no new route. Item ids never change.
 
 ### 24.1 New dates
+> Since M33 (2026-12-29) Phase 3 ends 2026-12-30 and every later date in this section is 10 days earlier (also Phases 10 and 11 of sections 26 and 27, and `READINESS_REVIEW`: 2027-03-31). The table below keeps the dates of its time.
+
 Phases 1 and 2 keep their dates. Every phase and stage stays contiguous with the next.
 
 | Phase / stage | Was | New |

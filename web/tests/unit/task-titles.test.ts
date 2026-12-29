@@ -55,7 +55,7 @@ const LATER_DESCRIBED: Record<string, string> = {
   "l3-2": "Embeddings in production: what an embedding is, embedding models and dimensions, and the cost per token; batching texts within the provider's input limits; HTTP 429 rate limits and transient errors with retries (exponential backoff and jitter, a retry cap, timeouts); idempotency (the same chunk embedded twice gives the same stored result) and a deterministic fake provider for tests. Target: Sat 26 Dec 2026",
   // M31 (design spec 28): the task's three parts are in content/parts.ts.
   "l3-5": "Three required parts, in order: measure, fix what you found, check the score.",
-  "l6-5": "Portfolio v1 by 10 Feb, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers",
+  "l6-5": "Portfolio v1 by 31 Jan, in the first week of this phase: public HTTPS deploy of NexusRAG, README, 2-minute demo and real eval numbers",
   // M30 (design spec 27).
   "l10-1":
     "Pick an open-source app with a SQL database, an open licence and one module that calculates something, such as prices or fees. Use an LLM to draft its business rules in plain English, then check each rule against the code",
@@ -127,9 +127,9 @@ const PHASE_9: [string, string, string, string?][] = [
     "Go deeper than l8-4: design RAG and agent systems end to end, with evals, monitoring, cost and latency budgets",
   ],
   ["l9-3", "Timed system design mock interviews with written feedback", "System design · Interviews"],
-  ["l9-4", "Wave 1 applications: a short targeted list", "Job search", "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from mid-May)"],
+  ["l9-4", "Wave 1 applications: a short targeted list", "Job search", "A short targeted list once AIF-C01 and SAA-C03 are passed and the core badges are earned (from early May)"],
   ["l9-5", "Add each new certification and badge to your CV, LinkedIn and portfolio", "Career"],
-  ["l9-6", "Wave 2: the full application push", "Job search", "The full push once AIP-C01 is passed (late June)"],
+  ["l9-6", "Wave 2: the full application push", "Job search", "The full push once AIP-C01 is passed (mid-June)"],
 ];
 
 describe("Phase 9 and the l8-5 retitle (M21; retitled and re-dated in M23)", () => {
@@ -138,8 +138,8 @@ describe("Phase 9 and the l8-5 retitle (M21; retitled and re-dated in M23)", () 
     expect({ n: p9.n, title: p9.title, start: p9.start, end: p9.end }).toEqual({
       n: 9,
       title: "System design and applications",
-      start: "2027-05-16",
-      end: "2027-05-29",
+      start: "2027-05-06",
+      end: "2027-05-19",
     });
     expect(tasks.filter((t) => t.id.startsWith("l9-")).map((t) => [t.id, t.title, t.tag, ...(t.description ? [t.description] : [])])).toEqual(PHASE_9);
     // The longest title is l9-2, at 78 characters.

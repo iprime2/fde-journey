@@ -68,22 +68,22 @@ describe("the phase open on a first visit (defaultOpenPhases)", () => {
     expect(defaultOpenPhases(c, new Map(), "2026-11-23", ON)).toEqual(["phase-1"]);
   });
 
-  it("after the roadmap ends (24 Jul 2027 since M30), is the first entry not complete, else Phase 10", () => {
-    expect(defaultOpenPhases(c, new Map(), "2027-07-25", ON)).toEqual(["phase-1"]);
-    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-07-25", ON)).toEqual(["phase-3"]);
-    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-07-25", ON)).toEqual(["exam-aif-c01"]);
-    expect(defaultOpenPhases(c, everythingDone(), "2027-07-25", ON)).toEqual(["phase-10"]);
+  it("after the roadmap ends (14 Jul 2027 since M33), is the first entry not complete, else Phase 10", () => {
+    expect(defaultOpenPhases(c, new Map(), "2027-07-15", ON)).toEqual(["phase-1"]);
+    expect(defaultOpenPhases(c, phaseDone(1, 2), "2027-07-15", ON)).toEqual(["phase-3"]);
+    expect(defaultOpenPhases(c, phaseDone(...c.phases.map((p) => p.n)), "2027-07-15", ON)).toEqual(["exam-aif-c01"]);
+    expect(defaultOpenPhases(c, everythingDone(), "2027-07-15", ON)).toEqual(["phase-10"]);
   });
 
   it("is the phase Home's phase panel shows on the same day", () => {
     const cases: [string, ProgressMap][] = [
       [TODAY, new Map()],
       ["2026-11-01", new Map()],
-      ["2027-02-01", new Map()],
-      ["2027-02-20", new Map()],
-      ["2027-05-10", new Map()],
-      ["2027-06-01", phaseDone(1, 2, 3)],
-      ["2027-06-01", everythingDone()],
+      ["2027-01-22", new Map()],
+      ["2027-02-10", new Map()],
+      ["2027-04-30", new Map()],
+      ["2027-05-22", phaseDone(1, 2, 3)],
+      ["2027-05-22", everythingDone()],
     ];
     for (const [day, progress] of cases) {
       expect(defaultOpenPhases(c, progress, day, ON), day).toEqual([dashboardModel(c, progress, day, DEFAULT_TIME_ZONE).now.phase.key]);
