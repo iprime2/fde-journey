@@ -188,9 +188,11 @@ test.describe("Home's Today card", () => {
     if (isPhone(test.info())) await page.keyboard.press("Escape");
     for (const name of ["Projects", "Career", "Jobs", "Scaler course", "Learning log", "Weekly plan"]) {
       const s = page.getByRole("switch", { name, exact: true });
+      // The switch moves before its save has answered; leaving earlier can show the old menu.
+      const saved = page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
       await s.click();
+      expect((await saved).ok()).toBe(true);
       await expect(s).not.toBeChecked();
-      await page.waitForLoadState("networkidle");
     }
     await gotoReady(page, "/");
     await openMenu();
