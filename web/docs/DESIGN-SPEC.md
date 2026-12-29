@@ -7263,7 +7263,7 @@ Sticky on the six pages with a master button (not Career) through the existing `
 
 ### 29.6 Other improvements in this change
 1. **Space before row buttons:** the action cell gets `md:pl-4`, so a title never comes within 16 px of "Add note".
-2. **Sidebar:** link lists `gap-1` to `gap-0.5` (saves 26 px) and the panel `py-6` to `pt-6 pb-3` (saves 12 px). Admin needs 25 px, so all 15 links fit at 900 px tall. Shorter windows scroll, as today. Links stay 44 px.
+2. **Sidebar:** link lists `gap-1` to `gap-0.5` (saves 26 px) and the panel `py-6` to `pt-6 pb-3` (saves 12 px). Admin needs 25 px, so all 15 links fit at 900 px tall. The countdown under them stays on one line (`whitespace-nowrap`, no right padding), as a second line would take that room back. Shorter windows scroll, as today. Links stay 44 px.
 3. **Empty progress bars:** the ProgressBar track goes from `sunk` to `line` everywhere, 1.09 to 1.31 against the card in dark (1.16 to 1.33 in light). Fills on it: `accent` 3.95 light, 6.74 dark; `muted` 4.29, 4.98; `kind-resources` 3.11, 3.67.
 4. **Wider helper text:** page descriptions, card sub lines and card descriptions go from 34em to **44em** (about 90 characters). They are one to three short lines, and most lose a line. Sub lines in a list card's head go to **48em** with `text-wrap: pretty`: at 44em the longest (AIP-C01) left one word alone on a second line at 1280 px, and `pretty` keeps two or more words there on narrower screens. Row text, notes and forms stay at 34em. This amends section 2.4.
 5. **Gap after short ids:** CopyId loses `min-w-6`. A `before:` layer (`absolute left-0 inset-y-0 w-full min-w-6`, the button `relative`) keeps the 24 px target, so "k1 · January" is spaced like "l3-1 · Backend".

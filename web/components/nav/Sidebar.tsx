@@ -138,7 +138,8 @@ export function Sidebar() {
       </nav>
       {/* minmax(0, 1fr): lets a long name truncate instead of widening the sidebar. */}
       <div className="mt-auto grid grid-cols-[minmax(0,1fr)] pt-2">
-        <p className="type-small px-3 text-muted">
+        {/* Always one line: a second one takes the room the last link needs at 900 px (design spec 29.6). */}
+        <p data-days-left="" className="type-small pl-3 whitespace-nowrap text-muted">
           Readiness review · <DaysLeft />
         </p>
         <div className="mt-2 border-t border-line pt-2">

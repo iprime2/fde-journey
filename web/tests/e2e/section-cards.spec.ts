@@ -589,6 +589,10 @@ test.describe("look and layout", () => {
     const nav = page.getByRole("navigation", { name: "Sections" });
     const links = nav.getByRole("link");
     await expect(links).toHaveCount(15);
+    // The longest countdown (three digits) too: when it wrapped, the last link was cut off.
+    const countdown = page.locator("[data-days-left]");
+    await countdown.evaluate((el) => (el.textContent = "Readiness review · 102 days left"));
+    expect(await countdown.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
     expect(await nav.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
     await expect(nav.getByRole("link", { name: "Admin" })).toBeInViewport({ ratio: 1 });
     for (const l of await links.all()) expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(44);
