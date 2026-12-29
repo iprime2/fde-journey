@@ -9,6 +9,9 @@
 // (their text is aria-hidden so screen readers don't read it twice) and carry the buttons.
 // "Saving…" is shown but never announced, so each save is announced as one word.
 //
+// The failed, refused and waiting lines carry `data-save-problem`: a closed card holding one says so in
+// its head (globals.css, .unsaved-inside; design spec 29.10).
+//
 // Opening and closing a note only changes which lines are visible, never the announced text, so
 // toggling the editor announces nothing new.
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
@@ -107,7 +110,7 @@ export function SaveLines({
         </p>
       )}
       {save && (
-        <p className={TONES[save.tone]}>
+        <p data-save-problem="" className={TONES[save.tone]}>
           <span id={ids.save} aria-hidden="true">
             {save.text}
           </span>
@@ -122,7 +125,7 @@ export function SaveLines({
         </p>
       )}
       {field && !editing && (
-        <p className={TONES[field.tone]}>
+        <p data-save-problem="" className={TONES[field.tone]}>
           <span id={ids.field} aria-hidden="true">
             {field.text}
           </span>

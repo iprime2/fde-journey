@@ -2,32 +2,38 @@
 import { useId } from "react";
 import Link from "next/link";
 import { type CardModel, type CertRoadmapLink, type ModuleCardModel, OPTIONAL_HEADING, type StageModel } from "@/lib/views";
-import { CARD_STYLES, CardDescription, CardHead } from "./Card";
+import { CARD_STYLES, CardDescription, CardHead, cardTone } from "./Card";
 import { cn } from "./cn";
-import { CollapsibleCard, PhaseCard } from "./CollapsibleCard";
+import { CollapsibleCard, PhaseCard, SectionDisclosure } from "./CollapsibleCard";
 import { FilterSection } from "./filter/Filtered";
 import { ItemList, ItemRow } from "./ItemRow";
 import { JournalEditor } from "./JournalEditor";
 import { LiveCount, StageBlock, StageCard } from "./StageCard";
-import { NameWithCode } from "./ui";
 
+/**
+ * A card on Certifications, Courses & badges, Projects or Reading: a disclosure (M34, design spec
+ * 29.3). The head holds facts only; the description and the Roadmap link come first in the body.
+ */
 export function SectionCard({ card, readOnly }: { card: CardModel & { roadmap?: CertRoadmapLink }; readOnly: boolean }) {
   return (
     <FilterSection section={card.key} className="grid">
-      <section className={CARD_STYLES}>
-        <CardHead
-          title={<NameWithCode name={card.title} />}
-          sub={card.sub}
-          subIsDate={card.subIsDate}
-          chip={card.chip}
-          done={card.done}
-          total={card.rows.length}
-        />
+      <SectionDisclosure member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} chip={card.chip} done={card.done} total={card.rows.length}>
         {card.desc && <CardDescription>{card.desc}</CardDescription>}
         {/* A certification with a certification phase links to it (M23, design spec 23.9): same tab; the deep link opens the phase. */}
-        {card.roadmap && (
-          <CardLink {...card.roadmap} className="pb-3" />
-        )}
+        {card.roadmap && <CardLink {...card.roadmap} />}
+        <ItemList rows={card.rows} readOnly={readOnly} />
+      </SectionDisclosure>
+    </FilterSection>
+  );
+}
+
+/** Career's milestones: the same head, always open (one list beside the notes editor; design spec 29.10). */
+export function PlainSectionCard({ card, readOnly }: { card: CardModel; readOnly: boolean }) {
+  const titleId = useId();
+  return (
+    <FilterSection section={card.key} className="grid">
+      <section aria-labelledby={titleId} className={CARD_STYLES}>
+        <CardHead className={cardTone()} titleId={titleId} title={card.title} sub={card.sub} done={card.done} total={card.rows.length} />
         <ItemList rows={card.rows} readOnly={readOnly} />
       </section>
     </FilterSection>
@@ -35,7 +41,7 @@ export function SectionCard({ card, readOnly }: { card: CardModel & { roadmap?: 
 }
 
 /** A line in a card that is one same-tab link to where related rows are. */
-function CardLink({ href, text, className }: { href: string; text: string; className: string }) {
+function CardLink({ href, text, className }: { href: string; text: string; className?: string }) {
   return (
     <p className={cn("type-small px-4", className)}>
       <Link href={href} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2">
@@ -87,10 +93,10 @@ export function PhaseSectionCard({ card, readOnly, today }: { card: CardModel; r
 /** The facts (a certification's), the note and where else the rows show (design spec 23.5). */
 function StageDescription({ stage }: { stage: StageModel }) {
   return (
-    <div className="grid gap-1 px-4 pb-3">
+    <div className="grid gap-1 border-t border-line px-4 py-3">
       {stage.facts && <p className="type-num">{stage.facts}</p>}
-      <p className="type-small max-w-[34em] text-muted">{stage.note}</p>
-      <p className="type-small max-w-[34em] text-muted">{stage.same}</p>
+      <p className="type-small max-w-[44em] text-muted">{stage.note}</p>
+      <p className="type-small max-w-[44em] text-muted">{stage.same}</p>
     </div>
   );
 }
@@ -117,11 +123,11 @@ function OptionalBlock({ stage, readOnly }: { stage: StageModel; readOnly: boole
   );
 }
 
-export function ModuleCard({ card, currentModule, readOnly }: { card: ModuleCardModel; currentModule: number; readOnly: boolean }) {
+export function ModuleCard({ card, readOnly }: { card: ModuleCardModel; readOnly: boolean }) {
   return (
     <CollapsibleCard
       moduleNumber={card.n}
-      currentModule={currentModule}
+      member={card.key}
       title={card.title}
       sub={card.sub}
       chip={card.chip}
@@ -138,8 +144,8 @@ export function JournalCard({ note, sub, readOnly }: { note: string; sub: string
   const titleId = useId();
   return (
     <FilterSection section="journal" className="grid">
-      <section className={CARD_STYLES}>
-        <CardHead title="Weekly notes" titleId={titleId} sub={sub} />
+      <section aria-labelledby={titleId} className={CARD_STYLES}>
+        <CardHead className={cardTone()} title="Weekly notes" titleId={titleId} sub={sub} />
         <JournalEditor note={note} labelledBy={titleId} readOnly={readOnly} />
       </section>
     </FilterSection>

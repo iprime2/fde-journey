@@ -6,7 +6,7 @@ import { Toolbar } from "@/components/filter/Toolbar";
 import { PageBanners } from "@/components/PageBanners";
 import { PageHeader } from "@/components/PageHeader";
 import { ScrollToHash } from "@/components/ScrollToHash";
-import { JournalCard, SectionCard } from "@/components/SectionCards";
+import { JournalCard, PlainSectionCard } from "@/components/SectionCards";
 import { ListSkeleton } from "@/components/Skeleton";
 import { SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { trackerContent } from "@/content/tracker-data";
@@ -46,7 +46,7 @@ async function CareerContent({ searchParams }: Pick<PageProps<"/career">, "searc
       )}
       <Toolbar placeholder={SEARCH_PLACEHOLDERS.career} />
       <div className="grid gap-3">
-        <SectionCard card={milestones} readOnly={readOnly} />
+        <PlainSectionCard card={milestones} readOnly={readOnly} />
         <JournalCard note={journalNote} sub={JOURNAL_SUB} readOnly={readOnly} />
         <FilterEmpty />
       </div>

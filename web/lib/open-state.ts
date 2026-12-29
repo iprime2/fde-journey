@@ -1,8 +1,9 @@
-// Which Scaler modules, resource lists, Labs groups and roadmap phases are open, remembered on the
-// device in localStorage: modules and resource lists under the tracker's keys, Labs groups and the
-// phase cards themselves (app only, M20 and M22) under their own. M21's `fde-open-phase-extras`
-// (the phases' "Certifications & badges" groups) is retired by M23: nothing reads or writes it. Pure helpers; the browser side is
-// components/useStoredList.ts and components/PhaseOpenProvider.tsx.
+// Which cards, resource lists and Labs groups are open, remembered on the device in localStorage:
+// Scaler modules and resource lists under the tracker's keys, everything else (app only) under its
+// own. The cards of six pages open and close (Roadmap M22, the rest M34): CARD_PAGES says how each
+// page stores them. M21's `fde-open-phase-extras` (the phases' "Certifications & badges" groups) is
+// retired by M23: nothing reads or writes it. Pure helpers; the browser side is
+// components/useStoredList.ts and components/CardOpenProvider.tsx.
 
 /** JSON array of module numbers, e.g. [1, 3]. */
 export const OPEN_MODULES_KEY = "fde-open-modules";
@@ -26,10 +27,67 @@ export const OPEN_PHASES_KEY = "fde-open-phases";
  */
 export const OPEN_PHASES_AUTO_KEY = "fde-open-phases-auto";
 
-/** Marks the Roadmap's list of phase cards, so the master button can find the cards next to its toolbar (M22). */
+/** JSON arrays of open card keys on the other section pages (M34, design spec 29.10). App only. */
+export const OPEN_CERTS_KEY = "fde-open-certs";
+export const OPEN_COURSES_KEY = "fde-open-courses";
+export const OPEN_PROJECTS_KEY = "fde-open-projects";
+export const OPEN_READING_KEY = "fde-open-reading";
+/**
+ * The Claude FDE path card on Courses & badges (M34): `["path"]` while open. Apart from
+ * OPEN_COURSES_KEY, because it sits above the toolbar and "Collapse all" leaves it alone.
+ */
+export const OPEN_PATH_KEY = "fde-open-path";
+export const PATH_MEMBER = "path";
+
+/** Marks a page's list of cards, so the master button can find the cards next to its toolbar (named in M22). */
 export const PHASE_LIST_ATTR = "data-phase-list";
 /** On each Roadmap phase card's <section>: its key ("phase-3") (M22). */
 export const PHASE_ATTR = "data-phase";
+/** On every card the master button opens and closes, on all six pages: its key (M34). */
+export const OPEN_CARD_ATTR = "data-open-card";
+
+/** The pages whose cards open and close. */
+export type CardPage = "roadmap" | "scaler" | "certs" | "courses" | "projects" | "reading";
+
+export interface CardPageConfig {
+  /** Where the open cards are stored. */
+  storageKey: string;
+  /** What the cards are called: "Collapse all {noun}", "All {noun} expanded." */
+  noun: string;
+  /** Cards that open by themselves once, when they become the default (the Roadmap's current phase). */
+  autoKey?: string;
+  /** "Not done" alone opens the cards it shows (Scaler, as before M34); elsewhere it opens none. */
+  notDoneOpens?: boolean;
+  /** Between card keys and what is stored, when they differ. */
+  codec?: CardCodec;
+}
+
+export interface CardCodec {
+  /** Stored values (as parseStoredList gives them) to card keys. */
+  decode(stored: readonly string[]): string[];
+  /** Card keys to the values to store. */
+  encode(members: readonly string[]): (string | number)[];
+}
+
+/** Scaler stores module numbers, as the tracker did: [1, 3] is mod-1 and mod-3. Anything else is dropped. */
+export const MODULE_CODEC: CardCodec = {
+  decode: (stored) => stored.filter((v) => /^[0-9]+$/.test(v)).map((v) => `mod-${v}`),
+  encode: (members) =>
+    members.flatMap((m) => {
+      const n = /^mod-([0-9]+)$/.exec(m);
+      return n ? [Number(n[1])] : [];
+    }),
+};
+
+/** How each page's cards are remembered (M34, design spec 29.10). By name, because functions can't cross from the server to the client. */
+export const CARD_PAGES: Readonly<Record<CardPage, CardPageConfig>> = {
+  roadmap: { storageKey: OPEN_PHASES_KEY, noun: "phases", autoKey: OPEN_PHASES_AUTO_KEY },
+  scaler: { storageKey: OPEN_MODULES_KEY, noun: "modules", notDoneOpens: true, codec: MODULE_CODEC },
+  certs: { storageKey: OPEN_CERTS_KEY, noun: "certifications" },
+  courses: { storageKey: OPEN_COURSES_KEY, noun: "course groups" },
+  projects: { storageKey: OPEN_PROJECTS_KEY, noun: "projects" },
+  reading: { storageKey: OPEN_READING_KEY, noun: "reading lists" },
+};
 
 /** The stored list as strings, or null when nothing (or nothing valid) is stored. */
 export function parseStoredList(raw: string | null): string[] | null {
@@ -57,7 +115,7 @@ export const isStoredOpen = (stored: readonly string[] | null, member: string, d
   stored === null ? defaultOpen : stored.includes(member);
 
 /**
- * One roadmap phase card open or closed (M22, design spec 22.3 and 22.5). In order: the person's
+ * One card open or closed (M22, design spec 22.3 and 22.5; every section page M34). In order: the person's
  * click (or Collapse all / Expand all) under the current filter; open while a search or filter
  * shows a row inside it (`forced`, never stored); else the stored list, or the defaults (the
  * current phase) while nothing is stored.
@@ -83,8 +141,8 @@ export function phaseOpen({
 export type PhaseMasterAction = "collapse" | "expand";
 
 /**
- * The master button (design spec 22.5): "Collapse all" while any phase shown on the page is open,
- * else "Expand all"; disabled (as "Expand all") when the filter shows no phase.
+ * The master button (design spec 22.5): "Collapse all" while any card shown on the page is open,
+ * else "Expand all"; disabled (as "Expand all") when the filter shows none.
  */
 export function phaseMaster(shown: ReadonlyArray<{ open: boolean }>): { action: PhaseMasterAction; label: string; disabled: boolean } {
   if (shown.length === 0) return { action: "expand", label: "Expand all", disabled: true };
@@ -93,7 +151,7 @@ export function phaseMaster(shown: ReadonlyArray<{ open: boolean }>): { action: 
     : { action: "expand", label: "Expand all", disabled: false };
 }
 
-/** What Collapse all ([]) or Expand all (every phase, in phase order) stores. */
+/** What Collapse all ([]) or Expand all (every card, in page order) stores, as card keys. */
 export const allPhasesStored = (members: readonly string[], open: boolean): string[] => (open ? [...members] : []);
 
 /**

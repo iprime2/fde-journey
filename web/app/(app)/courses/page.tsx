@@ -6,6 +6,8 @@
 // holds the path's courses (Anthropic) shows them in path order, and the other cards have no match.
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CardMasterButton } from "@/components/CardMasterButton";
+import { CardOpenProvider } from "@/components/CardOpenProvider";
 import { FilterEmpty } from "@/components/filter/Filtered";
 import { FilterProvider } from "@/components/filter/FilterProvider";
 import { Toolbar } from "@/components/filter/Toolbar";
@@ -31,13 +33,16 @@ import { STAGES } from "@/content/stages";
 import { COURSES_DESCRIPTION, SEARCH_PLACEHOLDERS } from "@/content/page-copy";
 import { getProgress } from "@/lib/data";
 import { filterFromRecord } from "@/lib/filter";
+import { PHASE_LIST_ATTR } from "@/lib/open-state";
 import { isReadOnly } from "@/lib/mode";
 import {
   type CourseFacts,
+  cardRowIndex,
   courseFacts,
   coursePathOrder,
   courseTagOptions,
   coursesView,
+  defaultOpenCard,
   filterEntries,
   knownHours,
   pathHostCard,
@@ -71,7 +76,7 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
         }
       />
       <PageBanners />
-      <Suspense fallback={<ListSkeleton leadCard />}>
+      <Suspense fallback={<ListSkeleton leadCard toolbar="two-rows" />}>
         <CoursesContent searchParams={searchParams} />
       </Suspense>
       <div className="type-small grid max-w-[34em] gap-1 text-muted">
@@ -118,19 +123,21 @@ async function CoursesContent({ searchParams }: Pick<PageProps<"/courses">, "sea
   return (
     <FilterProvider path="/courses" entries={filterEntries(cards)} initial={filterFromRecord(sp, TAGS)} tags={TAGS}>
       <PathCard path={CLAUDE_FDE_PATH} progress={pathDone} notes={PATH_NOTES} />
-      <Toolbar placeholder={SEARCH_PLACEHOLDERS.courses} tagFilter={{ label: COURSE_FILTER_LABEL, options: TAG_OPTIONS }} />
-      <div className="grid gap-3">
-        {cards.map((card) =>
-          card === host ? (
-            <PathHostCard key={card.key} card={card} path={CLAUDE_FDE_PATH} parts={PATH_ORDER} pathDone={pathDone.done} readOnly={readOnly} />
-          ) : (
-            <SectionCard key={card.key} card={card} readOnly={readOnly} />
-          ),
-        )}
-        <FilterEmpty />
-      </div>
-      {/* Home's Starred card and Insights' In progress card link to /courses#item-…: scroll there once the cards are in (design spec 12.11). */}
-      <ScrollToHash path="/courses" />
+      <CardOpenProvider page="courses" members={cards.map((card) => card.key)} defaults={defaultOpenCard(cards)}>
+        <Toolbar placeholder={SEARCH_PLACEHOLDERS.courses} tagFilter={{ label: COURSE_FILTER_LABEL, options: TAG_OPTIONS, fixedWidth: true }} sticky action={<CardMasterButton />} />
+        <div className="grid gap-3" {...{ [PHASE_LIST_ATTR]: "" }}>
+          {cards.map((card) =>
+            card === host ? (
+              <PathHostCard key={card.key} card={card} path={CLAUDE_FDE_PATH} parts={PATH_ORDER} pathDone={pathDone.done} readOnly={readOnly} />
+            ) : (
+              <SectionCard key={card.key} card={card} readOnly={readOnly} />
+            ),
+          )}
+          <FilterEmpty />
+        </div>
+        {/* Home's Starred card and Insights' In progress card link to /courses#item-…: open the card and scroll there once the cards are in (design spec 12.11). */}
+        <ScrollToHash path="/courses" cards="courses" cardRows={cardRowIndex(cards)} />
+      </CardOpenProvider>
     </FilterProvider>
   );
 }

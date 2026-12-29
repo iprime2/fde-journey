@@ -29,7 +29,7 @@ const listName = (task: Task, ticked: number) => {
 
 const toggleIn = (row: Locator) => row.getByRole("button", { name: /^Learning resources/ });
 /** The bar's track: decorative, inside the disclosure button. */
-const barIn = (row: Locator) => toggleIn(row).locator('[aria-hidden="true"].bg-sunk');
+const barIn = (row: Locator) => toggleIn(row).locator('[aria-hidden="true"].bg-line');
 /** The bar's fill, as a percentage of the track. */
 const fillOf = (row: Locator) => barIn(row).locator("span").evaluate((el) => parseFloat((el as HTMLElement).style.width));
 const resourceTick = (page: Page, taskId: string, n: number) =>

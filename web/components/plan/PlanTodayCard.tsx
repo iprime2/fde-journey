@@ -8,7 +8,8 @@ import { useId } from "react";
 import type { PlanTodayCard as PlanTodayCardModel } from "@/lib/plan";
 import { PLAN_COPY, homeLinkName, homeMore, homeSub, homeTodayKicker } from "@/lib/plan-view";
 import type { ResourceTick } from "@/lib/views";
-import { CARD_STYLES } from "../Card";
+import { CARD_STYLES, cardTone } from "../Card";
+import { cn } from "../cn";
 import { CalendarCheckIcon } from "../icons";
 import { PlanTodayGone } from "./PlanTodayGone";
 import { EntryRow } from "./rows";
@@ -17,13 +18,13 @@ export function PlanTodayCard({ card, readOnly, resources }: { card: PlanTodayCa
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={CARD_STYLES}>
-      <div className="px-4 py-3.5">
+      <div className={cn("px-4 py-3.5", cardTone())}>
         <h2 id={titleId} className="type-title">
           {PLAN_COPY.homeTitle}
         </h2>
-        <p className="type-small max-w-[34em] text-muted">{homeSub(card.done, card.planned)}</p>
+        <p className="type-small max-w-[44em] text-muted">{homeSub(card.done, card.planned)}</p>
       </div>
-      <div className="pb-2">
+      <div className="border-t border-line pt-3 pb-2">
         <p className="type-label px-4 text-muted">{homeTodayKicker(card.date)}</p>
         <PlanTodayGone
           foot={

@@ -1,19 +1,21 @@
 "use client";
 
-// A card that opens and closes (design spec 4, CollapsibleCard): a Scaler module, and from M22 a
-// Roadmap phase (design spec 22.2). The h2 holds a disclosure button; its ::after covers the whole
-// head, so the full head is the tap target, and the focus ring is drawn on the head (.card-head in
-// globals.css). DisclosureCard draws it; the wrappers below say where its open state comes from.
+// A card that opens and closes (design spec 4, CollapsibleCard): a Roadmap phase (M22, 22.2), a
+// Scaler module, and every card on Certifications, Courses & badges, Projects and Reading (M34,
+// 29.3). The h2 holds a disclosure button; its ::after covers the whole head, so the full head is
+// the tap target, and the focus ring is drawn on the head (.card-head in globals.css).
+// DisclosureCard draws it; SectionDisclosure and its wrappers take the open state from the page's
+// CardOpenProvider. The body is hidden when closed, never unmounted: drafts and failed saves stay.
 import { useId } from "react";
-import { OPEN_MODULES_KEY, PHASE_ATTR } from "@/lib/open-state";
+import { OPEN_CARD_ATTR, PHASE_ATTR } from "@/lib/open-state";
 import type { ChipState } from "@/lib/status";
-import { CARD_STYLES, CardHead, Caret } from "./Card";
+import { CARD_STYLES, CardHead, DISCLOSURE_HEAD, DisclosureButton, cardTone } from "./Card";
+import { useCardOpen } from "./CardOpenProvider";
+import { cn } from "./cn";
 import { useFilter } from "./filter/FilterProvider";
-import { usePhaseOpen } from "./PhaseOpenProvider";
 import { NameWithCode, ProgressBar } from "./ui";
-import { useRememberedOpen } from "./useRememberedOpen";
 
-interface HeadProps {
+export interface DisclosureHead {
   title: string;
   sub?: string;
   subIsDate?: boolean;
@@ -24,12 +26,15 @@ interface HeadProps {
   total: number;
 }
 
-function DisclosureCard({
+type DataAttrs = Record<`data-${string}`, string | number>;
+
+/** A closed card's line when a row inside has a failed, refused or waiting save (M34, design spec 29.10). */
+export const UNSAVED_INSIDE = "Something here isn't saved. Open to see it.";
+
+export function DisclosureCard({
   open,
   onToggle,
   hidden,
-  describe = false,
-  trailing,
   attrs,
   title,
   sub,
@@ -38,42 +43,35 @@ function DisclosureCard({
   chip,
   done,
   total,
+  after,
   children,
-}: HeadProps & {
+}: DisclosureHead & {
   open: boolean;
   onToggle(): void;
   hidden?: boolean;
-  /** Describe the button by the date line and the chip-and-count group (phases, design spec 22.2). */
-  describe?: boolean;
-  trailing?: React.ReactNode;
-  attrs?: Record<`data-${string}`, string | number>;
+  attrs?: DataAttrs;
+  /** After the body, open or closed: a live region that must keep speaking while the card is closed. */
+  after?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const titleId = useId();
   const bodyId = useId();
   const subId = useId();
   const metaId = useId();
+  const unsavedId = useId();
   return (
-    <section aria-labelledby={titleId} hidden={hidden} className={CARD_STYLES} {...attrs}>
+    <section aria-labelledby={titleId} hidden={hidden} className={cn("open-card", CARD_STYLES)} {...attrs}>
       <CardHead
-        className="card-head min-h-14 rounded-lg"
+        className={cn(DISCLOSURE_HEAD, cardTone(!open))}
         titleId={titleId}
         subId={subId}
         metaId={metaId}
         title={
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={bodyId}
-            aria-describedby={describe ? `${subId} ${metaId}` : undefined}
-            onClick={onToggle}
-            className="flex gap-2 text-left"
-          >
-            <Caret open={open} className="self-start text-muted" />
-            <span>
-              <NameWithCode name={title} />
-            </span>
-          </button>
+          // Described by the sub line and the chip-and-count group, so tabbing through closed heads
+          // tells their dates and progress (design spec 22.2).
+          <DisclosureButton open={open} controls={bodyId} describedBy={cn(sub && subId, metaId, unsavedId)} onClick={onToggle}>
+            <NameWithCode name={title} />
+          </DisclosureButton>
         }
         sub={sub}
         subIsDate={subIsDate}
@@ -81,68 +79,65 @@ function DisclosureCard({
         chip={chip}
         done={done}
         total={total}
-        trailing={trailing}
+        // Open or closed, so the head never changes height on a toggle.
+        trailing={<ProgressBar percent={total > 0 ? (done / total) * 100 : 0} className="w-16 shrink-0" />}
+        foot={
+          // CSS shows the line (.unsaved-inside in globals.css). The button is described by the
+          // wrapper, which is always displayed: a description that names a hidden element itself is
+          // read out even while it is hidden, but a hidden child of a shown one is left out.
+          <div id={unsavedId}>
+            <p className="unsaved-inside type-small text-warn">{UNSAVED_INSIDE}</p>
+          </div>
+        }
       />
       <div id={bodyId} hidden={!open}>
         {children}
       </div>
+      {after}
     </section>
   );
 }
 
-/** A Scaler module, remembered under the tracker's key; the current module is open by default. */
-export function CollapsibleCard({
-  moduleNumber,
-  currentModule,
+/**
+ * A card whose open state is the page's (CardOpenProvider), which "Collapse all" / "Expand all"
+ * reaches. Its FilterSection wrapper (SectionCards.tsx) hides it whole when the filter leaves
+ * nothing in it.
+ */
+export function SectionDisclosure({
+  member,
+  attrs,
   children,
   ...head
-}: HeadProps & {
-  moduleNumber: number;
-  currentModule: number;
+}: DisclosureHead & {
+  /** The card's key ("cert-0"). */
+  member: string;
+  hidden?: boolean;
+  attrs?: DataAttrs;
   children: React.ReactNode;
 }) {
-  const f = useFilter();
-  const section = `mod-${moduleNumber}`;
-  const { open, toggle } = useRememberedOpen({
-    storageKey: OPEN_MODULES_KEY,
-    member: String(moduleNumber),
-    defaults: [String(currentModule)],
-    matchInside: f.visibility.sections.has(section),
-    asNumbers: true,
-    // Home's and Insights' links to a class open its module first (ScrollToHash, design spec 12.11).
-    revealable: true,
-  });
+  const { isOpen, toggle } = useCardOpen();
   return (
-    <DisclosureCard
-      {...head}
-      open={open}
-      onToggle={toggle}
-      hidden={f.provided && !f.visibility.sections.has(section)}
-      attrs={{ "data-module": moduleNumber }}
-    >
+    <DisclosureCard {...head} open={isOpen(member)} onToggle={() => toggle(member)} attrs={{ ...attrs, [OPEN_CARD_ATTR]: member }}>
       {children}
     </DisclosureCard>
   );
 }
 
-/**
- * A Roadmap phase (M22, design spec 22.2): open state from PhaseOpenProvider. Its FilterSection
- * wrapper (SectionCards.tsx) hides it whole when the filter leaves nothing in it. The head shows a
- * 64 px progress bar after the Count, open or closed, so it never changes height on a toggle.
- */
-export function PhaseCard({ member, children, ...head }: HeadProps & { member: string; children: React.ReactNode }) {
-  const { isOpen, toggle } = usePhaseOpen();
-  const percent = head.total > 0 ? (head.done / head.total) * 100 : 0;
+/** A Scaler module: `mod-3`, hidden by itself (it has no FilterSection). */
+export function CollapsibleCard({ moduleNumber, member, children, ...head }: DisclosureHead & { moduleNumber: number; member: string; children: React.ReactNode }) {
+  const f = useFilter();
   return (
-    <DisclosureCard
-      {...head}
-      open={isOpen(member)}
-      onToggle={() => toggle(member)}
-      describe
-      trailing={<ProgressBar percent={percent} className="w-16 shrink-0" />}
-      attrs={{ [PHASE_ATTR]: member }}
-    >
+    <SectionDisclosure {...head} member={member} hidden={f.provided && !f.visibility.sections.has(member)} attrs={{ "data-module": moduleNumber }}>
       {children}
-    </DisclosureCard>
+    </SectionDisclosure>
+  );
+}
+
+/** A Roadmap phase (M22, design spec 22.2). */
+export function PhaseCard({ member, children, ...head }: DisclosureHead & { member: string; children: React.ReactNode }) {
+  return (
+    <SectionDisclosure {...head} member={member} attrs={{ [PHASE_ATTR]: member }}>
+      {children}
+    </SectionDisclosure>
   );
 }

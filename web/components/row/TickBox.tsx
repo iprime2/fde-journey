@@ -116,7 +116,7 @@ export function TickError() {
   const messageId = useId();
   if (row.failedTarget === null) return null;
   return (
-    <p className="type-small mt-1 text-danger">
+    <p data-save-problem="" className="type-small mt-1 text-danger">
       <span id={messageId}>Couldn&apos;t save this tick.</span>{" "}
       <InlineButton describedBy={messageId} onClick={row.retry} disabled={!row.canWrite}>
         Try again

@@ -29,7 +29,6 @@ import {
   removedSentence,
   labTaskOf,
   resourceTaskOf,
-  scalerModuleOf,
   sameValues,
   taskContextLine,
   taskNumber,
@@ -162,14 +161,6 @@ describe("notifications (design spec 11.6)", () => {
     for (const id of ["item-lb2-5", "item-l2-5", "item-r2-5-1", "item-lb0-1-1", "item-lb2-5-0", "lb2-5-1"]) expect(labTaskOf(id), id).toBeNull();
     // A lab is never taken for a resource.
     expect(resourceTaskOf("item-lb2-5-1")).toBeNull();
-  });
-
-  it("links to a Scaler class open its module first (M9)", () => {
-    expect(scalerModuleOf("item-s3-2")).toBe(3);
-    expect(scalerModuleOf("item-s14-10")).toBe(14);
-    expect(scalerModuleOf("item-s0-1")).toBeNull();
-    expect(scalerModuleOf("item-r1-2-3")).toBeNull();
-    expect(scalerModuleOf("s3-2")).toBeNull();
   });
 });
 

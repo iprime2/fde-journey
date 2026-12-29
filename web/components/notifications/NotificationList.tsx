@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useId, useSyncExternalStore } from "react";
 import { markNotificationsSeen } from "@/app/actions/notifications";
-import { CARD_STYLES, CardHead } from "../Card";
+import { CARD_STYLES, CardHead, cardTone } from "../Card";
 import { BookOpenIcon, MapIcon } from "../icons";
 import { clearUnread } from "../nav/Unread";
 import { NEW_CHIP } from "../row/RowChips";
@@ -76,7 +76,7 @@ export function NotificationList({ items }: { items: NotificationRowView[] }) {
 
   return (
     <section aria-labelledby={titleId} className={CARD_STYLES}>
-      <CardHead title="Latest" titleId={titleId} sub="The 20 most recent." />
+      <CardHead className={cardTone()} title="Latest" titleId={titleId} sub="The 20 most recent." />
       <ul>
         {items.map((n) => {
           const Icon = n.kind === "reading" ? BookOpenIcon : MapIcon;

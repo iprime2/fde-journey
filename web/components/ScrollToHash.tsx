@@ -9,19 +9,18 @@
 //
 // A target inside a closed resource list (a learning resource, `item-r…` or `item-xr…`, linked
 // from the notifications page; design spec 11.5) first opens that task's list and stores it as
-// open, as a click would, then scrolls once the row is shown. A Scaler class (`item-s…`, linked from
-// Home's Starred card and Insights' In progress card, design spec 12.11) opens its module the same
-// way, and a lab (`item-lb…`, linked from the same cards and the pickers, design spec 20.5) its
-// task's Labs group (M20).
-// On the Roadmap (`phases`, M22, design spec 22.6) every row sits in a card that can be closed: a
-// numbered phase, or a certification or badge phase (M23, 23.8; `stageRows` places their rows,
-// learning resources under a step included; M24, 24.2: and a retired task's resources under another
-// task, whose list `movedResources` names). The card opens first (stored, as a click), then the
-// resource list or Labs group inside it, then the row
-// scrolls under the sticky toolbar (the rows' scroll-margin-top, globals.css). There the first scroll attempt is
-// always in the next frame: on a full load the stored open phases apply in a re-render right after
-// hydration, and phases above the target opening or closing then would move the row after it was
-// scrolled to. Focus doesn't move.
+// open, as a click would, then scrolls once the row is shown. A lab (`item-lb…`, linked from Home's
+// Starred card, Insights' In progress card and the pickers, design spec 20.5) opens its task's Labs
+// group the same way (M20).
+// On a page whose cards open and close (`cards`: the Roadmap, M22, design spec 22.6; Scaler and four
+// more, M34, 29.10) the row's card opens first (stored, as a click). `cardRows` places the rows. On
+// the Roadmap it holds only what an id doesn't say: the rows of a certification or badge phase (M23,
+// 23.8; learning resources under a step included; M24, 24.2: and a retired task's resources under
+// another task, whose list `movedResources` names). Then the resource list or Labs group inside it
+// opens, then the row scrolls under the sticky toolbar (html's scroll-padding-top, globals.css).
+// There the first scroll attempt is always in the next frame: on a full load the stored open cards
+// apply in a re-render right after hydration, and cards above the target opening or closing then
+// would move the row after it was scrolled to. Focus doesn't move.
 //
 // With Cache Components a hidden page can stay mounted, so the same `item-…` id can be in the
 // document twice (a certification step on /certs and in a Roadmap certification phase). The target is the
@@ -29,12 +28,16 @@
 // page's rows have no boxes.
 //
 // It acts once per address: when Cache Components shows a kept page again, its effects run again,
-// and the person must not be pulled back to the target they already left. (Back and Forward to a
-// #target address are the browser's own: it scrolls to the target itself, with or without this.
-// Focus goes to the page's h1 there: RouteFocus.)
+// and the person must not be pulled back to the target they already left. An address handled before
+// counts again only when its target isn't shown: following the same link after closing the card opens
+// it again (M34, 29.10). Back and Forward to a handled address never open or store anything: a card
+// the person closed stays closed. (When the target is shown the browser scrolls to it itself. Focus
+// goes to the page's h1 there: RouteFocus.)
 import { useEffect, useEffectEvent, useRef } from "react";
-import { labTaskOf, resourceListOf, roadmapPhaseOf, scalerModuleOf } from "@/lib/content-view";
-import { revealLabs, revealModule, revealPhase, revealResources } from "./useRememberedOpen";
+import { labTaskOf, resourceListOf, roadmapPhaseOf } from "@/lib/content-view";
+import type { CardPage } from "@/lib/open-state";
+import { forgetTraversal, reachedByTraversal } from "./nav/traversal";
+import { revealCard, revealLabs, revealResources } from "./useRememberedOpen";
 
 /** Frames to wait for an opened list to show its row (about a second). */
 const MAX_FRAMES = 60;
@@ -47,59 +50,71 @@ function renderedById(id: string): HTMLElement | null {
   return null;
 }
 
+/** Every address whose target was opened since the document loaded. Outlives a page Next drops. */
+const opened = new Set<string>();
+
 const NO_INDEX: Readonly<Record<string, string>> = {};
 const NO_IDS: readonly string[] = [];
 
 export function ScrollToHash({
   path,
-  stageRows,
+  cards,
+  cardRows,
   movedResources,
   retired,
-  phases = false,
 }: {
   path: string;
-  /** Item id → the Roadmap card that holds its row, for certification and badge phases ("c1-4" → "exam-aif-c01", M23). */
-  stageRows?: Readonly<Record<string, string>>;
+  /** The page's rows sit in cards that open and close: open the row's card first (the Roadmap M22, five more M34). */
+  cards?: CardPage;
+  /**
+   * Item id → the card that holds its row: every row (lib/views.ts cardRowIndex, "c1-4" → "cert-0"),
+   * or on the Roadmap the certification and badge phases' (stageRowIndex, "c1-4" → "exam-aif-c01", M23).
+   */
+  cardRows?: Readonly<Record<string, string>>;
   /** Resource id → the task whose list shows it, when that isn't its own (M24: "r3-9-1" → "l6-5"). */
   movedResources?: Readonly<Record<string, string>>;
   /** Retired ids (M23): a link to one opens nothing. */
   retired?: readonly string[];
-  /** The page's rows sit in collapsible phase cards: open the row's phase first (the Roadmap, M22). */
-  phases?: boolean;
 }) {
   const handled = useRef<string | null>(null);
-  // Read through an effect event, never as a dependency: the Roadmap builds `stageRows` on the server,
+  // Read through an effect event, never as a dependency: the server builds `cardRows`,
   // so every payload (each tick revalidates the layout) brings a new object. As a dependency it
   // re-ran the effect after each tick and scrolled back to the address's #target (M21 review).
-  const phaseOf = useEffectEvent((elementId: string): string | null =>
-    phases ? roadmapPhaseOf(elementId, stageRows ?? NO_INDEX, retired ?? NO_IDS) : null,
-  );
-  const inPhases = useEffectEvent(() => phases);
+  const openCardOf = useEffectEvent((elementId: string) => {
+    if (!cards) return;
+    const index = cardRows ?? NO_INDEX;
+    const card = cards === "roadmap" ? roadmapPhaseOf(elementId, index, retired ?? NO_IDS) : index[elementId.replace(/^item-/, "")];
+    if (card) revealCard(cards, card);
+  });
+  const inCards = useEffectEvent(() => cards !== undefined);
   const listOf = useEffectEvent((elementId: string) => resourceListOf(elementId, movedResources ?? NO_INDEX));
   useEffect(() => {
     const href = window.location.href;
     // Hidden pages kept by Cache Components can run this too: act only on this page's own address.
     if (window.location.pathname !== path || window.location.hash.length < 2) return;
-    if (handled.current === href) return;
-    handled.current = href;
     let id: string;
     try {
-      id = decodeURIComponent(window.location.hash.slice(1));
+      // After a full load at /certs#item-c1-1, Next (16.4.6) keeps that hash in the page's cached address, so
+      // a later link to /certs#item-c1-4 arrives as #item-c1-1#item-c1-4: the last part is the target.
+      id = decodeURIComponent(window.location.hash.slice(window.location.hash.lastIndexOf("#") + 1));
     } catch {
       return;
     }
+    const back = reachedByTraversal(href) && opened.has(href);
+    if (handled.current === href && (back || renderedById(id))) return;
+    handled.current = href;
+    opened.add(href);
     // Same behaviour as following an in-page link: no smooth scrolling, `scroll-padding` and `scroll-margin` respected.
     const scroll = (el: HTMLElement) => el.scrollIntoView({ block: "start" });
     const task = listOf(id);
     const labTask = labTaskOf(id);
-    const scalerModule = scalerModuleOf(id);
-    // The phase card first, then the disclosure inside it (design spec 22.6).
-    const phase = phaseOf(id);
-    if (phase) revealPhase(phase);
-    if (task) revealResources(task);
+    // The card first, then the disclosure inside it (design spec 22.6).
+    if (!back) openCardOf(id);
+    if (back) {
+      // Only scroll, and only to a row that is shown: this page was dropped and rendered afresh.
+    } else if (task) revealResources(task);
     else if (labTask) revealLabs(labTask);
-    else if (scalerModule !== null) revealModule(scalerModule);
-    else if (!inPhases()) {
+    else if (!inCards()) {
       const el = renderedById(id);
       if (el) {
         scroll(el);
@@ -120,5 +135,6 @@ export function ScrollToHash({
     return () => cancelAnimationFrame(handle);
     // Only `path`: the effect acts once per address and page (see above), never per payload.
   }, [path]);
+  useEffect(() => () => forgetTraversal(path), [path]);
   return null;
 }

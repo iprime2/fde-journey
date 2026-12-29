@@ -1,10 +1,10 @@
 import { expect, test as base } from "@playwright/test";
 import { type E2eSession, type PerProjectUser, SESSION_COOKIE, type SharedUser, PER_PROJECT_USERS, signedSessionCookie, spareSessionToken, spareUserFor, userSessionToken } from "./auth";
 import { AVATAR_ROUTE, TEST_AVATAR_PNG } from "./avatar";
-import { COURSES } from "../../content/courses";
+import { COURSES, COURSE_GROUPS } from "../../content/courses";
 import { STAGES } from "../../content/stages";
 import { trackerContent } from "../../content/tracker-data";
-import { OPEN_PHASES_KEY } from "../../lib/open-state";
+import { CARD_PAGES, OPEN_PATH_KEY, OPEN_PHASES_KEY, PATH_MEMBER } from "../../lib/open-state";
 import { roadmapTimeline } from "../../lib/timeline";
 
 /** The Roadmap's whole timeline (M23): the ten required numbered phases, the six stages and the optional Phase 11 (M30), in date order. */
@@ -12,6 +12,17 @@ export const TIMELINE = roadmapTimeline(trackerContent, STAGES, COURSES);
 
 /** Every Roadmap card's key, in timeline order (M22; with the certification and badge phases from M23). */
 export const ALL_PHASES = TIMELINE.map((e) => e.key);
+
+/** Every card's key on the four pages whose cards open and close since M34 (design spec 29.10). */
+export const ALL_CARDS = {
+  certs: trackerContent.certs.map((_, i) => `cert-${i}`),
+  courses: COURSE_GROUPS.map((g) => g.key),
+  projects: trackerContent.projects.map((_, i) => `proj-${i}`),
+  reading: ["papers", "books"],
+} as const;
+
+/** What `seedOpenCards` stores: every card open on those pages. */
+const OPEN_CARDS_SEED = Object.entries(ALL_CARDS).map(([page, keys]) => ({ key: CARD_PAGES[page as keyof typeof ALL_CARDS].storageKey, value: JSON.stringify(keys) }));
 
 /**
  * Every e2e test runs signed in as the (made-up) owner unless it opts out with
@@ -31,6 +42,11 @@ export const ALL_PHASES = TIMELINE.map((e) => e.key);
  * rows in any phase keep testing what they test, every test starts with all 17 cards stored as
  * open (`fde-open-phases`, set whenever nothing is stored, so a test's own changes survive its
  * reloads). The M22 specs opt out with `test.use({ seedOpenPhases: false })`.
+ *
+ * Certifications, Courses & badges, Projects and Reading (M34) the same way, with one card open on a
+ * first visit: `seedOpenCards`, on by default. The Claude FDE path card starts closed; the specs that
+ * read inside it ask for `seedOpenPath: true`. Scaler is never seeded: its specs always met its
+ * first-visit state.
  */
 export const test = base.extend<{
   signedIn: boolean;
@@ -39,7 +55,9 @@ export const test = base.extend<{
   as: "owner" | SharedUser | PerProjectUser;
   allowedConsoleErrors: RegExp[];
   seedOpenPhases: boolean;
-  openPhasesSeed: void;
+  seedOpenCards: boolean;
+  seedOpenPath: boolean;
+  openCardsSeed: void;
   ownerSession: void;
   avatarRoute: void;
   failOnPageErrors: void;
@@ -53,19 +71,23 @@ export const test = base.extend<{
    */
   allowedConsoleErrors: [[], { option: true }],
   seedOpenPhases: [true, { option: true }],
-  openPhasesSeed: [
-    async ({ context, seedOpenPhases }, use) => {
-      if (seedOpenPhases) {
-        await context.addInitScript(
-          ({ key, value }) => {
-            try {
-              if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, value);
-            } catch {
-              // No storage on this document (about:blank): nothing to seed.
-            }
-          },
-          { key: OPEN_PHASES_KEY, value: JSON.stringify(ALL_PHASES) },
-        );
+  seedOpenCards: [true, { option: true }],
+  seedOpenPath: [false, { option: true }],
+  openCardsSeed: [
+    async ({ context, seedOpenPhases, seedOpenCards, seedOpenPath }, use) => {
+      const seeds = [
+        ...(seedOpenPhases ? [{ key: OPEN_PHASES_KEY, value: JSON.stringify(ALL_PHASES) }] : []),
+        ...(seedOpenCards ? OPEN_CARDS_SEED : []),
+        ...(seedOpenPath ? [{ key: OPEN_PATH_KEY, value: JSON.stringify([PATH_MEMBER]) }] : []),
+      ];
+      if (seeds.length > 0) {
+        await context.addInitScript((items) => {
+          try {
+            for (const { key, value } of items) if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, value);
+          } catch {
+            // No storage on this document (about:blank): nothing to seed.
+          }
+        }, seeds);
       }
       await use();
     },

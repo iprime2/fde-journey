@@ -10,7 +10,7 @@ import type { NowModel, TileModel } from "@/lib/summary";
 import { percent } from "@/lib/summary";
 import { ALL_DONE_LINE, COUNT_NOUN } from "@/lib/timeline";
 import type { WeeklyGoal } from "@/lib/weekly-goal";
-import { CARD_STYLES, CardHead } from "./Card";
+import { CARD_STYLES, CardHead, cardTone } from "./Card";
 import { cn } from "./cn";
 import { ChartColumnIcon } from "./icons";
 import { MarkEntry } from "./MarkEntry";
@@ -193,8 +193,8 @@ export function StarredCard({ card }: { card: StarredCardModel }) {
   const { entries, total, done, pages } = card;
   return (
     <section aria-labelledby={titleId} className={CARD_STYLES}>
-      <CardHead titleId={titleId} title="Starred" sub="Open items first, then done ones." done={done} total={total} />
-      <div className="px-4 pb-4">
+      <CardHead className={cardTone()} titleId={titleId} title="Starred" sub="Open items first, then done ones." done={done} total={total} />
+      <div className="border-t border-line px-4 pt-3 pb-4">
         {/* From md two columns, filled row by row. */}
         <ul className="-mt-1 grid gap-x-6 gap-y-1 md:grid-cols-2">
           {entries.map((e) => (
@@ -235,19 +235,19 @@ export function RevisionDueCard({ due }: { due: RevisionDue }) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={CARD_STYLES}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5">
+      <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5", cardTone())}>
         <div className="min-w-0 flex-[1_1_220px]">
           <h2 id={titleId} className="type-title">
             {LOG_COPY.homeTitle}
           </h2>
-          <p className="type-small max-w-[34em] text-muted">{LOG_COPY.homeSub}</p>
+          <p className="type-small max-w-[44em] text-muted">{LOG_COPY.homeSub}</p>
         </div>
         <span className="type-num self-start whitespace-nowrap text-muted">
           <span aria-hidden="true">{due.total}</span>
           <span className="sr-only"> due</span>
         </span>
       </div>
-      <div className="px-4 pb-4">
+      <div className="border-t border-line px-4 pt-3 pb-4">
         {/* From md two columns, filled row by row. */}
         <ul className="-mt-1 grid gap-x-6 gap-y-1 md:grid-cols-2">
           {due.topics.map((t) => {

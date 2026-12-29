@@ -79,7 +79,7 @@ export function StarButton({ title }: { title: string }) {
 function MarkError({ message, onRetry, disabled }: { message: string; onRetry(): void; disabled: boolean }) {
   const messageId = useId();
   return (
-    <p className="type-small mt-1 text-danger">
+    <p data-save-problem="" className="type-small mt-1 text-danger">
       <span id={messageId}>{message}</span>{" "}
       <InlineButton describedBy={messageId} onClick={onRetry} disabled={disabled}>
         Try again

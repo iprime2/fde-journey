@@ -84,9 +84,10 @@ export function CopyId({ id }: { id: string }) {
       data-item-id={id}
       // A 24 px tall target (WCAG 2.5.8) that keeps the line height: 3 px padding above and below,
       // taken back by a matching negative margin. No padding at the sides: ids of three characters
-      // or more are already 24 px wide, min-w-6 widens the shortest ("k1"), and the target never
+      // or more are already 24 px wide, and a layer at least 24 px wide (`before:`) widens the target of
+      // the shortest ("k1") without moving the text after it (design spec 29.6). The target never
       // reaches into the tick box's cell. ItemRow's " · " keeps clear of the focus ring.
-      className="type-num -my-0.75 inline-block min-w-6 cursor-pointer rounded-sm py-0.75 text-left text-muted underline-offset-2 hover:underline focus-visible:underline"
+      className="type-num relative -my-0.75 inline-block cursor-pointer rounded-sm py-0.75 text-left text-muted underline-offset-2 hover:underline focus-visible:underline before:absolute before:inset-y-0 before:left-0 before:w-full before:min-w-6 before:content-['']"
     >
       {shown?.kind === "copied" ? COPY_ID_TEXT.copied : shown?.kind === "failed" ? COPY_ID_TEXT.failed : id}
     </button>

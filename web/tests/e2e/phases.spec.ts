@@ -32,7 +32,8 @@ const head = (page: Page, k: string | number) => page.getByRole("button", { name
 /** The card holding a row, and its head. */
 const cardWith = (page: Page, id: string) => page.locator("section[data-phase]", { has: page.locator(`#${id}`) });
 const master = (page: Page) => page.getByRole("button", { name: /^(Collapse|Expand) all phases$/ });
-const bar = (page: Page) => page.locator("[data-sticky-toolbar]");
+/** The page's toolbar: since M34 other pages, which Next keeps mounted but hidden, have one too. */
+const bar = (page: Page) => page.locator("[data-sticky-toolbar]").filter({ visible: true });
 const search = (page: Page) => page.getByRole("searchbox", { name: "Search this page" });
 const stored = (page: Page, key = KEY) => page.evaluate((k) => localStorage.getItem(k), key);
 /** The card with the "This phase" chip: the one open on a first visit. */

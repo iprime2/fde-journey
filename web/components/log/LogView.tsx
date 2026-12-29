@@ -39,7 +39,7 @@ import {
   topicGoneText,
 } from "@/lib/log-view";
 import type { MarkableItem } from "@/lib/marks";
-import { CARD_STYLES, CardHead, Caret } from "../Card";
+import { CARD_STYLES, CardHead, DISCLOSURE_HEAD, DisclosureButton, cardTone } from "../Card";
 import { cn } from "../cn";
 import { SearchIcon } from "../icons";
 import { useNotices } from "../notices";
@@ -175,19 +175,19 @@ export function LogView({ log, items, initialFilter }: { log: LogOverview; items
 
       {showDue && (
         <section aria-labelledby={`${filter.searchId}-due`} hidden={active && f.due.length === 0 && dueStatus === null} className={CARD_STYLES}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5">
+          <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5", cardTone())}>
             <div className="min-w-0 flex-[1_1_220px]">
               <h2 ref={dueHeading} id={`${filter.searchId}-due`} tabIndex={-1} className="type-title w-fit">
                 {LOG_COPY.dueTitle}
               </h2>
-              <p className="type-small max-w-[34em] text-muted">{LOG_COPY.dueSub}</p>
+              <p className="type-small max-w-[44em] text-muted">{LOG_COPY.dueSub}</p>
             </div>
             <span className="type-num self-start whitespace-nowrap text-muted">
               <span aria-hidden="true">{f.due.length}</span>
               <span className="sr-only">{f.due.length === 1 ? " topic due" : " topics due"}</span>
             </span>
           </div>
-          <p role="status" className="type-small px-4 pb-2 text-ink [overflow-wrap:anywhere] empty:sr-only">
+          <p role="status" className="type-small border-t border-line px-4 py-2 text-ink [overflow-wrap:anywhere] empty:sr-only">
             {dueStatus && (
               <span key={dueStatus.n}>
                 <WithNames text={dueStatus.text} names={dueStatus.names} />
@@ -323,12 +323,12 @@ function TopicsCard({ title, sub, topics, today, hidden }: { title: string; sub:
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} hidden={hidden} className={CARD_STYLES}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5">
+      <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5", cardTone())}>
         <div className="min-w-0 flex-[1_1_220px]">
           <h2 id={titleId} className="type-title">
             {title}
           </h2>
-          <p className="type-small max-w-[34em] text-muted">{sub}</p>
+          <p className="type-small max-w-[44em] text-muted">{sub}</p>
         </div>
         <span className="type-num self-start whitespace-nowrap text-muted">
           <span aria-hidden="true">{topics.length}</span>
@@ -349,13 +349,12 @@ function LearnedFold({ count, hidden, forceOpen, children }: { count: number; hi
   return (
     <section aria-labelledby={titleId} hidden={hidden} className={CARD_STYLES}>
       <CardHead
-        className="card-head min-h-14 rounded-lg"
+        className={cn(DISCLOSURE_HEAD, cardTone(!open))}
         titleId={titleId}
         title={
-          <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setChosen(!open)} className="flex gap-2 text-left">
-            <Caret open={open} className="text-muted" />
-            <span>{learnedTitle(count)}</span>
-          </button>
+          <DisclosureButton open={open} controls={bodyId} onClick={() => setChosen(!open)}>
+            {learnedTitle(count)}
+          </DisclosureButton>
         }
         sub={LOG_COPY.learnedSub}
       />
