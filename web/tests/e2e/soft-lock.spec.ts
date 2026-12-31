@@ -3,7 +3,7 @@
 // nothing, "Mark done anyway" saves. Unticking, tasks without core resources and resources never ask.
 // Every test that saves uses its own tasks, different on desktop and phone (helpers.ts); no other
 // test ticks these.
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { expectNoSidewaysScroll, forProject, gotoReady } from "./helpers";
 
@@ -32,12 +32,25 @@ async function openList(page: Page, task: Task) {
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 }
 
+const isSave = (request: { method(): string; headers(): Record<string, string> }) =>
+  request.method() === "POST" && !!request.headers()["next-action"];
+
+/**
+ * Clicks a box that saves and waits for the save's answer. Next sends queued saves one at a time, so
+ * `networkidle` can come between two of them, and a reload then loses the ones still waiting.
+ */
+async function clickAndSave(page: Page, box: Locator) {
+  const answered = page.waitForResponse((r) => isSave(r.request()));
+  await box.click();
+  expect((await answered).ok()).toBe(true);
+}
+
 /** Start with nothing ticked in the task or its list, whatever an earlier (retried) run left. */
 async function clear(page: Page, task: Task) {
   // Unticking the task never asks.
   const tick = taskTick(page, task);
   if (await tick.isChecked()) {
-    await tick.click();
+    await clickAndSave(page, tick);
     await expect(tick).not.toBeChecked();
   }
   await expect(dialog(page)).toHaveCount(0);
@@ -46,16 +59,13 @@ async function clear(page: Page, task: Task) {
     for (let n = 1; n <= task.resources; n++) {
       const r = resourceTick(page, task, n);
       if (await r.isChecked()) {
-        await r.click();
+        await clickAndSave(page, r);
         await expect(r).not.toBeChecked();
       }
     }
   }
   await page.waitForLoadState("networkidle");
 }
-
-const isSave = (request: { method(): string; headers(): Record<string, string> }) =>
-  request.method() === "POST" && !!request.headers()["next-action"];
 
 /** Hold every save on `path` for `ms`, so a test can act before the server answers. Returns the undo. */
 async function slowSaves(page: Page, path: string, ms: number) {
@@ -141,7 +151,7 @@ test.describe("soft lock on task ticks", () => {
     // With the mouse.
     await tick.click();
     await expect(dialog(page)).toHaveAccessibleDescription(bodyText(0, total));
-    await dialog(page).getByRole("button", { name: "Mark done anyway" }).click();
+    await clickAndSave(page, dialog(page).getByRole("button", { name: "Mark done anyway" }));
     await expect(dialog(page)).toHaveCount(0);
     await expect(tick).toBeChecked();
     await expect(tick).toBeFocused();
@@ -152,7 +162,7 @@ test.describe("soft lock on task ticks", () => {
     await expect(hintOf(page, task)).toHaveCount(0);
 
     // Unticking never asks.
-    await tick.click();
+    await clickAndSave(page, tick);
     await expect(tick).not.toBeChecked();
     await expect(dialog(page)).toHaveCount(0);
     await expect(hintOf(page, task)).toHaveText(hintText(0, total));
@@ -163,7 +173,9 @@ test.describe("soft lock on task ticks", () => {
     await tick.focus();
     await page.keyboard.press("Space");
     await expect(dialog(page).getByRole("button", { name: "Mark done anyway" })).toBeFocused();
+    const answered = page.waitForResponse((r) => isSave(r.request()));
     await page.keyboard.press("Enter");
+    expect((await answered).ok()).toBe(true);
     await expect(dialog(page)).toHaveCount(0);
     await expect(tick).toBeChecked();
     await expect(tick).toBeFocused();
@@ -195,11 +207,11 @@ test.describe("soft lock on task ticks", () => {
 
     // A resource that isn't core leaves the hint alone; core ones move it; no resource tick asks.
     const plain = Array.from({ length: task.resources }, (_, k) => k + 1).find((n) => !task.core.includes(n))!;
-    await resourceTick(page, task, plain).click();
+    await clickAndSave(page, resourceTick(page, task, plain));
     await expect(resourceTick(page, task, plain)).toBeChecked();
     await expect(hint).toHaveText(hintText(0, total));
     for (const [k, n] of task.core.entries()) {
-      await resourceTick(page, task, n).click();
+      await clickAndSave(page, resourceTick(page, task, n));
       await expect(resourceTick(page, task, n)).toBeChecked();
       await expect(dialog(page)).toHaveCount(0);
       if (k + 1 < total) await expect(hint).toHaveText(hintText(k + 1, total));
@@ -209,7 +221,7 @@ test.describe("soft lock on task ticks", () => {
     await expect(tick).toHaveAccessibleDescription("");
     await page.waitForLoadState("networkidle");
 
-    await tick.click();
+    await clickAndSave(page, tick);
     await expect(dialog(page)).toHaveCount(0);
     await expect(tick).toBeChecked();
     await reload(page);
@@ -217,7 +229,7 @@ test.describe("soft lock on task ticks", () => {
 
     // Unticking a core resource later never unticks the task, and a done task shows no hint.
     await openList(page, task);
-    await resourceTick(page, task, task.core[0]).click();
+    await clickAndSave(page, resourceTick(page, task, task.core[0]));
     await expect(resourceTick(page, task, task.core[0])).not.toBeChecked();
     await expect(tick).toBeChecked();
     await expect(hintOf(page, task)).toHaveCount(0);
@@ -226,7 +238,7 @@ test.describe("soft lock on task ticks", () => {
     await expect(resourceTick(page, task, task.core[0])).not.toBeChecked();
 
     // Unticking the task never asks; the hint comes back.
-    await tick.click();
+    await clickAndSave(page, tick);
     await expect(dialog(page)).toHaveCount(0);
     await expect(tick).not.toBeChecked();
     await expect(hintOf(page, task)).toHaveText(hintText(total - 1, total));
