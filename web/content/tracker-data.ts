@@ -2208,7 +2208,7 @@ export const trackerContent = {
    ]
   },
   "l4-8": {
-   "start": "Read 'When (and when not) to use agents' and the five workflow patterns in Building effective agents, then write your three decisions using its vocabulary before looking at the LangGraph code.",
+   "start": "Read 'When (and when not) to use agents' and the five workflow patterns in Building effective agents, then run each sample task through the checklist in How Anthropic's engineers turn ideas into AI agents. Write your three decisions using that vocabulary before looking at the LangGraph code.",
    "items": [
     {
      "core": true,
@@ -2229,6 +2229,16 @@ export const trackerContent = {
      "length": "~25 min",
      "level": "intermediate",
      "why": "Shows each of the same patterns (prompt chaining, parallelization, routing, orchestrator-worker, evaluator-optimizer) and a tool-calling agent as working LangGraph code, so you can sketch each sample task both as a workflow and as an agent and compare them."
+    },
+    {
+     "core": true,
+     "title": "How Anthropic's engineers turn ideas into AI agents",
+     "url": "https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents",
+     "by": "Anthropic (2026)",
+     "type": "article",
+     "length": "~28 min",
+     "level": "intermediate",
+     "why": "The process Anthropic's forward deployed engineers use to take one agent from idea to production, in five phases and 13 steps. For this task, use step 1: rule out simpler solutions such as plain code or a single API call, then go through its 'should this be an agent?' checklist, which covers both technical fit and business value. The later steps (requirements, acceptance criteria, evals, shadow mode, sign-off and ownership) give you a structure for FDE interview answers."
     }
    ]
   },
