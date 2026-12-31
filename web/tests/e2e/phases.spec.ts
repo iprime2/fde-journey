@@ -56,6 +56,12 @@ const barBottom = (page: Page) => bar(page).evaluate((el) => el.getBoundingClien
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 
 /**
+ * Whether a gap is the 8 px that scroll-padding leaves. The browser scrolls in whole pixels and rows
+ * sit at fractions of one, so a row rests up to a pixel to either side.
+ */
+const isEightPx = (gap: number) => Math.abs(gap - 8) < 1;
+
+/**
  * The row is on screen 8 px under the sticky bar's bottom edge (its scroll-margin-top, design spec
  * 22.4), or, when the page is too short to scroll that far, lower down with the page at its end.
  */
@@ -64,9 +70,9 @@ async function expectLandedUnderBar(page: Page, id: string) {
   await expect(row).toBeInViewport();
   await expect
     .poll(async () => {
-      const gap = Math.round((await top(row)) - (await barBottom(page)));
+      const gap = (await top(row)) - (await barBottom(page));
       const atEnd = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight);
-      return gap === 8 || (atEnd && gap > 8) ? "under the bar" : `gap ${gap}`;
+      return isEightPx(gap) || (atEnd && gap > 8) ? "under the bar" : `gap ${gap}`;
     })
     .toBe("under the bar");
 }
@@ -168,9 +174,9 @@ test.describe("collapsible phases", () => {
     // Just under the bar, or as near as the now shorter page allows (scrolled to its end).
     await expect
       .poll(async () => {
-        const gap = Math.round((await top(phase5)) - (await barBottom(page)));
+        const gap = (await top(phase5)) - (await barBottom(page));
         const atEnd = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight);
-        return gap === 8 || (atEnd && gap >= 0);
+        return isEightPx(gap) || (atEnd && gap >= 0);
       })
       .toBe(true);
 
@@ -188,7 +194,7 @@ test.describe("collapsible phases", () => {
     const anchorCard = page.locator(`section[data-phase="${anchor}"]`);
     await master(page).click();
     await expectOpen(page, ALL_PHASES);
-    await expect.poll(async () => Math.round((await top(anchorCard)) - (await barBottom(page)))).toBe(8);
+    await expect.poll(async () => isEightPx((await top(anchorCard)) - (await barBottom(page)))).toBe(true);
   });
 
   test("a search opens only the phases with a match, without storing; clearing closes them again", async ({ page }) => {
@@ -590,7 +596,7 @@ test.describe("the sticky toolbar", () => {
     const filterBox = (await page.getByRole("combobox", { name: "Filter by task type" }).boundingBox())!;
     expect(filterBox.y).toBeGreaterThan(searchBox.y);
     await expectLandedUnderBar(page, "item-l6-1");
-    await expect.poll(async () => Math.round((await top(page.locator("#item-l6-1"))) - (await barBottom(page)))).toBe(8);
+    await expect.poll(async () => isEightPx((await top(page.locator("#item-l6-1"))) - (await barBottom(page)))).toBe(true);
   });
 
   for (const viewport of [

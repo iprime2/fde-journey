@@ -178,9 +178,10 @@ test.describe("open and close", () => {
     await expect.poll(() => openKeys(page)).toEqual([]);
     await expect
       .poll(async () => {
-        const gap = Math.round((await c.evaluate((el) => el.getBoundingClientRect().top)) - (await bar(page).evaluate((el) => el.getBoundingClientRect().bottom)));
+        // Whole-pixel scrolling leaves the card up to a pixel to either side of 8.
+        const gap = (await c.evaluate((el) => el.getBoundingClientRect().top)) - (await bar(page).evaluate((el) => el.getBoundingClientRect().bottom));
         const atEnd = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight);
-        return gap === 8 || (atEnd && gap >= 0);
+        return Math.abs(gap - 8) < 1 || (atEnd && gap >= 0);
       })
       .toBe(true);
   });
