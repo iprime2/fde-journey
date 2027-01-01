@@ -13,7 +13,7 @@ const LAB_TITLES = {
   "l8-3": "Publish reproducible benchmark results",
 };
 const LAB_COUNT = 38; // 39 in LAB_TASKS (five added in M29, six in M30); l3-9 retired (M24)
-const TASK_COUNT = 73; // 76 stored (M29: l7-7, l7-8 and the optional phase's three, which show too; M30: Phase 10's six); l7-5 and l9-6 retired (M23), l3-9 (M24); l3-2 added (M25)
+const TASK_COUNT = 74; // 77 stored (M36: l4-13; M29: l7-7, l7-8 and the optional phase's three, which show too; M30: Phase 10's six); l7-5 and l9-6 retired (M23), l3-9 (M24); l3-2 added (M25)
 const FILTER_LABEL = "Filter by task type";
 /** A task that isn't a lab, with no "lab" anywhere in its text. */
 const NOT_A_LAB = "Embeddings and vector databases";
