@@ -488,13 +488,14 @@ describe("certifications", () => {
     expect(targetDateOf("After AIP-C01, only if time allows")).toBeNull();
   });
 
-  it("counts down to 21 Feb, 28 Apr and 16 Jun 2027, the ends of their certification phases, and not for NCA-GENL (M23; M33 dates)", () => {
+  it("counts down to 21 Feb, 28 Apr and 16 Jun 2027, the ends of their certification phases, to 1 Apr for the Agentic Architect (M36), and not for NCA-GENL (M23; M33 dates)", () => {
     const byName = new Map(trackerContent.certs.map((cert) => [/\(([A-Z0-9-]+)\)$/.exec(cert.name)?.[1] ?? cert.name, targetDateOf(cert.date)]));
     expect(byName.get("AIF-C01")).toBe("2027-02-21");
     expect(byName.get("SAA-C03")).toBe("2027-04-28");
     expect(byName.get("AIP-C01")).toBe("2027-06-16");
+    expect(byName.get("Google Cloud Professional Agentic Architect")).toBe("2027-04-01");
     expect(byName.get("NCA-GENL")).toBeNull();
-    expect([...byName.values()].filter(Boolean)).toHaveLength(3);
+    expect([...byName.values()].filter(Boolean)).toHaveLength(4);
   });
 
   it("gives no target for a date that isn't a deadline (\"or later\")", () => {

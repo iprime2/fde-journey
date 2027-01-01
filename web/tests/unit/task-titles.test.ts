@@ -76,6 +76,9 @@ const LATER_DESCRIBED: Record<string, string> = {
   "l11-1": "Clean a dataset, train a simple model and write a basic PyTorch training loop",
   "l11-2": "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set",
   "l11-3": "Prepare documents with Spark, answer questions over them and track the runs in MLflow",
+  // M36: the free route to the Google Cloud Professional Agentic Architect exam.
+  "l4-13":
+    "Free route to the Google Cloud Professional Agentic Architect exam, run by Hack2skill with Google Cloud. Register for Cohort 2 by 15 January 2027, complete your Google Developer Profile, join GEAR, finish the learning path below and pass the 20-minute test on cloud, Python and agents. The six-week course and the exam are on the Certifications page",
 };
 
 describe("roadmap task titles (M15)", () => {
@@ -84,9 +87,9 @@ describe("roadmap task titles (M15)", () => {
     expect(long).toEqual([]);
   });
 
-  it("keep every task id and the count per phase (76 tasks, Phase 9 appended in M21, Phase 10 in M30, before the optional phase)", () => {
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 8, 5, 6, 6, 3]);
-    expect(tasks).toHaveLength(76);
+  it("keep every task id and the count per phase (77 tasks, Phase 9 appended in M21, Phase 10 in M30, before the optional phase; l4-13 in M36)", () => {
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 6, 8, 5, 6, 6, 3]);
+    expect(tasks).toHaveLength(77);
     expect(tasks.map((t) => t.id)).toEqual(c.phases.flatMap((p) => p.tasks.map((_, j) => `l${p.n}-${j + 1}`)));
   });
 

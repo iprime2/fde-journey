@@ -114,9 +114,9 @@
   "c9-3": "Complete practice questions",
   "c9-4": "Pass exam",
   "c10-1": "Study official exam guide",
-  "c10-2": "Complete the official preparation course",
+  "c10-2": "Complete the six-week course, 18 January to 28 February: live sessions, labs and the required skill badges",
   "c10-3": "Complete practice questions",
-  "c10-4": "Pass exam",
+  "c10-4": "Pass both parts, 8 March to 1 April: the proctored exam, then the hands-on labs",
   "c11-1": "Study official exam guide",
   "c11-2": "Complete the official preparation course",
   "c11-3": "Complete practice questions",
@@ -736,6 +736,12 @@
   "p4-3": "Record the old module's results for 500 transactions",
   "p4-4": "Rewrite the module and replay every transaction in CI",
   "p4-5": "Block the release on any difference, rounding included",
-  "p4-6": "Publish the design doc, handover doc and 5-minute demo"
+  "p4-6": "Publish the design doc, handover doc and 5-minute demo",
+  "l4-13": "Join Google's Agentic Architect program by 15 January",
+  "c10-5": "Pass the program's mock exam, 1 to 7 March (two attempts), and get the free voucher",
+  "r4-13-1": "Google Cloud Agentic Architect Accelerator, India",
+  "r4-13-2": "GEAR: Gemini Enterprise Agent Ready",
+  "r4-13-3": "Introduction to Agents and Google's Agent Ecosystem",
+  "r4-13-4": "Professional Agentic Architect exam guide"
  }
 }
