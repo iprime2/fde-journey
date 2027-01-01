@@ -140,9 +140,9 @@ describe("searching an id", () => {
     expect(new Set(v.items)).toEqual(new Set(["l1-1", "xr1-1-1"]));
   });
 
-  it('"l4-1" also finds l4-10 to l4-12: search is a substring match (19.4, accepted)', () => {
+  it('"l4-1" also finds l4-10 to l4-13: search is a substring match (19.4, accepted)', () => {
     const tasks = [...matches(roadmap, "l4-1").items].filter((id) => id.startsWith("l"));
-    expect(tasks).toEqual(["l4-1", "l4-10", "l4-11", "l4-12"]);
+    expect(tasks).toEqual(["l4-1", "l4-10", "l4-11", "l4-12", "l4-13"]);
   });
 
   it("finds a course, a paper and a book on their pages", () => {

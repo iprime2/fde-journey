@@ -13,10 +13,10 @@ const empty: ProgressMap = new Map();
 describe("navigation counts", () => {
   it("start at zero with the tracker's totals", () => {
     const n = navCounts(c, empty);
-    // Retired tasks (l7-5, l9-6; M23; l3-9, M24) are kept but never counted: 76 stored, 73 shown.
+    // Retired tasks (l7-5, l9-6; M23; l3-9, M24) are kept but never counted: 77 stored, 74 shown.
     // Phase 11 (Phase 10 until M30) is optional: shown, never counted.
     expect(n.roadmap).toEqual({ done: 0, total: c.phases.reduce((s, p) => s + p.tasks.length, 0) - 3 - 3 });
-    expect(n.roadmap.total).toBe(70);
+    expect(n.roadmap.total).toBe(71);
     expect(n.reading).toEqual({ done: 0, total: c.papers.length + c.books.length });
     expect(n.scaler.total).toBe(c.scaler.reduce((s, m) => s + m.classes.length, 0));
     // Every certification counts, the optional ones too (c8 to c13 from M27).

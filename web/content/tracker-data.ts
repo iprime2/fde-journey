@@ -189,6 +189,11 @@ export const trackerContent = {
      "Run an open-weight model locally",
      "Open models",
      "Run an open-weight model locally (Ollama or vLLM), swap it into NexusRAG behind the same interface, then compare answer quality, speed and cost with the hosted model"
+    ],
+    [
+     "Join Google's Agentic Architect program by 15 January",
+     "Certification · Google Cloud",
+     "Free route to the Google Cloud Professional Agentic Architect exam, run by Hack2skill with Google Cloud. Register for Cohort 2 by 15 January 2027, complete your Google Developer Profile, join GEAR, finish the learning path below and pass the 20-minute test on cloud, Python and agents. The six-week course and the exam are on the Certifications page"
     ]
    ]
   },
@@ -458,7 +463,7 @@ export const trackerContent = {
   },
   {
    "name": "Claude Certified Architect – Foundations (CCAR-F)",
-   "rank": 5,
+   "rank": 6,
    "priority": "When eligible",
    "date": "After joining a Claude partner company",
    "desc": "Claude application and agent architecture, tools, MCP, context and reliability. Exams are open only to members of the Claude Partner Network, which organisations join, so plan it once an employer makes you eligible.",
@@ -500,7 +505,7 @@ export const trackerContent = {
   },
   {
    "name": "Microsoft Azure AI Apps and Agents Developer Associate (AI-103)",
-   "rank": 6,
+   "rank": 7,
    "priority": "Parked",
    "date": "After job applications are going",
    "desc": "Microsoft Foundry, AI applications, agents and Azure AI services.",
@@ -514,7 +519,7 @@ export const trackerContent = {
   },
   {
    "name": "NVIDIA Certified Associate – Generative AI LLMs (NCA-GENL)",
-   "rank": 4,
+   "rank": 5,
    "priority": "Optional",
    "date": "After AIP-C01, only if time allows",
    "desc": "LLM concepts and generative AI application development in the NVIDIA ecosystem.",
@@ -528,7 +533,7 @@ export const trackerContent = {
   },
   {
    "name": "Google Cloud Generative AI Leader",
-   "rank": 7,
+   "rank": 8,
    "priority": "Parked",
    "date": "After job applications are going",
    "desc": "GenAI fundamentals, Google Cloud AI offerings, Gemini and business adoption.",
@@ -569,7 +574,7 @@ export const trackerContent = {
   },
   {
    "name": "Databricks Certified Generative AI Engineer Associate",
-   "rank": 8,
+   "rank": 9,
    "priority": "Optional",
    "date": "After AIP-C01, if time allows",
    "desc": "Design, build and deploy generative AI solutions on Databricks: RAG apps, agents, governance, evaluation and monitoring. $200, 45 questions, 90 minutes.",
@@ -583,7 +588,7 @@ export const trackerContent = {
   },
   {
    "name": "Databricks Certified Context Engineering Associate",
-   "rank": 9,
+   "rank": 10,
    "priority": "Optional",
    "date": "After AIP-C01, if time allows",
    "desc": "Design, assemble and govern the context AI agents receive on Databricks. $200, 45 questions, 90 minutes.",
@@ -597,16 +602,24 @@ export const trackerContent = {
   },
   {
    "name": "Google Cloud Professional Agentic Architect",
-   "rank": 10,
-   "priority": "Optional",
-   "date": "After AIP-C01, if time allows",
-   "desc": "Design and build agentic solutions on Google Cloud. $200; part 1 is a 120-minute proctored exam of 50 to 60 questions, part 2 is hands-on labs in Google Skills. Valid one year; Google recommends 3+ years of cloud and 1+ year of agentic work.",
-   "status": "Optional",
+   "rank": 4,
+   "priority": "Free voucher",
+   "date": "By 1 April 2027 (end of the Cohort 2 exam window)",
+   "desc": "Design and build agentic solutions on Google Cloud. Free through the Agentic Architect Accelerator, India, if you are selected and pass its mock exam; otherwise $200. Get selected first with Phase 4's task l4-13. If Cohort 2 is full you move to Cohort 3, with the exam from 22 March to 20 April. Part 1 is a 120-minute proctored exam of 50 to 60 questions, part 2 is hands-on labs in Google Skills. Valid one year; Google recommends 3+ years of cloud and 1+ year of agentic work.",
+   "status": "Planned",
    "tasks": [
     "Study official exam guide",
-    "Complete the official preparation course",
+    "Complete the six-week course, 18 January to 28 February: live sessions, labs and the required skill badges",
     "Complete practice questions",
-    "Pass exam"
+    "Pass both parts, 8 March to 1 April: the proctored exam, then the hands-on labs",
+    "Pass the program's mock exam, 1 to 7 March (two attempts), and get the free voucher"
+   ],
+   "order": [
+    1,
+    2,
+    3,
+    5,
+    4
    ]
   },
   {
@@ -3515,6 +3528,50 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Optional, for open-model and fine-tuning experiments without a GPU of your own. Google's open-source MCP server lets an agent such as Claude Code run code on a Colab runtime. The free T4 GPU (16 GB) holds roughly an 8B model in 4-bit; bigger GPUs spend Colab compute units, which some Google AI plans include."
+    }
+   ]
+  },
+  "l4-13": {
+   "start": "Register first, because seats fill in order. Then join GEAR, finish the learning path and take the 20-minute test.",
+   "items": [
+    {
+     "core": true,
+     "title": "Google Cloud Agentic Architect Accelerator, India",
+     "url": "https://hack2skill.com/event/agentic-architect-accelerator-in/",
+     "by": "Hack2skill with Google Cloud",
+     "type": "article",
+     "length": "",
+     "level": "beginner",
+     "why": "The official program page: who can apply, cohort dates and how the free exam voucher works. Register here."
+    },
+    {
+     "core": true,
+     "title": "GEAR: Gemini Enterprise Agent Ready",
+     "url": "https://developers.google.com/program/gear",
+     "by": "Google Developer Program",
+     "type": "article",
+     "length": "",
+     "level": "beginner",
+     "why": "Google's free agent training program. Joining it is required before you can be selected."
+    },
+    {
+     "core": true,
+     "title": "Introduction to Agents and Google's Agent Ecosystem",
+     "url": "https://www.skills.google/paths/3546",
+     "by": "Google Skills",
+     "type": "course",
+     "length": "5 activities",
+     "level": "beginner",
+     "why": "The learning path you must finish to be selected. It also supports this phase's ADK work."
+    },
+    {
+     "title": "Professional Agentic Architect exam guide",
+     "url": "https://services.google.com/fh/files/misc/professional_agentic_architect_exam_guide_english.pdf",
+     "by": "Google Cloud",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "The full topic list for the exam. Skim it now to see what the course leads to."
     }
    ]
   },

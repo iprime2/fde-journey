@@ -120,6 +120,8 @@ describe("stages (23.4)", () => {
 });
 
 describe("certification steps (23.3)", () => {
+  /** CERTS array index; its ids are `c10-…`. */
+  const AGENTIC_ARCHITECT = 9;
   const STEP_IDS: Record<number, string[]> = {
     0: ["c1-1", "c1-4", "c1-2", "c1-5", "c1-6", "c1-7", "c1-3"],
     6: ["c7-5", "c7-6", "c7-1", "c7-3", "c7-7", "c7-8", "c7-4"],
@@ -146,14 +148,23 @@ describe("certification steps (23.3)", () => {
     for (const s of certStages) expect(targetDateOf(c.certs[s.cert].date), s.key).toBe(s.end);
   });
 
-  it("leave the ten other certifications without order and without a stage (four, then six optional ones from M27)", () => {
+  it("leave the ten other certifications without a stage, and without order except the Agentic Architect (M36: its mock exam comes before the exam)", () => {
     const staged = new Set(certStages.map((s) => s.cert));
     const others = c.certs.map((cert, i) => ({ cert, i })).filter(({ i }) => !staged.has(i));
     expect(others).toHaveLength(10);
     for (const { cert, i } of others) {
+      if (i === AGENTIC_ARCHITECT) continue;
       expect(cert.order, cert.name).toBeUndefined();
       expect(certStepIds(cert, i, c.retired)).toEqual(cert.tasks.map((_, j) => `c${i + 1}-${j + 1}`));
     }
+  });
+
+  it("end the Agentic Architect with its exam: the mock (c10-5) comes before c10-4, and only c10-4 is a pass (M36)", () => {
+    const cert = c.certs[AGENTIC_ARCHITECT];
+    expect(cert.name).toBe("Google Cloud Professional Agentic Architect");
+    expect(certStepIds(cert, AGENTIC_ARCHITECT, c.retired)).toEqual(["c10-1", "c10-2", "c10-3", "c10-5", "c10-4"]);
+    expect(certsPassed(c, done("c10-5")).done).toBe(0);
+    expect(certsPassed(c, done("c10-4")).done).toBe(1);
   });
 
   it("make certsPassed follow the exam step: c1-7 alone is not a pass, c1-3 alone is", () => {
@@ -218,10 +229,10 @@ describe("retired ids (23.2)", () => {
     expect(certsPassed(c, done(...RETIRED)).done).toBe(0);
   });
 
-  it("leave 73 visible tasks of the 76 stored ones, 70 of them counted (M24: l3-9 retired; M25: Phase 3 shows 8; M30: Phase 11 optional)", () => {
-    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 12, 6, 6, 7, 5, 5, 6, 3]);
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 12, 6, 6, 8, 5, 6, 6, 3]);
-    expect(learningIds(c)).toHaveLength(70);
+  it("leave 74 visible tasks of the 77 stored ones, 71 of them counted (M24: l3-9 retired; M25: Phase 3 shows 8; M30: Phase 11 optional; M36: l4-13)", () => {
+    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 13, 6, 6, 7, 5, 5, 6, 3]);
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 6, 8, 5, 6, 6, 3]);
+    expect(learningIds(c)).toHaveLength(71);
   });
 
   it("carry retired: true in the Claude export, on those ids only", () => {
