@@ -1,5 +1,5 @@
 // M30 (design spec 27): Phase 10 "FDE portfolio projects" is a required phase after AIP-C01's
-// certification phase, so the journey ends on 14 Jul 2027; the optional phase follows as Phase 11.
+// certification phase, so the journey ends on 14 Jul 2027; the optional phases follow as Phases 11 and 12 (M39).
 // No exam date moves. Made-up progress only.
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/content/courses";
@@ -79,6 +79,6 @@ describe("the tracker artifact's own totals", () => {
     const html = readTrackerHtml();
     expect(html).not.toContain("${pdone}/3");
     expect(html).not.toContain('id="stProjects">0/3<');
-    expect(html).toContain("projects:`${pdone}/${PROJECTS.length}`");
+    expect(html).toContain("projects:`${pdone}/${REQUIRED_PROJECTS.length}`"); // M39: optional projects never count
   });
 });

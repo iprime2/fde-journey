@@ -429,12 +429,31 @@ export const trackerContent = {
     [
      "LoRA fine-tune of a small open model, compared with prompting",
      "Fine-tuning",
-     "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set"
+     "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set. Then try distillation (teaching a small model from a larger one's answers): replace one paid API call with the small model and use evals to show whether quality holds. Check the provider's terms before training on its outputs"
     ],
     [
      "Small RAG app on Databricks Free Edition with Spark and MLflow",
      "Databricks",
      "Prepare documents with Spark, answer questions over them and track the runs in MLflow"
+    ]
+   ]
+  },
+  {
+   "n": 12,
+   "title": "Extra portfolio projects",
+   "start": "2027-08-12",
+   "end": "2027-09-08",
+   "optional": true,
+   "tasks": [
+    [
+     "Project 5: agents that turn a ticket into a tested pull request",
+     "Agents · CI/CD",
+     "Give agents one small ticket in a Docker sandbox. They write tests and code, a second agent reviews, and GitHub Actions runs the checks. A person approves the merge"
+    ],
+    [
+     "Project 6: a voice interview coach that remembers your weak spots",
+     "Voice · Agents",
+     "Hold a mock interview by voice, score each answer against a written guide and save weak spots so the next session returns to them"
     ]
    ]
   }
@@ -769,9 +788,13 @@ export const trackerContent = {
     "Implement context management and memory",
     "Generate structured reports with citations",
     "Evaluate quality, test and publish demonstration",
-    "Trace research runs in Langfuse and score reports on a small eval set"
+    "Trace research runs in Langfuse and score reports on a small eval set",
+    "Add memory that updates changed facts and forgets old or deleted ones"
    ],
    "phases": [
+    [
+     7
+    ],
     [
      7
     ],
@@ -822,6 +845,74 @@ export const trackerContent = {
     ],
     [
      10
+    ]
+   ]
+  },
+  {
+   "name": "Project 5 — AI Software Factory",
+   "subtitle": "Tickets to reviewed pull requests",
+   "optional": true,
+   "desc": "Agents turn a ticket into a tested, reviewed pull request inside a sandbox (an isolated container). Built with the Claude Agent SDK, Docker and GitHub Actions. A person approves every merge.",
+   "tasks": [
+    "Write the ticket format, agent roles and permission limits",
+    "Run a coding agent in a Docker sandbox with no production secrets",
+    "Write tests from the ticket, then code until they pass",
+    "Add a separate review agent and open the pull request",
+    "Run checks in GitHub Actions and block merging until a person approves",
+    "Publish the design doc, handover doc and 5-minute demo"
+   ],
+   "phases": [
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
+    ]
+   ]
+  },
+  {
+   "name": "Project 6 — Voice Interview Coach",
+   "subtitle": "Spoken mock interviews with scored feedback",
+   "optional": true,
+   "desc": "A voice agent that runs mock interviews, scores each answer and remembers weak spots for next time. Built with LiveKit Agents, Python and PostgreSQL.",
+   "tasks": [
+    "Write the question set and scoring guide",
+    "Hold a spoken interview with LiveKit Agents, including interruptions",
+    "Score each answer and quote the words behind the score",
+    "Save weak spots in PostgreSQL and use them to choose the next questions",
+    "Compare the scores with your own and measure reply delay",
+    "Publish the design doc, handover doc and 5-minute demo, using made-up interview data"
+   ],
+   "phases": [
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
+    ],
+    [
+     12
     ]
    ]
   }
@@ -3941,6 +4032,15 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Optional. Standard benchmarks, and how to build your own test set for one task."
+    },
+    {
+     "title": "Generalized Knowledge Distillation Trainer",
+     "url": "https://huggingface.co/docs/trl/en/gkd_trainer",
+     "by": "Hugging Face (TRL docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Optional. A trainer for distillation: the small model learns from a larger model's feedback on answers the small model wrote itself."
     }
    ]
   },
@@ -3986,6 +4086,93 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "Trace an app, build an evaluation dataset, score it and compare versions with MLflow."
+    }
+   ]
+  },
+  "l12-1": {
+   "start": "Begin with one small ticket in a practice repo. Set what the agent may read, write and run before you let it code.",
+   "items": [
+    {
+     "core": true,
+     "title": "Securely deploying AI agents",
+     "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+     "by": "Anthropic (Claude Code docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "How to limit the damage an agent can do when something it reads misleads it: isolation, credential management and network controls. Use it to write your sandbox rules."
+    },
+    {
+     "core": true,
+     "title": "Subagents in the SDK",
+     "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+     "by": "Anthropic (Claude Code docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "How a main agent hands focused work to separate agents, each with its own context and instructions. That separation is what your reviewer agent needs."
+    },
+    {
+     "core": true,
+     "title": "About protected branches",
+     "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+     "by": "GitHub (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "How to require passing checks and an approving review before anything merges. This rule keeps the final decision with a person."
+    },
+    {
+     "title": "Docker Engine security",
+     "url": "https://docs.docker.com/engine/security/",
+     "by": "Docker (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "What a container isolates and what it doesn't. Read it before you trust a container to hold a coding agent."
+    },
+    {
+     "title": "Claude Code GitHub Actions",
+     "url": "https://code.claude.com/docs/en/github-actions",
+     "by": "Anthropic (Claude Code docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "A ready-made way to turn an issue into a pull request. Compare it with your own version and note what yours adds."
+    }
+   ]
+  },
+  "l12-2": {
+   "start": "Get one spoken question and answer working before you add scoring or memory. Check speech and model prices first, and keep real recordings out of the public repo.",
+   "items": [
+    {
+     "core": true,
+     "title": "Voice AI quickstart",
+     "url": "https://docs.livekit.io/agents/start/voice-ai/",
+     "by": "LiveKit (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "beginner",
+     "why": "Build a simple voice assistant you can talk to. Start here, then replace its instructions with your first interview question."
+    },
+    {
+     "core": true,
+     "title": "Turns overview",
+     "url": "https://docs.livekit.io/agents/logic/turns/",
+     "by": "LiveKit (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "How an agent decides when you have finished speaking, when it should answer, and what happens when you interrupt it."
+    },
+    {
+     "title": "Debugging and testing overview",
+     "url": "https://docs.livekit.io/testing/overview/",
+     "by": "LiveKit (docs)",
+     "type": "docs",
+     "length": "",
+     "level": "intermediate",
+     "why": "Ways to check a voice agent without a live user session: a console, a command-line debugger and unit tests."
     }
    ]
   }
@@ -4217,7 +4404,9 @@ export const trackerContent = {
   "l10-6",
   "l11-1",
   "l11-2",
-  "l11-3"
+  "l11-3",
+  "l12-1",
+  "l12-2"
  ],
  "retired": [
   "l7-5",

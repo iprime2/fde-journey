@@ -13,14 +13,15 @@ const empty: ProgressMap = new Map();
 describe("navigation counts", () => {
   it("start at zero with the tracker's totals", () => {
     const n = navCounts(c, empty);
-    // Retired tasks (l7-5, l9-6; M23; l3-9, M24) are kept but never counted: 78 stored, 75 shown.
-    // Phase 11 (Phase 10 until M30) is optional: shown, never counted.
-    expect(n.roadmap).toEqual({ done: 0, total: c.phases.reduce((s, p) => s + p.tasks.length, 0) - 3 - 3 });
+    // Retired tasks (l7-5, l9-6; M23; l3-9, M24) are kept but never counted: 80 stored, 77 shown.
+    // Phases 11 (Phase 10 until M30) and 12 (M39) are optional: shown, never counted.
+    expect(n.roadmap).toEqual({ done: 0, total: c.phases.reduce((s, p) => s + p.tasks.length, 0) - 3 - 3 - 2 });
     expect(n.roadmap.total).toBe(72);
     expect(n.reading).toEqual({ done: 0, total: c.papers.length + c.books.length });
     expect(n.scaler.total).toBe(c.scaler.reduce((s, m) => s + m.classes.length, 0));
     // Every certification counts, the optional ones too (c8 to c13 from M27).
     expect(n.certs).toEqual({ done: 0, total: 13 });
+    // Projects 5 and 6 (M39) are optional: shown, never counted.
     expect(n.projects).toEqual({ done: 0, total: 4 });
     expect(n.career).toEqual({ done: 0, total: c.career.length });
     expect(n.courses).toEqual({ done: 0, total: COURSES.length });
@@ -47,7 +48,7 @@ describe("Home", () => {
     expect(m.tiles.map((t) => t.value)).toEqual([
       "0%",
       `0/${learningIds(c).length}`,
-      `0/${Object.entries(c.resources).reduce((s, [id, g]) => s + (id.startsWith("l11-") ? 0 : g.items.length), 0)}`,
+      `0/${Object.entries(c.resources).reduce((s, [id, g]) => s + (/^l1[12]-/.test(id) ? 0 : g.items.length), 0)}`,
       `0/${scalerIds(c).length}`,
       "0/13",
       "0/47",

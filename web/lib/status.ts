@@ -11,7 +11,7 @@ export interface ChipState {
   variant: ChipVariant;
 }
 
-/** Listed but never counted: a badge phase's optional badges (M23) and an optional phase (M29). */
+/** Listed but never counted: a badge phase's optional badges (M23), an optional phase (M29) and an optional project (M39). */
 export const OPTIONAL_CHIP: ChipState = { label: "Optional", variant: "tag" };
 
 interface DateRange {
@@ -44,9 +44,10 @@ export function certChip(priority: string, passed: boolean, started = false): Ch
   return started ? { label: "In progress", variant: "neutral" } : { label: priority, variant: "neutral" };
 }
 
-/** Complete / In progress / Not started. */
-export function projectChip(done: number, total: number): ChipState {
+/** Complete / In progress / Not started. An optional project (M39) says Optional until it is complete. */
+export function projectChip(done: number, total: number, optional = false): ChipState {
   if (done === total) return { label: "Complete", variant: "ok" };
+  if (optional) return OPTIONAL_CHIP;
   return { label: done > 0 ? "In progress" : "Not started", variant: "neutral" };
 }
 

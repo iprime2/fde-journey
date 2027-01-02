@@ -129,10 +129,11 @@ export function CardHead({
 }
 
 /** The first thing in a card's body, under the head's line (design spec 29.3). */
-export function CardDescription({ children }: { children: React.ReactNode }) {
+export function CardDescription({ children, note }: { children: React.ReactNode; note?: string }) {
   return (
-    <div className="border-t border-line px-4 py-3">
+    <div className="grid gap-1 border-t border-line px-4 py-3">
       <p className="type-small max-w-[44em] text-muted">{children}</p>
+      {note && <p className="type-small max-w-[44em] text-muted">{note}</p>}
     </div>
   );
 }

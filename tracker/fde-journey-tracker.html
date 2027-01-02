@@ -249,8 +249,11 @@ const PHASES = [
   ["Evals: 50+ cases with prompt injection, and a failure write-up","Evaluation · Security","Grow the eval set to 50+ cases, including prompt injection, and block the merge when quality drops or answers slow down past a set limit. Write one page on a regression it caught: what broke, why, and the fix"]]},
  {n:11,title:"Data and ML depth",start:"2027-07-15",end:"2027-08-11",optional:true,tasks:[
   ["Data and ML basics: pandas, scikit-learn and PyTorch","ML foundations","Clean a dataset, train a simple model and write a basic PyTorch training loop"],
-  ["LoRA fine-tune of a small open model, compared with prompting","Fine-tuning","Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set"],
-  ["Small RAG app on Databricks Free Edition with Spark and MLflow","Databricks","Prepare documents with Spark, answer questions over them and track the runs in MLflow"]]}
+  ["LoRA fine-tune of a small open model, compared with prompting","Fine-tuning","Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set. Then try distillation (teaching a small model from a larger one's answers): replace one paid API call with the small model and use evals to show whether quality holds. Check the provider's terms before training on its outputs"],
+  ["Small RAG app on Databricks Free Edition with Spark and MLflow","Databricks","Prepare documents with Spark, answer questions over them and track the runs in MLflow"]]},
+ {n:12,title:"Extra portfolio projects",start:"2027-08-12",end:"2027-09-08",optional:true,tasks:[
+  ["Project 5: agents that turn a ticket into a tested pull request","Agents · CI/CD","Give agents one small ticket in a Docker sandbox. They write tests and code, a second agent reviews, and GitHub Actions runs the checks. A person approves the merge"],
+  ["Project 6: a voice interview coach that remembers your weak spots","Voice · Agents","Hold a mock interview by voice, score each answer against a written guide and save weak spots so the next session returns to them"]]}
 ];
 
 const CERTS = [
@@ -272,8 +275,10 @@ const CERTS = [
 const PROJECTS = [
  {name:"Project 1 — NexusRAG",subtitle:"Distributed Enterprise RAG Platform",desc:"A scalable document ingestion and retrieval system using FastAPI, Celery, Redis, PostgreSQL and Qdrant.",tasks:["Complete system requirements and architecture","Implement document ingestion and asynchronous processing","Implement embeddings, indexing and hybrid retrieval","Add multi-tenancy, authorization and deletion handling","Add evaluation, observability and load testing","Deploy and publish a reproducible demo","Add document access by role with leak tests","Add a cost router and publish before-and-after numbers"],phases:[[2],[3],[3,7],[3,7],[3,5,7],[3,6],[10],[10]]},
  {name:"Project 2 — AI SRE / Incident Management Agent",subtitle:"Agentic incident investigation and response",desc:"An agent that investigates alerts, retrieves logs, recommends remediation and verifies recovery with human approval.",tasks:["Integrate Prometheus metrics and application logs","Build incident investigation workflow","Add tool permissions and human approval","Implement audit logs and recovery verification","Test failure scenarios and document results","Integrate a ticketing or Slack connector with human approval","Trace every agent run in Langfuse: tool calls, approvals and cost","Serve the agent's tools through an MCP server with a step limit"],phases:[[5],[5],[5],[5],[5,7],[5],[5],[10]]},
- {name:"Project 3 — AI Research Agent",subtitle:"Multi-tool research and report generation",desc:"An agent that plans research, retrieves sources, evaluates evidence and produces structured reports.",tasks:["Build research planning and tool registry","Integrate search and source retrieval","Implement context management and memory","Generate structured reports with citations","Evaluate quality, test and publish demonstration","Trace research runs in Langfuse and score reports on a small eval set"],phases:[[7],[7],[7],[7],[7],[7]]},
- {name:"Project 4 — AI Legacy Migration",subtitle:"Safe rewrite of an unfamiliar codebase",desc:"Take an open-source legacy app with a SQL database, write down its hidden business rules, rewrite one module and prove with replayed transactions that nothing changed.",tasks:["Choose the legacy app and set up its database","Document the module's business rules and check them against the code","Record the old module's results for 500 transactions","Rewrite the module and replay every transaction in CI","Block the release on any difference, rounding included","Publish the design doc, handover doc and 5-minute demo"],phases:[[10],[10],[10],[10],[10],[10]]}
+ {name:"Project 3 — AI Research Agent",subtitle:"Multi-tool research and report generation",desc:"An agent that plans research, retrieves sources, evaluates evidence and produces structured reports.",tasks:["Build research planning and tool registry","Integrate search and source retrieval","Implement context management and memory","Generate structured reports with citations","Evaluate quality, test and publish demonstration","Trace research runs in Langfuse and score reports on a small eval set","Add memory that updates changed facts and forgets old or deleted ones"],phases:[[7],[7],[7],[7],[7],[7],[7]]},
+ {name:"Project 4 — AI Legacy Migration",subtitle:"Safe rewrite of an unfamiliar codebase",desc:"Take an open-source legacy app with a SQL database, write down its hidden business rules, rewrite one module and prove with replayed transactions that nothing changed.",tasks:["Choose the legacy app and set up its database","Document the module's business rules and check them against the code","Record the old module's results for 500 transactions","Rewrite the module and replay every transaction in CI","Block the release on any difference, rounding included","Publish the design doc, handover doc and 5-minute demo"],phases:[[10],[10],[10],[10],[10],[10]]},
+ {name:"Project 5 — AI Software Factory",subtitle:"Tickets to reviewed pull requests",optional:true,desc:"Agents turn a ticket into a tested, reviewed pull request inside a sandbox (an isolated container). Built with the Claude Agent SDK, Docker and GitHub Actions. A person approves every merge.",tasks:["Write the ticket format, agent roles and permission limits","Run a coding agent in a Docker sandbox with no production secrets","Write tests from the ticket, then code until they pass","Add a separate review agent and open the pull request","Run checks in GitHub Actions and block merging until a person approves","Publish the design doc, handover doc and 5-minute demo"],phases:[[12],[12],[12],[12],[12],[12]]},
+ {name:"Project 6 — Voice Interview Coach",subtitle:"Spoken mock interviews with scored feedback",optional:true,desc:"A voice agent that runs mock interviews, scores each answer and remembers weak spots for next time. Built with LiveKit Agents, Python and PostgreSQL.",tasks:["Write the question set and scoring guide","Hold a spoken interview with LiveKit Agents, including interruptions","Score each answer and quote the words behind the score","Save weak spots in PostgreSQL and use them to choose the next questions","Compare the scores with your own and measure reply delay","Publish the design doc, handover doc and 5-minute demo, using made-up interview data"],phases:[[12],[12],[12],[12],[12],[12]]}
 ];
 
 const CAREER = [
@@ -631,19 +636,30 @@ const RESOURCES = {
  "l11-2": {"start":"Read the supervised fine-tuning page first; it asks whether you need fine-tuning at all. You will need a GPU, such as a hosted notebook's.","items":[
   {"core": true, "title": "Supervised Fine-Tuning", "url": "https://huggingface.co/learn/llm-course/en/chapter11/3", "by": "Hugging Face LLM Course", "type": "course", "length": "", "level": "intermediate", "why": "When fine-tuning is the right choice, then a step-by-step run with SFTTrainer."},
   {"core": true, "title": "LoRA (Low-Rank Adaptation)", "url": "https://huggingface.co/learn/llm-course/en/chapter11/4", "by": "Hugging Face LLM Course", "type": "course", "length": "", "level": "intermediate", "why": "How LoRA trains small added matrices while the original weights stay frozen."},
-  {"title": "Evaluation", "url": "https://huggingface.co/learn/llm-course/en/chapter11/5", "by": "Hugging Face LLM Course", "type": "course", "length": "", "level": "intermediate", "why": "Optional. Standard benchmarks, and how to build your own test set for one task."}]},
+  {"title": "Evaluation", "url": "https://huggingface.co/learn/llm-course/en/chapter11/5", "by": "Hugging Face LLM Course", "type": "course", "length": "", "level": "intermediate", "why": "Optional. Standard benchmarks, and how to build your own test set for one task."},
+  {"title": "Generalized Knowledge Distillation Trainer", "url": "https://huggingface.co/docs/trl/en/gkd_trainer", "by": "Hugging Face (TRL docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Optional. A trainer for distillation: the small model learns from a larger model's feedback on answers the small model wrote itself."}]},
  "l11-3": {"start":"Sign up for Free Edition and read its limits before you plan the app: it is serverless only, has daily quotas and isn't for commercial use.","items":[
   {"core": true, "title": "Databricks Free Edition", "url": "https://www.databricks.com/learn/free-edition", "by": "Databricks", "type": "docs", "length": "", "level": "beginner", "why": "The free workspace to practise in."},
   {"core": true, "title": "Databricks Free Edition limitations", "url": "https://docs.databricks.com/aws/en/getting-started/free-edition-limitations", "by": "Databricks (docs)", "type": "docs", "length": "", "level": "beginner", "why": "The quotas and missing features to design around: serverless compute only, one small search endpoint and restricted internet access."},
   {"core": true, "title": "Tutorial: Load and transform data using Apache Spark DataFrames", "url": "https://docs.databricks.com/aws/en/getting-started/dataframes", "by": "Databricks (docs)", "type": "docs", "length": "", "level": "beginner", "why": "Load a file, inspect its schema, then select, filter and combine DataFrames."},
-  {"core": true, "title": "Tutorial: Evaluate and improve an agent", "url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app", "by": "Databricks (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Trace an app, build an evaluation dataset, score it and compare versions with MLflow."}]}
+  {"core": true, "title": "Tutorial: Evaluate and improve an agent", "url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app", "by": "Databricks (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Trace an app, build an evaluation dataset, score it and compare versions with MLflow."}]},
+ "l12-1": {"start":"Begin with one small ticket in a practice repo. Set what the agent may read, write and run before you let it code.","items":[
+  {"core": true, "title": "Securely deploying AI agents", "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment", "by": "Anthropic (Claude Code docs)", "type": "docs", "length": "", "level": "intermediate", "why": "How to limit the damage an agent can do when something it reads misleads it: isolation, credential management and network controls. Use it to write your sandbox rules."},
+  {"core": true, "title": "Subagents in the SDK", "url": "https://code.claude.com/docs/en/agent-sdk/subagents", "by": "Anthropic (Claude Code docs)", "type": "docs", "length": "", "level": "intermediate", "why": "How a main agent hands focused work to separate agents, each with its own context and instructions. That separation is what your reviewer agent needs."},
+  {"core": true, "title": "About protected branches", "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches", "by": "GitHub (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "How to require passing checks and an approving review before anything merges. This rule keeps the final decision with a person."},
+  {"title": "Docker Engine security", "url": "https://docs.docker.com/engine/security/", "by": "Docker (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "What a container isolates and what it doesn't. Read it before you trust a container to hold a coding agent."},
+  {"title": "Claude Code GitHub Actions", "url": "https://code.claude.com/docs/en/github-actions", "by": "Anthropic (Claude Code docs)", "type": "docs", "length": "", "level": "intermediate", "why": "A ready-made way to turn an issue into a pull request. Compare it with your own version and note what yours adds."}]},
+ "l12-2": {"start":"Get one spoken question and answer working before you add scoring or memory. Check speech and model prices first, and keep real recordings out of the public repo.","items":[
+  {"core": true, "title": "Voice AI quickstart", "url": "https://docs.livekit.io/agents/start/voice-ai/", "by": "LiveKit (docs)", "type": "docs", "length": "", "level": "beginner", "why": "Build a simple voice assistant you can talk to. Start here, then replace its instructions with your first interview question."},
+  {"core": true, "title": "Turns overview", "url": "https://docs.livekit.io/agents/logic/turns/", "by": "LiveKit (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "How an agent decides when you have finished speaking, when it should answer, and what happens when you interrupt it."},
+  {"title": "Debugging and testing overview", "url": "https://docs.livekit.io/testing/overview/", "by": "LiveKit (docs)", "type": "docs", "length": "", "level": "intermediate", "why": "Ways to check a voice agent without a live user session: a console, a command-line debugger and unit tests."}]}
 };
 const resMeta = r => [r.by, TYPE_LABEL[r.type] || r.type, r.length, r.level ? r.level[0].toUpperCase()+r.level.slice(1) : ""].filter(Boolean).join(" · ");
 const resId = (taskId, j) => `r${taskId.slice(1)}-${j+1}`;
 
 /* ---------- Labs: roadmap tasks whose result is something that runs (code, an experiment, an eval run, a deployment).
    They show a "Lab" chip. When adding a roadmap task whose result runs, add its id here. ---------- */
-const LAB_TASKS = ["l1-5","l1-6","l1-7","l2-5","l2-7","l2-8","l3-1","l3-2","l3-3","l3-4","l3-5","l3-6","l3-9","l4-6","l4-7","l4-9","l4-10","l4-11","l4-12","l5-1","l5-2","l5-3","l5-4","l5-6","l6-5","l7-3","l7-4","l7-7","l7-8","l8-3","l10-1","l10-2","l10-3","l10-4","l10-5","l10-6","l11-1","l11-2","l11-3"];
+const LAB_TASKS = ["l1-5","l1-6","l1-7","l2-5","l2-7","l2-8","l3-1","l3-2","l3-3","l3-4","l3-5","l3-6","l3-9","l4-6","l4-7","l4-9","l4-10","l4-11","l4-12","l5-1","l5-2","l5-3","l5-4","l5-6","l6-5","l7-3","l7-4","l7-7","l7-8","l8-3","l10-1","l10-2","l10-3","l10-4","l10-5","l10-6","l11-1","l11-2","l11-3","l12-1","l12-2"];
 /* Retired ids (M23): kept in ITEMS so saved progress keeps its id, but never shown or counted. Append only. */
 const RETIRED_IDS = ["l7-5","l9-6","c3-2","c3-4","c7-2","l3-9"];
 
@@ -694,7 +710,9 @@ const ids = prefix => Object.keys(GROUPS).filter(k => k.startsWith(prefix)).flat
 /* An optional phase (M29) is shown and tickable, but never in a total and never the current phase. */
 const REQUIRED_PHASES = PHASES.filter(p => !p.optional);
 const inOptionalPhase = taskId => PHASES.some(p => p.optional && taskId.startsWith(`l${p.n}-`));
-const LEARNING_IDS = REQUIRED_PHASES.flatMap(p => GROUPS["phase-"+p.n]), CERT_IDS = ids("cert-"), PROJECT_IDS = ids("proj-"), CAREER_IDS = GROUPS.career, SCALER_IDS = ids("mod-");
+/* An optional project (M39) is in no total either. Indexes, not projects: ids follow the array position. */
+const REQUIRED_PROJECTS = PROJECTS.flatMap((p,i) => p.optional ? [] : [i]);
+const LEARNING_IDS = REQUIRED_PHASES.flatMap(p => GROUPS["phase-"+p.n]), CERT_IDS = ids("cert-"), PROJECT_IDS = REQUIRED_PROJECTS.flatMap(i => GROUPS["proj-"+i]), CAREER_IDS = GROUPS.career, SCALER_IDS = ids("mod-");
 const ROADMAP_IDS = [...LEARNING_IDS, ...CERT_IDS, ...PROJECT_IDS, ...CAREER_IDS];
 const READING_IDS = [...(GROUPS.papers || []), ...(GROUPS.books || [])]; // tracked separately from roadmap progress
 const CERT_ORDER = CERTS.map((c,i) => i).sort((a,b) => (CERTS[a].rank ?? 99) - (CERTS[b].rank ?? 99)); // display order only; ids keep array positions
@@ -845,7 +863,8 @@ function renderProjects(){
   return PROJECTS.map((p,i) => `<section class="block" data-section>
     <div class="block-head"><div class="grow"><h2>${esc(p.name)}</h2><div class="sub">${esc(p.subtitle)}</div></div>
     <span class="chip" data-chip="proj-${i}"></span><span class="count" data-count="proj-${i}"></span></div>
-    <p class="desc">${esc(p.desc)}</p>
+    <p class="desc">${esc(p.desc)}</p>${p.optional ? `
+    <p class="desc">Optional, not counted in your project or roadmap progress. Applications and exams come first; do any step, any time, or skip it.</p>` : ""}
     <ul class="items">${GROUPS["proj-"+i].map(id => itemHTML(id,{meta:phasesText(p.phases[+id.split("-")[1]-1])})).join("")}</ul></section>`).join("");
 }
 function renderCareer(){
@@ -882,7 +901,7 @@ function updateCounts(){
     else if (key.startsWith("cert-")) { const last = list[list.length-1]; if (isDone(last)) {cls="ok";label="Passed";} else {label=CERTS[+key.split("-")[1]].priority;} }
     else if (key.startsWith("mod-")) { const n = +key.split("-")[1];
       if (done === list.length) {cls="ok";label="Complete";} else if (n === currentModule().n) {cls="now";label="Current";} else if (done) {label="In progress";} else {label="Not started";} }
-    else { if (done === list.length) {cls="ok";label="Complete";} else if (done) {label="In progress";} else {label="Not started";} }
+    else { if (done === list.length) {cls="ok";label="Complete";} else if (key.startsWith("proj-") && PROJECTS[+key.split("-")[1]].optional) {label="Optional";} else if (done) {label="In progress";} else {label="Not started";} }
     el.className = "chip " + cls; el.textContent = label;
   });
 }
@@ -897,7 +916,7 @@ function updateSummary(){
   const sd = countDone(SCALER_IDS); set("#stScaler", `${sd}/${SCALER_IDS.length}`); bar("#barScaler", pct(sd, SCALER_IDS.length));
   set("#stScalerLbl", `Scaler classes · now Module ${currentModule().n}`);
   const passed = CERTS.filter((c,i) => isDone(GROUPS["cert-"+i].at(-1))).length; set("#stCerts", `${passed}/${CERTS.length}`); bar("#barCerts", pct(passed, CERTS.length));
-  const pdone = PROJECTS.filter((p,i) => countDone(GROUPS["proj-"+i]) === p.tasks.length).length; set("#stProjects", `${pdone}/${PROJECTS.length}`); bar("#barProjects", pct(pdone, PROJECTS.length));
+  const pdone = REQUIRED_PROJECTS.filter(i => countDone(GROUPS["proj-"+i]) === PROJECTS[i].tasks.length).length; set("#stProjects", `${pdone}/${REQUIRED_PROJECTS.length}`); bar("#barProjects", pct(pdone, REQUIRED_PROJECTS.length));
 
   const p = currentPhase(), list = GROUPS["phase-"+p.n], done = countDone(list), [cls,label] = phaseState(p);
   const nexts = list.filter(id => !isDone(id)).slice(0,3);
@@ -917,7 +936,7 @@ function updateSummary(){
   const days = Math.ceil((new Date("2027-03-31T00:00:00") - new Date(todayISO+"T00:00:00"))/86400e3);
   $("#countdown").textContent = days > 0 ? `31 Mar 2027 · ${days} days left` : days === 0 ? "Today" : "31 Mar 2027 (passed)";
   $("#nextClass").textContent = nextClassIST();
-  const counts = {roadmap:`${ld}/${LEARNING_IDS.length}`, reading:`${countDone(READING_IDS)}/${READING_IDS.length}`, scaler:`${sd}/${SCALER_IDS.length}`, certs:`${passed}/${CERTS.length}`, projects:`${pdone}/${PROJECTS.length}`, career:`${countDone(CAREER_IDS)}/${CAREER_IDS.length}`};
+  const counts = {roadmap:`${ld}/${LEARNING_IDS.length}`, reading:`${countDone(READING_IDS)}/${READING_IDS.length}`, scaler:`${sd}/${SCALER_IDS.length}`, certs:`${passed}/${CERTS.length}`, projects:`${pdone}/${REQUIRED_PROJECTS.length}`, career:`${countDone(CAREER_IDS)}/${CAREER_IDS.length}`};
   TABS.forEach(t => { const b = $("#tab-"+t); const label = b.dataset.label || (b.dataset.label = b.textContent); b.innerHTML = `${esc(label)}<span class="mono">${counts[t]}</span>`; });
 }
 

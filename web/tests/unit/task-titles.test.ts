@@ -74,8 +74,14 @@ const LATER_DESCRIBED: Record<string, string> = {
     "Needs the NexusRAG eval set (l2-7) first: rebuild one step in DSPy (a library that tunes prompts from examples and a score), optimize it on part of the set, then compare it with the hand-written prompt on the rest. If the phase runs late, move this one first",
   "l7-8": "Turn questions into SQL with read-only database access, and score it by comparing query results with the expected ones",
   "l11-1": "Clean a dataset, train a simple model and write a basic PyTorch training loop",
-  "l11-2": "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set",
+  // M39 adds distillation.
+  "l11-2":
+    "Fine-tune with LoRA (training a small add-on, not the whole model) and compare it with prompting on the same test set. Then try distillation (teaching a small model from a larger one's answers): replace one paid API call with the small model and use evals to show whether quality holds. Check the provider's terms before training on its outputs",
   "l11-3": "Prepare documents with Spark, answer questions over them and track the runs in MLflow",
+  // M39 (design spec 31): optional Phase 12.
+  "l12-1":
+    "Give agents one small ticket in a Docker sandbox. They write tests and code, a second agent reviews, and GitHub Actions runs the checks. A person approves the merge",
+  "l12-2": "Hold a mock interview by voice, score each answer against a written guide and save weak spots so the next session returns to them",
   // M36: the free route to the Google Cloud Professional Agentic Architect exam.
   "l4-13":
     "Free route to the Google Cloud Professional Agentic Architect exam, run by Hack2skill with Google Cloud. Register for Cohort 2 by 15 January 2027, complete your Google Developer Profile, join GEAR, finish the learning path below and pass the 20-minute test on cloud, Python and agents. The six-week course and the exam are on the Certifications page",
@@ -90,9 +96,9 @@ describe("roadmap task titles (M15)", () => {
     expect(long).toEqual([]);
   });
 
-  it("keep every task id and the count per phase (78 tasks, Phase 9 appended in M21, Phase 10 in M30, before the optional phase; l4-13 in M36; l6-7 in M38)", () => {
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 7, 8, 5, 6, 6, 3]);
-    expect(tasks).toHaveLength(78);
+  it("keep every task id and the count per phase (80 tasks, Phase 9 appended in M21, Phase 10 in M30, before the optional phase; l4-13 in M36; l6-7 in M38; Phase 12 in M39)", () => {
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 7, 8, 5, 6, 6, 3, 2]);
+    expect(tasks).toHaveLength(80);
     expect(tasks.map((t) => t.id)).toEqual(c.phases.flatMap((p) => p.tasks.map((_, j) => `l${p.n}-${j + 1}`)));
   });
 

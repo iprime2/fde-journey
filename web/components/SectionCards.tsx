@@ -18,7 +18,7 @@ export function SectionCard({ card, readOnly }: { card: CardModel & { roadmap?: 
   return (
     <FilterSection section={card.key} className="grid">
       <SectionDisclosure member={card.key} title={card.title} sub={card.sub} subIsDate={card.subIsDate} chip={card.chip} done={card.done} total={card.rows.length}>
-        {card.desc && <CardDescription>{card.desc}</CardDescription>}
+        {card.desc && <CardDescription note={card.note}>{card.desc}</CardDescription>}
         {/* A certification with a certification phase links to it (M23, design spec 23.9): same tab; the deep link opens the phase. */}
         {card.roadmap && <CardLink {...card.roadmap} />}
         <ItemList rows={card.rows} readOnly={readOnly} />

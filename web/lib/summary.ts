@@ -25,6 +25,8 @@ const moduleIds = (m: TrackerContent["scaler"][number]) => m.classes.map((_, j) 
 /** A certification's visible steps in display order (M23): the last one is the exam. */
 const certIds = (c: TrackerContent, i: number) => certStepIds(c.certs[i], i, c.retired);
 const projectIds = (c: TrackerContent, i: number) => c.projects[i].tasks.map((_, j) => projectTaskId(i, j));
+/** Each required project's step ids: an optional project (M39) is in no total. Ids follow the array position, so the index comes before the filter. */
+const requiredProjects = (c: TrackerContent) => c.projects.flatMap((p, i) => (p.optional ? [] : [projectIds(c, i)]));
 
 /** Roadmap tasks only (l ids, retired ones and an optional phase's, M29, left out): what the tracker calls technical learning. */
 export const learningIds = (c: TrackerContent) => c.phases.flatMap((p) => visibleTaskIds(c, p)).filter((id) => !inOptionalPhase(c, id));
@@ -38,11 +40,11 @@ export const readingIds = (c: TrackerContent) => [...c.papers.map((_, i) => pape
 /** Courses & badges (cr ids), from content/courses.ts rather than the tracker content. */
 export const courseIds = (courses: readonly Course[] = COURSES) => courses.map((_, i) => courseId(i));
 
-/** Roadmap milestones: visible tasks, visible certification steps, project steps and career milestones. */
+/** Roadmap milestones: visible tasks, visible certification steps, required projects' steps and career milestones. */
 export const milestoneIds = (c: TrackerContent) => [
   ...learningIds(c),
   ...c.certs.flatMap((_, i) => certIds(c, i)),
-  ...c.projects.flatMap((_, i) => projectIds(c, i)),
+  ...requiredProjects(c).flat(),
   ...careerIds(c),
 ];
 
@@ -52,11 +54,11 @@ export const certsPassed = (c: TrackerContent, progress: ProgressMap): Fraction 
   total: c.certs.length,
 });
 
-/** A project is complete when every step is ticked. */
-export const projectsComplete = (c: TrackerContent, progress: ProgressMap): Fraction => ({
-  done: c.projects.filter((_, i) => projectIds(c, i).every((id) => isDone(progress, id))).length,
-  total: c.projects.length,
-});
+/** A project is complete when every step is ticked. Required projects only (M39). */
+export const projectsComplete = (c: TrackerContent, progress: ProgressMap): Fraction => {
+  const projects = requiredProjects(c);
+  return { done: projects.filter((ids) => ids.every((id) => isDone(progress, id))).length, total: projects.length };
+};
 
 export type SectionKey = "roadmap" | "reading" | "scaler" | "certs" | "courses" | "projects" | "career";
 
