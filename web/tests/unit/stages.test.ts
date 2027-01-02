@@ -179,9 +179,9 @@ describe("badge stages (23.4, 23.6)", () => {
 
   it("list exactly 23.4's courses", () => {
     expect(badgeStages.map((s) => [s.key, s.core, s.optional])).toEqual([
-      // M27 appended optional badges only: cr14; cr9 to cr11; cr42 to cr44 (AWS, Databricks, Google).
+      // M27 appended optional badges only: cr14; cr9 to cr11; cr42 to cr44 (AWS, Databricks, Google). M37: cr45 to cr47 to OpenAI.
       ["badges-claude", ["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25"], ["cr12", "cr19", "cr14"]],
-      ["badges-openai", ["cr4", "cr5", "cr6", "cr7", "cr8"], ["cr33", "cr9", "cr10", "cr11"]],
+      ["badges-openai", ["cr4", "cr5", "cr6", "cr7", "cr8"], ["cr33", "cr9", "cr10", "cr11", "cr45", "cr46", "cr47"]],
       ["badges-msft-google-mongodb", ["cr34", "cr35", "cr37", "cr40", "cr41"], ["cr36", "cr38", "cr39", "cr42", "cr43", "cr44"]],
     ]);
   });

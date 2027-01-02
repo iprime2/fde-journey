@@ -8,7 +8,7 @@ import type { Request } from "@playwright/test";
 import { msUntilNextIstMidnight } from "../../lib/dates";
 import { EXAMPLE_NOTE, SAVE_FAILED_TEXT, WAITING_TEXT, announced, boxOf, expectNoSidewaysScroll, failSaves, forProject, gotoReady, isPhone, pageHeading, shownLine } from "./helpers";
 
-// M23 added Microsoft, Google, MongoDB and NVIDIA (cr33 to cr41); M27 AWS and Databricks (cr42, cr43; cr44 is Google's).
+// M23 added Microsoft, Google, MongoDB and NVIDIA (cr33 to cr41); M27 AWS and Databricks (cr42, cr43; cr44 is Google's); M37 three more from OpenAI Academy (cr45 to cr47).
 const PROVIDER_CARDS = [
   "OpenAI developer tracks",
   "OpenAI Academy",
@@ -51,18 +51,18 @@ const card = (page: Page, title: string) => page.locator("section", { has: page.
 
 const ticks = (scope: Page | Locator) => scope.getByRole("checkbox", { name: /^Mark done: / });
 
-/** "3 of 44" -> 3. */
+/** "3 of 47" -> 3. */
 const firstNumber = async (l: Locator) => Number((await l.textContent())?.split(" ")[0]);
 
 test.describe("courses and badges", () => {
-  test("lists all 44 courses, grouped by provider, with their chips and links", async ({ page }) => {
+  test("lists all 47 courses, grouped by provider, with their chips and links", async ({ page }) => {
     await gotoReady(page, "/courses");
     await expect(pageHeading(page)).toHaveText("Courses & badges");
     await expect(page).toHaveTitle("Courses & badges · FDE Journey");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(cardHeadings(PATH_CARD, ...PROVIDER_CARDS));
-    await expect(ticks(page)).toHaveCount(44);
+    await expect(ticks(page)).toHaveCount(47);
     await expect(ticks(card(page, "OpenAI developer tracks"))).toHaveCount(3);
-    await expect(ticks(card(page, "OpenAI Academy"))).toHaveCount(8);
+    await expect(ticks(card(page, "OpenAI Academy"))).toHaveCount(11);
     await expect(ticks(card(page, "Anthropic Claude Academy"))).toHaveCount(21);
     await expect(ticks(card(page, "Microsoft Applied Skills"))).toHaveCount(3);
     await expect(ticks(card(page, "Google Skills"))).toHaveCount(4);
@@ -71,9 +71,9 @@ test.describe("courses and badges", () => {
     await expect(ticks(card(page, "AWS microcredentials"))).toHaveCount(1);
     await expect(ticks(card(page, "Databricks Academy"))).toHaveCount(1);
 
-    // Four header facts (Before applying from M21); the stated length says how many of the 44 courses give one.
+    // Four header facts (Before applying from M21); the stated length says how many of the 47 courses give one.
     await expect(page.locator("header dl dt")).toHaveText(["Done", "Badges earned", "Before applying", "Stated length"]);
-    await expect(fact(page, "Stated length")).toHaveText("63–68 h (27 of 44 courses)");
+    await expect(fact(page, "Stated length")).toHaveText("67–72 h (30 of 47 courses)");
 
     // A course with a badge: the Badge tag (outlined, not a filled status chip), its place (from M23
     // its badge phase), length as meta, and a title link to a new tab.
@@ -103,7 +103,7 @@ test.describe("courses and badges", () => {
     await expect(page.getByText("Top pick", { exact: true })).toHaveCount(0);
 
     // The card sub lines say what each provider gives.
-    await expect(card(page, "OpenAI Academy").getByText(/an official badge from Accredible, a service that issues digital certificates\. No lengths are given\.$/)).toBeVisible();
+    await expect(card(page, "OpenAI Academy").getByText(/an official badge from Accredible, a service that issues digital certificates\. Only the three Foundations courses give a length\.$/)).toBeVisible();
 
     // The small print and its sources, labelled like the cards.
     await expect(page.getByText("Lengths and badges from the providers' pages, checked 26 Nov 2026.", { exact: false })).toBeVisible();
@@ -142,13 +142,13 @@ test.describe("courses and badges", () => {
     await expect.poll(() => firstNumber(fact(page, "Badges earned"))).toBe(badgesBefore + 1);
     if (!isPhone(testInfo)) {
       const nav = page.getByRole("navigation", { name: "Sections" });
-      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 44 done` })).toBeVisible();
+      await expect(nav.getByRole("link", { name: `Courses ${doneBefore + 1} of 47 done` })).toBeVisible();
     }
 
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(tick).toBeChecked();
-    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 44`);
+    await expect(fact(page, "Done")).toHaveText(`${doneBefore + 1} of 47`);
 
     await tick.click();
     await expect(tick).not.toBeChecked();
@@ -190,7 +190,7 @@ test.describe("courses and badges", () => {
 
     // The provider, the chips, the full phase name and top picks are searchable too.
     await search.fill("openai academy");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(8);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(11);
     // cr2, cr21 and cr22 (M27 put cr9 in Badges · OpenAI, so it shows that phase instead).
     await search.fill("agents and harnesses");
     await expect(ticks(page).filter({ visible: true })).toHaveCount(3);
@@ -201,7 +201,7 @@ test.describe("courses and badges", () => {
     await expect(page.getByText("Nothing matches this search or filter.")).toBeVisible();
     await page.getByRole("button", { name: "Clear search and filter" }).click();
     await expect(search).toBeFocused();
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(47);
   });
 
   test("the badge, top pick and phase filter narrows the list and stays in the address", async ({ page }) => {
@@ -209,16 +209,16 @@ test.describe("courses and badges", () => {
     const filter = page.getByRole("combobox", { name: FILTER_LABEL });
     await expect(filter).toHaveValue("");
 
-    // Credentials and certificates (cr33 to cr36) count as badges too (M23), and M27's three.
+    // Credentials and certificates (cr33 to cr36) count as badges too (M23), and M27's three and M37's three.
     await filter.selectOption({ label: "With a badge" });
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(34);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(37);
     await expect(page.locator("#item-cr21")).toBeHidden();
     await expect(page).toHaveURL("/courses?tag=badge");
 
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(filter).toHaveValue("badge");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(34);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(37);
 
     // A course in a badge phase is listed under it, not its roadmap phase (M23): Phase 7 keeps cr3 only.
     await filter.selectOption({ label: "Phase 7 · Evaluation" });
@@ -231,7 +231,7 @@ test.describe("courses and badges", () => {
     await expect(ticks(page).filter({ visible: true })).toHaveCount(6);
 
     await filter.selectOption({ label: "All courses" });
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(47);
     await expect(page).toHaveURL("/courses");
   });
 
@@ -400,7 +400,7 @@ test.describe("Claude FDE path (M14)", () => {
     await region.getByRole("button", { name: "Show all courses" }).click();
     await expect(page).toHaveURL("/courses");
     await expect(filter).toHaveValue("");
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(47);
     await expect(region.getByRole("status")).toHaveText("Showing all courses by provider.");
     // Back in list order, with no step numbers.
     await expect(page.locator("#item-cr29 .item-text > .type-num")).toHaveCount(0);
@@ -470,7 +470,7 @@ test.describe("Claude FDE path (M14)", () => {
 
       // To all courses and back: the same row, the editor still open with the text, still waiting.
       await filter.selectOption({ label: "All courses" });
-      await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
+      await expect(ticks(page).filter({ visible: true })).toHaveCount(47);
       await expect(page.locator(`#item-${item.id}`)).toHaveCount(1);
       await expect(note).toHaveValue(text);
       await expect(shownLine(row, WAITING_TEXT)).toBeVisible();
@@ -539,7 +539,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(search).toBeFocused();
     await expect(page).toHaveURL("/courses");
     await expect(page.getByRole("heading", { level: 2 }).filter({ visible: true })).toHaveText(cardHeadings(PATH_CARD, ...PROVIDER_CARDS));
-    await expect(ticks(page).filter({ visible: true })).toHaveCount(44);
+    await expect(ticks(page).filter({ visible: true })).toHaveCount(47);
   });
 
   test("a link to a path row lands on it in path order; each row is on the page once", async ({ page }) => {
@@ -554,7 +554,7 @@ test.describe("Claude FDE path (M14)", () => {
     await expect(page.locator("#item-cr12")).toBeHidden();
     const ids = await page.locator('[id^="item-cr"]').evaluateAll((els) => els.map((el) => el.id));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(44);
+    expect(ids).toHaveLength(47);
   });
 
   test("a quiet data refresh keeps the path view", async ({ page }) => {
@@ -614,7 +614,7 @@ test.describe("navigation to Courses", () => {
       await expect(nav.getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Escape");
     } else {
-      const link = nav.getByRole("link", { name: /^Courses \d+ of 44 done$/ });
+      const link = nav.getByRole("link", { name: /^Courses \d+ of 47 done$/ });
       await expect(link).toHaveAttribute("href", "/courses");
       await link.click();
       await expect(page).toHaveURL("/courses");
@@ -628,7 +628,7 @@ test.describe("navigation to Courses", () => {
     await gotoReady(page, "/");
     const tile = page.getByRole("region", { name: "Summary" }).getByRole("link", { name: /Courses done/ });
     await expect(tile).toHaveAttribute("href", "/courses");
-    await expect(tile).toHaveAccessibleName(/^\d+ of 44 done, Courses done · \d+ badges? earned$/);
+    await expect(tile).toHaveAccessibleName(/^\d+ of 47 done, Courses done · \d+ badges? earned$/);
   });
 
   test("Home's seven tiles fill every row, with the bars lined up", async ({ page }) => {

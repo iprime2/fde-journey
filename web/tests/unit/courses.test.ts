@@ -92,7 +92,7 @@ describe("course content", () => {
   const plan = planRows();
 
   it("copies the approved plan's table exactly, in its order", () => {
-    expect(plan).toHaveLength(44);
+    expect(plan).toHaveLength(47);
     expect(COURSES).toHaveLength(plan.length);
     COURSES.forEach((course, i) => {
       const row = plan[i];
@@ -170,7 +170,7 @@ describe("course content", () => {
   it("says the counts the page header and copy repeat", () => {
     expect(COURSES_DESCRIPTION.startsWith(`${COURSES.length} courses`)).toBe(true);
     expect(COURSES_DESCRIPTION).toBe(
-      "44 courses from OpenAI, Anthropic, Microsoft, Google, MongoDB, NVIDIA, AWS and Databricks. A course in a badge phase shows it; the rest show the roadmap phase where they fit. Tracked on their own, apart from task progress.",
+      "47 courses from OpenAI, Anthropic, Microsoft, Google, MongoDB, NVIDIA, AWS and Databricks. A course in a badge phase shows it; the rest show the roadmap phase where they fit. Tracked on their own, apart from task progress.",
     );
     expect(COURSES_DISCLAIMER).toContain("checked 26 Nov 2026");
     expect(COURSES_M23_DISCLAIMER).toBe(
@@ -226,8 +226,8 @@ describe("course ids", () => {
 
   const items = listCourseItems(COURSES);
 
-  it("are cr1 to cr44, unique, with the course titles", () => {
-    expect(items.map((i) => i.id)).toEqual(Array.from({ length: 44 }, (_, n) => `cr${n + 1}`));
+  it("are cr1 to cr47, unique, with the course titles", () => {
+    expect(items.map((i) => i.id)).toEqual(Array.from({ length: 47 }, (_, n) => `cr${n + 1}`));
     for (const item of items) expect(item.id).toMatch(/^cr[1-9]\d*$/);
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
     expect(items[3]).toEqual({ id: "cr4", title: "Scope AI Solutions", group: "course" });
@@ -251,10 +251,16 @@ describe("course ids", () => {
       ["cr41", "Building AI Agents with MongoDB"],
     ]);
     // Appended as optional badges (M27).
-    expect(items.slice(41).map((i) => [i.id, i.title])).toEqual([
+    expect(items.slice(41, 44).map((i) => [i.id, i.title])).toEqual([
       ["cr42", "AWS Agentic AI Demonstrated"],
       ["cr43", "AI Agent Fundamentals"],
       ["cr44", "Prompt Design in Vertex AI"],
+    ]);
+    // OpenAI Academy's Foundations courses, optional (M37).
+    expect(items.slice(44).map((i) => [i.id, i.title])).toEqual([
+      ["cr45", "AI Foundations"],
+      ["cr46", "Applied AI Foundations"],
+      ["cr47", "Agents and Workflows"],
     ]);
   });
 
@@ -272,7 +278,7 @@ describe("course ids", () => {
   });
 
   it("are refused when they don't exist or are malformed", () => {
-    for (const bad of ["cr0", "cr45", "cr", "cr01", "CR1", "cr1 ", " cr1", "cr-1", "cr1.5", "crx", 1, null]) {
+    for (const bad of ["cr0", "cr48", "cr", "cr01", "CR1", "cr1 ", " cr1", "cr-1", "cr1.5", "crx", 1, null]) {
       const result = parseField(tickableIdSchema, bad, "itemId");
       expect(result.ok, String(bad)).toBe(false);
     }
@@ -296,7 +302,7 @@ describe("Courses page model", () => {
       "AWS microcredentials",
       "Databricks Academy",
     ]);
-    expect(cards.map((card) => card.rows.length)).toEqual([3, 8, 21, 3, 4, 2, 1, 1, 1]);
+    expect(cards.map((card) => card.rows.length)).toEqual([3, 11, 21, 3, 4, 2, 1, 1, 1]);
     expect(cards[1].rows[0].id).toBe("cr4");
     expect(cards[2].rows.at(-1)?.id).toBe("cr32");
     expect(cards.slice(3).map((card) => card.rows.map((r) => r.id))).toEqual([
@@ -307,7 +313,7 @@ describe("Courses page model", () => {
       ["cr42"],
       ["cr43"],
     ]);
-    expect(rows).toHaveLength(44);
+    expect(rows).toHaveLength(47);
   });
 
   it("shows length and level as meta, and nothing when the provider gives neither", () => {
@@ -320,6 +326,8 @@ describe("Courses page model", () => {
     expect(rowOf("cr37").meta).toBe("1 h 45 min · Uses Google Skills credits");
     expect(rowOf("cr39").meta).toBe("Challenge lab in the path “Deploy Production Ready Agents”; see the path page · Uses Google Skills credits");
     expect(rowOf("cr40").meta).toBe("Length: check the course page");
+    // M37's three.
+    expect(["cr45", "cr46", "cr47"].map((id) => rowOf(id).meta)).toEqual(["70 min · Beginner", "80 min · Intermediate", "90 min · Intermediate"]);
     // M27's three.
     expect(rowOf("cr42").meta).toBe("Timed hands-on lab assessment; see the badge page");
     expect(rowOf("cr43").meta).toBe("20-question quiz");
@@ -340,7 +348,8 @@ describe("Courses page model", () => {
     expect(rowOf("cr35").chips?.[0]).toEqual({ label: "Credential", variant: "tag" });
     expect(rowOf("cr36").chips?.map((x) => x.label)).toEqual(["Credential", "Badges · 29 Apr – 5 May"]);
     expect(rowOf("cr37").chips?.map((x) => x.label)).toEqual(["Badge", "Before applying", "Badges · 29 Apr – 5 May"]);
-    // An optional badge of a badge phase shows that phase too (M27: cr9 to cr11, cr14, cr42 to cr44).
+    // An optional badge of a badge phase shows that phase too (M27: cr9 to cr11, cr14, cr42 to cr44; M37: cr45 to cr47).
+    expect(rowOf("cr45").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 22–25 Mar"]);
     expect(rowOf("cr9").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 22–25 Mar"]);
     expect(rowOf("cr14").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 22–28 Feb"]);
     expect(rowOf("cr42").chips?.map((x) => x.label)).toEqual(["Badge", "Badges · 29 Apr – 5 May"]);
@@ -390,7 +399,7 @@ describe("Courses page model", () => {
 
 describe("course facts", () => {
   it("counts done courses and badges earned (done and awarding a badge)", () => {
-    expect(courseFacts(COURSES, empty, STAGES)).toEqual({ total: 44, done: 0, badges: 34, badgesEarned: 0, beforeApplying: 17, beforeApplyingDone: 0 });
+    expect(courseFacts(COURSES, empty, STAGES)).toEqual({ total: 47, done: 0, badges: 37, badgesEarned: 0, beforeApplying: 17, beforeApplyingDone: 0 });
     // cr1 gives no badge; cr4 and cr12 do. A note alone is not done.
     const progress: ProgressMap = new Map([
       ["cr1", rec({ done: true })],
@@ -399,7 +408,7 @@ describe("course facts", () => {
       ["cr13", rec({ note: "Halfway through." })],
     ]);
     // cr4 is a core badge of a badge phase, so one of the 17 to earn before applying (M23); cr12 is optional.
-    expect(courseFacts(COURSES, progress, STAGES)).toEqual({ total: 44, done: 3, badges: 34, badgesEarned: 2, beforeApplying: 17, beforeApplyingDone: 1 });
+    expect(courseFacts(COURSES, progress, STAGES)).toEqual({ total: 47, done: 3, badges: 37, badgesEarned: 2, beforeApplying: 17, beforeApplyingDone: 1 });
   });
 
   it("adds up the stated hours, ranges and minutes included", () => {
@@ -415,15 +424,15 @@ describe("course facts", () => {
     expect(before.low).toBeCloseTo(47 + 7 / 60);
     expect(before.high).toBeCloseTo(52 + 7 / 60);
     const hours = knownHours(COURSES);
-    expect(hours.courses).toBe(27);
-    expect(hours.low).toBeCloseTo(47 + 7 / 60 + 15.45);
-    expect(hours.high).toBeCloseTo(52 + 7 / 60 + 15.45);
-    expect(formatHours(knownHours(COURSES))).toBe("63–68 h");
+    expect(hours.courses).toBe(30);
+    expect(hours.low).toBeCloseTo(47 + 7 / 60 + 15.45 + 4);
+    expect(hours.high).toBeCloseTo(52 + 7 / 60 + 15.45 + 4);
+    expect(formatHours(knownHours(COURSES))).toBe("67–72 h");
     expect(formatHours({ low: 40, high: 40 })).toBe("40 h");
     // The header fact: the total, and how many of all the courses state a length.
     // The three path courses (M14) state no length: their notes never count, the 40 min included.
     // Nor do M27's three: two give only a note, and "20-question quiz" is no length in time.
-    expect(statedLength(knownHours(COURSES), COURSES.length)).toBe("63–68 h (27 of 44 courses)");
+    expect(statedLength(knownHours(COURSES), COURSES.length)).toBe("67–72 h (30 of 47 courses)");
   });
 });
 
@@ -481,12 +490,12 @@ describe("tag filter (badges, top picks, phases)", () => {
   it("shows only the matching rows and cards", () => {
     const entries = filterEntries(coursesView(COURSES, COURSE_GROUPS, PHASES, done("cr5"), null, STAGES));
     const shown = (tag: string, status: "all" | "done" = "all") => [...computeVisibility(entries, { q: "", status, tag }).items];
-    expect(shown("badge")).toHaveLength(34);
+    expect(shown("badge")).toHaveLength(37);
     expect(new Set(shown("top-pick"))).toEqual(new Set(["cr4", "cr5", "cr25", "cr26", "cr27", "cr28"]));
     expect(new Set(shown("before-applying"))).toEqual(new Set(beforeApplyingIds(STAGES)));
     // A course in a badge phase is listed under it, no longer under its roadmap phase (M23).
     expect(new Set(shown("phase-7"))).toEqual(new Set(["cr3"]));
-    expect(new Set(shown("stage-badges-openai"))).toEqual(new Set(["cr4", "cr5", "cr6", "cr7", "cr8", "cr33", "cr9", "cr10", "cr11"]));
+    expect(new Set(shown("stage-badges-openai"))).toEqual(new Set(["cr4", "cr5", "cr6", "cr7", "cr8", "cr33", "cr9", "cr10", "cr11", "cr45", "cr46", "cr47"]));
     expect(shown("stage-badges-openai", "done")).toEqual(["cr5"]);
     expect(new Set(shown("stage-badges-claude"))).toEqual(new Set(["cr28", "cr17", "cr18", "cr20", "cr26", "cr27", "cr25", "cr12", "cr19", "cr14"]));
     expect(new Set(shown("stage-badges-msft-google-mongodb"))).toEqual(

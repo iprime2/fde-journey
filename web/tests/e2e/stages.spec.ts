@@ -176,8 +176,8 @@ test.describe("certification and badge phases on the Roadmap", () => {
         optional: "cr19",
         optionalTotal: 3,
       },
-      // M27 added optional badges: cr14 to Claude Academy, cr9 to cr11 to OpenAI.
-      { key: "badges-openai", core: "cr6", optional: "cr33", optionalTotal: 4 },
+      // M27 added optional badges: cr14 to Claude Academy, cr9 to cr11 to OpenAI; M37 cr45 to cr47 to OpenAI.
+      { key: "badges-openai", core: "cr6", optional: "cr33", optionalTotal: 7 },
     );
     await gotoReady(page, "/roadmap");
     await open(page, t.key);

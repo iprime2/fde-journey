@@ -72,7 +72,7 @@ export const STAGES: readonly Stage[] = [
     start: "2027-03-22",
     end: "2027-03-25",
     core: ["cr4", "cr5", "cr6", "cr7", "cr8"],
-    optional: ["cr33", "cr9", "cr10", "cr11"],
+    optional: ["cr33", "cr9", "cr10", "cr11", "cr45", "cr46", "cr47"],
     note: "Free. Each badge needs 80% or more on the course's assessment. Optimize AI Application Performance builds on the evals from Phase 7.",
   },
   {

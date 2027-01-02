@@ -58,6 +58,9 @@ Recheck badges and lengths before relying on them; providers change their catalo
 | cr42 | AWS | [AWS Agentic AI Demonstrated](https://www.credly.com/org/amazon-web-services/badge/aws-agentic-ai-demonstrated) | — | ✓ | 6 AWS cloud and deployment |
 | cr43 | Databricks | [AI Agent Fundamentals](https://www.databricks.com/training/catalog/ai-agent-fundamentals-accreditation-4503) | 20-question quiz | ✓ | 4 Agents and harnesses |
 | cr44 | Google | [Prompt Design in Vertex AI](https://www.cloudskillsboost.google/course_templates/976) | — | ✓ | 1 Foundations |
+| cr45 | OpenAI Academy | [AI Foundations](https://academy.openai.com/public/courses/ai-foundations-dnq5w) (Beginner) | 70 min | ✓ | 1 Foundations |
+| cr46 | OpenAI Academy | [Applied AI Foundations](https://academy.openai.com/public/courses/applied-ai-foundations-szsmv) (Intermediate) | 80 min | ✓ | 1 Foundations |
+| cr47 | OpenAI Academy | [Agents and Workflows](https://academy.openai.com/public/courses/agents-and-workflows-y0qoc) (Intermediate) | 90 min | ✓ | 4 Agents and harnesses |
 
 **Mentor's top picks for the FDE role** (reasons as the app shows them after "Top pick for the FDE role:", reworded in design spec v0.7; a unit test checks this list against `web/content/courses.ts`):
 - cr4: scoping a customer's problem into a solution plan.
@@ -67,6 +70,8 @@ Recheck badges and lengths before relying on them; providers change their catalo
 - cr28: breaking a customer problem into parts and writing acceptance tests before any code.
 
 **Added later:** cr29 on 2026-12-09 at the owner's request: the model-choice tutorial in Anthropic's FDE learning path. It is written for Claude app users; for choosing a model in the API, see the Claude docs page "Choosing the right model".
+
+cr45 to cr47 on 2027-01-02 at the owner's request (M37): OpenAI Academy's three Foundations courses, as optional badges. Lengths, levels and the 80% pass mark come from each course page; the pages state no price. OpenAI calls AI Foundations "Introduction"; the app says Beginner.
 
 ## Before applying (added 2026-12-16, M21; derived from the badge phases since M23, 2026-12-17)
 
