@@ -12,8 +12,8 @@ const LAB_TITLES = {
   "l6-5": "Deploy NexusRAG or major components to AWS",
   "l8-3": "Publish reproducible benchmark results",
 };
-const LAB_COUNT = 38; // 39 in LAB_TASKS (five added in M29, six in M30); l3-9 retired (M24)
-const TASK_COUNT = 75; // 78 stored (M38: l6-7; M36: l4-13; M29: l7-7, l7-8 and the optional phase's three, which show too; M30: Phase 10's six); l7-5 and l9-6 retired (M23), l3-9 (M24); l3-2 added (M25)
+const LAB_COUNT = 40; // 41 in LAB_TASKS (five added in M29, six in M30, two in M39); l3-9 retired (M24)
+const TASK_COUNT = 77; // 80 stored (M39: optional Phase 12's two; M38: l6-7; M36: l4-13; M29: l7-7, l7-8 and the optional phase's three, which show too; M30: Phase 10's six); l7-5 and l9-6 retired (M23), l3-9 (M24); l3-2 added (M25)
 const FILTER_LABEL = "Filter by task type";
 /** A task that isn't a lab, with no "lab" anywhere in its text. */
 const NOT_A_LAB = "Embeddings and vector databases";
@@ -72,7 +72,7 @@ test.describe("lab tag on roadmap tasks", () => {
 });
 
 test.describe("\"Labs only\" filter on the Roadmap", () => {
-  test("shows just the 38 lab tasks, stays in the address through a reload, and combines with the status filter", async ({ page }) => {
+  test("shows just the 40 lab tasks, stays in the address through a reload, and combines with the status filter", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const filter = taskFilter(page);
     await expect(filter).toHaveValue("");

@@ -7,7 +7,7 @@ import { trackerContent } from "../../content/tracker-data";
 import { CARD_PAGES, OPEN_PATH_KEY, OPEN_PHASES_KEY, PATH_MEMBER } from "../../lib/open-state";
 import { roadmapTimeline } from "../../lib/timeline";
 
-/** The Roadmap's whole timeline (M23): the ten required numbered phases, the six stages and the optional Phase 11 (M30), in date order. */
+/** The Roadmap's whole timeline (M23): the ten required numbered phases, the six stages and the optional Phases 11 and 12 (M30, M39), in date order. */
 export const TIMELINE = roadmapTimeline(trackerContent, STAGES, COURSES);
 
 /** Every Roadmap card's key, in timeline order (M22; with the certification and badge phases from M23). */
@@ -39,7 +39,7 @@ const OPEN_CARDS_SEED = Object.entries(ALL_CARDS).map(([page, keys]) => ({ key: 
  * address on purpose). A 404 for any asset (script, style, image, font) still fails.
  *
  * Roadmap phases (M22): on a first visit only the current phase is open. So that tests which tick
- * rows in any phase keep testing what they test, every test starts with all 17 cards stored as
+ * rows in any phase keep testing what they test, every test starts with all 18 cards stored as
  * open (`fde-open-phases`, set whenever nothing is stored, so a test's own changes survive its
  * reloads). The M22 specs opt out with `test.use({ seedOpenPhases: false })`.
  *

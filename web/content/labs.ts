@@ -68,6 +68,12 @@ export const LABS: Labs = {
   "l10-5": [{ title: "Serve the SRE agent's tools from an MCP server" }, { title: "Show that a write waits for approval and a runaway loop stops" }],
   "l10-6": [{ title: "Add prompt-injection cases to the eval set and gate pull requests on it" }, { title: "Write a one-page postmortem of a regression the evals caught" }],
   "l11-1": [{ title: "Clean a dataset with pandas and train a scikit-learn baseline" }, { title: "Train a small PyTorch classifier and compare it with the baseline" }],
-  "l11-2": [{ title: "Fine-tune a small open model with LoRA" }, { title: "Compare the LoRA model with prompting on the same test set" }],
+  "l11-2": [
+    { title: "Fine-tune a small open model with LoRA" },
+    { title: "Compare the LoRA model with prompting on the same test set" },
+    { title: "Replace one paid API call with the small model and compare quality on evals" },
+  ],
   "l11-3": [{ title: "Load and chunk documents with Spark on Databricks Free Edition" }, { title: "Track the Databricks RAG runs in MLflow" }],
+  "l12-1": [{ title: "Run a coding agent in a Docker sandbox on one ticket" }, { title: "Show that a failing check or missing approval blocks the merge" }],
+  "l12-2": [{ title: "Hold a short spoken interview with LiveKit Agents" }, { title: "Show that a saved weak spot changes the next session's questions" }],
 };

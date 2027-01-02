@@ -57,7 +57,7 @@ async function setTick(page: Page, b: Locator, checked: boolean) {
 const fraction = async (l: Locator) => (await l.innerText()).split("/").map(Number) as [number, number];
 
 test.describe("certification and badge phases on the Roadmap", () => {
-  test("17 heads in timeline order, with the stages' labels and counts; retired tasks never shown", async ({ page }) => {
+  test("18 heads in timeline order, with the stages' labels and counts; retired tasks never shown", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const keys = await page.locator("section[data-phase]").evaluateAll((els) => els.map((el) => el.getAttribute("data-phase")));
     expect(keys).toEqual(ALL_PHASES);
@@ -79,9 +79,10 @@ test.describe("certification and badge phases on the Roadmap", () => {
       "exam-aip-c01",
       "phase-10",
       "phase-11",
+      "phase-12",
     ]);
-    // Every stage is an h2, so heading navigation lists all 17.
-    await expect(page.locator("section[data-phase] h2")).toHaveCount(17);
+    // Every stage is an h2, so heading navigation lists all 18.
+    await expect(page.locator("section[data-phase] h2")).toHaveCount(18);
     for (const [key, total] of [
       ["exam-aif-c01", 7],
       ["badges-claude", 7],
@@ -93,6 +94,7 @@ test.describe("certification and badge phases on the Roadmap", () => {
       ["phase-9", 5],
       ["phase-10", 6],
       ["phase-11", 3],
+      ["phase-12", 2],
     ] as const) {
       await expect(card(page, key).getByRole("heading", { level: 2 })).toHaveAccessibleName(label(key));
       await expect(headCount(page, key)).toHaveText(new RegExp(`^\\d+/${total}$`));
@@ -417,7 +419,7 @@ test.describe("certification and badge phases on the Roadmap", () => {
     }
   });
 
-  test("Expand all stores the 17 keys; Collapse all stores []; the resource and Labs keys don't change", async ({ page }) => {
+  test("Expand all stores the 18 keys; Collapse all stores []; the resource and Labs keys don't change", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     await page.evaluate(() => {
       localStorage.setItem("fde-open-res", '["l1-1"]');
@@ -432,7 +434,7 @@ test.describe("certification and badge phases on the Roadmap", () => {
     await expect.poll(() => stored(page)).toBe("[]");
     await master.click();
     await expect.poll(() => stored(page)).toBe(JSON.stringify(ALL_PHASES));
-    expect(JSON.parse((await stored(page))!)).toHaveLength(17);
+    expect(JSON.parse((await stored(page))!)).toHaveLength(18);
     await master.click();
     await expect.poll(() => stored(page)).toBe("[]");
     expect(await page.evaluate(() => [localStorage.getItem("fde-open-res"), localStorage.getItem("fde-open-labs")])).toEqual(['["l1-1"]', '["l2-8"]']);

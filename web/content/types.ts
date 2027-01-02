@@ -44,6 +44,8 @@ export interface Cert {
 export interface Project {
   name: string;
   subtitle: string;
+  /** Optional (M39, design spec 31): shown and tickable, never counted in a total. Absent on a required project. */
+  optional?: boolean;
   desc: string;
   tasks: string[];
   /**

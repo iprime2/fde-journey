@@ -2,7 +2,7 @@
 // rendering (components) and search (lib/filter.ts) both read these models, so a row's search
 // text always matches what the row shows. Every id comes from lib/ids.ts.
 import type { ClaudePath, CourseGroup, PathStep } from "@/content/courses";
-import { OPTIONAL_PHASE_NOTE, PHASE_EXAM } from "@/content/page-copy";
+import { OPTIONAL_PHASE_NOTE, OPTIONAL_PROJECT_NOTE, PHASE_EXAM } from "@/content/page-copy";
 import { PARTS } from "@/content/parts";
 import { TASK_RESOURCES_FROM } from "@/content/resources-from";
 import { type BadgeStage, type CertStage, type Stage, stageLabel } from "@/content/stages";
@@ -113,6 +113,9 @@ export interface CardModel {
   /** A finished Roadmap card's second line (M28, design spec 25): "Completed 10 Dec 2026 · 5 days early". */
   completion?: string;
   desc?: string;
+  /** An optional project (M39, design spec 31): its note follows the description, and it never opens by itself until it is started. */
+  note?: string;
+  isOptional?: boolean;
   /** The Roadmap card's last line (M29, design spec 26): the exam a phase leads to, a link to its steps on Certifications. */
   exam?: { text: string; href: string };
   chip?: ChipState;
@@ -378,16 +381,19 @@ export const cardRowIndex = (cards: readonly CardModel[]): Record<string, string
 /** Every row ticked. */
 const allTicked = (card: CardModel) => card.done >= card.rows.length;
 
+/** Nothing ticked or marked In progress. */
+const untouched = (card: CardModel) => card.done === 0 && !card.rows.some((r) => r.inProgress);
+
 /** A certification is finished once passed (its last step, the exam), even with other steps unticked. */
 export const certFinished = (card: CardModel) => allTicked(card) || card.rows[card.rows.length - 1].done;
 
 /**
  * The card open on a first visit: where to continue (M34, design spec 29.10). The first unfinished
  * card with a row marked In progress, else the first partly done, else the first unfinished; none
- * once every card is finished. For Certifications, Courses & badges and Projects.
+ * once every card is finished. An untouched optional project (M39) is never picked. For Certifications, Courses & badges and Projects.
  */
 export function defaultOpenCard(cards: readonly CardModel[], finished: (card: CardModel) => boolean = allTicked): string[] {
-  const open = cards.filter((card) => !finished(card));
+  const open = cards.filter((card) => !finished(card) && !(card.isOptional && untouched(card)));
   const pick = open.find((card) => card.rows.some((r) => r.inProgress)) ?? open.find((card) => card.done > 0) ?? open[0];
   return pick ? [pick.key] : [];
 }
@@ -784,7 +790,16 @@ export function projectsView(c: TrackerContent, progress: ProgressMap): CardMode
     // The meta line names the phases the task belongs to, after the id; search reads it too.
     const rows = p.tasks.map((title, j) => row(progress, projectTaskId(i, j), { title, meta: projectPhasesText(p.phases[j]) || undefined }));
     const done = doneIn(rows);
-    return { key: `proj-${i}`, title: p.name, sub: p.subtitle, desc: p.desc, chip: projectChip(done, rows.length), done, rows };
+    return {
+      key: `proj-${i}`,
+      title: p.name,
+      sub: p.subtitle,
+      desc: p.desc,
+      ...(p.optional ? { note: OPTIONAL_PROJECT_NOTE, isOptional: true } : {}),
+      chip: projectChip(done, rows.length, p.optional),
+      done,
+      rows,
+    };
   });
 }
 

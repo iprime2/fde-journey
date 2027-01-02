@@ -2,10 +2,10 @@
 // "fde-open-phases"; on a first visit only the current phase is open. "Collapse all" / "Expand all"
 // changes the phases only, the search and filter toolbar is sticky, a search opens the phases with
 // a match without storing anything, and deep links open their phase first, landing under the bar.
-// M23: the same holds for all 17 cards of the timeline (ten required numbered phases, three certification
-// and three badge phases, and the optional Phase 11, M30), keyed by their card key ("phase-3", "exam-aif-c01").
+// M23: the same holds for all 18 cards of the timeline (ten required numbered phases, three certification
+// and three badge phases, and the optional Phases 11 and 12, M30 and M39), keyed by their card key ("phase-3", "exam-aif-c01").
 //
-// These tests start with nothing stored (the shared fixture seeds all 17 cards open for every
+// These tests start with nothing stored (the shared fixture seeds all 18 cards open for every
 // other spec). As the owner only the tick test saves: desktop l9-2, phone l9-5, which no other test
 // ticks. The completion line's test (M28) finishes whole phases, so it runs as the spare "suggest"
 // user, whose other tests (suggestions.spec.ts) save no ticks.
@@ -78,11 +78,11 @@ async function expectLandedUnderBar(page: Page, id: string) {
 }
 
 test.describe("collapsible phases", () => {
-  test("first visit: only the current phase is open; all 17 heads show their title, dates, chip and count in timeline order", async ({ page }) => {
+  test("first visit: only the current phase is open; all 18 heads show their title, dates, chip and count in timeline order", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const current = await currentPhase(page);
     await expectOpen(page, [current]);
-    await expect(page.locator("section[data-phase]")).toHaveCount(17);
+    await expect(page.locator("section[data-phase]")).toHaveCount(18);
     expect(await page.locator("section[data-phase]").evaluateAll((els) => els.map((el) => el.getAttribute("data-phase")))).toEqual(ALL_PHASES);
     for (const e of TIMELINE) {
       const c = card(page, e.key);
@@ -452,10 +452,10 @@ test.describe("the completion line (M28)", () => {
 });
 
 test.describe("the optional Phase 11 (M29, design spec 26; renumbered in M30)", () => {
-  test("is last, closed and says Optional; its card has suggested dates, the note, three tasks and the exam line", async ({ page }) => {
+  test("comes after the required ones, closed, and says Optional; its card has suggested dates, the note, three tasks and the exam line", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     const c = card(page, 11);
-    await expect(page.locator("section[data-phase]").last()).toHaveAttribute("data-phase", "phase-11");
+    await expect(page.locator("section[data-phase]").nth(-2)).toHaveAttribute("data-phase", "phase-11");
     await expect(head(page, 11)).toHaveAttribute("aria-expanded", "false");
     await expect(head(page, 11)).toHaveAccessibleDescription(/^Suggested: 15 Jul – 11 Aug 2027 Optional 0 of 3 done$/);
 
@@ -485,6 +485,29 @@ test.describe("the optional Phase 11 (M29, design spec 26; renumbered in M30)", 
     await gotoReady(page, "/");
     await expect(page.getByRole("region", { name: HOME_PANEL })).toBeVisible();
     await expect(page.getByText("Optional next:")).toHaveCount(0);
+  });
+});
+
+test.describe("the optional Phase 12 (M39, design spec 31)", () => {
+  test("is last, closed and says Optional; its card has suggested dates, the note, two Lab tasks and no sideways scroll", async ({ page }) => {
+    await gotoReady(page, "/roadmap");
+    const c = card(page, 12);
+    await expect(page.locator("section[data-phase]").last()).toHaveAttribute("data-phase", "phase-12");
+    await expect(head(page, 12)).toHaveAttribute("aria-expanded", "false");
+    await expect(head(page, 12)).toHaveAccessibleDescription(/^Suggested: 12 Aug – 8 Sep 2027 Optional 0 of 2 done$/);
+
+    await head(page, 12).focus();
+    await page.keyboard.press("Enter");
+    await expect(c.getByText("Optional, not counted in your roadmap progress. Applications and exams come first; do any part, any time, or skip it.")).toBeVisible();
+    for (const id of entryOf("phase-12").counted) {
+      await expect(c.locator(`#item-${id} > .tick-cell`).getByRole("checkbox")).toBeEnabled();
+      await expect(c.locator(`#item-${id}`).getByText("Lab", { exact: true })).toBeVisible();
+    }
+    await expect(c.getByRole("link", { name: /^Exam: / })).toHaveCount(0);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoSidewaysScroll(page);
+    }
   });
 });
 
@@ -569,12 +592,17 @@ test.describe("the sticky toolbar", () => {
   test("Shift+Tab into a row's note field leaves it in full view under the bar", async ({ page }) => {
     await gotoReady(page, "/roadmap");
     await head(page, 9).click();
+    // Phase 10 open too, so the page is long enough to scroll the field under the bar at any width.
+    // Not covered: a field only a few pixels under the bar. Chrome reveals the caret, not the box, so
+    // its top edge can stay hidden (known since before M39, cosmetic).
+    await head(page, 10).click();
     const row = page.locator("#item-l9-2");
     await row.getByRole("button", { name: /^Add note/ }).click();
     const note = row.locator("textarea");
     await expect(note).toBeVisible();
     // The note field 30 px from the top of the window, under the bar; focus the control after it.
     await note.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 30));
+    expect(Math.round(await top(note))).toBe(30);
     await page.evaluate(() => {
       const focusable = [...document.querySelectorAll<HTMLElement>("a, button, input, select, textarea")].filter((e) => e.getClientRects().length > 0 && !e.hasAttribute("disabled"));
       const field = document.querySelector<HTMLElement>("#item-l9-2 textarea")!;

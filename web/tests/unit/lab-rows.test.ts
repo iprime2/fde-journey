@@ -107,9 +107,9 @@ describe("lab ids", () => {
 });
 
 describe("the Roadmap's Labs group", () => {
-  it("is on exactly the 38 shown Lab tasks (39 stored, l3-9 retired), one row per lab in content order", () => {
+  it("is on exactly the 40 shown Lab tasks (41 stored, l3-9 retired), one row per lab in content order", () => {
     const withLabs = tasks(empty).filter((r) => r.labs);
-    expect(SHOWN_LAB_TASKS).toHaveLength(38);
+    expect(SHOWN_LAB_TASKS).toHaveLength(40);
     expect(withLabs.map((r) => r.id)).toEqual(SHOWN_LAB_TASKS);
     for (const r of withLabs) expect(r.labs!.map((l) => [l.id, l.title]), r.id).toEqual(LABS[r.id].map((l, k) => [labId(r.id, k), l.title]));
   });
