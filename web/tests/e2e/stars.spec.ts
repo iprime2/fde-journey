@@ -1,6 +1,6 @@
 // Stars and In progress (M9, design spec 12): the two toggles on item rows, the "In progress" and
 // "Starred" filters with their empty states, Home's Starred card, Insights' In progress card, the
-// certification chip, and links from Home and Insights landing on the row (a Scaler class in a
+// certification chip, a task In progress from its resources and labs (M40, section 32), and links from Home and Insights landing on the row (a Scaler class in a
 // closed module included).
 //
 // The saving tests run as the made-up "stars" user (scripts/lib/e2e-data.mjs), one per screen size
@@ -9,7 +9,7 @@
 // pages without saving.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { SAVE_FAILED_TEXT, expectNoSidewaysScroll, failSaves, gotoReady } from "./helpers";
+import { SAVE_FAILED_TEXT, expectNoSidewaysScroll, failSaves, gotoReady, holdSaves } from "./helpers";
 
 const star = (scope: Locator, title: string) => scope.getByRole("button", { name: `Star: ${title}`, exact: true });
 const inProgress = (scope: Locator, title: string) => scope.getByRole("button", { name: `In progress: ${title}`, exact: true });
@@ -218,6 +218,254 @@ test.describe("starring and In progress", () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await settled(page);
+  });
+
+  // M40 (design spec 32): l5-2 has three resources (the first two core) and two labs.
+  test.describe("a task In progress from its resources and labs", () => {
+    const task = { id: "l5-2", title: "Incident investigation and root-cause analysis" };
+    const FROM_CHILDREN = "In progress, from its resources or labs";
+    const taskRow = (page: Page) => page.locator(`#item-${task.id}`);
+    /** The task's own controls: its rows' are deeper. */
+    const mark = (page: Page) => page.locator(`#item-${task.id} > .action-cell [data-mark="started"]`);
+    const taskTick = (page: Page) => page.locator(`#item-${task.id} > .tick-cell`).getByRole("checkbox");
+    const child = (page: Page, id: string) => page.locator(`#item-${id}`);
+    const childTick = (page: Page, id: string) => child(page, id).getByRole("checkbox");
+    const childToggle = (page: Page, id: string) => child(page, id).getByRole("button", { name: /^In progress: / });
+    const hint = (page: Page, text: string) => page.locator(`#item-${task.id} > .item-text > .core-hint`).filter({ hasText: text });
+
+    const expectText = async (page: Page) => {
+      await expect(mark(page)).toHaveText(FROM_CHILDREN);
+      await expect(inProgress(taskRow(page), task.title)).toHaveCount(0);
+    };
+    const expectToggle = async (page: Page, pressed: boolean) => {
+      await expect(inProgress(taskRow(page), task.title)).toHaveAttribute("aria-pressed", String(pressed));
+      await expect(mark(page)).toHaveText("In progress");
+    };
+    /**
+     * Does `act` and waits until the save it starts has answered. `settled` isn't enough here: it
+     * returns at once on a page that was idle before, and a test that ends then loses its last save.
+     */
+    async function saved(page: Page, act: () => Promise<unknown>) {
+      const answered = page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
+      await act();
+      expect((await answered).ok()).toBe(true);
+    }
+    /** Opens the page with the task's resources and labs open. */
+    async function open(page: Page) {
+      await gotoReady(page, `/roadmap#item-${task.id}`);
+      for (const name of [/^Learning resources/, /^Labs for /]) {
+        const button = taskRow(page).getByRole("button", { name });
+        if ((await button.getAttribute("aria-expanded")) === "false") await button.click();
+      }
+    }
+
+    test("starting a resource does it, the filter and Insights find it, and it goes with the resource's mark", async ({ page }) => {
+      await open(page);
+      await expectToggle(page, false);
+      const release = await holdSaves(page, "/roadmap");
+      await childToggle(page, "r5-2-1").click();
+      // At once, before the save answers; it is text, not something to press.
+      await expectText(page);
+      await saved(page, () => release("continue"));
+      await settled(page);
+      await page.reload();
+      await settled(page);
+      await expectText(page);
+      await expectNoSidewaysScroll(page);
+
+      await gotoReady(page, "/roadmap?status=in-progress");
+      await expect(taskRow(page)).toBeVisible();
+      await expect(page.locator("#item-l5-1")).toBeHidden();
+
+      await gotoReady(page, "/insights");
+      const tasks = region(page, "In progress").getByRole("list", { name: "Roadmap tasks" });
+      await expect(tasks.getByRole("link", { name: `${task.title} Phase 5 · first activity today`, exact: true })).toBeVisible();
+
+      await open(page);
+      await saved(page, () => childToggle(page, "r5-2-1").click());
+      await expectToggle(page, false);
+      await settled(page);
+      await page.reload();
+      await settled(page);
+      await expectToggle(page, false);
+    });
+
+    test("a lab does it too, the task's own mark stays underneath, and focus isn't lost", async ({ page }) => {
+      await open(page);
+      await saved(page, () => inProgress(taskRow(page), task.title).click());
+      await expectToggle(page, true);
+      await settled(page);
+      await expect(inProgress(taskRow(page), task.title)).toBeFocused();
+      // A tick that arrives without moving focus, as one from another tab does.
+      await saved(page, () => childTick(page, "lb5-2-1").evaluate((box: HTMLInputElement) => box.click()));
+      await expectText(page);
+      await expect(mark(page)).toBeFocused();
+      await expect(taskTick(page)).not.toBeChecked();
+      await settled(page);
+      // And back: the toggle takes it.
+      await saved(page, () => childTick(page, "lb5-2-1").evaluate((box: HTMLInputElement) => box.click()));
+      await expectToggle(page, true);
+      await expect(mark(page)).toBeFocused();
+      await settled(page);
+      // Focus that has moved on is left where it is, both ways.
+      await taskTick(page).focus();
+      for (const pressed of [true, false]) {
+        await saved(page, () => childTick(page, "lb5-2-1").evaluate((box: HTMLInputElement) => box.click()));
+        if (pressed) await expectText(page);
+        else await expectToggle(page, true);
+        await expect(taskTick(page)).toBeFocused();
+        await settled(page);
+      }
+      await saved(page, () => childToggle(page, "lb5-2-2").click());
+      await expectText(page);
+      await settled(page);
+      await saved(page, () => childToggle(page, "lb5-2-2").click());
+      await expectToggle(page, true);
+      await settled(page);
+      await saved(page, () => inProgress(taskRow(page), task.title).click());
+      await expectToggle(page, false);
+      await settled(page);
+    });
+
+    test("every resource ticked leaves the task unticked with a hint; unticking a done task brings In progress back", async ({ page }) => {
+      await open(page);
+      await expect(hint(page, "Finish the core resources first (0 of 2 done)")).toBeVisible();
+      await saved(page, () => childTick(page, "r5-2-1").click());
+      await saved(page, () => childTick(page, "r5-2-2").click());
+      await expect(hint(page, "Core resources done. Tick this task when you've finished it.")).toBeVisible();
+      await saved(page, () => childTick(page, "r5-2-3").click());
+      await expect(hint(page, "All resources done. Tick this task when you've finished it.")).toBeVisible();
+      await expectText(page);
+      await settled(page);
+      await page.reload();
+      await settled(page);
+      await expect(taskTick(page)).not.toBeChecked();
+      await expect(taskTick(page)).toHaveAccessibleDescription(/All resources done\. Tick this task when you've finished it\.$/);
+      await expectText(page);
+
+      await saved(page, () => taskTick(page).click());
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(mark(page)).toHaveCount(0);
+      await expect(page.locator(`#item-${task.id} > .item-text > .core-hint`)).toHaveCount(0);
+      await settled(page);
+      const release = await holdSaves(page, "/roadmap");
+      await taskTick(page).click();
+      await expectText(page);
+      await saved(page, () => release("continue"));
+      await settled(page);
+      for (const id of ["r5-2-1", "r5-2-2", "r5-2-3"]) {
+        await saved(page, () => childTick(page, id).click());
+        await expect(childTick(page, id)).not.toBeChecked();
+        await settled(page);
+      }
+      await expectToggle(page, false);
+    });
+
+    test("a resource unticked while a lab is still started leaves the task In progress", async ({ page }) => {
+      await open(page);
+      await saved(page, () => childTick(page, "r5-2-1").click());
+      await saved(page, () => childToggle(page, "lb5-2-1").click());
+      await expect(childToggle(page, "lb5-2-1")).toHaveAttribute("aria-pressed", "true");
+      await settled(page);
+      await saved(page, () => childTick(page, "r5-2-1").click());
+      await expect(childTick(page, "r5-2-1")).not.toBeChecked();
+      await expectText(page);
+      await settled(page);
+      await expectText(page);
+      await saved(page, () => childToggle(page, "lb5-2-1").click());
+      await expectToggle(page, false);
+      await settled(page);
+    });
+
+    test("AIP-C01's first step, unticked on Certifications with a resource done, says so at once", async ({ page }) => {
+      const resource = childTick(page, "r7-5-1");
+      await gotoReady(page, "/roadmap#item-r7-5-1");
+      await saved(page, () => resource.click());
+      await expect(resource).toBeChecked();
+      await settled(page);
+
+      await gotoReady(page, "/certs#item-c3-6");
+      const step = page.locator("#item-c3-6");
+      const stepMark = step.locator('[data-mark="started"]');
+      const stepTick = step.getByRole("checkbox");
+      await expect(stepMark).toHaveText(FROM_CHILDREN);
+      await saved(page, () => stepTick.click());
+      await expect(stepMark).toHaveCount(0);
+      await settled(page);
+      await page.reload();
+      await settled(page);
+      const release = await holdSaves(page, "/certs");
+      await stepTick.click();
+      await expect(stepTick).not.toBeChecked();
+      // Before the save answers: text, never a toggle to press.
+      await expect(stepMark).toHaveText(FROM_CHILDREN);
+      await expect(step.getByRole("button", { name: /^In progress: / })).toHaveCount(0);
+      await saved(page, () => release("continue"));
+      await settled(page);
+
+      await gotoReady(page, "/roadmap#item-r7-5-1");
+      await saved(page, () => resource.click());
+      await expect(resource).not.toBeChecked();
+      await settled(page);
+    });
+
+    test.describe("when the save fails", () => {
+      test.use({ allowedConsoleErrors: [/Failed to load resource: net::ERR_FAILED/] });
+
+      test("with two saves on their way and the first one failing, the other keeps the task In progress", async ({ page }) => {
+        await open(page);
+        const release = await holdSaves(page, "/roadmap");
+        await childToggle(page, "r5-2-1").click();
+        await childTick(page, "lb5-2-1").click();
+        await expectText(page);
+        await saved(page, () => release("fail"));
+        await expect(childToggle(page, "r5-2-1")).toHaveAttribute("aria-pressed", "false");
+        await expect(child(page, "r5-2-1").getByText("Couldn't mark this in progress.")).toBeVisible();
+        await settled(page);
+        await expect(childTick(page, "lb5-2-1")).toBeChecked();
+        await expectText(page);
+        await page.reload();
+        await settled(page);
+        await expect(childToggle(page, "r5-2-1")).toHaveAttribute("aria-pressed", "false");
+        await expectText(page);
+        await saved(page, () => childTick(page, "lb5-2-1").click());
+        await expectToggle(page, false);
+        await settled(page);
+      });
+
+      test("both rows go back; a failed toggle on the task is dropped once a resource puts it In progress", async ({ page }) => {
+        await open(page);
+        for (const press of [childTick(page, "r5-2-1"), childToggle(page, "r5-2-1"), childTick(page, "lb5-2-1")]) {
+          const release = await holdSaves(page, "/roadmap");
+          await press.click();
+          await expectText(page);
+          await release("fail");
+          await expectToggle(page, false);
+        }
+        await expect(childTick(page, "r5-2-1")).not.toBeChecked();
+        await expect(childTick(page, "lb5-2-1")).not.toBeChecked();
+        await page.reload();
+        await settled(page);
+
+        const restore = await failSaves(page, "/roadmap");
+        await inProgress(taskRow(page), task.title).click();
+        const line = taskRow(page).getByText("Couldn't mark this in progress.");
+        const banner = page.getByRole("alert").filter({ hasText: SAVE_FAILED_TEXT });
+        await expect(line).toBeVisible();
+        await expect(banner).toBeVisible();
+        await restore();
+        await saved(page, () => childToggle(page, "r5-2-1").click());
+        await expectText(page);
+        await expect(line).toBeHidden();
+        await expect(banner).toBeHidden();
+        await settled(page);
+        await saved(page, () => childToggle(page, "r5-2-1").click());
+        await expectToggle(page, false);
+        // The old failure doesn't come back with the toggle.
+        await expect(line).toBeHidden();
+        await settled(page);
+      });
+    });
   });
 
   test.describe("when a save fails", () => {

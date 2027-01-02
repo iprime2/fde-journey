@@ -38,6 +38,29 @@ export function coreHint(done: boolean, core: CoreCount): string | null {
   return `Finish the core ${resources(core.total)} first (${core.done} of ${core.total} done)`;
 }
 
+/** All of a task's learning resources, and its core ones (lib/views.ts ResourceProgress). */
+export interface ResourceCounts {
+  done: number;
+  total: number;
+  coreDone: number;
+  coreTotal: number;
+}
+
+const TICK_IT = "Tick this task when you've finished it.";
+
+/**
+ * The task row's line (M40, design spec 32.3): core resources left, else every resource done, else
+ * the core ones done with others left. It never ticks the task: it says the person can. Null for a
+ * done task, one with no resources, or one with nothing to say yet. Labs don't change it.
+ */
+export function taskHint(done: boolean, r: ResourceCounts): string | null {
+  const core = coreHint(done, { done: r.coreDone, total: r.coreTotal });
+  if (core || done || r.total === 0) return core;
+  if (r.done >= r.total) return `${r.total === 1 ? "Resource" : "All resources"} done. ${TICK_IT}`;
+  if (r.coreTotal > 0) return `Core ${resources(r.coreTotal)} done. ${TICK_IT}`;
+  return null;
+}
+
 /** The confirmation dialog's copy (design spec 8). */
 export function coreLockCopy(title: string, core: CoreCount) {
   return {

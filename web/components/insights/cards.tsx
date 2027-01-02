@@ -204,8 +204,8 @@ export function WeeklyCard({ data }: { data: Insights }) {
 
 /**
  * What the person has started and not finished, by section, oldest first: at most 3 per group, then
- * "{n} more on {Page}" to that page's In progress filter. From 14 days the age is `warn`; the words
- * carry it. Read-only: each entry links to its row.
+ * "{n} more on {Page}" to that page's In progress filter. From 14 days the age is `warn`, only on
+ * items the person marked themselves (M40); the words carry it. Read-only: each entry links to its row.
  */
 export function InProgressCard({ groups }: { groups: readonly InProgressGroup[] }) {
   return (
@@ -237,7 +237,8 @@ function InProgressGroupBlock({ group }: { group: InProgressGroup }) {
             {e.insightsPlace && (
               <>
                 <NameWithCode name={e.insightsPlace} />
-                {" · "}
+                {/* A task known only from undated ticks has no age (M40). */}
+                {e.age && " · "}
               </>
             )}
             <span className={e.stale ? "font-medium text-warn" : undefined}>{e.age}</span>

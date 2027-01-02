@@ -277,7 +277,7 @@ describe("exports", () => {
     await saveNote("xr1-1-1", "Made-up resource note.");
     await hide("xr1-1-1");
     const claude = await buildClaudeExport(db, "a", false);
-    expect(Object.keys(claude).sort()).toEqual(["addedItems", "exportedAt", "format", "jobs", "learningLog", "progress", "sections", "timeZone", "version", "weeklyGoal", "weeklyPlan"]);
+    expect(Object.keys(claude).sort()).toEqual(["addedItems", "exportedAt", "format", "inProgress", "jobs", "learningLog", "progress", "sections", "timeZone", "version", "weeklyGoal", "weeklyPlan"]);
     expect(claude).toMatchObject({ format: "fde-journey-export", version: 1 });
     expect(claude.progress.map((p) => p.itemId)).toEqual(["xb1", "xp1"]);
     expect(claude.progress[1]).toEqual({ itemId: "xp1", done: true, note: "", link: "", doneAt: expect.any(String), updatedAt: expect.any(String), starredAt: null, startedAt: null });

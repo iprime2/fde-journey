@@ -3,7 +3,7 @@
 // The In progress toggle and the star in a row's action cell, after the note button (design spec
 // 12.3 and 12.4), and their failure lines under the title (12.5). State and saving live in the
 // row (RowShell), because ticking done clears In progress in the same optimistic step.
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { cn } from "../cn";
 import { StarIcon } from "../icons";
 import { InlineButton } from "../save/SaveLines";
@@ -12,18 +12,71 @@ import { useRow } from "./RowShell";
 /** The colour change on hover, as the note button's; never animated without motion-safe. */
 const TRANSITION = "motion-safe:transition-[color,background-color,border-color] motion-safe:duration-150";
 
+/** SVG, not a CSS background, so the dot survives forced-colours mode. */
+function Dot({ filled, className }: { filled: boolean; className?: string }) {
+  return (
+    <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true" focusable="false" className={cn("flex-none", className)}>
+      <circle cx={5} cy={5} r={4} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.75} />
+    </svg>
+  );
+}
+
 /**
  * "In progress" in both states: a hollow circle and an outline when off, a filled dot on
  * `accent-soft` when on (12.4). Not rendered on a done row; it comes back off when unticked.
+ *
+ * While a resource or lab under the row is started or done (M40, design spec 32.2) it is plain text
+ * with the same dot, in the same place: there is nothing to switch off. The row's own mark is kept
+ * underneath, and the toggle comes back with it.
  */
 export function StartedToggle({ title }: { title: string }) {
   const row = useRow();
+  // The toggle can turn into text, or back, under the keyboard's focus (another tab's tick arrives):
+  // the new one takes the focus then, so the next Tab carries on from the same place. React sends no
+  // blur for an element it removes, so `focused` still says so when that happens. Only focus that
+  // was lost (it is on the body) is handed over, and the flag never outlives one change.
+  const focused = useRef(false);
+  const text = useRef<HTMLSpanElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const isText = row.fromChildren;
+  useLayoutEffect(() => {
+    const had = focused.current;
+    focused.current = false;
+    if (had && document.activeElement === document.body) (text.current ?? button.current)?.focus({ preventScroll: true });
+  }, [isText, row.done]);
+  const trackFocus = {
+    onFocus: () => {
+      focused.current = true;
+    },
+    onBlur: () => {
+      focused.current = false;
+    },
+  };
   if (row.done) return null;
+  if (isText) {
+    return (
+      // The toggle's own box (height, padding, border), so nothing moves when one replaces the other.
+      <span
+        ref={text}
+        tabIndex={-1}
+        {...trackFocus}
+        data-mark="started"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-transparent pr-3 pl-2.5 type-small font-medium whitespace-nowrap text-muted"
+      >
+        <Dot filled className="text-accent" />
+        <span>
+          In progress<span className="sr-only">, from its resources or labs</span>
+        </span>
+      </span>
+    );
+  }
   const on = row.inProgress;
   return (
     <button
       type="button"
+      ref={button}
       data-mark="started"
+      {...trackFocus}
       aria-pressed={on}
       aria-label={`In progress: ${title}`}
       disabled={!row.canWrite}
@@ -37,10 +90,7 @@ export function StartedToggle({ title }: { title: string }) {
         on ? "border border-transparent bg-accent-soft text-accent" : "border border-line-strong text-muted",
       )}
     >
-      {/* SVG, not a CSS background, so the dot survives forced-colours mode. */}
-      <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true" focusable="false" className="flex-none">
-        <circle cx={5} cy={5} r={4} fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.75} />
-      </svg>
+      <Dot filled={on} />
       In progress
     </button>
   );

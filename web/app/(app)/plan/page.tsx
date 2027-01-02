@@ -16,7 +16,7 @@ import { planResourceTicks } from "@/components/plan/softLock";
 import { PlanSkeleton } from "@/components/Skeleton";
 import { trackerContent } from "@/content/tracker-data";
 import { getPublishedContent } from "@/lib/content";
-import { getProgress } from "@/lib/data";
+import { getProgress, getStarted } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyPlan, getMyPlanPicker } from "@/lib/my-plan";
 import { PLAN_COPY } from "@/lib/plan-view";
@@ -38,15 +38,16 @@ async function PlanContent({ searchParams }: Pick<PageProps<"/plan">, "searchPar
   // Hidden by the person: the page works, with the info banner (design spec 15.2).
   const hidden = await hiddenSectionBanner("plan");
   const sp = await searchParams;
-  const [{ view, canonical }, picker, readOnly, progress, added] = await Promise.all([
+  const [{ view, canonical }, picker, readOnly, progress, started, added] = await Promise.all([
     getMyPlan(sp.week),
     getMyPlanPicker(sp.week),
     isReadOnly(),
     getProgress(),
+    getStarted(),
     getPublishedContent(),
   ]);
   const entries = [...view.days.flatMap((d) => d.entries), ...view.anyDay];
-  const resources = planResourceTicks(entries, trackerContent, progress, view.today, added, view.timeZone);
+  const resources = planResourceTicks(entries, trackerContent, progress, view.today, added, view.timeZone, started);
   return (
     <PlanView
       view={view}

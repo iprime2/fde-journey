@@ -4,6 +4,7 @@ import "server-only";
 import { cache } from "react";
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
+import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import { getDb } from "@/db/client";
 import { getPublishedContent } from "./content";
@@ -15,6 +16,7 @@ import { readInsightRows, readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
 import { requireUser } from "./session";
 import { getMySettings } from "./settings";
+import { type StartedItems, startedItems } from "./started";
 import { getNowMs } from "./today";
 
 /**
@@ -31,6 +33,16 @@ const progressFor = cache(
  * or so callers on one page share a single database read.
  */
 export const getProgress = cache(async (): Promise<ProgressMap> => progressFor((await requireUser()).userId));
+
+/**
+ * What the signed-in user has In progress (M40, design spec 32; lib/started.ts has the rule), from
+ * their progress and the published admin items. Redirects as getProgress() does. Request-time data:
+ * call it inside a <Suspense> boundary. Memoised per request.
+ */
+export const getStarted = cache(async (): Promise<StartedItems> => {
+  const [progress, added] = await Promise.all([getProgress(), getPublishedContent()]);
+  return startedItems(trackerContent, LABS, STAGES, added, progress);
+});
 
 /**
  * The signed-in user's Insights (M5a; lib/insights.ts has the rules). Redirects as requireUser()

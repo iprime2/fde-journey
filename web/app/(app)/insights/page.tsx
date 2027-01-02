@@ -14,7 +14,7 @@ import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { getPublishedContent } from "@/lib/content";
-import { getInsights, getProgress } from "@/lib/data";
+import { getInsights, getStarted } from "@/lib/data";
 import { weekRangeText } from "@/lib/insights-view";
 import { inProgressGroups, listMarkableItems } from "@/lib/marks";
 import { zoneName } from "@/lib/time-zone";
@@ -67,10 +67,10 @@ async function WeekFact() {
 async function InsightsContent() {
   // data.settings are the settings the numbers were computed with (the navigation's per-request
   // read): they tell a locked Scaler (never listed as hidden) from one the person switched off.
-  // The In progress card (M9) uses the same settings, clock reading and time zone, plus the saved
-  // progress and published admin items the request already shares (both memoised per request).
-  const [data, progress, added] = await Promise.all([getInsights(), getProgress(), getPublishedContent()]);
-  const inProgress = inProgressGroups(listMarkableItems(trackerContent, COURSES, data.settings.sections, LABS, added), progress, Date.parse(data.generatedAt), data.timeZone);
+  // The In progress card (M9) uses the same settings, clock reading and time zone, plus what is
+  // In progress (M40, lib/started.ts) and the published admin items the request already shares (both memoised per request).
+  const [data, started, added] = await Promise.all([getInsights(), getStarted(), getPublishedContent()]);
+  const inProgress = inProgressGroups(listMarkableItems(trackerContent, COURSES, data.settings.sections, LABS, added), started, Date.parse(data.generatedAt), data.timeZone);
   return (
     <div className="grid gap-3">
       <AtAGlance thisWeek={data.thisWeek} settings={data.settings} />

@@ -23,6 +23,7 @@ import {
   scalerView,
   withResourceTick,
 } from "@/lib/views";
+import { startedOf } from "./support/started";
 
 const empty: ProgressMap = new Map();
 const rec = (patch: Partial<ProgressRecord>): ProgressRecord => ({
@@ -46,7 +47,7 @@ function allPageEntries(progress: ProgressMap) {
     ...filterEntries(roadmapView(c, progress, TODAY, LABS)),
     ...filterEntries(readingView(c, progress, TODAY)),
     ...filterEntries(scalerView(c, progress)),
-    ...filterEntries(certsView(c, progress)),
+    ...filterEntries(certsView(c, progress, startedOf(progress))),
     ...filterEntries(projectsView(c, progress)),
     ...filterEntries([careerView(c, progress).milestones]),
     ...filterEntries(coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, progress)),
@@ -77,7 +78,7 @@ describe("pages show every item, under its tracker id", () => {
       ...roadmapView(c, empty, TODAY, LABS).flatMap((card) => card.rows.flatMap((r) => [r, ...(r.resources?.rows ?? []), ...(r.labs ?? [])])),
       ...readingView(c, empty, TODAY).flatMap((card) => card.rows),
       ...scalerView(c, empty).flatMap((card) => card.rows),
-      ...certsView(c, empty).flatMap((card) => card.rows),
+      ...certsView(c, empty, startedOf(empty)).flatMap((card) => card.rows),
       ...projectsView(c, empty).flatMap((card) => card.rows),
       ...careerView(c, empty).milestones.rows,
       ...coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, empty).flatMap((card) => card.rows),
@@ -154,7 +155,7 @@ describe("scaler", () => {
 
 describe("certifications", () => {
   it("are in rank order but keep ids from their array position", () => {
-    const cards = certsView(c, empty);
+    const cards = certsView(c, empty, startedOf(empty));
     expect(cards[0].title).toContain("AIF-C01");
     expect(cards[0].key).toBe("cert-0");
     const saa = cards.findIndex((x) => x.title.includes("SAA-C03"));
@@ -166,15 +167,15 @@ describe("certifications", () => {
   });
 
   it("count as passed only when the exam step (the last in display order) is ticked (M23)", () => {
-    expect(certsView(c, empty)[0].chip).toEqual({ label: "First", variant: "neutral" });
+    expect(certsView(c, empty, startedOf(empty))[0].chip).toEqual({ label: "First", variant: "neutral" });
     // M9 (design spec 12.6): a step done (or In progress) shows "In progress" instead of the priority.
     const someDone = new Map([[certTaskId(0, 0), rec({ done: true })]]);
-    expect(certsView(c, someDone)[0].chip).toEqual({ label: "In progress", variant: "neutral" });
+    expect(certsView(c, someDone, startedOf(someDone))[0].chip).toEqual({ label: "In progress", variant: "neutral" });
     const examDone = new Map([["c1-3", rec({ done: true })]]);
-    expect(certsView(c, examDone)[0].chip).toEqual({ label: "Passed", variant: "ok" });
+    expect(certsView(c, examDone, startedOf(examDone))[0].chip).toEqual({ label: "Passed", variant: "ok" });
     // c1-7 is the last stored step but a mock, not the exam.
     const mockDone = new Map([[certTaskId(0, 6), rec({ done: true })]]);
-    expect(certsView(c, mockDone)[0].chip).toEqual({ label: "In progress", variant: "neutral" });
+    expect(certsView(c, mockDone, startedOf(mockDone))[0].chip).toEqual({ label: "In progress", variant: "neutral" });
   });
 });
 

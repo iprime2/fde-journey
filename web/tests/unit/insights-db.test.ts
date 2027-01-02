@@ -169,7 +169,7 @@ describe("readInsightRows (the scoped queries)", () => {
     expect(statements.find((s) => s.includes(`from "progress" `))).toMatch(/^select "item_id", "done_at" from "progress" where/);
     const perDay = statements.find((s) => s.includes("group by"));
     // The zone is a bound parameter ($1), never text in the statement.
-    expect(perDay).toMatch(/^select "item_id", to_char\(\("progress_event"."at" at time zone \$1\)::date, 'YYYY-MM-DD'\), count\(\*\)::int from "progress_event" where \("progress_event"."user_id" = \$2 and "progress_event"."at" >= \$3\) group by "progress_event"."item_id", 2$/);
+    expect(perDay).toMatch(/^select "item_id", to_char\(\("progress_event"."at" at time zone \$1\)::date, 'YYYY-MM-DD'\), count\(\*\)::int from "progress_event" where \("progress_event"."user_id" = \$2 and "progress_event"."kind" in \(\$3, \$4, \$5, \$6\) and "progress_event"."at" >= \$7\) group by "progress_event"."item_id", 2$/);
     const noted = statements.find((s) => s.startsWith("select distinct"));
     expect(noted).toMatch(/^select distinct "item_id" from "progress_event" where \("progress_event"."user_id" = \$1 and "progress_event"."kind" = \$2 and "progress_event"."at" >= \$3\)$/);
   });
@@ -186,7 +186,7 @@ describe("readInsightRows (the scoped queries)", () => {
     // plan it would pick on a large table.
     await client.query("set enable_seqscan = off");
     try {
-      for (const p of [await plan(perDay, ["Asia/Kolkata", OWNER, since.toISOString()]), await plan(noted, [OWNER, "note", notesSince.toISOString()])]) {
+      for (const p of [await plan(perDay, ["Asia/Kolkata", OWNER, "done", "undone", "note", "link", since.toISOString()]), await plan(noted, [OWNER, "note", notesSince.toISOString()])]) {
         expect(p).toContain("progress_event_user_at_idx");
         expect(p).toMatch(/Index Cond: \(\(user_id = .*\) AND \(at >= .*\)\)/);
       }

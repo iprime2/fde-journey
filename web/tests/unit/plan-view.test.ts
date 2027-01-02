@@ -205,6 +205,17 @@ describe("Plan something", () => {
     expect(searchPicks(many, "item").shown).toHaveLength(50);
   });
 
+  it("puts an In progress item with no known start after the dated ones (M40)", () => {
+    const items = [
+      pick("a", { inProgress: true, startedAt: null }),
+      pick("b", { inProgress: true, startedAt: "2026-12-05T00:00:00Z" }),
+      pick("c", { inProgress: true, startedAt: null }),
+      pick("d", { inProgress: true, startedAt: "2026-12-02T00:00:00Z" }),
+    ];
+    expect(searchPicks(items, "item").shown.map((i) => i.id)).toEqual(["d", "b", "a", "c"]);
+    expect(pickGroups(items).inProgress.map((i) => i.id)).toEqual(["d", "b", "a", "c"]);
+  });
+
   it("groups the empty search: In progress, then starred, done left out, each once, 8 at most", () => {
     const items = [
       pick("a", { inProgress: true, startedAt: "2026-12-05T00:00:00Z", starred: true, starredAt: "2026-12-06T00:00:00Z" }),

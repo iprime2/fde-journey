@@ -80,6 +80,7 @@ import type { ProgressMap, ProgressRecord } from "@/lib/progress";
 import { buildClaudeExport, buildMyData, deleteUserAccount, getMySettings } from "@/lib/settings";
 import { checkSqlText } from "./support/query-guard";
 import { OWNER_ID, type RecordedQuery, emptyDb, recordQueries, recordStatements, seedUser, setTestEnv } from "./support/db";
+import { startedOf } from "./support/started";
 
 setTestEnv();
 
@@ -499,10 +500,25 @@ describe("the picker, the goal line and Home's card (lib/plan.ts)", () => {
       ["l1-5", record({ done: true, doneAt: "2026-12-04T10:00:00.000Z", starredAt: "2026-12-07T00:00:00.000Z" })],
       ["l1-6", record({ starredAt: "2026-12-07T00:00:00.000Z" })],
     ]) as ProgressMap;
-    const picker = planPicker(items, progress, new Set(["l1-6"]), TODAY, (doneAt) => (doneAt ? doneAt.slice(0, 10) : null));
+    const picker = planPicker(items, progress, startedOf(progress), new Set(["l1-6"]), TODAY, (doneAt) => (doneAt ? doneAt.slice(0, 10) : null));
     expect(picker.suggested.map((i) => i.id)).toEqual(["l1-3", "l1-2", "l1-4", "l1-1"]);
     expect(picker.items.map((i) => i.reason)).toEqual([null, null, null, null, "Already done on 4 Dec", "Already planned this week"]);
     expect(picker.items[2]).toMatchObject({ inProgress: true, starred: true, startedAt: "2026-12-02T00:00:00.000Z", place: "Roadmap · Phase 1" });
+  });
+
+  it("suggests a task started only through its resources, one with no known start last (M40)", () => {
+    const items = ["l1-1", "l1-2", "l1-3"].map((id) => fakeItem(id));
+    const progress = new Map([
+      ["r1-1-1", record({ done: true })],
+      ["r1-2-1", record({ done: true, doneAt: "2026-12-05T00:00:00.000Z" })],
+      ["l1-3", record({ startedAt: "2026-12-02T00:00:00.000Z" })],
+    ]) as ProgressMap;
+    const picker = planPicker(items, progress, startedOf(progress), new Set(), TODAY, () => null);
+    expect(picker.suggested.map((i) => [i.id, i.inProgress, i.startedAt])).toEqual([
+      ["l1-3", true, "2026-12-02T00:00:00.000Z"],
+      ["l1-2", true, "2026-12-05T00:00:00.000Z"],
+      ["l1-1", true, null],
+    ]);
   });
 
   it("gives the weekly goal line for the current week only, with Insights' own count", () => {

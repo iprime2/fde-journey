@@ -8,7 +8,8 @@
 //   published (`added`), and only ids the content knows. Roadmap and Courses & badges always show;
 //   learning resources belong to the Roadmap.
 // - Starred: open items first, then done ones; inside each, the most recently starred first.
-// - In progress: per group, oldest start first, so stale items lead. Done items never count.
+// - In progress: per group, oldest start first, so stale items lead; no known start last. Done items
+//   never count. What is In progress comes from lib/started.ts, tasks with started resources included (M40).
 // - Ties keep content order: each page's own order, pages in navigation order.
 import { TASK_RESOURCES_FROM } from "@/content/resources-from";
 import { type CertStage, STAGES, type Stage, stageLabel } from "@/content/stages";
@@ -18,7 +19,8 @@ import { EMPTY_PUBLISHED, type PublishedContent } from "./content-items";
 import { dateIn, daysBetween } from "./dates";
 import { bookId, careerId, certsInDisplayOrder, courseId, labId, paperId, phaseTaskId, projectTaskId, resourceId, scalerClassId } from "./ids";
 import { certStepIds } from "./timeline";
-import { type ProgressMap, isInProgress, isStarred } from "./progress";
+import { type ProgressMap, isStarred } from "./progress";
+import { type StartedItems, oldestFirst } from "./started";
 import { DEFAULT_TIME_ZONE, type TimeZone } from "./time-zone";
 import { mergeByWeek } from "./views";
 
@@ -251,15 +253,15 @@ export interface StarredCard {
 /**
  * Home's Starred card, or null when nothing in a shown section is starred (the card is hidden).
  * `inToday`: ids the Today card already lists (design spec 30.2). They count in `total`, `done` and
- * `pages` but aren't entries; when that leaves none, the card is hidden too.
+ * `pages` but aren't entries; when that leaves none, the card is hidden too. `started`: lib/started.ts.
  */
-export function starredCard(items: readonly MarkableItem[], progress: ProgressMap, inToday: ReadonlySet<string> = new Set(), cap = STARRED_CAP): StarredCard | null {
+export function starredCard(items: readonly MarkableItem[], progress: ProgressMap, started: StartedItems, inToday: ReadonlySet<string> = new Set(), cap = STARRED_CAP): StarredCard | null {
   const starred: StarredEntry[] = [];
   for (const it of items) {
     const record = progress.get(it.id);
     if (!record || !isStarred(record)) continue;
     const done = record.done === true;
-    const inProgress = isInProgress(record);
+    const inProgress = started.has(it.id);
     const state = done ? " · Done" : inProgress ? " · In progress" : "";
     starred.push({ ...it, done, inProgress, starredAt: record.starredAt!, place: `${it.homePlace}${state}` });
   }
@@ -282,13 +284,19 @@ export const IN_PROGRESS_CAP = 3;
 export const STALE_DAYS = 14;
 
 export interface InProgressEntry extends MarkableItem {
-  /** ISO. */
-  startedAt: string;
-  /** Whole days from the start to today, in the person's zone; 0 for a start in the future. */
-  days: number;
-  /** `days` >= STALE_DAYS. */
+  /** ISO: the first known start (lib/started.ts), or null when none is known. */
+  since: string | null;
+  /**
+   * Whole days to today, in the person's zone: from the person's own mark when there is one, else
+   * from `since`. 0 for a time in the future, null with no known start.
+   */
+  days: number | null;
+  /** `days` >= STALE_DAYS, only for an item the person marked themselves (M40, design spec 32.4). */
   stale: boolean;
-  /** "started today", "started yesterday", "started 12 days ago". */
+  /**
+   * "started today", "started yesterday", "started 12 days ago"; for a task that is In progress only
+   * through its resources or labs, "first activity 12 days ago". "" with no known start.
+   */
   age: string;
 }
 
@@ -310,12 +318,13 @@ export interface InProgressGroup {
   moreName: string;
 }
 
+const ageText = (what: string, days: number) => `${what} ${days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`}`;
+
 /** The age line: "started today", "started yesterday", "started 12 days ago". Negative counts as today. */
-export function startedAge(days: number): string {
-  if (days <= 0) return "started today";
-  if (days === 1) return "started yesterday";
-  return `started ${days} days ago`;
-}
+export const startedAge = (days: number): string => ageText("started", days);
+
+/** The same for a task the person didn't mark themselves (M40): "first activity 12 days ago". */
+export const firstActivityAge = (days: number): string => ageText("first activity", days);
 
 /** Whole days from `startedAt` (ISO) to `nowMs`, by calendar dates in `zone`; never below 0. */
 export function daysSince(startedAt: string, nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE): number {
@@ -328,22 +337,25 @@ export function daysSince(startedAt: string, nowMs: number, zone: TimeZone = DEF
  * Insights' In progress card: groups with at least one item, in MARK_GROUPS order. Empty when
  * nothing in a shown section is In progress (the card then shows its empty line).
  */
-export function inProgressGroups(items: readonly MarkableItem[], progress: ProgressMap, nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE, cap = IN_PROGRESS_CAP): InProgressGroup[] {
+export function inProgressGroups(items: readonly MarkableItem[], started: StartedItems, nowMs: number, zone: TimeZone = DEFAULT_TIME_ZONE, cap = IN_PROGRESS_CAP): InProgressGroup[] {
   const byGroup = new Map<MarkGroup, InProgressEntry[]>();
   for (const it of items) {
-    const record = progress.get(it.id);
-    if (!record || !isInProgress(record)) continue;
-    const startedAt = record.startedAt!;
-    const days = daysSince(startedAt, nowMs, zone);
+    const state = started.get(it.id);
+    if (!state) continue;
+    const { since, own, ownAt } = state;
+    // Their own mark has its own age: marking a task today is never stale because of an older resource.
+    const from = own ? ownAt : since;
+    const days = from === null ? null : daysSince(from, nowMs, zone);
+    const age = days === null ? "" : own ? startedAge(days) : firstActivityAge(days);
     const list = byGroup.get(it.group) ?? [];
-    list.push({ ...it, startedAt, days, stale: days >= STALE_DAYS, age: startedAge(days) });
+    list.push({ ...it, since, days, stale: own && days !== null && days >= STALE_DAYS, age });
     byGroup.set(it.group, list);
   }
   return MARK_GROUPS.flatMap((group) => {
     const list = byGroup.get(group);
     if (!list) return [];
     // Stable: equal start times keep content order.
-    const ordered = [...list].sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
+    const ordered = [...list].sort((a, b) => oldestFirst(a.since, b.since));
     const entries = ordered.slice(0, Math.max(0, cap));
     const more = ordered.length - entries.length;
     const page = PAGE_LABELS[PAGE_OF_GROUP[group]];

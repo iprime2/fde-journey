@@ -74,6 +74,24 @@ describe("GET /api/export", () => {
     expect(Object.keys(body.progress[0]).sort()).toEqual(["done", "doneAt", "itemId", "link", "note", "starredAt", "startedAt", "updatedAt"]);
   });
 
+  it("lists what is In progress as the app shows it, apart from the raw startedAt (M40)", async () => {
+    await setStarted("a", db, "k1", true, new Date("2026-12-04T08:00:00.000Z"));
+    await setDone("a", db, "r2-1-1", true, new Date("2026-12-05T08:00:00.000Z"));
+    // Done itself, a locked Scaler class, a hidden admin resource: none of them.
+    await setDone("a", db, "r1-1-1", true);
+    await setStarted("a", db, "s1-1", true);
+    await setStarted("a", db, "xr2-2-9", true);
+    await setStarted("b", db, "k2", true);
+    const body = (await (await withKey("a")).json()) as { inProgress: unknown[]; progress: { itemId: string; startedAt: string | null }[] };
+    expect(body.inProgress).toEqual([
+      { itemId: "k1", since: "2026-12-04T08:00:00.000Z" },
+      { itemId: "l2-1", since: "2026-12-05T08:00:00.000Z" },
+    ]);
+    // The raw marks stay as they were: the task has none, and no entry of its own.
+    expect(body.progress.find((p) => p.itemId === "k1")?.startedAt).toBe("2026-12-04T08:00:00.000Z");
+    expect(body.progress.some((p) => p.itemId === "l2-1")).toBe(false);
+  });
+
   it("carries a roadmap task's description (M15) on its progress entry, and only where the task has one", async () => {
     await setDone("a", db, "l2-6", true);
     await setNote("a", db, "l4-12", "A's made-up note on running a model locally.");

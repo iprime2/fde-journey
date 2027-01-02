@@ -2,11 +2,12 @@
 
 import { useCallback, useId, useOptimistic } from "react";
 import { OPEN_LABS_KEY } from "@/lib/open-state";
-import { type ResourceTick, withResourceTick } from "@/lib/views";
+import { type ResourceTick, type TickChange, withResourceTick } from "@/lib/views";
 import { Caret } from "./Card";
 import { useFilter } from "./filter/FilterProvider";
 import { DoneMark } from "./ResourceList";
 import { ResourceTickContext } from "./row/ResourceTickContext";
+import { useRow } from "./row/RowShell";
 import { Count } from "./ui";
 import { useRememberedOpen } from "./useRememberedOpen";
 
@@ -21,7 +22,8 @@ const NO_DEFAULTS: string[] = [];
  * The count follows a lab's tick at once (optimistic) and goes back with the box if the save fails:
  * each lab row reports its tick through ResourceTickContext, inside its own transition, as a
  * resource does to its list. The task's own tick sits outside this group, so it never reaches the
- * count, and a lab's tick never reaches the task or its resources. Once every lab is ticked, the
+ * count, and a lab's tick never ticks the task or reaches its resources (it does put the task In
+ * progress, M40). Once every lab is ticked, the
  * resource list's check mark follows the count.
  *
  * When the page filter leaves none of its labs (under "Not done" once every lab is ticked), the
@@ -52,7 +54,15 @@ export function LabList({
   });
   const saved: ResourceTick[] = labs.map((l) => ({ id: l.id, done: l.done, core: false }));
   const [shown, setShown] = useOptimistic(saved, withResourceTick);
-  const report = useCallback((id: string, done: boolean) => setShown({ id, done }), [setShown]);
+  // The task's row hears it too: a lab started or done puts the task In progress (M40).
+  const { reportChild } = useRow();
+  const report = useCallback(
+    (id: string, change: TickChange) => {
+      setShown({ id, ...change });
+      reportChild(id, change);
+    },
+    [setShown, reportChild],
+  );
   const done = shown.filter((l) => l.done).length;
   const anyShown = !f.provided || labs.some((l) => f.visibility.items.has(l.id));
   return (

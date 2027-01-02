@@ -120,10 +120,11 @@ test.describe("the weekly plan", () => {
       await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Plan", exact: true })).toHaveAttribute("aria-current", "page");
     }
 
-    // Home: nothing planned yet, but the first-visit banner shows, so no "Plan your week" yet.
+    // Home: an item In progress means this isn't a first visit (M40), so no banner for one, and
+    // "Plan your week" shows (that it waits for the banner: tests/unit/home-page.test.ts).
     await gotoReady(page, "/");
-    await expect(page.getByText(FIRST_VISIT_TEXT)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Plan your week" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Plan your week" })).toBeVisible();
+    await expect(page.getByText(FIRST_VISIT_TEXT)).toHaveCount(0);
     await expect(homePlanned(page)).toHaveCount(0);
     await expectNoSidewaysScroll(page);
   });

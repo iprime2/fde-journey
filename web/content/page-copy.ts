@@ -2,7 +2,7 @@
 // counts they mention still match the content.
 
 export const ROADMAP_DESCRIPTION =
-  "Ten numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 14 Jul 2027, then optional Phases 11 and 12. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own.";
+  "Ten numbered phases, three certification phases and three badge phases, from 24 Nov 2026 to 14 Jul 2027, then optional Phases 11 and 12. A phase's count covers its tasks, steps or core badges; learning resources, labs and optional badges are counted on their own. A task is In progress once you start or finish one of its resources or labs. You tick the task yourself.";
 
 /** The note on an optional phase's card (M29, design spec 26). The tracker page has the same words. */
 export const OPTIONAL_PHASE_NOTE =

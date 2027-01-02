@@ -1,7 +1,9 @@
-# FDE Journey web app: design spec (v0.38)
+# FDE Journey web app: design spec (v0.39)
 
 Status: for M1 and later. v0.1 written 2026-11-25 against `PLAN.md` v0.1, which the owner approved on 2026-11-25 (GitHub sign-in for the owner's account only; job applications are the first new section after go-live; four agents plus one skill). v0.2 written 2026-11-25 after the M1 screen review. v0.3 written 2026-11-26 after the M2 screen review. v0.4 written 2026-11-26 for D1 (design refresh), phase 1; the `/login` mockup waits for the owner's approval. v0.4 updated 2026-11-26 after the D1 phase 1 build review, to record what was built and three rulings (see the last bullet below). v0.5 written 2026-11-26 for M4b, against `M4-DESIGN.md` and the owner's decisions of 2026-11-26 (its section 9). v0.6 written 2026-11-26 after the M4b build review. v0.7 written 2026-11-26 after the Courses & badges build review. v0.8 written 2026-11-26 for M5a (Insights), against `M5-DESIGN.md` v0.1; updated the same day after the M5a build review. v0.8.1 written 2026-12-04: a progress bar on each roadmap task's resource list, at the owner's request. v0.8.2 written 2026-12-04: core learning resources (a "Core" chip and a core count), at the owner's request, and "Up next" links that scroll to their task. v0.8.3 written 2026-12-04: a soft lock on roadmap task ticks (a confirmation while core resources are unfinished) and a hint line, at the owner's request. v0.9 written 2026-12-05 for M6a (admin-added content and in-app notifications), against `M6-DESIGN.md` v0.1. v0.9.1 written 2026-12-05 after the M6a build review. v0.10 written 2026-12-05 for M6b (browser push notifications), against the "M6b" section of `M6-DESIGN.md`. v0.10.1 written 2026-12-05 with the M6b build, to match the lead's M6b decisions and the names in the code. v0.10.2 written 2026-12-05: the stale-tab guard on the Content form, against `M6-DESIGN.md`, "Stale tabs". v0.11 written 2026-12-06 for M5b (the weekly goal), against the section "M5b: weekly goal" of `M5-DESIGN.md`. v0.11.1 written 2026-12-06 after the M5b build review (screenshots at 320, 390 and 1280, light and dark, made-up data). v0.12 written 2026-12-06 for M5c (the personal time zone), against the section "M5c: personal time zone" of `M5-DESIGN.md`. v0.13 written 2026-12-06 for M6c (learner suggestions), against the section "M6c: learner suggestions" of `M6-DESIGN.md`. v0.14 written 2026-12-09 for M8a (job applications), against `M8-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.15 written 2026-12-09: stars and In progress (section 12), at the owner's request (scope approved 2026-12-09; In progress added the same day, same milestone M9). v0.16 written 2026-12-09 for M10 (learning log and spaced revision, section 13), against `M10-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.17 written 2026-12-09 for M11 (welcome tour, section 14), against `M11-DESIGN.md` v0.2, approved by the owner on 2026-12-09. v0.18 written 2026-12-10 for M12 (weekly plan, section 15), against `M12-DESIGN.md` v0.2, approved by the owner on 2026-12-10. v0.19 written 2026-12-11 for M14 (the Claude FDE path on Courses & badges, section 16), against the M14 row of `PLAN.md` (approved by the owner on 2026-12-11), the "Claude FDE path" section of `COURSES.md` and the built code. v0.20 written 2026-12-14 for M15 (short roadmap task titles, section 17), against the M15 row of `PLAN.md` (short titles approved by the owner on 2026-12-14). v0.21 written 2026-12-15 for M16 (the Lab tag on roadmap tasks, section 18), against the M16 row of `PLAN.md` (owner's request 2026-12-15). v0.22 written 2026-12-15 for M16b (a "Labs only" filter on the Roadmap, 18.5), at the owner's request the same day. v0.23 written 2026-12-15 for M17 (item ids on rows, section 19), at the owner's request the same day. v0.24 written 2026-12-15 for M18 (a Lab row on every Lab task, and the resource bar's states by colour, section 20), at the owner's request the same day. v0.25 written 2026-12-15 for M19 (several labs per Lab task, a Labs group in place of the Lab row, section 20), at the owner's request the same day. v0.26 written 2026-12-15 for M20 (the Labs group becomes a disclosure, 20.2 and 20.4), at the owner's request the same day. v0.27 written 2026-12-15: "Not done" alone leaves the Labs groups closed (20.4), at the owner's request. v0.28 written 2026-12-16 for M21 (certifications and badges in the roadmap phases, section 21), against the M21 row of `PLAN.md` (owner's request 2026-12-16); updated the same day with the owner's final decisions (Phase 9, two waves of applications, exam phases and date texts). v0.29 written 2026-12-17 for M22 (collapsible phases and a sticky toolbar on the Roadmap, section 22), against the M22 row of `PLAN.md` (owner's request 2026-12-17). v0.30 written 2026-12-17 for M23 (certification and badge phases on the Roadmap, section 23), against the lead's M23 brief (order and dates approved by the owner 2026-12-17). v0.31 written 2026-12-19 for M24 (projects follow the roadmap: new dates, `l3-7` retired into `l6-5`, phase tags on project tasks, section 24), against the M24 row of `PLAN.md` (owner chose "Option B" on 2026-12-19). v0.32 written 2026-12-23 for M28 (the completion date on finished phases, section 25), at the owner's request. v0.36 written 2026-12-29 for M34 (collapsible cards on every section page, and header tone, section 29), at the owner's request.
 Read with `.claude/skills/journey-app-dev/SKILL.md`. If this spec and the plan disagree, the plan wins; tell the lead. For M4, `M4-DESIGN.md` is the plan. For Courses & badges, `COURSES.md` is the content plan. For M5, `M5-DESIGN.md` is the plan. For M6, `M6-DESIGN.md` is the plan. For M8, `M8-DESIGN.md` is the plan. For M10, `M10-DESIGN.md` is the plan. For M11, `M11-DESIGN.md` is the plan. For M12, `M12-DESIGN.md` is the plan. For M14, the M14 row of `PLAN.md` and the "Claude FDE path" section of `COURSES.md` are the plan. For M15, the M15 row of `PLAN.md` is the plan. For M16, the M16 row of `PLAN.md` is the plan. For M21, the M21 row of `PLAN.md` is the plan. For M22, the M22 row of `PLAN.md` is the plan.
+
+**Changes in v0.39** (M40, PR 1 of 3, 2027-01-02; no new tokens, icons, routes, ids or migration): new section 32. A roadmap task is **In progress once one of its resources or labs is started or done**, said in plain text on its row; the task's hint line says when it can be ticked; Insights, filters, Home, the plan picker, certification chips and the Claude export follow the same rule.
 
 **Changes in v0.38** (M39, 2027-01-02; no new tokens, icons, routes, id prefixes or migration): new section 31. Projects 5 and 6 are **optional projects**, and a second optional phase, **Phase 12 "Extra portfolio projects"**, follows Phase 11.
 
@@ -4043,6 +4045,8 @@ Done row, any width: no In progress toggle
 
 ### 12.4 The In progress toggle
 
+**v0.39:** on a row with learning resources or labs, the toggle becomes plain text while one of them is started or done (32.2). Every other row is as below.
+
 - `<button type="button">`, built like the NoteButton: 32 px visible height in a 44 px hit area, `md` radius, padding 0 12 px 0 10 px, `small` 500, `whitespace-nowrap`, `inline-flex items-center gap-1.5`. Before the words, a 10 px circle drawn as an inline SVG (`viewBox="0 0 10 10"`, a circle at 5,5 with radius 4, 1.75 px `currentColor` stroke, `aria-hidden`).
 - **Off:** "Add note" look: 1 px `line-strong` border, `muted` text, the circle hollow (`fill="none"`).
 - **On:** "Edit note" look: `accent-soft` background, `accent` text, no border, the circle filled (`fill="currentColor"`).
@@ -4094,6 +4098,8 @@ Today a certification card's head shows one chip: "Passed" (`ok`) when its last 
 - Search text includes neither state: typing "starred" or "progress" finds nothing new.
 
 ### 12.8 Insights: the "In progress" card
+
+**v0.39:** tasks In progress from their resources or labs are listed too, with "first activity 12 days ago", never in `warn` (32.4).
 
 **v0.37:** it is now the third card, after Active days (30.5).
 
@@ -7509,6 +7515,65 @@ The same rules for its chip, note and totals (`REQUIRED_PROJECTS`).
 ### 31.4 Tests
 - Unit: `optional-projects.test.ts` (no total moves in the app or the tracker, chip, note, first visit), `optional-phase.test.ts` (both phases, Home's order).
 - End to end: `phases.spec.ts` (Phase 12's card), `projects-follow-roadmap.spec.ts` (the two cards), `stages.spec.ts` and `lab-tag.spec.ts` (counts).
+
+## 32. In progress from what's under a task (M40, v0.39)
+
+Requested by the owner, 2027-01-02. This is PR 1 of 3; the activity timeline comes later. The tracker artifact doesn't change.
+
+### 32.1 The rule
+One pure function, `startedItems` in `lib/started.ts`, worked out from saved ticks when a page is read. Nothing new is stored, so partly done tasks are right at once.
+
+1. A **done** task is never In progress, whatever happens under it.
+2. Otherwise it is In progress when its **own mark** is set, or when **any resource or lab under it is done or In progress**. Core or not makes no difference.
+3. It **never ticks anything**. The learner always ticks the task.
+
+- **Under a task:** the resources its row lists (its own, a retired task's shown there (24.2), and published admin ones) and its labs. Certification step 1 of AIP-C01, which carries `l7-5`'s resources, follows the same rule on the Roadmap and on Certifications.
+- **Don't count:** notes, links, stars, hidden admin resources. A retired task has no state.
+- **Every other item** has only its own mark, as in section 12.
+- **`since`:** the earliest of its own mark and its resources' and labs' start and done dates; none when there are only undated ticks.
+
+### 32.2 The row
+- **From its resources or labs:** the filled dot (`accent`) and "In progress" (`small` 500, `muted`), in the toggle's place and box, with no fill, border or hover. It is text, not a button, because it can't be switched off here. Screen readers hear "In progress, from its resources or labs".
+- **Otherwise** the toggle of 12.4. The task's own mark is kept underneath and shows again when the last resource or lab is undone.
+- **At once:** ticking or marking a resource or lab changes the task's row in the same step. If that save fails, both rows go back.
+- When the text replaces a toggle whose save had failed, the failure line and the page's banner entry go, as they do on a tick.
+- If the toggle had keyboard focus when it became text, the text takes the focus (`tabindex="-1"`), so Tab carries on from there; the same the other way round. Focus that has moved elsewhere is left alone.
+
+### 32.3 The hint line
+Same place and style as the core hint, on roadmap tasks only (weekly plan rows too). It also describes the tick box.
+
+| State (task not done) | Line |
+|---|---|
+| Core resources left | "Finish the core resources first (2 of 4 done)" (unchanged) |
+| Core done, others left | "Core resources done. Tick this task when you've finished it." One core: "Core resource done. …" |
+| Every resource done, core or not | "All resources done. Tick this task when you've finished it." One resource: "Resource done. …" |
+| No resources, or none of these | No line |
+
+Labs don't change it. The Roadmap's description ends: "A task is In progress once you start or finish one of its resources or labs. You tick the task yourself."
+
+### 32.4 Everywhere else
+- **In progress filter, Home (Today, Starred), certification chip and the card open on a first visit:** same rule.
+- **Weekly plan picker:** In progress items oldest first; those with no known date last.
+- **Insights' card:** such tasks are listed, with "first activity today", "… yesterday" or "… 12 days ago", counted from `since`, and no age when it is unknown (last in the group). They are never `warn`. An item the learner marked themselves says "started …", counted from **their own mark**, and `warn` from 14 days follows that age only: marking a task today is never stale because of an older resource. The order is by `since` for all of them.
+- **Home's first visit:** someone who has marked anything In progress is no longer on a first visit. A star alone still is.
+- **Claude export:** `progress[].startedAt` stays the raw mark; a new top-level `inProgress` lists `{ itemId, since }`, whatever sections are switched off, as `progress` does. "Download my data" is unchanged.
+- **Totals, counts, streaks and activity** don't move. The per-day activity query now names the kinds it counts (done, undone, note, link).
+
+### 32.5 Edge cases
+
+| Case | Result |
+|---|---|
+| Resource or lab started, or ticked | Task In progress |
+| All core done, or everything done | Still In progress, with the hint; never ticked for the learner |
+| Last resource or lab undone | Back to the toggle: on if the task has its own mark, else off |
+| Resource changed under a done task | Nothing changes on the task |
+| Done task (or AIP-C01's first step, on either page) unticked with resources done | In progress at once |
+| Admin resource hidden, then published again | Its tick stops counting, then counts again |
+| Optional phase | Same rule; still in no total |
+
+### 32.6 Tests
+- Unit: `started.test.ts` (the rule, one test per case, and that nothing else decides In progress), `core-lock.test.ts` (hints), `marks.test.ts` (Insights), `plan.test.ts`, `plan-view.test.ts`, `export-route.test.ts`, `insights-db.test.ts`.
+- End to end: `stars.spec.ts` (start, filter, Insights, reload, undo, labs, focus, hints, unticking a done task, failed saves).
 
 ## Later (not M1 to M3)
 
