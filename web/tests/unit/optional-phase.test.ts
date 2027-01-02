@@ -70,7 +70,7 @@ describe.each(DAYS)("on %s", (day) => {
     const model = home(allRequired, day);
     expect(model.now.phase.key).toBe("phase-10");
     expect(model.now.optionalNext).toEqual({ label: "Phase 11 · Data and ML depth", open: P11 });
-    expect(model.tiles.find((t) => t.key === "learning")).toMatchObject({ value: "71/71", percent: 100 });
+    expect(model.tiles.find((t) => t.key === "learning")).toMatchObject({ value: "72/72", percent: 100 });
     expect(defaultOpenPhases(c, allRequired, day, ON)).toEqual(["phase-10"]);
     expect(insights(allRequired, day).phase.key).toBe("phase-10");
   });
@@ -99,7 +99,7 @@ describe("totals and dates", () => {
       ids: ["xr1-1-1", "xr11-1-1"],
       resources: { "l1-1": [{ ...extra, id: "xr1-1-1", taskId: "l1-1" }], "l11-1": [{ ...extra, id: "xr11-1-1", taskId: "l11-1" }] },
     };
-    expect(navCounts(c, phase11, added).roadmap).toEqual({ done: 0, total: 71 });
+    expect(navCounts(c, phase11, added).roadmap).toEqual({ done: 0, total: 72 });
     const tiles = dashboardModel(c, phase11, "2027-07-31", DEFAULT_TIME_ZONE, added).tiles;
     for (const key of ["milestones", "learning", "resources"]) expect(tiles.find((t) => t.key === key)!.percent, key).toBe(0);
     expect(tiles.find((t) => t.key === "resources")!.value).toBe(`0/${resourceIds(c).length + 1}`);

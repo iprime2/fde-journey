@@ -229,10 +229,10 @@ describe("retired ids (23.2)", () => {
     expect(certsPassed(c, done(...RETIRED)).done).toBe(0);
   });
 
-  it("leave 74 visible tasks of the 77 stored ones, 71 of them counted (M24: l3-9 retired; M25: Phase 3 shows 8; M30: Phase 11 optional; M36: l4-13)", () => {
-    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 13, 6, 6, 7, 5, 5, 6, 3]);
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 6, 8, 5, 6, 6, 3]);
-    expect(learningIds(c)).toHaveLength(71);
+  it("leave 75 visible tasks of the 78 stored ones, 72 of them counted (M24: l3-9 retired; M25: Phase 3 shows 8; M30: Phase 11 optional; M36: l4-13; M38: l6-7)", () => {
+    expect(c.phases.map((p) => visibleTaskIds(c, p).length)).toEqual([7, 8, 8, 13, 6, 7, 7, 5, 5, 6, 3]);
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 7, 8, 5, 6, 6, 3]);
+    expect(learningIds(c)).toHaveLength(72);
   });
 
   it("carry retired: true in the Claude export, on those ids only", () => {

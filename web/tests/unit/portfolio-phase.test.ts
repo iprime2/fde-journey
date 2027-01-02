@@ -42,7 +42,7 @@ describe("Phase 10, FDE portfolio projects", () => {
   it("counts in the roadmap's tasks and learning resources", () => {
     for (const id of P10) expect(learningIds(c)).toContain(id);
     expect(resourceIds(c)).toContain("r10-1-1");
-    expect(navCounts(c, ticked(P10)).roadmap).toEqual({ done: 6, total: 71 });
+    expect(navCounts(c, ticked(P10)).roadmap).toEqual({ done: 6, total: 72 });
   });
 
   it("is current from 17 Jun to 14 Jul once earlier work is done; AIP-C01's phase still holds 16 Jun", () => {
