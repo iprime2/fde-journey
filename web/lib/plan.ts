@@ -26,7 +26,8 @@ import {
   type PlanDay,
   type PlanSource,
 } from "./plan-types";
-import { type ProgressMap, isInProgress, isStarred } from "./progress";
+import { type ProgressMap, isStarred } from "./progress";
+import { type StartedItems, oldestFirst } from "./started";
 import type { TimeZone } from "./time-zone";
 import type { WeeklyGoal } from "./weekly-goal";
 
@@ -729,7 +730,7 @@ export interface PlanPickItem extends PlanItemInfo {
   inProgress: boolean;
   starred: boolean;
   done: boolean;
-  /** ISO times from progress, or null. */
+  /** ISO times, or null. `startedAt` is the first known start (lib/started.ts): an item can be In progress without one. */
   startedAt: string | null;
   starredAt: string | null;
   doneAt: string | null;
@@ -742,12 +743,13 @@ export interface PlanPickItem extends PlanItemInfo {
 /**
  * The "Pick an item" list for a week: every item the person can see, in content order, each with
  * why it can't be added (already planned this week, already done; `doneOn` turns a done time into a
- * date in the person's zone), and the suggestions: In progress items first (oldest start first),
+ * date in the person's zone), and the suggestions: In progress items first (oldest start first, no known start last),
  * then starred ones (most recently starred first), each once, never done or already planned.
  */
 export function planPicker(
   items: readonly MarkableItem[],
   progress: ProgressMap,
+  started: StartedItems,
   plannedIds: ReadonlySet<string>,
   today: string,
   doneOn: (doneAt: string | null) => string | null,
@@ -756,12 +758,13 @@ export function planPicker(
     const record = progress.get(i.id);
     const done = record?.done === true;
     const planned = plannedIds.has(i.id);
+    const state = started.get(i.id);
     return {
       ...itemInfo(i),
-      inProgress: isInProgress(record),
+      inProgress: state !== undefined,
       starred: isStarred(record),
       done,
-      startedAt: record?.startedAt ?? null,
+      startedAt: state?.since ?? null,
       starredAt: record?.starredAt ?? null,
       doneAt: done ? (record?.doneAt ?? null) : null,
       planned,
@@ -769,9 +772,9 @@ export function planPicker(
     };
   });
   const open = list.filter((i) => i.reason === null);
-  const started = open.filter((i) => i.inProgress).sort((a, b) => Date.parse(a.startedAt!) - Date.parse(b.startedAt!));
+  const inProgress = open.filter((i) => i.inProgress).sort((a, b) => oldestFirst(a.startedAt, b.startedAt));
   const starred = open.filter((i) => i.starred && !i.inProgress).sort((a, b) => Date.parse(b.starredAt!) - Date.parse(a.starredAt!));
-  return { items: list, suggested: [...started, ...starred] };
+  return { items: list, suggested: [...inProgress, ...starred] };
 }
 
 // =====================================================================================

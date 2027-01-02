@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { LABS } from "@/content/labs";
 import { COURSES, COURSE_GROUPS, COURSE_PHASE_NAMES, COURSE_PHASE_SHORT_NAMES } from "@/content/courses";
 import { trackerContent as c } from "@/content/tracker-data";
-import { askBeforeDone, coreHint, coreLockCopy, coreUnfinished } from "@/lib/core-lock";
+import { askBeforeDone, coreHint, coreLockCopy, coreUnfinished, taskHint } from "@/lib/core-lock";
 import type { ProgressMap } from "@/lib/progress";
 import {
   type CardModel,
@@ -19,6 +19,7 @@ import {
   scalerView,
   withResourceTick,
 } from "@/lib/views";
+import { startedOf } from "./support/started";
 
 const TODAY = "2026-11-25";
 const empty: ProgressMap = new Map();
@@ -73,6 +74,30 @@ describe("coreUnfinished", () => {
   });
 });
 
+describe("taskHint: the line once resources are done (M40)", () => {
+  const counts = (done: number, total: number, coreDone: number, coreTotal: number) => ({ done, total, coreDone, coreTotal });
+  it("keeps the core line while core resources are left, even with every other one done", () => {
+    expect(taskHint(false, counts(3, 5, 2, 4))).toBe("Finish the core resources first (2 of 4 done)");
+    expect(taskHint(false, counts(0, 1, 0, 1))).toBe("Finish the core resource first (0 of 1 done)");
+  });
+  it("says the core ones are done while others are left", () => {
+    expect(taskHint(false, counts(4, 5, 4, 4))).toBe("Core resources done. Tick this task when you've finished it.");
+    expect(taskHint(false, counts(1, 5, 1, 1))).toBe("Core resource done. Tick this task when you've finished it.");
+  });
+  it("says every resource is done, with core ones or without", () => {
+    expect(taskHint(false, counts(5, 5, 4, 4))).toBe("All resources done. Tick this task when you've finished it.");
+    expect(taskHint(false, counts(3, 3, 0, 0))).toBe("All resources done. Tick this task when you've finished it.");
+    expect(taskHint(false, counts(1, 1, 0, 0))).toBe("Resource done. Tick this task when you've finished it.");
+    expect(taskHint(false, counts(1, 1, 1, 1))).toBe("Resource done. Tick this task when you've finished it.");
+  });
+  it("says nothing on a done task, without resources, or with some done and none core", () => {
+    for (const r of [counts(5, 5, 4, 4), counts(4, 5, 4, 4), counts(0, 5, 0, 4)]) expect(taskHint(true, r)).toBeNull();
+    expect(taskHint(false, counts(0, 0, 0, 0))).toBeNull();
+    expect(taskHint(false, counts(0, 3, 0, 0))).toBeNull();
+    expect(taskHint(false, counts(2, 3, 0, 0))).toBeNull();
+  });
+});
+
 describe("coreHint: the muted line on the task row", () => {
   it("says how many core resources are done while the task isn't", () => {
     expect(coreHint(false, { done: 2, total: 4 })).toBe("Finish the core resources first (2 of 4 done)");
@@ -110,7 +135,7 @@ describe("only roadmap tasks can be locked", () => {
     const others = [
       ...rowsOf(readingView(c, empty, TODAY)),
       ...rowsOf(scalerView(c, empty)),
-      ...rowsOf(certsView(c, empty)),
+      ...rowsOf(certsView(c, empty, startedOf(empty))),
       ...rowsOf(projectsView(c, empty)),
       ...careerView(c, empty).milestones.rows,
       ...rowsOf(coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, empty)),

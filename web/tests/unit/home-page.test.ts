@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const reads = vi.hoisted(() => ({ progress: vi.fn(), settings: vi.fn(), plan: vi.fn(), revision: vi.fn() }));
-vi.mock("@/lib/data", () => ({ getProgress: reads.progress }));
+vi.mock("@/lib/data", async () => ({ getProgress: reads.progress, getStarted: async () => (await import("./support/started")).startedOf(await reads.progress()) }));
 vi.mock("@/lib/mode", () => ({ isReadOnly: async () => false }));
 vi.mock("@/lib/content", async () => ({ getPublishedContent: async () => (await import("@/lib/content-items")).EMPTY_PUBLISHED }));
 vi.mock("@/lib/settings", () => ({ getMyTour: async () => ({ showTourBanner: false }) }));
@@ -14,7 +14,12 @@ vi.mock("@/lib/my-log", () => ({ getMyRevisionDue: reads.revision }));
 vi.mock("@/components/nav/navData", () => ({ mySettings: reads.settings }));
 // Client parts that need the app around them (the router, the save status, Server Actions).
 vi.mock("@/components/tour/HomeTour", () => ({ HomeTour: ({ children }: { children: unknown }) => children }));
-vi.mock("@/components/BannerArea", () => ({ BannerArea: () => null }));
+vi.mock("@/components/BannerArea", () => ({ BannerArea: ({ banners }: { banners: unknown }) => JSON.stringify(banners) }));
+// Counted: the page works out what is In progress once.
+vi.mock("@/lib/started", async (original) => {
+  const real = await original<typeof import("@/lib/started")>();
+  return { ...real, startedItems: vi.fn(real.startedItems) };
+});
 vi.mock("@/app/actions/plan", () => ({ togglePlanTask: vi.fn() }));
 vi.mock("@/app/actions/progress", () => ({}));
 vi.mock("next/navigation", async (original) => ({ ...(await original<typeof import("next/navigation")>()), useRouter: () => ({ refresh: vi.fn() }) }));
@@ -25,6 +30,7 @@ import HomePage from "@/app/(app)/page";
 import { TodayCard } from "@/components/TodayCard";
 import type { TodayModel } from "@/lib/today-card";
 import { ALL_SECTIONS } from "@/lib/nav";
+import { startedItems } from "@/lib/started";
 
 const PLAN_FAILED = "Couldn&#x27;t load today&#x27;s plan. Refresh to try again.";
 const LOG_FAILED = "Couldn&#x27;t load your revision topics. Refresh to try again.";
@@ -52,6 +58,29 @@ describe("Home", () => {
     expect(html).toContain("Nothing planned for today.");
     expect(html).toContain("Reranking");
     expect(html).not.toContain("Couldn&#x27;t load");
+  });
+
+  it("holds back \"Plan your week\" while the first-visit banner shows, until something is saved or In progress", async () => {
+    reads.plan.mockResolvedValue({ ...PLAN, done: 0, planned: 0, empty: true });
+    const record = { done: false, note: "", link: "", doneAt: null, updatedAt: null, starredAt: null, startedAt: null };
+    for (const progress of [new Map(), new Map([["l1-1", { ...record, starredAt: "2026-12-01T00:00:00Z" }]])]) {
+      reads.progress.mockResolvedValue(progress);
+      const html = await home();
+      expect(html).toContain("Nothing ticked yet.");
+      expect(html).not.toContain("Plan your week");
+    }
+    reads.progress.mockResolvedValue(new Map([["l1-1", { ...record, startedAt: "2026-12-01T00:00:00Z" }]]));
+    const html = await home();
+    expect(html).not.toContain("Nothing ticked yet.");
+    expect(html).toContain("Plan your week");
+  });
+
+  it("works out what is In progress once, a roadmap task planned for today included", async () => {
+    const entry = { id: "e1", kind: "item", itemId: "l1-2", title: "A made-up task", place: "Roadmap · Phase 1", href: "/roadmap#item-l1-2", day: 3, note: "", done: false, state: "open" };
+    reads.plan.mockResolvedValue({ ...PLAN, today: [entry] });
+    vi.mocked(startedItems).mockClear();
+    await home();
+    expect(startedItems).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the tiles and the other groups when the plan can't be read, and never says nothing is planned", async () => {

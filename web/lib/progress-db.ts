@@ -5,7 +5,7 @@
 // lib/session.ts), never from the request, and validate the input (lib/validation.ts) first.
 // tests/unit/isolation-guard.test.ts fails if a query here, or anywhere else, lacks the filter.
 import "server-only";
-import { type SQL, and, asc, eq, gte, sql } from "drizzle-orm";
+import { type SQL, and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { type ProgressEventKind, progress, progressEvent } from "@/db/schema";
 import { DEFAULT_TIME_ZONE, type TimeZone, canonicalZone } from "./time-zone";
@@ -77,13 +77,19 @@ export interface InsightRows {
  */
 const eventDayIn = (zone: TimeZone) => sql`(${progressEvent.at} at time zone ${zone})::date`;
 
+/**
+ * The saves that count as activity (streaks, the weekly chart, the calendar). Named one by one, so a
+ * kind added later never counts by accident.
+ */
+const ACTIVITY_KINDS: ProgressEventKind[] = ["done", "undone", "note", "link"];
+
 const isValidDate = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
 
 /**
  * What the Insights page needs (M5-DESIGN "Speed"): three queries, run together, each scoped to the
  * user, selecting only item ids, done flags, times and counts (never note or link text):
  * - the user's done items;
- * - their saves from `since` (the activity window, lib/insights.ts activityWindowStart), counted in
+ * - their ticks, unticks, notes and links (ACTIVITY_KINDS) from `since` (the activity window, lib/insights.ts activityWindowStart), counted in
  *   SQL per item and day in the user's zone (`timeZone`, M5c; Asia/Kolkata when left out), so note autosaves (one every 800 ms of typing) never send thousands
  *   of rows;
  * - the distinct items with a note saved from `notesSince` (lib/insights.ts monthStart).
@@ -105,7 +111,7 @@ export async function readInsightRows(userId: string, db: Db, window: { since: D
       // Grouped by position (`2`, the day): the day expression holds the zone as a bound parameter,
       // and Postgres can't tell that two separately numbered parameters are the same expression.
       .from(progressEvent)
-      .where(and(eq(progressEvent.userId, userId), gte(progressEvent.at, since)))
+      .where(and(eq(progressEvent.userId, userId), inArray(progressEvent.kind, ACTIVITY_KINDS), gte(progressEvent.at, since)))
       .groupBy(progressEvent.itemId, sql`2`),
     db
       .selectDistinct({ itemId: progressEvent.itemId })

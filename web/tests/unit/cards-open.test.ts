@@ -21,13 +21,14 @@ import {
   readingView,
   scalerView,
 } from "@/lib/views";
+import { startedOf } from "./support/started";
 
 const TODAY = "2026-12-29";
 const AT = "2026-12-10T10:00:00.000Z";
 const done = (...ids: string[]): ProgressMap => new Map(ids.map((id) => [id, { ...EMPTY_RECORD, done: true, doneAt: AT }]));
 const started = (...ids: string[]): ProgressMap => new Map(ids.map((id) => [id, { ...EMPTY_RECORD, startedAt: AT }]));
 const both = (...maps: ProgressMap[]): ProgressMap => new Map(maps.flatMap((m) => [...m]));
-const certs = (p: ProgressMap = new Map()) => certsView(c, p);
+const certs = (p: ProgressMap = new Map()) => certsView(c, p, startedOf(p));
 const projects = (p: ProgressMap = new Map()) => projectsView(c, p);
 const courses = (p: ProgressMap = new Map()) => coursesView(COURSES, COURSE_GROUPS, { full: COURSE_PHASE_NAMES, short: COURSE_PHASE_SHORT_NAMES }, p);
 const reading = (p: ProgressMap = new Map()) => readingView(c, p, TODAY);

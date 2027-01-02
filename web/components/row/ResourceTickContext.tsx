@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext } from "react";
+import type { TickChange } from "@/lib/views";
 
 /**
  * Provided by a task's resource list (ResourceList). A resource row inside it reports its tick
@@ -11,5 +12,8 @@ import { createContext } from "react";
  *
  * A task's Labs group (LabList, M19) provides its own, so a lab's tick moves "Labs 1/2" the same
  * way. The two never meet: the Labs group sits outside the resource list.
+ *
+ * M40 (design spec 32.2): a row reports its In progress mark too (`started`), and the Labs group
+ * passes what its rows report on to the task, so the task's own "In progress" follows at once.
  */
-export const ResourceTickContext = createContext<((id: string, done: boolean) => void) | null>(null);
+export const ResourceTickContext = createContext<((id: string, change: TickChange) => void) | null>(null);

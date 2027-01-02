@@ -18,7 +18,7 @@ import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
 import { PHASE_LIST_ATTR } from "@/lib/open-state";
 import { getPublishedContent } from "@/lib/content";
-import { getProgress } from "@/lib/data";
+import { getProgress, getStarted } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getMyToday } from "@/lib/today";
 import { mySections } from "@/components/nav/navData";
@@ -47,16 +47,17 @@ async function RoadmapContent({ searchParams }: Pick<PageProps<"/roadmap">, "sea
   // "This phase", "This week" and "New" follow the person's today, in their time zone (M5c).
   // The certification and badge phases (M23, design spec 23.4): certification phases only while the
   // person's Certifications section is on; badge phases always (Courses & badges has no switch).
-  const [sp, progress, { today, timeZone }, readOnly, added, sections] = await Promise.all([
+  const [sp, progress, started, { today, timeZone }, readOnly, added, sections] = await Promise.all([
     searchParams,
     getProgress(),
+    getStarted(),
     getMyToday(),
     isReadOnly(),
     getPublishedContent(),
     mySections(),
   ]);
   const stages = { stages: STAGES, courses: COURSES, certs: sections.certs };
-  const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone, stages);
+  const cards = roadmapView(trackerContent, progress, today, LABS, added, timeZone, stages, started);
   // Each card opens and closes (M22, design spec 22.2); on a first visit only the current one (a
   // numbered, certification or badge phase, M23) is open, worked out here from the person's today
   // so the server and the first browser render agree.

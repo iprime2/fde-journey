@@ -18,6 +18,7 @@ import { certsPassed, dashboardModel, learningIds, milestoneIds } from "@/lib/su
 import { ALL_DONE_LINE, COUNT_NOUN, beforeApplyingIds, certExamId, certStepIds, entryComplete, journeySpan, roadmapTimeline, visibleTaskIds } from "@/lib/timeline";
 import { OPTIONAL_CHIP, certsView, defaultOpenPhases, roadmapView } from "@/lib/views";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+import { startedOf } from "./support/started";
 
 const rec = (patch: Partial<ProgressRecord> = {}): ProgressRecord => ({
   done: false,
@@ -217,7 +218,7 @@ describe("retired ids (23.2)", () => {
   });
 
   it("are never rendered on the Roadmap or Certifications, nor counted", () => {
-    const rows = [...roadmapView(c, empty, TODAY, LABS, undefined, undefined, ALL), ...certsView(c, empty, STAGES)].flatMap((card) => [
+    const rows = [...roadmapView(c, empty, TODAY, LABS, undefined, undefined, ALL), ...certsView(c, empty, startedOf(empty), STAGES)].flatMap((card) => [
       ...card.rows,
       ...(card.stage?.optional ?? []),
     ]);

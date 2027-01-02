@@ -9,7 +9,7 @@
 // it hides at once on an untick, and after a finishing tick it arrives with the refresh.
 import { createContext, use, useCallback, useOptimistic } from "react";
 import { timelineChip } from "@/lib/timeline";
-import { type ResourceTick, withResourceTick } from "@/lib/views";
+import { type ResourceTick, type TickChange, withResourceTick } from "@/lib/views";
 import { PhaseCard } from "./CollapsibleCard";
 import { useFilter } from "./filter/FilterProvider";
 import { ResourceTickContext } from "./row/ResourceTickContext";
@@ -59,7 +59,9 @@ export function StageCard({
   // straight away doesn't bring the old date back. A failed untick restores it.
   const [line, setLine] = useOptimistic(completion);
   const report = useCallback(
-    (id: string, done: boolean) => {
+    (id: string, { done }: TickChange) => {
+      // A step's or badge's In progress mark moves nothing in the head.
+      if (done === undefined) return;
       setShown({ id, done });
       const deciding = kind === "cert" ? counted.slice(-1) : counted;
       if (!done && deciding.some((r) => r.id === id)) setLine(undefined);

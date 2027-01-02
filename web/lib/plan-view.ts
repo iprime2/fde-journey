@@ -3,6 +3,7 @@
 // views and the actions' messages are lib/plan.ts; this file only turns them into what the
 // screens say.
 import { formatDayMonth } from "./dates";
+import { oldestFirst } from "./started";
 import {
   PLAN_LIMITS,
   PLAN_MESSAGES,
@@ -237,12 +238,12 @@ export function matchesPick(item: Pick<PlanPickItem, "title" | "place">, query: 
   return words(query).every((w) => text.includes(w));
 }
 
-const startedFirst = (a: PlanPickItem, b: PlanPickItem) => Date.parse(a.startedAt ?? "") - Date.parse(b.startedAt ?? "");
+const startedFirst = (a: PlanPickItem, b: PlanPickItem) => oldestFirst(a.startedAt, b.startedAt);
 const starredLatestFirst = (a: PlanPickItem, b: PlanPickItem) => Date.parse(b.starredAt ?? "") - Date.parse(a.starredAt ?? "");
 
 /**
- * The search's list: every match, In progress items first (oldest start first), then starred ones
- * (most recent first), then the rest in menu and content order; at most 50 shown.
+ * The search's list: every match, In progress items first (oldest start first, no
+ * known start last), then starred ones (most recent first), then the rest in menu and content order; at most 50 shown.
  */
 export function searchPicks(items: readonly PlanPickItem[], query: string): { shown: PlanPickItem[]; total: number } {
   const matches = items.filter((i) => matchesPick(i, query));

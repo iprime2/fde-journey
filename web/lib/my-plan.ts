@@ -8,12 +8,13 @@ import "server-only";
 import { cache } from "react";
 import { COURSES } from "@/content/courses";
 import { LABS } from "@/content/labs";
+import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import { type Db, getDb } from "@/db/client";
 import type { SectionChoices } from "./access-types";
 import { readPublishedItems } from "./content";
-import { groupPublished } from "./content-items";
-import { getInsights } from "./data";
+import { type PublishedContent, groupPublished } from "./content-items";
+import { getInsights, getStarted } from "./data";
 import { addDays, dateIn } from "./dates";
 import { readJobList } from "./jobs-db";
 import { readLogState } from "./log-db";
@@ -34,11 +35,11 @@ import {
   resolveWeekParam,
 } from "./plan";
 import { readCarryOverDismissed, readPlanRange } from "./plan-db";
-import type { ProgressMap } from "./progress";
 import { readProgress } from "./progress-db";
 import { withSafeErrors } from "./safe-log";
 import { requireUser } from "./session";
 import { getMySettings } from "./settings";
+import { type StartedItems, startedItems } from "./started";
 import type { TimeZone } from "./time-zone";
 import { getNowMs } from "./today";
 
@@ -49,6 +50,9 @@ export interface PlanSettings {
   timeZone: TimeZone;
 }
 
+/** itemContext's answer: the items, in order too, and the published admin items they came from. */
+type PageItems = ItemContext & { visibleList: MarkableItem[]; added: PublishedContent };
+
 /**
  * What an entry needs to know about items: those the person can see now (their shown sections,
  * Scaler only while unlocked, published admin items), those that exist with every section on (so
@@ -56,7 +60,7 @@ export interface PlanSettings {
  * available"), and the person's progress. Memoised per request (per user and section choices), so
  * one /plan render (the week and the picker) reads the published items and the progress once.
  */
-export function itemContext(db: Db, userId: string, settings: Pick<PlanSettings, "sections" | "scalerUnlocked">): Promise<ItemContext & { visibleList: MarkableItem[] }> {
+export function itemContext(db: Db, userId: string, settings: Pick<PlanSettings, "sections" | "scalerUnlocked">): Promise<PageItems> {
   return itemContextFor(db, userId, sectionsKey(settings.sections), settings.scalerUnlocked);
 }
 
@@ -64,14 +68,14 @@ export function itemContext(db: Db, userId: string, settings: Pick<PlanSettings,
 const sectionsKey = (sections: SectionChoices) =>
   JSON.stringify(Object.fromEntries(Object.entries(sections).sort(([a], [b]) => a.localeCompare(b))));
 
-const itemContextFor = cache(async (db: Db, userId: string, sectionsJson: string, scalerUnlocked: boolean): Promise<ItemContext & { visibleList: MarkableItem[] }> => {
+const itemContextFor = cache(async (db: Db, userId: string, sectionsJson: string, scalerUnlocked: boolean): Promise<PageItems> => {
   const sections = JSON.parse(sectionsJson) as SectionChoices;
   const [published, progress] = await Promise.all([readPublishedItems(db), readProgress(userId, db)]);
   const added = groupPublished(published);
   const visibleList = listMarkableItems(trackerContent, COURSES, sections, LABS, added);
   const everySection: SectionChoices = { ...sections, reading: true, certs: true, projects: true, career: true, scaler: scalerUnlocked };
   const existing = listMarkableItems(trackerContent, COURSES, everySection, LABS, added);
-  return { visible: new Map(visibleList.map((i) => [i.id, i])), existing: new Map(existing.map((i) => [i.id, i])), progress, visibleList };
+  return { visible: new Map(visibleList.map((i) => [i.id, i])), existing: new Map(existing.map((i) => [i.id, i])), progress, visibleList, added };
 });
 
 /** "YYYY-MM-DD" in the person's zone for a done time, for "Already done on 4 Dec". */
@@ -80,17 +84,20 @@ const doneOnIn = (zone: TimeZone) => (doneAt: string | null) => {
   return Number.isNaN(ms) ? null : dateIn(ms, zone);
 };
 
-/** The picker for a week from the items the person can see, their progress and the week's planned item ids. */
-function pickerFor(visibleList: readonly MarkableItem[], progress: ProgressMap, rows: readonly PlanEntryRow[], week: string, today: string, zone: TimeZone) {
+/**
+ * The picker for a week from the items the person can see, their progress and the week's planned item
+ * ids. `started` (M40) is the request's own (getStarted); left out, it is worked out here.
+ */
+function pickerFor({ visibleList, progress, added }: PageItems, rows: readonly PlanEntryRow[], week: string, today: string, zone: TimeZone, started: StartedItems = startedItems(trackerContent, LABS, STAGES, added, progress)) {
   const planned = new Set(rows.filter((r) => r.week === week && r.itemId !== null).map((r) => r.itemId!));
-  return planPicker(visibleList, progress, planned, today, doneOnIn(zone));
+  return planPicker(visibleList, progress, started, planned, today, doneOnIn(zone));
 }
 
 /**
  * The /plan page for one user and `week` (a Monday), at `nowMs`. The caller takes `userId` from the
  * session and passes the weekly goal line (Insights' own count; goalLineFor).
  */
-export async function buildPlanWeek(db: Db, userId: string, settings: PlanSettings, nowMs: number, week: string, weeklyGoal: PlanGoalLine | null): Promise<PlanWeekView> {
+export async function buildPlanWeek(db: Db, userId: string, settings: PlanSettings, nowMs: number, week: string, weeklyGoal: PlanGoalLine | null, started?: StartedItems): Promise<PlanWeekView> {
   const today = dateIn(nowMs, settings.timeZone);
   const lastWeek = addDays(week, -7);
   const [rows, ctx, dismissed, log, jobs] = await Promise.all([
@@ -118,7 +125,7 @@ export async function buildPlanWeek(db: Db, userId: string, settings: PlanSettin
     auto,
     weeklyGoal,
     carryOverAnswered: dismissed,
-    suggestions: pickerFor(ctx.visibleList, ctx.progress, rows, week, today, settings.timeZone).suggested,
+    suggestions: pickerFor(ctx, rows, week, today, settings.timeZone, started).suggested,
   });
 }
 
@@ -143,14 +150,15 @@ export const getMyPlan = cache(async (weekParam: string | string[] | undefined):
   const { week, canonical } = resolveWeekParam(weekParam, currentWeek);
   // The goal line is the current week's only (lead's decision, 2026-12-10).
   const goal = settings.weeklyGoal === null || week !== currentWeek ? null : goalLineFor(week, await getInsights());
-  const view = await withSafeErrors("Reading the weekly plan", async () => buildPlanWeek(await getDb(), me.userId, settings, nowMs, week, goal));
+  const started = await getStarted();
+  const view = await withSafeErrors("Reading the weekly plan", async () => buildPlanWeek(await getDb(), me.userId, settings, nowMs, week, goal, started));
   return { view, canonical };
 });
 
 /** The "Pick an item" list for a week: every item the person can see, with why it can't be picked, and the suggestions first. */
-export async function buildPlanPicker(db: Db, userId: string, settings: PlanSettings, nowMs: number, week: string): Promise<{ items: PlanPickItem[]; suggested: PlanPickItem[] }> {
+export async function buildPlanPicker(db: Db, userId: string, settings: PlanSettings, nowMs: number, week: string, started?: StartedItems): Promise<{ items: PlanPickItem[]; suggested: PlanPickItem[] }> {
   const [rows, ctx] = await Promise.all([readPlanRange(userId, db, week, week), itemContext(db, userId, settings)]);
-  return pickerFor(ctx.visibleList, ctx.progress, rows, week, dateIn(nowMs, settings.timeZone), settings.timeZone);
+  return pickerFor(ctx, rows, week, dateIn(nowMs, settings.timeZone), settings.timeZone, started);
 }
 
 /**
@@ -161,7 +169,8 @@ export const getMyPlanPicker = cache(async (weekParam: string | string[] | undef
   const me = await requireUser();
   const [nowMs, settings] = await Promise.all([getNowMs(), getMySettings()]);
   const { week } = resolveWeekParam(weekParam, planWeekOf(dateIn(nowMs, settings.timeZone)));
-  const picker = await withSafeErrors("Reading the plan's items", async () => buildPlanPicker(await getDb(), me.userId, settings, nowMs, week));
+  const started = await getStarted();
+  const picker = await withSafeErrors("Reading the plan's items", async () => buildPlanPicker(await getDb(), me.userId, settings, nowMs, week, started));
   return { week, ...picker };
 });
 

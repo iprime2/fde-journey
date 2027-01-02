@@ -216,9 +216,10 @@ test.describe("soft lock on task ticks", () => {
       await expect(dialog(page)).toHaveCount(0);
       if (k + 1 < total) await expect(hint).toHaveText(hintText(k + 1, total));
     }
-    // Every core resource ticked: the hint goes and the box has no description.
-    await expect(hint).toHaveCount(0);
-    await expect(tick).toHaveAccessibleDescription("");
+    // Every core resource ticked, others left: the line says the task can be ticked (M40, design spec 32.3).
+    const coreDone = "Core resources done. Tick this task when you've finished it.";
+    await expect(hint).toHaveText(coreDone);
+    await expect(tick).toHaveAccessibleDescription(coreDone);
     await page.waitForLoadState("networkidle");
 
     await clickAndSave(page, tick);

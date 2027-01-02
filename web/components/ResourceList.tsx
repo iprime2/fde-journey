@@ -61,7 +61,7 @@ export function ResourceList({
   });
   const row = useRow();
   if (!row.resources) throw new Error("ResourceList must be inside a task row given its resources");
-  const { progress, report } = row.resources;
+  const { progress } = row.resources;
   const { done, total, percent, coreDone, coreTotal } = progress;
   const state = resourceBarState(progress);
   return (
@@ -102,7 +102,7 @@ export function ResourceList({
         </span>
       </button>
       <div id={bodyId} hidden={!open}>
-        <ResourceTickContext value={report}>{children}</ResourceTickContext>
+        <ResourceTickContext value={row.reportChild}>{children}</ResourceTickContext>
       </div>
     </div>
   );

@@ -114,7 +114,7 @@ describe("every query on progress and progress_event is scoped to a user", () =>
     const dataLayer = readFileSync(path.join(WEB, "lib/progress-db.ts"), "utf8");
     const doneFilter = ".where(and(eq(progress.userId, userId), eq(progress.done, true)))";
     // Saves per item and day in the person's zone (grouped in SQL), and the items noted this month.
-    const eventFilter = ".where(and(eq(progressEvent.userId, userId), gte(progressEvent.at, since)))\n      .groupBy(";
+    const eventFilter = ".where(and(eq(progressEvent.userId, userId), inArray(progressEvent.kind, ACTIVITY_KINDS), gte(progressEvent.at, since)))\n      .groupBy(";
     const noteFilter = '.where(and(eq(progressEvent.userId, userId), eq(progressEvent.kind, "note"), gte(progressEvent.at, notesSince)))';
     expect(dataLayer).toContain(doneFilter);
     expect(dataLayer).toContain(eventFilter);

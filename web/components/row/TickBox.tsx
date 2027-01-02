@@ -99,7 +99,7 @@ export function TaskDescription({ text }: { text: string }) {
   );
 }
 
-/** "Finish the core resources first (2 of 4 done)": one muted line in the text column. */
+/** "Finish the core resources first (2 of 4 done)", or that the task can be ticked (M40): one muted line in the text column. */
 export function CoreHint() {
   const row = useRow();
   if (!row.hint) return null;

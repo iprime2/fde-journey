@@ -1,12 +1,14 @@
 // Numbers for the Home tiles, the current-phase panel and the navigation counts. Same rules as
 // the tracker. Pure functions; every id comes from lib/ids.ts.
 import { COURSES } from "@/content/courses";
+import { LABS } from "@/content/labs";
 import { STAGES, type Stage } from "@/content/stages";
 import type { Course, TrackerContent } from "@/content/types";
 import { EMPTY_PUBLISHED, type PublishedContent, addedReadingIds, addedResourceIds } from "@/lib/content-items";
 import { formatRange } from "@/lib/dates";
 import { bookId, careerId, courseId, paperId, projectTaskId, resourceId, scalerClassId } from "@/lib/ids";
-import { type ProgressMap, countDone, isDone, isInProgress } from "@/lib/progress";
+import { type ProgressMap, countDone, isDone } from "@/lib/progress";
+import { type StartedItems, startedItems } from "@/lib/started";
 import { type ChipState, pickCurrentPhase } from "@/lib/status";
 import { type TimelineKind, certStepIds, entryComplete, entryPassed, inOptionalPhase, nextOptional, roadmapTimeline, savedCompletionText, timelineChip, visibleTaskIds } from "@/lib/timeline";
 import type { TimeZone } from "@/lib/time-zone";
@@ -99,7 +101,7 @@ export interface NowModel {
   /**
    * Every task, step (in order) or core badge of the entry not yet done. Today cuts it to three, once
    * what is planned for today is out (lib/today-card.ts). `inProgress` (M9, design spec 12.11):
-   * marked In progress.
+   * In progress, by its own mark or its resources or labs (M40, lib/started.ts).
    */
   open: { id: string; title: string; inProgress: boolean }[];
   /** The optional phase and its open tasks, only once every required entry is complete (M29, design spec 26). */
@@ -110,7 +112,7 @@ export interface NowModel {
 export interface DashboardModel {
   tiles: TileModel[];
   now: NowModel;
-  /** Anything saved at all (any tick, note or link). */
+  /** Anything saved at all: any tick, note, link or In progress mark (M40). A star alone isn't. */
   hasProgress: boolean;
 }
 
@@ -152,7 +154,8 @@ function titleOf(c: TrackerContent, courses: readonly Course[], id: string): str
 /**
  * Home's tiles and panel. Published admin resources (M6a, `added`) count in the resources tile.
  * The panel shows the current timeline entry (M23): certification phases only while `timeline.certs`.
- * `zone` is the person's, for the day a finished entry was completed (M28).
+ * `zone` is the person's, for the day a finished entry was completed (M28). `started` is what is In
+ * progress (M40); left out, it is worked out from the same content and progress.
  */
 export function dashboardModel(
   c: TrackerContent,
@@ -161,6 +164,7 @@ export function dashboardModel(
   zone: TimeZone,
   added: PublishedContent = EMPTY_PUBLISHED,
   timeline: TimelineInput = ALL_STAGES,
+  started: StartedItems = startedItems(c, LABS, timeline.stages, added, progress),
 ): DashboardModel {
   const milestones = fraction(progress, milestoneIds(c));
   const moduleN = currentModuleNumber(c, progress);
@@ -189,7 +193,7 @@ export function dashboardModel(
   const ids = phase.counted;
   const completion = savedCompletionText(phase, progress, zone, todayIso);
   const phaseDone = fraction(progress, ids);
-  const open = ids.filter((id) => !done(id)).map((id) => ({ id, title: titleOf(c, timeline.courses, id), inProgress: isInProgress(progress.get(id)) }));
+  const open = ids.filter((id) => !done(id)).map((id) => ({ id, title: titleOf(c, timeline.courses, id), inProgress: started.has(id) }));
   const mIds = moduleIds(mod);
   const nextClassIndex = mIds.findIndex((id) => !isDone(progress, id));
 
@@ -215,6 +219,6 @@ export function dashboardModel(
         ...fraction(progress, mIds),
       },
     },
-    hasProgress: [...progress.values()].some((p) => p.done || p.note !== "" || p.link !== ""),
+    hasProgress: [...progress.values()].some((p) => p.done || p.note !== "" || p.link !== "" || p.startedAt !== null),
   };
 }

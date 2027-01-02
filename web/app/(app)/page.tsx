@@ -12,7 +12,7 @@ import { LABS } from "@/content/labs";
 import { trackerContent } from "@/content/tracker-data";
 import { pageBanners } from "@/lib/banners";
 import { dateIn, formatDate } from "@/lib/dates";
-import { getProgress } from "@/lib/data";
+import { getProgress, getStarted } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { getPublishedContent } from "@/lib/content";
 import { listMarkableItems, starredCard } from "@/lib/marks";
@@ -64,8 +64,9 @@ async function HomeContent() {
   // One clock reading per request (getNowMs), so the phase, this week's line and Today agree across
   // midnight. All follow the person's time zone (M5c). The weekly plan and the learning log fail on
   // their own: their group in Today says so, and the rest of Home still shows (design spec 30.9).
-  const [progress, readOnly, settings, nowMs, added, tour, plan, revision] = await Promise.all([
+  const [progress, started, readOnly, settings, nowMs, added, tour, plan, revision] = await Promise.all([
     getProgress(),
+    getStarted(),
     isReadOnly(),
     mySettings(),
     getNowMs(),
@@ -76,18 +77,18 @@ async function HomeContent() {
   ]);
   const { sections, timeZone } = settings;
   // The phase panel shows the current timeline entry; certification phases only while Certifications is on.
-  const model = dashboardModel(trackerContent, progress, dateIn(nowMs, timeZone), timeZone, added, { stages: STAGES, courses: COURSES, certs: sections.certs });
+  const model = dashboardModel(trackerContent, progress, dateIn(nowMs, timeZone), timeZone, added, { stages: STAGES, courses: COURSES, certs: sections.certs }, started);
   // The first-visit banner shows (lib/banners.ts pageBanners): "Plan your week" waits until it has
   // gone (design spec 15.10, question 10).
   const firstVisit = !readOnly && !model.hasProgress;
   const today = todayModel({ nowMs, timeZone, scaler: sections.scaler, now: model.now, plan, revision, firstVisit });
-  const planResources = today.planned && !today.planned.failed ? planResourceTicks(today.planned.today, trackerContent, progress, today.date, added, timeZone) : {};
+  const planResources = today.planned && !today.planned.failed ? planResourceTicks(today.planned.today, trackerContent, progress, today.date, added, timeZone, started) : {};
   // This week's line: the Insights page's numbers, from the same progress rows and hidden-section rule.
   const week = weekGlance(progress, settings, nowMs, added.ids);
   const tiles = model.tiles.filter((t) => ALWAYS_TILES.has(t.key) || sections[t.key as keyof typeof sections]);
   // Stars in shown sections and published admin items only (design spec 12.11), without what Today
   // lists; null hides the card.
-  const starred = starredCard(listMarkableItems(trackerContent, COURSES, sections, LABS, added), progress, today.listed);
+  const starred = starredCard(listMarkableItems(trackerContent, COURSES, sections, LABS, added), progress, started, today.listed);
   // The welcome tour (M11, design spec 14): opens over Home once its data is in; its banners' buttons.
   return (
     <HomeTour view={tour}>

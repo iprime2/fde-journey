@@ -8,7 +8,7 @@
 // large task shows its ordered parts, text only, above its learning resources (M31, spec 28).
 import Link from "next/link";
 import { suggestTaskHref } from "@/lib/suggest-view";
-import { type RowModel, resourceTicks } from "@/lib/views";
+import { type RowModel, childTicks, resourceTicks } from "@/lib/views";
 import { cn } from "./cn";
 import { PlusIcon } from "./icons";
 import { NoteArea } from "./notes/NoteArea";
@@ -38,9 +38,11 @@ export function ItemRow({
       id={row.id}
       done={row.done}
       starred={row.starred}
-      inProgress={row.inProgress}
+      started={row.ownStarted}
+      fromChildren={row.fromChildren}
       readOnly={readOnly}
       resources={row.resources && resourceTicks(row.resources)}
+      labs={row.labs && childTicks(row.labs)}
       described={Boolean(row.description)}
       className={cn(
         "item-row grid grid-cols-[44px_minmax(0,1fr)] items-start border-t border-line py-1 pr-4 pl-1 md:grid-cols-[44px_minmax(0,1fr)_auto]",
@@ -135,7 +137,7 @@ export function ItemRow({
       {row.labs && row.labs.length > 0 && (
         // Its own disclosure (not inside the resource list's), in the same box style. Outside the
         // list, so a lab's tick never reaches the resource count or bar, and the task's tick never
-        // reaches a lab.
+        // reaches a lab. A lab's tick or In progress does put the task In progress (M40).
         <LabList taskId={row.id} taskTitle={row.title} labs={row.labs.map((l) => ({ id: l.id, done: l.done }))}>
           {row.labs.map((l) => (
             <ItemRow key={l.id} row={l} readOnly={readOnly} inList />

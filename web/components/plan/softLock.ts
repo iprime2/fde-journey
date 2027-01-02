@@ -6,6 +6,7 @@ import type { TrackerContent } from "@/content/types";
 import type { PublishedContent } from "@/lib/content-items";
 import type { PlanEntryView } from "@/lib/plan";
 import type { ProgressMap } from "@/lib/progress";
+import type { StartedItems } from "@/lib/started";
 import type { TimeZone } from "@/lib/time-zone";
 import { type ResourceTick, resourceTicks, roadmapView } from "@/lib/views";
 
@@ -17,12 +18,14 @@ export function planResourceTicks(
   today: string,
   added: PublishedContent,
   zone: TimeZone,
+  /** The request's own (getStarted), so it isn't worked out again. */
+  started: StartedItems,
 ): Record<string, ResourceTick[]> {
   const wanted = new Set(entries.flatMap((e) => (e.itemId && /^l\d+-\d+$/.test(e.itemId) ? [e.itemId] : [])));
   if (wanted.size === 0) return {};
   const out: Record<string, ResourceTick[]> = {};
   // No labs: only the tasks' resources matter to the soft lock.
-  for (const card of roadmapView(content, progress, today, {}, added, zone)) {
+  for (const card of roadmapView(content, progress, today, {}, added, zone, null, started)) {
     for (const row of card.rows) {
       if (wanted.has(row.id) && row.resources) out[row.id] = resourceTicks(row.resources);
     }

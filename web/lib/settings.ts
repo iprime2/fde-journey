@@ -7,12 +7,13 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { cache } from "react";
 import { LABS } from "@/content/labs";
+import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import { type Db, getDb } from "@/db/client";
 import { adminAudit, user } from "@/db/schema";
 import { DEFAULT_SECTIONS, OWNER_SECTIONS, type SectionChoices } from "./access-types";
 import { readPublishedItems } from "./content";
-import { type AddedItemExport, exportedItem } from "./content-items";
+import { type AddedItemExport, exportedItem, groupPublished } from "./content-items";
 import { isContentItemId } from "./content-types";
 import { dateIn } from "./dates";
 import { labId, phaseTaskDescriptions } from "./ids";
@@ -23,6 +24,7 @@ import { readLogForExport } from "./log-db";
 import { waitlistPosition } from "./places";
 import { type PlanEntryExport, type WeeklyPlanExport, byPlanOrder, claudeEntry, exportWeeks, exportedEntry, planWeekOf } from "./plan";
 import { readAllPlanEntries, readCarryOverDismissed, readPlanRange } from "./plan-db";
+import type { ProgressMap } from "./progress";
 import { readEvents, readProgress } from "./progress-db";
 import { describeError, rethrowNextControl, withSafeErrors } from "./safe-log";
 import { type SectionSettings, effectiveSections, isScalerItemId } from "./sections";
@@ -31,6 +33,7 @@ import { readSeenAt } from "./notification-db";
 import { listDevices } from "./push-db";
 import { isReadOnly } from "./mode";
 import { listExportKeys, readSettingsRow, readTourFacts } from "./settings-db";
+import { startedItems } from "./started";
 import type { SuggestionExport } from "./suggestions";
 import { readSuggestionsForExport } from "./suggestions-db";
 import { type TimeZone, zoneOrDefault } from "./time-zone";
@@ -266,8 +269,7 @@ const planEntryShown = (scalerUnlocked: boolean) => (r: { itemId: string | null 
  * `publishedIds`, admin-added items (M6a, `x…` ids) only while published, as on every page; without
  * it, all of them.
  */
-async function progressList(db: Db, userId: string, scalerUnlocked: boolean, publishedIds?: ReadonlySet<string>): Promise<ProgressItemExport[]> {
-  const progress = await readProgress(userId, db);
+function progressList(progress: ProgressMap, scalerUnlocked: boolean, publishedIds?: ReadonlySet<string>): ProgressItemExport[] {
   return [...progress.entries()]
     .filter(([itemId]) => scalerUnlocked || !isScalerItemId(itemId))
     .filter(([itemId]) => !publishedIds || !isContentItemId(itemId) || publishedIds.has(itemId))
@@ -296,7 +298,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
     readCarryOverDismissed(userId, db),
   ]);
   const settings = effectiveSections(settingsRow, isSuperAdmin);
-  const [progress, events] = await Promise.all([progressList(db, userId, settings.scalerUnlocked), readEvents(userId, db)]);
+  const [progressMap, events] = await Promise.all([readProgress(userId, db), readEvents(userId, db)]);
   const profile = profileRows[0] ?? { name: "", githubLogin: null };
   return {
     format: "fde-journey-data",
@@ -312,7 +314,7 @@ export async function buildMyData(db: Db, userId: string, isSuperAdmin: boolean,
       tourBannerDismissedAt: tour.tourBannerDismissedAt?.toISOString() ?? null,
       planCarryoverDismissed: planDismissed,
     },
-    progress,
+    progress: progressList(progressMap, settings.scalerUnlocked),
     events: events.filter((e) => settings.scalerUnlocked || !isScalerItemId(e.itemId)),
     notifications: { seenAt: seenAt?.toISOString() ?? null, devices: devices.map((d) => ({ label: d.label, createdAt: d.createdAt.toISOString() })) },
     suggestions,
@@ -346,6 +348,13 @@ export interface ClaudeExport {
   timeZone: TimeZone;
   /** Saved progress by item id; a roadmap task with a description carries it (M15). */
   progress: ClaudeProgressItemExport[];
+  /**
+   * What is In progress as the app shows it (M40, design spec 32), by item id. A roadmap task is here
+   * once one of its resources or labs is started or done, even with no `startedAt` of its own in
+   * `progress` (which stays the raw mark). `since`: the first known start, or null. Like `progress`,
+   * it ignores the section switches: an item in a section turned off is still listed.
+   */
+  inProgress: { itemId: string; since: string | null }[];
   /** Published admin-added items, in publish order. Public content only. */
   addedItems: AddedItemExport[];
   /**
@@ -377,11 +386,10 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
   const currentWeek = planWeekOf(dateIn(now.getTime(), settings.timeZone));
   const weeks = exportWeeks(currentWeek);
   const publishedIds = new Set(published.map((i) => i.id));
-  const [progress, log, plan, progressMap] = await Promise.all([
-    progressList(db, userId, settings.scalerUnlocked, publishedIds),
+  const [progressMap, log, plan] = await Promise.all([
+    readProgress(userId, db),
     settings.sections.log ? readLogForExport(userId, db) : Promise.resolve(null),
     settings.sections.plan ? readPlanRange(userId, db, weeks.fromWeek, weeks.toWeek) : Promise.resolve(null),
-    settings.sections.plan ? readProgress(userId, db) : Promise.resolve(null),
   ]);
   return {
     format: "fde-journey-export",
@@ -390,7 +398,11 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
     sections: settings.sections,
     weeklyGoal: settings.weeklyGoal,
     timeZone: settings.timeZone,
-    progress: progress.map(withDescription),
+    progress: progressList(progressMap, settings.scalerUnlocked, publishedIds).map(withDescription),
+    inProgress: [...startedItems(trackerContent, LABS, STAGES, groupPublished(published), progressMap)]
+      .filter(([itemId]) => settings.scalerUnlocked || !isScalerItemId(itemId))
+      .map(([itemId, { since }]) => ({ itemId, since }))
+      .sort((a, b) => a.itemId.localeCompare(b.itemId)),
     addedItems: published.filter((i) => i.status === "published").map(exportedItem),
     // Field by field, so nothing added to JobExport later reaches Claude without a decision here.
     jobs: jobs.map((j) => ({
@@ -429,7 +441,7 @@ export async function buildClaudeExport(db: Db, userId: string, isSuperAdmin: bo
     // Field by field (lib/plan.ts claudeEntry); an item's `done` is its own progress. Entries of
     // admin-added items only while published, as in `progress`: a hidden item's state isn't sent.
     weeklyPlan:
-      plan && progressMap
+      plan
         ? {
             currentWeek,
             ...weeks,

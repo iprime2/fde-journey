@@ -24,6 +24,7 @@ import {
   rowSearchText,
   scalerView,
 } from "@/lib/views";
+import { startedOf } from "./support/started";
 
 const TODAY = "2026-11-25";
 const empty: ProgressMap = new Map();
@@ -49,7 +50,7 @@ const pages: Record<string, CardModel[]> = {
   roadmapWithStages,
   reading,
   scaler: scalerView(c, empty),
-  certs: certsView(c, empty),
+  certs: certsView(c, empty, startedOf(empty)),
   projects: projectsView(c, empty),
   career: [careerView(c, empty).milestones],
   courses,

@@ -15,7 +15,7 @@ import { STAGES } from "@/content/stages";
 import { trackerContent } from "@/content/tracker-data";
 import { filterFromRecord } from "@/lib/filter";
 import { PHASE_LIST_ATTR } from "@/lib/open-state";
-import { getProgress } from "@/lib/data";
+import { getProgress, getStarted } from "@/lib/data";
 import { isReadOnly } from "@/lib/mode";
 import { cardRowIndex, certFinished, certsView, defaultOpenCard, filterEntries } from "@/lib/views";
 import { Banner } from "@/components/Banner";
@@ -38,9 +38,9 @@ export default function CertsPage({ searchParams }: PageProps<"/certs">) {
 async function CertsContent({ searchParams }: Pick<PageProps<"/certs">, "searchParams">) {
   // Hidden by the user: an info banner; a locked Scaler: not found (design spec 5, v0.6).
   const hidden = await hiddenSectionBanner("certs");
-  const [sp, progress, readOnly] = await Promise.all([searchParams, getProgress(), isReadOnly()]);
+  const [sp, progress, started, readOnly] = await Promise.all([searchParams, getProgress(), getStarted(), isReadOnly()]);
   // Steps in their display order; a certification with a certification phase links to it (M23).
-  const cards = certsView(trackerContent, progress, STAGES);
+  const cards = certsView(trackerContent, progress, started, STAGES);
   return (
     <FilterProvider path="/certs" entries={filterEntries(cards)} initial={filterFromRecord(sp)}>
       {hidden && (

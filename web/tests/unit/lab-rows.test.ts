@@ -16,6 +16,7 @@ import { dashboardModel, navCounts } from "@/lib/summary";
 import { ITEM_IDS, noteIdSchema, tickableIdSchema } from "@/lib/validation";
 import { LAB_TAG, NOTE_PLACEHOLDERS, filterEntries, resourceProgress, resourceTicks, roadmapView } from "@/lib/views";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+import { startedOf } from "./support/started";
 
 const TODAY = "2026-11-25";
 const AT = "2026-11-25T03:30:00.000Z";
@@ -223,11 +224,14 @@ describe("search and filters", () => {
 describe("existing counts are unchanged by ticking every lab", () => {
   const labsDone: ProgressMap = new Map(ALL_LAB_IDS.map((id) => [id, done] as const));
 
-  it("Roadmap nav count, the tiles and each phase card", () => {
+  it("Roadmap nav count, the tiles and each phase card; only the tasks' In progress follows (M40)", () => {
     expect(ALL_LAB_IDS.length).toBeGreaterThan(c.labTasks.length);
     expect(navCounts(c, labsDone)).toEqual(navCounts(c, empty));
     // Tiles and the panel; `hasProgress` turns true, as it does after any save (it hides the first-visit banner).
-    expect({ ...dashboardModel(c, labsDone, TODAY, DEFAULT_TIME_ZONE), hasProgress: false }).toEqual(dashboardModel(c, empty, TODAY, DEFAULT_TIME_ZONE));
+    const [home, before] = [labsDone, empty].map((p) => dashboardModel(c, p, TODAY, DEFAULT_TIME_ZONE));
+    expect(home.now.open.filter((t) => t.inProgress).map((t) => t.id)).toEqual(before.now.open.map((t) => t.id).filter((id) => c.labTasks.includes(id)));
+    const open = home.now.open.map((t) => ({ ...t, inProgress: false }));
+    expect({ ...home, now: { ...home.now, open }, hasProgress: false }).toEqual(before);
     const cards = (p: ProgressMap) => roadmapView(c, p, TODAY, LABS).map((card) => [card.key, card.done, card.rows.length]);
     expect(cards(labsDone)).toEqual(cards(empty));
   });
@@ -270,9 +274,9 @@ describe("Home, Insights, the weekly plan and the pickers (lib/marks.ts)", () =>
     });
   });
 
-  it("show an In progress lab on Insights under Roadmap tasks", () => {
+  it("show an In progress lab on Insights under Roadmap tasks, with the task it puts In progress (M40)", () => {
     const progress: ProgressMap = new Map([["lb2-5-2", { ...EMPTY_RECORD, startedAt: AT }]]);
-    const groups = inProgressGroups(items, progress, Date.parse(AT));
-    expect(groups.map((g) => [g.group, g.entries.map((e) => e.id)])).toEqual([["tasks", ["lb2-5-2"]]]);
+    const groups = inProgressGroups(items, startedOf(progress), Date.parse(AT));
+    expect(groups.map((g) => [g.group, g.entries.map((e) => e.id)])).toEqual([["tasks", ["l2-5", "lb2-5-2"]]]);
   });
 });

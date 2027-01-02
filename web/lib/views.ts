@@ -26,7 +26,8 @@ import {
   scalerClassId,
 } from "@/lib/ids";
 import { isHttpsUrl } from "@/lib/notes";
-import { type ProgressMap, isInProgress, isStarred } from "@/lib/progress";
+import { type ProgressMap, isStarred } from "@/lib/progress";
+import { type StartedItems, ownStart, startedItems } from "@/lib/started";
 import { type ChipState, OPTIONAL_CHIP, certChip, moduleChip, pickCurrentModule, pickCurrentPhase, projectChip } from "@/lib/status";
 import { badgeStageOf, beforeApplyingIds, certStepIds, entryComplete, isRetired, roadmapTimeline, savedCompletionText, timelineChip } from "@/lib/timeline";
 
@@ -62,8 +63,12 @@ export interface RowModel {
   link: string;
   /** Saved as starred (M9, design spec 12.3). */
   starred: boolean;
-  /** Saved as In progress (M9, 12.4); never true on a done row, whose toggle is hidden. */
+  /** In progress as saved (M9, 12.4; M40, 32.1): its own mark, or its resources or labs; never true on a done row. */
   inProgress: boolean;
+  /** Its own mark is set (the toggle's state). `inProgress` without it comes from its resources or labs. */
+  ownStarted: boolean;
+  /** Something under it is done or In progress (M40, design spec 32.2): the row says so in words instead of a toggle. Set on a done row too, for when it is unticked. */
+  fromChildren?: boolean;
   /** Text search matches without showing it (a task's resource titles and authors). */
   searchExtra?: string;
   /** Hint in the empty note field (the tracker's wording for each kind of item). */
@@ -143,9 +148,12 @@ export const NOTE_PLACEHOLDERS = {
 function row(
   progress: ProgressMap,
   id: string,
-  fields: Omit<RowModel, "id" | "done" | "note" | "link" | "starred" | "inProgress" | "notePlaceholder"> & { notePlaceholder?: string },
+  fields: Omit<RowModel, "id" | "done" | "note" | "link" | "starred" | "inProgress" | "ownStarted" | "fromChildren" | "notePlaceholder"> & { notePlaceholder?: string },
+  /** For a row with resources or labs under it: every item's state (lib/started.ts). Without it, the row's own mark. */
+  started?: StartedItems,
 ): RowModel {
   const p = progress.get(id);
+  const state = started ? started.get(id) : ownStart(p);
   const url = fields.url && isHttpsUrl(fields.url) ? fields.url : undefined;
   return {
     id,
@@ -156,7 +164,9 @@ function row(
     note: p?.note ?? "",
     link: p?.link ?? "",
     starred: isStarred(p),
-    inProgress: isInProgress(p),
+    inProgress: state !== undefined,
+    ownStarted: state?.own === true,
+    ...(state?.fromChildren || started?.onceUnticked.has(id) ? { fromChildren: true } : {}),
   };
 }
 
@@ -168,19 +178,35 @@ export interface ResourceTick {
   done: boolean;
   /** Marked core in the content: counted in the list's core count too. */
   core: boolean;
+  /** In progress (M40): with `done`, what puts its task In progress. Left out when it isn't. */
+  started?: boolean;
+}
+
+/** What a row reports to the group or task above it: its tick, or its In progress mark. */
+export interface TickChange {
+  done?: boolean;
+  started?: boolean;
 }
 
 /** The task's resources for its counts and bar: saved state from the server, in list order. */
 export const resourceTicks = (group: ResourceGroupModel): ResourceTick[] =>
-  group.rows.map((r) => ({ id: r.id, done: r.done, core: r.core === true }));
+  childTicks(group.rows);
+
+/** The same for any rows under a task: its resources or its labs (M40). */
+export const childTicks = (rows: readonly Pick<RowModel, "id" | "done" | "core" | "inProgress">[]): ResourceTick[] =>
+  rows.map((r) => ({ id: r.id, done: r.done, core: r.core === true, ...(r.inProgress ? { started: true } : {}) }));
 
 /**
- * The list with one resource ticked or unticked (the optimistic change while its save runs). An id
- * that isn't in the list changes nothing: a task's own tick never reaches its resources' progress.
+ * The list with one resource ticked or unticked, or its In progress set or cleared (the optimistic
+ * change while its save runs). Ticking clears In progress, as the save does. An id that isn't in
+ * the list changes nothing: a task's own tick never reaches its resources' progress.
  */
-export function withResourceTick(list: readonly ResourceTick[], change: { id: string; done: boolean }): ResourceTick[] {
-  if (!list.some((r) => r.id === change.id)) return [...list];
-  return list.map((r) => (r.id === change.id ? { ...r, done: change.done } : r));
+export function withResourceTick(list: readonly ResourceTick[], change: { id: string } & TickChange): ResourceTick[] {
+  return list.map((r) => {
+    if (r.id !== change.id) return r;
+    const { started, ...rest } = { ...r, done: change.done ?? r.done };
+    return !rest.done && (change.started ?? started) ? { ...rest, started: true } : rest;
+  });
 }
 
 export interface ResourceProgress {
@@ -409,7 +435,7 @@ export const defaultOpenModule = (cards: readonly ModuleCardModel[]): string[] =
   cards.filter((card) => card.isCurrent && !allTicked(card)).map((card) => card.key);
 
 /** One numbered phase's task rows (retired tasks left out), with their resources and labs. */
-function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayIso: string, labs: Labs, added: PublishedContent, zone: TimeZone): RowModel[] {
+function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayIso: string, labs: Labs, added: PublishedContent, zone: TimeZone, started: StartedItems): RowModel[] {
   const labTasks = new Set(c.labTasks);
   return phase.tasks.flatMap(([title, tag, description], j) => {
     const id = phaseTaskId(phase.n, j);
@@ -443,7 +469,7 @@ function taskRows(c: TrackerContent, phase: Phase, progress: ProgressMap, todayI
         // Not counted in the card's done count: only tasks are (M18).
         ...(lab && labs[id]?.length ? { labs: labRows(progress, id, title, labs) } : {}),
         ...(parts ? { parts } : {}),
-      }),
+      }, started),
     ];
   });
 }
@@ -513,6 +539,7 @@ function certStageCard(
   todayIso: string,
   added: PublishedContent,
   zone: TimeZone,
+  started: StartedItems,
 ): CardModel {
   const cert = c.certs[stage.cert];
   const label = stageLabel(stage);
@@ -526,7 +553,7 @@ function certStageCard(
       // Searching the certification's name, its date text or the phase's label finds its steps.
       searchExtra: [cert.name, cert.date, label, ...(res?.searchExtra ?? [])].join(" "),
       ...(res && res.rows.length > 0 ? { resources: { taskId: stage.resourcesFrom!, start: res.start, rows: res.rows, done: doneIn(res.rows) } } : {}),
-    });
+    }, started);
   });
   const done = doneIn(rows);
   const passed = rows.at(-1)?.done === true;
@@ -599,7 +626,8 @@ function phaseExam(c: TrackerContent, n: number): CardModel["exam"] {
  * Roadmap passes content/labs.ts LABS, M19) gives each Lab task its Labs group; `{}` gives none.
  * `stages` (M23, design spec 23.4) adds the certification and badge phases in date order; null
  * gives the numbered phases only. Retired tasks are never shown (23.2). A finished card carries its
- * completion line (M28, section 25), its days in `zone`.
+ * completion line (M28, section 25), its days in `zone`. `started` is what is In progress (M40);
+ * left out, it is worked out from the same content and progress.
  */
 export function roadmapView(
   c: TrackerContent,
@@ -609,9 +637,10 @@ export function roadmapView(
   added: PublishedContent = EMPTY_PUBLISHED,
   zone: TimeZone = DEFAULT_TIME_ZONE,
   stages: StagesInput | null = null,
+  started: StartedItems = startedItems(c, labs, stages?.stages ?? [], added, progress),
 ): CardModel[] {
   const phaseCards = c.phases.map((phase): CardModel => {
-    const rows = taskRows(c, phase, progress, todayIso, labs, added, zone);
+    const rows = taskRows(c, phase, progress, todayIso, labs, added, zone, started);
     const done = doneIn(rows);
     const range = formatRange(phase.start, phase.end);
     const exam = stages?.certs ? phaseExam(c, phase.n) : undefined;
@@ -630,7 +659,7 @@ export function roadmapView(
   const byKey = new Map(phaseCards.map((card) => [card.key, card]));
   for (const stage of stages?.stages ?? []) {
     if (stage.kind === "cert" && !stages?.certs) continue;
-    byKey.set(stage.key, stage.kind === "cert" ? certStageCard(c, stage, progress, todayIso, added, zone) : badgeStageCard(stage, stages?.courses ?? [], progress, todayIso));
+    byKey.set(stage.key, stage.kind === "cert" ? certStageCard(c, stage, progress, todayIso, added, zone, started) : badgeStageCard(stage, stages?.courses ?? [], progress, todayIso));
   }
   // In timeline order: the same order Home and Insights pick the current phase from.
   return roadmapTimeline(c, stages?.stages ?? [], stages?.courses ?? [], { certs: stages?.certs ?? false }).flatMap((entry) => {
@@ -754,12 +783,13 @@ export interface CertRoadmapLink {
 /**
  * In display order (rank). Ids and section keys keep the array position. Steps in their display
  * order (`Cert.order`, M23), numbered "1." on; retired steps are left out. With `stages`, a
- * certification that has a certification phase links to it.
+ * certification that has a certification phase links to it. `started` (lib/started.ts) says what is
+ * In progress: a first step that carries learning resources on the Roadmap (AIP-C01) reads the same here.
  */
-export function certsView(c: TrackerContent, progress: ProgressMap, stages: readonly Stage[] = []): (CardModel & { roadmap?: CertRoadmapLink })[] {
+export function certsView(c: TrackerContent, progress: ProgressMap, started: StartedItems, stages: readonly Stage[] = []): (CardModel & { roadmap?: CertRoadmapLink })[] {
   return certsInDisplayOrder(c).map(({ cert, index }) => {
     const rows = certStepIds(cert, index, c.retired).map((id, k) =>
-      row(progress, id, { title: cert.tasks[Number(id.split("-")[1]) - 1], index: `${k + 1}.` }),
+      row(progress, id, { title: cert.tasks[Number(id.split("-")[1]) - 1], index: `${k + 1}.` }, started),
     );
     const stage = stages.find((s): s is CertStage => s.kind === "cert" && s.cert === index);
     return {
