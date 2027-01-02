@@ -27,7 +27,7 @@ describe("navigation counts", () => {
   });
 
   it("count done courses for Courses", () => {
-    expect(navCounts(c, done(courseId(0), courseId(26))).courses).toEqual({ done: 2, total: 44 });
+    expect(navCounts(c, done(courseId(0), courseId(26))).courses).toEqual({ done: 2, total: 47 });
   });
 
   it("count roadmap tasks only (not resources) for Roadmap", () => {
@@ -50,7 +50,7 @@ describe("Home", () => {
       `0/${Object.entries(c.resources).reduce((s, [id, g]) => s + (id.startsWith("l11-") ? 0 : g.items.length), 0)}`,
       `0/${scalerIds(c).length}`,
       "0/13",
-      "0/44",
+      "0/47",
       "0/4",
     ]);
     expect(m.tiles[0].label).toBe(`0 of ${milestoneIds(c).length} roadmap milestones`);

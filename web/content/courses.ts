@@ -435,6 +435,36 @@ export const COURSES: readonly Course[] = [
     badge: true,
     phase: 1,
   },
+  // cr45 (M37): OpenAI Academy's three Foundations courses, optional.
+  {
+    provider: "OpenAI Academy",
+    title: "AI Foundations",
+    url: "https://academy.openai.com/public/courses/ai-foundations-dnq5w",
+    length: "70 min",
+    level: "Beginner",
+    badge: true,
+    phase: 1,
+  },
+  // cr46 (M37).
+  {
+    provider: "OpenAI Academy",
+    title: "Applied AI Foundations",
+    url: "https://academy.openai.com/public/courses/applied-ai-foundations-szsmv",
+    length: "80 min",
+    level: "Intermediate",
+    badge: true,
+    phase: 1,
+  },
+  // cr47 (M37).
+  {
+    provider: "OpenAI Academy",
+    title: "Agents and Workflows",
+    url: "https://academy.openai.com/public/courses/agents-and-workflows-y0qoc",
+    length: "90 min",
+    level: "Intermediate",
+    badge: true,
+    phase: 4,
+  },
 ];
 
 /** One course of the Claude FDE path: the app's course, and the path's own name for it. */
@@ -560,7 +590,7 @@ export const COURSE_GROUPS: readonly CourseGroup[] = [
     provider: "OpenAI Academy",
     key: "openai-academy",
     title: "OpenAI Academy",
-    sub: "Every course ends with an assessment and an official badge from Accredible, a service that issues digital certificates. No lengths are given.",
+    sub: "Every course ends with an assessment and an official badge from Accredible, a service that issues digital certificates. Only the three Foundations courses give a length.",
   },
   {
     provider: "Anthropic",
