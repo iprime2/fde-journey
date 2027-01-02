@@ -262,6 +262,11 @@ export const trackerContent = {
      "Customer security note for AWS",
      "Security · FDE craft",
      "Write the one-page customer security note for the AWS deployment: data flow, IAM scope, logging, PII"
+    ],
+    [
+     "Take Google's 5-Day AI Evaluation Intensive, 25 to 29 January",
+     "Evaluation · Course",
+     "Free online course from Google and Kaggle: build a complete eval (a repeatable test) for an AI agent, one step a day. Register on Kaggle now and verify your phone number before 25 January. Plan 3 to 4 hours a day: 2 to 3 for the whitepaper and codelab, plus a 45 to 60 minute livestream, which is recorded"
     ]
    ]
   },
@@ -3572,6 +3577,30 @@ export const trackerContent = {
      "length": "",
      "level": "intermediate",
      "why": "The full topic list for the exam. Skim it now to see what the course leads to."
+    }
+   ]
+  },
+  "l6-7": {
+   "start": "Register today and verify your phone number in Kaggle's settings. During the week, do each day's codelab on the same day, because each one builds on the day before. Use the course's example agent first, then repeat the steps on your AI SRE Agent.",
+   "items": [
+    {
+     "core": true,
+     "title": "5-Day AI Evaluation Intensive Course with Google",
+     "url": "https://www.kaggle.com/competitions/5-day-ai-evaluation-intensive-course-with-google/overview",
+     "by": "Google and Kaggle",
+     "type": "course",
+     "length": "5 days, 3–4 h a day",
+     "level": "intermediate",
+     "why": "The official course page: register here, and find each day's material and the FAQ. Everything stays online afterwards as a Kaggle Learn Guide."
+    },
+    {
+     "title": "Kaggle Benchmarks",
+     "url": "https://www.kaggle.com/benchmarks",
+     "by": "Kaggle",
+     "type": "interactive",
+     "length": "",
+     "level": "intermediate",
+     "why": "Real public benchmarks like the ones the course studies. Look at one before day 1 to see what a finished eval looks like."
     }
    ]
   },

@@ -79,6 +79,9 @@ const LATER_DESCRIBED: Record<string, string> = {
   // M36: the free route to the Google Cloud Professional Agentic Architect exam.
   "l4-13":
     "Free route to the Google Cloud Professional Agentic Architect exam, run by Hack2skill with Google Cloud. Register for Cohort 2 by 15 January 2027, complete your Google Developer Profile, join GEAR, finish the learning path below and pass the 20-minute test on cloud, Python and agents. The six-week course and the exam are on the Certifications page",
+  // M38: Google and Kaggle's free evaluation course.
+  "l6-7":
+    "Free online course from Google and Kaggle: build a complete eval (a repeatable test) for an AI agent, one step a day. Register on Kaggle now and verify your phone number before 25 January. Plan 3 to 4 hours a day: 2 to 3 for the whitepaper and codelab, plus a 45 to 60 minute livestream, which is recorded",
 };
 
 describe("roadmap task titles (M15)", () => {
@@ -87,9 +90,9 @@ describe("roadmap task titles (M15)", () => {
     expect(long).toEqual([]);
   });
 
-  it("keep every task id and the count per phase (77 tasks, Phase 9 appended in M21, Phase 10 in M30, before the optional phase; l4-13 in M36)", () => {
-    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 6, 8, 5, 6, 6, 3]);
-    expect(tasks).toHaveLength(77);
+  it("keep every task id and the count per phase (78 tasks, Phase 9 appended in M21, Phase 10 in M30, before the optional phase; l4-13 in M36; l6-7 in M38)", () => {
+    expect(c.phases.map((p) => p.tasks.length)).toEqual([7, 8, 9, 13, 6, 7, 8, 5, 6, 6, 3]);
+    expect(tasks).toHaveLength(78);
     expect(tasks.map((t) => t.id)).toEqual(c.phases.flatMap((p) => p.tasks.map((_, j) => `l${p.n}-${j + 1}`)));
   });
 
